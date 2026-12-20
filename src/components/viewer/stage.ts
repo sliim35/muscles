@@ -380,6 +380,8 @@ export class Stage {
     const gltfs = await Promise.all(
       wanted.map(({ f, i }) =>
         loader.loadAsync(`/models/${f.path}`, (e) => {
+          // Late answers of a failed or discarded attempt are ignored.
+          if (this.over) return;
           got.set(i, Math.min(e.loaded, f.bytes));
           let sum = 0;
           for (const v of got.values()) sum += v;
@@ -387,6 +389,7 @@ export class Stage {
         }),
       ),
     );
+    if (this.over) throw new Error("stage discarded");
     wanted.forEach(({ f }, k) => {
       const layer = f.layer as Layer;
       const gltf = gltfs[k];
@@ -1141,8 +1144,55 @@ export class Stage {
     return more;
   }
 
-  dispose() {
-    this.controls.dispose();
-    this.environment?.dispose();
+  /** True after the attempt failed or the stage was discarded: nothing more is reported or built. */
+  over = false;
+
+  /** The first failure ends the attempt. */
+  fail() {
+    this.over = true;
   }
+
+  /** Frees everything this stage owns, once. */
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.over = true;
+    if (this.pinTimer) clearTimeout(this.pinTimer);
+    if (this.fadeTimer) clearTimeout(this.fadeTimer);
+    this.pinTimer = null;
+    this.fadeTimer = null;
+    this.controls.dispose();
+    this.opts.scene.remove(this.root, this.rig);
+    this.root.traverse((node: Object3D) => {
+      const mesh = node as Mesh;
+      if (mesh.isMesh) mesh.geometry.dispose();
+    });
+    for (const mesh of this.allMeshes) {
+      const m = mesh.material as Material;
+      if (
+        m !== this.mats.rest &&
+        m !== this.mats.selected &&
+        m !== this.mats.dim &&
+        m !== this.boneMaterial
+      )
+        m.dispose();
+    }
+    for (const m of Object.values(this.mats)) m.dispose();
+    this.boneMaterial.dispose();
+    this.contextMaterial.dispose();
+    this.ghostMuscle.dispose();
+    this.ghostBone.dispose();
+    this.outline.dispose();
+    for (const m of this.idMaterials.values()) m.dispose();
+    this.idMaterials.clear();
+    this.idTarget?.dispose();
+    this.rig.traverse((node: Object3D) => {
+      (node as { shadow?: { dispose(): void } }).shadow?.dispose();
+    });
+    if (this.opts.scene.environment === this.environment)
+      this.opts.scene.environment = null;
+    this.environment?.dispose();
+    this.environment = null;
+  }
+  private disposed = false;
 }

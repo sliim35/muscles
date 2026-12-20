@@ -115,6 +115,7 @@ function Scene(props: SceneProps) {
         await s.load(manifest, (a, b) => latest.current.onProgress(a, b));
         if (alive) latest.current.onLoaded();
       } catch {
+        s.fail();
         if (alive) latest.current.onFailed();
       }
     })();
@@ -952,7 +953,9 @@ export default function Viewer(props: ViewerProps) {
                 onProgress={(loaded, total) =>
                   setLoad({ state: "loading", loaded, total })
                 }
-                onLoaded={() => setLoad({ state: "ready" })}
+                onLoaded={() =>
+                  setLoad((l) => (l.state === "error" ? l : { state: "ready" }))
+                }
                 onFailed={() => setLoad({ state: "error" })}
                 onPick={onPick}
                 onFrame={onFrame}
