@@ -63,4 +63,4 @@ The owner accepts each one by merging it. For the 3D model this accepts the tria
 - [Framework and hosting](docs/decisions/0002-framework-and-hosting.md): static Astro on Cloudflare Workers
 - [3D model and coverage](docs/decisions/0003-3d-model-and-coverage.md): Z-Anatomy with gap sources, 242 muscles
 
-Still open: which Russian sources to cite for anatomy terms.
+Still open: how the site credits its anatomy sources and which licence its own text takes. All 242 approved muscle records have sourced Russian labels: the Russian Terminologia Anatomica supplies 239, the Maikop textbook supplies two, and IS Paragraph supplies one. See [decision 0004](docs/decisions/0004-anatomy-sources.md) for the sources of anatomy facts.

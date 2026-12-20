@@ -4,7 +4,7 @@
     "title": "Terminologia Anatomica 2 table (TA2.csv) in Z-Anatomy, English and Latin terms",
     "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
     "accessed": "2026-12-20",
-    "licence": "CC BY-SA 4.0",
+    "licence": "CC BY-SA 4.0 for versions published before 2027 (from the licence document in the Z-Anatomy repository, not from TA2.csv). Needs credit, a licence link, a note of changes and share-alike. Content first published from 2027 is under another licence (research 03). This project: names only, with the TA2 ID.",
     "note": "Commit 4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97. Locator is the TA2 ID. See src/data/ta2-muscle-chapter.json."
   },
   {
@@ -12,30 +12,63 @@
     "title": "FIPAT. Terminologia Anatomica, 2nd edition, Part 2 (approved by the IFAA General Assembly, 2020)",
     "url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf",
     "accessed": "2026-12-20",
-    "licence": "CC BY-ND 4.0",
-    "note": "Locator is the TA2 ID. Only single terms are cited. File SHA-256 d30ce0d578b266ce4c47a6ff911e007a0cc440d65e9acaeb0680ec3eafa2231b."
+    "licence": "Part 2, first page: individual terms are public domain; the unaltered PDF may be freely copied and distributed. The registry also says CC BY-ND 4.0. This project: single terms with the TA2 ID.",
+    "note": "Locator is the TA2 ID. Only single terms are cited. Quoted from the first page of Part 2: \"The individual terms in this terminology are within the public domain.\" and \"The unaltered PDF files of this terminology may be freely copied and distributed by users.\" File SHA-256 d30ce0d578b266ce4c47a6ff911e007a0cc440d65e9acaeb0680ec3eafa2231b. Row 2406: Musculus puboanalis, with Musculus puborectalis as a second Latin term (a synonym)."
   },
   {
     "id": "kolesnikov-ta-ru",
     "title": "Международная анатомическая терминология / Terminologia Anatomica, Latin, Russian and English terms with TA98 codes (file \"Kolesnikov - Terminologia Anatomica 1.pdf\", the systemic part)",
     "url": "https://rsmu.ru/fileadmin/templates/DOC/Faculties/PF/Dept_latin_language/",
     "accessed": "2026-12-20",
-    "licence": "No open licence stated. Only individual terms are cited, with TA98 code and PDF page.",
-    "note": "Editor: Kolesnikov (as named in the file). Published by the Pirogov Russian National Research Medical University (RSMU), Department of Latin. The file has no title page; the Russian column was read from page images, not from its OCR text. File SHA-256 4b609072c41f076c88f37d1a9561464d0e1a7b60eb5b97768005556ae20e31b9. Printed page numbers differ from PDF page numbers by one after about PDF page 64; records give PDF pages. Entries printed in brackets in the source are variants; the brackets are dropped."
+    "licence": "All rights reserved. Part 2, PDF p. 202: publisher Meditsina, Moscow, 2003; no part may be stored or reproduced without the publisher's prior written permission. RSMU hosts the files. This project cites single terms with TA98 code and PDF page and copies no table. Whether that is acceptable is a question for the owner.",
+    "note": "Editor: Kolesnikov (as named in the file). Hosted by RSMU, Department of Latin; the publisher is Meditsina (see licence). The file has no title page; the Russian column was read from page images, not from its OCR text. File SHA-256 4b609072c41f076c88f37d1a9561464d0e1a7b60eb5b97768005556ae20e31b9. Printed page numbers differ from PDF page numbers by one after about PDF page 64; records give PDF pages. Entries printed in brackets in the source are variants; the brackets are dropped. Part 1 (PDF pages): bones A02 8 to 30; joints A03 31 to 41; muscles A04 42 to 60; arteries A12.2 102 to 119; veins A12.3 119 to 129; peripheral nerves A14.2 174 to 185; autonomic nerves A14.3 185 to 189. Locator: TA98 code and PDF page, such as \"A04.6.02.019, PDF p. 52\". Part 2 SHA-256 f3da47f13046e4f8be65d507cdb268d88e556aab86ec99f9b5e1e7615ca278a3. Read the page image, not the OCR text layer."
   },
   {
     "id": "mkgtu-anatomy-helper",
     "title": "Анатомический помощник: Соматология. Остеология. Краниология. Артросиндесмология. Миология + Латинский лексический минимум (Майкопский государственный технологический университет, Медицинский институт, 2016)",
     "url": "https://mkgtu.ru/vikon/sveden/files/Anatomicheskiy_pomoschnik_-_uchebnoe_posobie(1).pdf",
     "accessed": "2026-12-20",
-    "licence": "No open licence stated. Only individual terms are cited."
+    "licence": "\"© Майкоп: МГТУ, 2016\" (PDF p. 2), no open licence. This project: single facts and terms with the PDF page; no tables.",
+    "note": "Locator is the PDF page. It has errors (the flexor digitorum profundus insertion says fingers 2 to 4 and the action fingers 2 to 5). Also the printed source of the Russian names of TA2 2682 (pp. 43 to 44) and 2471 (p. 33)."
   },
   {
     "id": "paragraph-deep-back-muscles",
     "title": "Глубокие мышцы спины (online medical reference, ИС Параграф)",
     "url": "https://online.zakon.kz/Document/?doc_id=30128799",
     "accessed": "2026-12-20",
-    "licence": "No open licence stated. Only individual terms are cited.",
-    "note": "The page names no author. Weaker than a textbook; replace when one is opened."
+    "licence": "No open licence shown. This project: one term (TA2 2260).",
+    "note": "The page names no author. Item б prints \"Подвздошно-реберная мышца груди, m. iliocostalis thoracis\"."
+  },
+  {
+    "id": "gray-1918",
+    "title": "Gray, H. Anatomy of the Human Body, 20th edition, edited by W. H. Lewis (Philadelphia and New York: Lea & Febiger, 1918). Internet Archive copy anatomyofhumanbo1918gray, scan from Brigham Young University",
+    "url": "https://archive.org/details/anatomyofhumanbo1918gray",
+    "accessed": "2026-12-20",
+    "licence": "Public domain in the United States (published 1918; our reading, not legal advice). Other countries unclear: the edition has a named editor and death dates were not looked up. The Internet Archive page states no licence. This project: facts and a citation with the printed page.",
+    "note": "Locator is the printed page number, such as \"p. 444\", with a section name for a group paragraph or the artery's name for an artery. The full text file anatomyofhumanbo1918gray_djvu.txt has SHA-256 0a12f47784dfa17b349dd39bdfa0ac24a6876e9e74c481f1e217e36e3ade07a6. It has no page breaks, so find the printed page from the running head. Historical support and whole-body fallback, not a main source. Terms are older than TA2 (for example Brachialis anticus), the levator ani is one muscle, and nerve roots differ from modern ones. Gives origin, insertion, nerve and action in the muscle entries; the artery is in the artery chapters. See docs/research/07-anatomy-sources.md."
+  },
+  {
+    "id": "openstax-ap2e",
+    "title": "OpenStax. Anatomy and Physiology 2e, chapter 11, The Muscular System (Rice University, 2022)",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+    "accessed": "2026-12-20",
+    "licence": "CC BY-NC-SA 4.0 (repository LICENSE, README and collection file). OpenStax's attribution instructions are on its book page, not opened by me. This project: facts and a citation; no tables or pictures.",
+    "note": "Locator is the section and the table title, such as \"11.3, Table 11.4 Muscles of the Lower Jaw\". Source text read from github.com/openstax/osbooks-anatomy-physiology at commit f273762340768a5f50e833c876e40b5a9c565da1. Some tables are images. Origin, insertion and action for some muscles; no nerve and no artery."
+  },
+  {
+    "id": "bgmu-muscle-innervation",
+    "title": "Трушель Н. А. и др. Иннервация скелетных мышц человека: учебно-методическое пособие (Минск: БГМУ, 2020), Latin, Russian and English names with the nerve of each muscle",
+    "url": "https://anatomiaomului.usmf.md/sites/default/files/inline-files/%D0%98%D0%BD%D0%BD%D0%B5%D1%80%D0%B2%D0%B0%D1%86%D0%B8%D1%8F%20%D1%81%D0%BA%D0%B5%D0%BB%D0%B5%D1%82%D0%BD%D1%8B%D1%85%20%D0%BC%D1%8B%D1%88%D1%86%2C%202020.pdf",
+    "accessed": "2026-12-20",
+    "licence": "\"© УО «Белорусский государственный медицинский университет», 2020\", no open licence. This project: single facts with the page; no tables.",
+    "note": "By the department of normal anatomy of Belarusian State Medical University. The copy is on the website of the anatomy department of the Nicolae Testemitanu university in Chisinau, not on the BGMU site; find the BGMU copy before relying on this address. Locator is the page (PDF page equals printed page). File SHA-256 53782ab452d982e8d52a209d1ce49067c540bf75df105ff52b0337b68574af41. Nerve only. Also prints the names of TA2 2471 (p. 22, 'трехглавая мышца плеча') and, in a shorter form without \"короткий\", 2682 (p. 38)."
+  },
+  {
+    "id": "statpearls",
+    "title": "StatPearls (StatPearls Publishing LLC), anatomy chapters from the bulk archive statpearls_NBK430685.tar.gz",
+    "url": "https://ftp.ncbi.nlm.nih.gov/pub/litarch/3d/12/statpearls_NBK430685.tar.gz",
+    "accessed": "2026-12-20",
+    "licence": "Per chapter, read from its XML. 9,651 of 9,652 chapters in the archive: CC BY-NC-ND 4.0 (noncommercial sharing of the unaltered chapter with credit; adaptations may not be shared). Article 20709: CC BY 4.0. Pictures differ and are checked one by one. This project: facts in our own words with the citation as credit; no copying, no translating, no pictures.",
+    "note": "Locator: chapter title, article number from the archive member article-N.nxml (not the NBK number), update date and section, such as \"Brachialis Muscle, article-18501, updated 2023-02-21, Nerves\". Archive: 9,535 article chapters and 117 nurse-article chapters, 2,068,996,965 bytes, SHA-256 ae8a112041ddaba8265fcd16cf4dcf6f4fbfaef779cc4e0e5d709eb3b969166f, kept outside Git. Two StatPearls chapters count as one source. Main source for facts. See docs/research/07-anatomy-sources.md."
   }
 ]
