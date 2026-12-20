@@ -1,0 +1,418 @@
+{
+  "source": "Reviewed by hand against the facts in facts.jsonl. See docs/specs/5-model-report.md, section 'Mapping a muscle to its meshes'. Mesh names are written without the .l and .r side suffix.",
+  "entries": {
+    "ta2-2066": {
+      "match": "parts",
+      "meshes": [
+        "Orbital part of orbicularis oculi",
+        "Palpebral part of orbicularis oculi"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2072": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2077": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2089": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2090": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2091": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2102": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2103": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2105": {
+      "match": "parts",
+      "meshes": ["Superficial part of masseter", "Deep part of masseter"],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2109": {
+      "match": "parts",
+      "meshes": [
+        "Superior head of lateral pterygoid muscle",
+        "Inferior head of lateral pterygoid muscle"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2121": {
+      "match": "none",
+      "judgement": true,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing.",
+      "candidates": ["Tongue"]
+    },
+    "ta2-2122": {
+      "match": "none",
+      "judgement": true,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing.",
+      "candidates": ["Tongue"]
+    },
+    "ta2-2123": {
+      "match": "none",
+      "judgement": true,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing.",
+      "candidates": ["Tongue"]
+    },
+    "ta2-2124": {
+      "match": "none",
+      "judgement": true,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing.",
+      "candidates": ["Tongue"]
+    },
+    "ta2-2125": {
+      "match": "none",
+      "judgement": true,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing.",
+      "candidates": ["Tongue"]
+    },
+    "ta2-2128": {
+      "match": "none",
+      "judgement": true,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing.",
+      "candidates": ["Soft palate"]
+    },
+    "ta2-2129": {
+      "match": "none",
+      "judgement": true,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing.",
+      "candidates": ["Soft palate"]
+    },
+    "ta2-2130": {
+      "match": "none",
+      "judgement": true,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing.",
+      "candidates": ["Uvula of palate"]
+    },
+    "ta2-2131": {
+      "match": "none",
+      "judgement": true,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing.",
+      "candidates": ["Soft palate", "Tongue"]
+    },
+    "ta2-2160": {
+      "match": "parts",
+      "meshes": [
+        "Anterior belly of digastric muscle",
+        "Posterior belly of digastric muscle"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2191": {
+      "match": "none",
+      "judgement": true,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing.",
+      "candidates": ["Nasopharynx", "Oropharynx"]
+    },
+    "ta2-2193": {
+      "match": "parts",
+      "meshes": [
+        "Straight part of cricothyroid muscle",
+        "Oblique part of cricothyroid muscle"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2199": {
+      "match": "parts",
+      "meshes": [
+        "External part of thyro-arytenoid muscle",
+        "Thyro-epiglottic part of thyro-arytenoid muscle"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2202": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2203": {
+      "match": "parts",
+      "meshes": ["Ary-epiglottic part of oblique arytenoid muscle"],
+      "judgement": true,
+      "incomplete": "the model has only the ary-epiglottic part (TA2 row 2204) and no mesh for the rest of the muscle (TA2 row 2203). Research 05 section 3.1 reports the same. Judgement: not checked against a second source.",
+      "reason": "The only mesh with this muscle's name is its ary-epiglottic part. The official TA2 (Part 2) lists that part as a child of row 2203."
+    },
+    "ta2-2226": {
+      "match": "parts",
+      "meshes": [
+        "Descending part of trapezius muscle",
+        "Transverse part of trapezius muscle",
+        "Ascending part of trapezius muscle"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2237": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2238": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2239": {
+      "match": "parts",
+      "meshes": [
+        "Dorsal parts of lateral intertransversarii lumborum muscles",
+        "Ventral parts of lateral intertransversarii lumborum muscles"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2283": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2295": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2296": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2297": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2300": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2301": {
+      "match": "parts",
+      "meshes": [
+        "Clavicular head of pectoralis major muscle",
+        "Sternocostal head of pectoralis major muscle"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2308": {
+      "match": "parts",
+      "meshes": ["Levatores breves costarum", "Levatores longi costarum"],
+      "judgement": true,
+      "reason": "Z-Anatomy models the short and the long levatores costarum. The official TA2 (Part 2) lists both as children of row 2308 (rows 2309 and 2310). Their names do not contain 'levatores costarum', so this match is judgement."
+    },
+    "ta2-2314": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2374": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2416": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2417": {
+      "match": "none",
+      "judgement": true,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing.",
+      "candidates": ["Corpus cavernosum of penis"]
+    },
+    "ta2-2418": {
+      "match": "none",
+      "judgement": true,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing.",
+      "candidates": ["Corpus spongiosum of penis"]
+    },
+    "ta2-2420": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2421": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2423": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2424": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2452": {
+      "match": "parts",
+      "meshes": [
+        "Clavicular part of deltoid muscle",
+        "Acromial part of deltoid muscle",
+        "Scapular spinal part of deltoid muscle"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2464": {
+      "match": "parts",
+      "meshes": ["Long head of biceps brachii", "Short head of biceps brachii"],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2471": {
+      "match": "parts",
+      "meshes": [
+        "Long head of triceps brachii",
+        "Lateral head of triceps brachii",
+        "Medial head of triceps brachii"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2475": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2478": {
+      "match": "parts",
+      "meshes": [
+        "Superficial head of pronator teres",
+        "Deep head of pronator teres"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2483": {
+      "match": "parts",
+      "meshes": [
+        "Humeral head of flexor carpi ulnaris",
+        "Ulnar head of flexor carpi ulnaris"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2486": {
+      "match": "parts",
+      "meshes": [
+        "Humero-ulnar head of flexor digitorum superficialis",
+        "Radial head of flexor digitorum superficialis"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2507": {
+      "match": "parts",
+      "meshes": [
+        "Humeral head of extensor carpi ulnaris",
+        "Ulnar head of extensor carpi ulnaris"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2520": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2522": {
+      "match": "parts",
+      "meshes": [
+        "Superficial head of flexor pollicis brevis",
+        "Deep head of flexor pollicis brevis"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2526": {
+      "match": "parts",
+      "meshes": [
+        "Oblique head of adductor pollicis",
+        "Transverse head of adductor pollicis"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2596": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2625": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    },
+    "ta2-2638": {
+      "match": "parts",
+      "meshes": ["Long head of biceps femoris", "Short head of biceps femoris"],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2657": {
+      "match": "parts",
+      "meshes": [
+        "Medial head of gastrocnemius",
+        "Lateral head of gastrocnemius"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2673": {
+      "match": "parts",
+      "meshes": [
+        "Medial head of flexor hallucis brevis",
+        "Lateral head of flexor hallucis brevis"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "ta2-2676": {
+      "match": "parts",
+      "meshes": [
+        "Oblique head of adductor hallucis",
+        "Transverse head of adductor hallucis"
+      ],
+      "judgement": false,
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+    },
+    "added-puborectalis": {
+      "match": "none",
+      "judgement": false,
+      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+    }
+  },
+  "unclaimedNotes": {}
+}

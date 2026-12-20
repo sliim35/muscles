@@ -1,0 +1,32 @@
+{
+  "source": {
+    "title": "Quantitative analysis of human masticatory muscles using magnetic resonance imaging",
+    "authors": "Ng HP, Foong KW, Ong SH, Goh PS, Huang S, Liu J, Nowinski WL",
+    "journal": "Dentomaxillofac Radiol. 2009;38(4):224-231",
+    "doi": "10.1259/dmfr/75198413",
+    "pmid": "19372110",
+    "opened": "2026-12-20",
+    "what": "Abstract on PubMed, read in full. Mean volumes of 12 adults aged 20 to 25, from 1 mm MR scans. The abstract lists left masseter, right masseter, left lateral pterygoid, right lateral pterygoid, left medial pterygoid and right medial pterygoid in that order."
+  },
+  "rule": "A closed mesh is undersized when its volume (sum of the muscle's parts) is below 50 % of the published mean for that side.",
+  "items": [
+    {
+      "id": "ta2-2105",
+      "muscle": "Masseter",
+      "left": 29.54,
+      "right": 29.65
+    },
+    {
+      "id": "ta2-2109",
+      "muscle": "Lateral pterygoid muscle",
+      "left": 9.47,
+      "right": 10.23
+    },
+    {
+      "id": "ta2-2113",
+      "muscle": "Medial pterygoid muscle",
+      "left": 8.69,
+      "right": 8.92
+    }
+  ]
+}
