@@ -130,8 +130,10 @@ function forecast(
 
 /**
  * Items for the error correction phase: items of the catalogue missed today and not yet
- * corrected, within the attempts left in the day's cap. The list starts at a different item each day (see
- * `correctionQueue`), so that no item is left out every day. Items
+ * corrected, within the attempts left in the day's cap. At first the list is in the order of the first miss,
+ * started at a place that follows from the day number and varies over time (see
+ * `correctionQueue`), so that no item is left out every day. After the first attempt it is the
+ * stored queue. Items
  * that no catalogue lists take no place. Items beyond the cap are not lost: a miss is already due
  * tomorrow.
  */

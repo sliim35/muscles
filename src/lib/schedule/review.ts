@@ -76,10 +76,11 @@ export function dailyFor(state: ScheduleState, day: number): DailyState {
 
 /**
  * The order in which the missed items of `daily` are corrected. Before the first attempt of the
- * day the list starts at a different place each day, spread evenly over the days by the day
- * number, so that when more items are missed than there are attempts, every item gets its turn.
- * Without it the same first items would take every attempt, every day. After the first attempt
- * the stored list is the queue: a right answer takes an item off it, a miss puts it at the back.
+ * day the list is the missed items in the order of the first miss, started at a place that
+ * follows from the day number and is spread evenly over time (two days can share a start), so
+ * that when more items are missed than there are attempts, every item gets its turn. Without it
+ * the same first items would take every attempt, every day. After the first attempt the stored
+ * list is the queue: a right answer takes an item off it, a miss puts it at the back.
  */
 export function correctionQueue(daily: DailyState): string[] {
   const n = daily.missed.length;
