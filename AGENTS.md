@@ -12,7 +12,7 @@ A free, non-commercial web app that teaches medical students every human muscle 
 
 ## Rules
 
-- Work on a branch and open a pull request. Only a person merges or deploys to production.
+- Work on a branch and open a pull request. Only a person merges or deploys to production, and a merge into `main` releases the site by itself.
 - Start each feature with a Playwright test of what the learner does. Unit tests are for main functions only.
 - Every anatomy fact needs a source that someone opened. Model memory is not a source.
 - All text a learner can see or hear lives in `src/locales/`, in both languages.
