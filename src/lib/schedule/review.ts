@@ -360,9 +360,17 @@ export function parseState(data: unknown): ScheduleState {
     MAX_COUNT,
     "daily.corrections",
   );
+  // A mistake today leaves an item reviewed today with a failed counter, and either a one-day
+  // interval (a miss is due tomorrow) or a first answer today. An item with an older mistake that
+  // was answered right today shows neither.
   if (
     corrections > 0 &&
-    !Object.values(items).some((v) => v.last === day && v.wrong + v.unknown > 0)
+    !Object.values(items).some(
+      (v) =>
+        v.last === day &&
+        v.wrong + v.unknown > 0 &&
+        (v.interval === 1 || v.first === day),
+    )
   )
     throw new Error(
       "Correction attempts are recorded but no item was failed today",

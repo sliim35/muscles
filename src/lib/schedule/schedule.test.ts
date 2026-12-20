@@ -560,6 +560,31 @@ test("bad example: damaged, inconsistent or unknown-field state is refused", () 
     assert.throws(() => parseState(data), Error, name);
 });
 
+test("bad example: an import that claims correction attempts on a day without a mistake is refused", () => {
+  const claim = (items: Record<string, ItemState>, corrections = 3) =>
+    JSON.parse(
+      JSON.stringify(stateOf(items, { day: T + 9, corrections, missed: [] })),
+    ) as unknown;
+  // Right answers only.
+  assert.throws(() => parseState(claim({ [id(0)]: item(5, T + 9) })));
+  // An old mistake: the counter is 1, but the item was answered right today and its interval is 5.
+  const old = item(5, T + 9, { first: T, wrong: 1 });
+  assert.throws(() => parseState(claim({ [id(0)]: old })));
+  assert.throws(() =>
+    parseState(claim({ [id(0)]: { ...old, unknown: 1, wrong: 0 } })),
+  );
+  // The same with an item that was missed today (interval 1, counter set) is a real day.
+  const today = item(1, T + 9, { first: T, wrong: 1 });
+  assert.doesNotThrow(() => parseState(claim({ [id(0)]: today })));
+  // And a day that really had corrections, through the functions, parses back.
+  let s = emptyState();
+  s = review(s, id(0), "wrong", T);
+  s = review(s, id(1), "right", T);
+  s = correct(s, id(0), "right", T);
+  assert.equal(s.daily.corrections, 1);
+  assert.deepEqual(roundTrip(s), s);
+});
+
 const item0Path = (field: string) => ["items", id(0), field];
 
 test("a stability at the model's minimum and maximum is accepted and can be reviewed", () => {
