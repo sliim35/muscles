@@ -110,3 +110,49 @@ for (const lang of ["ru", "en"] as const)
     await page.keyboard.press("Enter");
     await expect(page.locator(".back kbd")).toHaveText(atlas.keyEsc);
   });
+
+// WCAG 2.5.8: a link is at least 24 px high, or has space around it. The footer links are plain lines of text.
+for (const where of ["", "about/", "credits/"])
+  test(`the footer links on /en/${where} are at least 24 px high`, async ({
+    page,
+  }) => {
+    await page.goto(`/en/${where}`);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll(".foot a")]
+        .map((a) => ({
+          text: a.textContent,
+          h: a.getBoundingClientRect().height,
+        }))
+        .filter((b) => b.h < 24),
+    );
+    expect(small).toEqual([]);
+    expect(await page.locator(".foot a").count()).toBeGreaterThan(0);
+  });
+
+// Forced colours: the pin's dot and line are drawn in system colours that differ from the stage behind them.
+test("in forced colours the pin's dot and line are visible", async ({
+  page,
+}) => {
+  test.skip(Boolean(test.info().project.use.hasTouch), "uses the keyboard");
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  await page.goto("/en/");
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  await page.keyboard.press("Slash");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".pin")).toHaveAttribute("data-on", "1");
+  const seen = await page.evaluate(() => {
+    const colour = (sel: string) => {
+      const style = getComputedStyle(document.querySelector(sel) as Element);
+      return { back: style.backgroundColor, opacity: style.opacity };
+    };
+    const stage = getComputedStyle(
+      document.querySelector(".stage") as Element,
+    ).backgroundColor;
+    return { dot: colour(".pin-dot"), line: colour(".pin-line"), stage };
+  });
+  expect(seen.dot.back).not.toBe(seen.stage);
+  expect(seen.line.back).not.toBe(seen.stage);
+  expect(Number(seen.line.opacity)).toBe(1);
+});

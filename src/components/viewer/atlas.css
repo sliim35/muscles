@@ -1100,6 +1100,9 @@ main button {
   margin-top: 16px;
 }
 .foot a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
   text-decoration-color: var(--hair-strong);
 }
 .name-other[lang] {
