@@ -169,7 +169,7 @@ test.describe("model files in a browser", () => {
         framed: corners.every((c) => frustum.containsPoint(c)),
       };
     });
-    expect(result.meshes).toBe(187);
+    expect(result.meshes).toBe(171);
     expect(result.worst).toEqual([]);
     expect(result.maxMm).toBeLessThan(0.05);
     expect(result.framed).toBe(true);
@@ -384,6 +384,7 @@ test.describe("model files in a browser", () => {
       );
       const held = manifest.withheld.map((x: { name: string }) => x.name);
       const present: string[] = [];
+      const reviewed: string[] = [];
       for (const gltf of gltfs)
         gltf.scene.traverse((o: Loose) => {
           if (
@@ -391,19 +392,27 @@ test.describe("model files in a browser", () => {
             held.includes(o.userData.originalName)
           )
             present.push(o.userData.originalName);
+          if (
+            o.userData?.layer === "attachments" &&
+            o.userData.review !== "unreviewed"
+          )
+            reviewed.push(o.userData.id);
         });
       return {
         count,
         present,
+        reviewed,
         wrong,
         noBone,
         missing: missing.map((m: { id: string }) => m.id),
         inScene,
       };
     });
-    expect(result.count).toBe(78);
+    expect(result.count).toBe(62);
     expect(result.wrong).toEqual([]);
     expect(result.present).toEqual([]);
+    // no area is reviewed yet, so a viewer must not show any to a learner
+    expect(result.reviewed).toEqual([]);
     expect(result.noBone).toEqual([]);
     expect(result.missing).toEqual(["ta2-2475", "ta2-2520"]);
     expect(result.inScene).toEqual([false, false]);

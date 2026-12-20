@@ -1,6 +1,10 @@
 # Export the shoulder and arm as small web files (issue 6)
 
-One region, the left upper limb, becomes four small web files that a browser can load, pick from and frame: the muscles, the bones, a light set of trunk bones, and the places where the muscles attach. No page changes here. Issue 7 builds the viewer on these files.
+One region, the left upper limb, becomes four small web files that a browser can load, pick from and frame: the muscles, the bones, a light set of trunk bones, and the places where the muscles attach. The only page this issue adds is the credits page (both languages, linked from the footer); the licence requires it. Issue 7 builds the viewer on these files.
+
+**Every number in this spec that the build produces is in the block "Numbers of the build", which `pnpm model:build` writes, and a unit test fails when it is out of date.** The prose says what a number means and does not repeat it.
+
+**No attachment area is called correct.** Two independent reviews in a row found new mistakes in the areas, so geometry and a nearest-bone check cannot prove an area right, and the data does not claim it. Every area carries `review: "unreviewed"`, in the manifest and in the node's `extras`. A viewer must not show an area to a learner until the value is `reviewed`, set in a later issue against an opened source by someone who looked; `pnpm check:models` refuses any other value until then. Everything below about areas is about what is known to be wrong, not about what is right.
 
 The three acceptance lines, as given in the issue:
 
@@ -10,27 +14,27 @@ The three acceptance lines, as given in the issue:
 
 ## What is exported
 
-Region `upper-limb` in `src/data/muscles.json`: 42 muscles. 40 have meshes. The manifest gives each of them a `coverage` (see "Coverage and what is withheld"): `complete`, `partial` (two muscles) or `missing` (two). `ta2-2475` (articular muscle of the elbow) and `ta2-2520` (short palmar muscle) have none in the model (`docs/model-report/report.json`). They go into the manifest as `missing`, so the viewer can say so, and are never drawn.
+Region `upper-limb` in `src/data/muscles.json`. The manifest lists every muscle of it and gives each a `coverage` (see "Coverage and what is withheld"): `complete`, `partial` or `missing`; the counts are in the numbers block. `ta2-2475` (articular muscle of the elbow) and `ta2-2520` (short palmar muscle) have none in the model (`docs/model-report/report.json`). They go into the manifest as `missing`, so the viewer can say so, and are never drawn.
 
 One side in full detail: the body's left. Left is +X, as the model report showed from 118 pairs of bones. The file names and the manifest carry the region and the side, so the right side and other regions are added later as more files and more manifest entries, with no change of format.
 
 | Layer | What | Source collection | Meshes |
 | --- | --- | --- | ---: |
-| `muscles` | The 40 muscles, less one withheld head. Heads and parts are separate meshes with one muscle record each | `4: Muscular system` | 50 |
-| `bones` | The free upper limb and the shoulder girdle: clavicle, scapula, humerus, radius, ulna, 8 carpals, 5 metacarpals, 14 phalanges | `1: Skeletal system` | 32 |
-| `context` | Light trunk bones for orientation: manubrium and body of sternum, left ribs 1 to 12, vertebrae C7 and T1 to T12 | `1: Skeletal system` | 27 |
-| `attachments` | Origin and end areas of the muscles, one mesh each | `2: Muscular insertions` | 78 |
+| `muscles` | The muscles that have meshes, less one withheld head. Heads and parts are separate meshes with one muscle record each | `4: Muscular system` | see numbers |
+| `bones` | The free upper limb and the shoulder girdle: clavicle, scapula, humerus, radius, ulna, 8 carpals, 5 metacarpals, 14 phalanges | `1: Skeletal system` | see numbers |
+| `context` | Light trunk bones for orientation: manubrium and body of sternum, left ribs 1 to 12, vertebrae C7 and T1 to T12 | `1: Skeletal system` | see numbers |
+| `attachments` | Origin and end areas of the muscles that passed the tests, one mesh each, all `unreviewed` | `2: Muscular insertions` | see numbers |
 
-**Why these bones.** The areas are meshes that lie on the bone surface. For every area the build measures the distance from its vertices to every bone of the limb and the context bones, and records the nearest bone and the mean distance (`bone`, `boneMeanMm`). It stops if the nearest bone of any area is not a limb bone. None of the 82 areas read from the model has a rib, the sternum or a vertebra as its nearest bone, so the context layer is only for orientation, and no muscle of this region attaches to the trunk in the model. A one-off check against all 159 bones of the model on the left side or the midline (Blender, not part of the build) found the same, once the three misplaced areas below were mirrored. The whole limb skeleton is exported, not only the bones that were touched, because a hand drawn without its lunate looks wrong. The hip bone and the skull are not exported: no muscle here attaches to them.
+**Why these bones.** The areas are meshes that lie on the bone surface. For every area the build measures the distance from its vertices to every bone of the limb and the context bones, and records the nearest bone and the mean distance (`bone`, `boneMeanMm`). It stops if the nearest bone of any area is not a limb bone. None of the areas read from the model has a rib, the sternum or a vertebra as its nearest bone, so the context layer is only for orientation, and no muscle of this region attaches to the trunk in the model. A one-off check against all 159 bones of the model on the left side or the midline (Blender, not part of the build) found the same, once the three misplaced areas below were mirrored. The whole limb skeleton is exported, not only the bones that were touched, because a hand drawn without its lunate looks wrong. The hip bone and the skull are not exported: no muscle here attaches to them.
 
-Four areas lie close to a bone but do not touch it as the others do (mean distance above 1 mm: `ta2-2483-l-ulnar-head-of-flexor-carpi-ulnaris-o` 1.9 mm, `ta2-2516-l-o` 1.2 mm, `ta2-2518-l-o` 3.7 mm, `ta2-2517-l-o` 4.5 mm). Each is an origin that Gray (1918) places on an aponeurosis or on the interosseous membrane between radius and ulna, which no bone surface touches. They are kept as reviewed exceptions (`scripts/model-export/attachment-sources.json`, each with its quote), and the manifest says `boneException`. The other 74 are at 0.26 mm on average, and none is above 0.8 mm.
+Some areas lie close to a bone but do not touch it as the others do (mean distance above 1 mm; the ones that are shipped are listed at the end of the numbers block). Each is an origin that Gray (1918) places on an aponeurosis or on the interosseous membrane between radius and ulna, which no bone surface touches. They are kept as exceptions with a quote (`scripts/model-export/attachment-sources.json`), and the manifest says `boneException`. An exception is not a review: the area stays `unreviewed`.
 
 ### Left out, and why
 
 - **Non-muscle objects in the muscle collection.** Z-Anatomy marks them by material. The allowlist names meshes one by one, so none of them can enter by accident. Not exported: material `Bursa` (78 meshes in the whole body), `Fascia` (56), `Articular capsule` (68), `Ligament` (349 in the skeleton, joints and muscle collections). In the upper limb the collection `Muscles of upper limb` holds six meshes with the material `Ligament`, and `Fascia of upper limb` six more (counted in the model, none exported). Tendon sheaths, retinacula and the palmar aponeurosis are not muscles and are not part of this issue.
 - **Areas that no muscle owns.** `Common flexor tendon.ol` and `Common extensor tendon.ol` are origin areas for several forearm muscles. Their names do not name a muscle, and saying which muscles share them needs a source that has not been opened. Left out, and not listed in `withheld` because they never entered the allowlist.
-- **Withheld.** Five objects were read from the model and measured, and are not exported: see "Coverage and what is withheld".
-- **Muscles with no area in the model.** 8 of the 40 muscles have no attachment area in the export: `ta2-2481`, `ta2-2482`, `ta2-2506`, `ta2-2521`, `ta2-2525`, `ta2-2532`, `ta2-2534`, and `ta2-2522` (the model's only areas for it belong to the withheld deep head). They have a muscle mesh and no attachment entry. This is not an error of the export.
+- **Withheld.** Objects that were read from the model, measured and are not exported (the list is in the numbers block): see "Coverage and what is withheld".
+- **Muscles with no area in the export.** Some muscles have no area in the model, and some lost theirs to the tests. They have a muscle mesh and no attachment entry. This is not an error of the export; the manifest lists each muscle's `attachments`.
 - **Everything of the excluded groups** (see "No excluded part").
 - **The right side**, and all other regions.
 - **Tendon sheaths and bursae of the limb**, as above.
@@ -48,8 +52,11 @@ All new output is under `public/models/` and is committed, because CI and the de
 | `scripts/model-build.mjs` | `pnpm model:build`: checks the pins, runs Blender, builds, writes. `--check` rebuilds in memory and compares |
 | `scripts/export-model-source.py` | Reads the allowlisted objects from the `.blend` and writes plain arrays and measurements. No judging |
 | `scripts/model-export/allowlist.json` | The only list that lets an object into an output. Also the withheld objects and the grouped muscles |
-| `scripts/model-export/attachment-sources.json` | Where each area should lie, from Gray (1918): the bones, the page and the quote, and the reviewed exceptions |
-| `scripts/lib/model-export.mjs` | Rules: the guard, IDs, sides, the repair rule, limits, the allowlist check, owners from names, coverage, credits rules |
+| `scripts/model-export/attachment-sources.json` | Where each end of each muscle should lie, from Gray (1918): the bones, the page and the quote; the bones the model's muscle must reach (`reach`) and the tolerance; and the exceptions |
+| `scripts/lib/model-export.mjs` | Rules: the guard, IDs, sides, the repair rule, limits, the allowlist check, the fixed list of name overrides, owners from names, coverage, credits rules |
+| `scripts/lib/model-attach.mjs` | The three tests on the pieces of an area, and the reach of a muscle to its bones. The build and `check:models` use the same functions |
+| `scripts/lib/model-shape.mjs` | The strict shape of the manifest and of the table of sources: types, finite and ordered numbers, no negative distance, evidence present, no empty text |
+| `scripts/lib/model-spec.mjs` | The numbers block of this spec, generated from the committed files |
 | `scripts/lib/model-geometry.mjs` | Weld, face direction, simplify, exact distance, normals, the split of vertices along a border |
 | `scripts/lib/model-gltf.mjs` | Writes and reads the GLB files (glTF-Transform, meshopt) |
 | `scripts/lib/model-check.mjs`, `scripts/check-models.mjs` | `pnpm check:models`, a step of `pnpm verify`: checks the committed files |
@@ -86,7 +93,7 @@ Each mesh is simplified by an error limit and not by a fixed ratio, so a small h
 | `attachments` | 0.15 mm, and the outline of a patch stays in place |
 | `context` | 1.0 mm |
 
-The simplifier is meshoptimizer's. Its own error is only an estimate, so the build measures the real deviation: the largest of two numbers, the farthest source vertex from the simplified surface and the farthest simplified vertex from the source surface (exact point-to-triangle distance with a bounding-volume tree, in `model-geometry.mjs`). It tries a ladder of settings, from loose to tight, and takes the first whose measured deviation, plus the largest possible movement by quantisation, is within the limit. After the file is written it reads the file back, decodes it and measures again, so the number in the manifest (`maxDeviationMm`) includes quantisation, and the build stops if any mesh is above its limit. If no setting meets the limit, the mesh is kept as it is (`simplified: false`). This happened for one mesh, the oblique head of the adductor pollicis (450 triangles): the simplifier's estimate does not see a thin spike of 0.4 mm in the source and removes it, so the true deviation was above the limit at every setting. The measure uses vertices, so a hole between vertices would not show; the crossing check and the pictures in "Results" cover that.
+The simplifier is meshoptimizer's. Its own error is only an estimate, so the build measures the real deviation: the largest of two numbers, the farthest source vertex from the simplified surface and the farthest simplified vertex from the source surface (exact point-to-triangle distance with a bounding-volume tree, in `model-geometry.mjs`). It tries a ladder of settings, from loose to tight, and takes the first whose measured deviation, plus the largest possible movement by quantisation, is within the limit. After the file is written it reads the file back, decodes it and measures again, so the number in the manifest (`maxDeviationMm`) includes quantisation, and the build stops if any mesh is above its limit. If no setting meets the limit, the mesh is kept as it is (`simplified: false`). This happened for one mesh, the oblique head of the adductor pollicis: the simplifier's estimate does not see a thin spike of 0.4 mm in the source and removes it, so the true deviation was above the limit at every setting. The measure uses vertices, so a hole between vertices would not show; the crossing check and the pictures in "Results" cover that.
 
 Neighbouring muscles. The model's muscles already touch and overlap each other. No vertex moves by more than its limit (at most 0.2 mm for muscles), so a crossing can change by at most twice that. Measured over all pairs of muscle meshes, see "Results".
 
@@ -94,7 +101,7 @@ Neighbouring muscles. The model's muscles already touch and overlap each other. 
 
 The model marks tendon by face: a muscle mesh has two material slots and the second is called `Tendon`. The export keeps this as the model has it:
 
-- The vertex attribute `_TENDON` (unsigned byte, normalised, 1 for tendon and 0 for muscle) is written for every muscle mesh. A mesh whose faces never use the `Tendon` slot has the attribute with zeros only; six meshes are like that (the supraspinatus, teres minor, subscapularis, teres major, supinator and palmar interossei). Nothing is added where the model has none. The manifest says per mesh how many triangles are tendon (`tendonTriangles`): 39,096 triangles in 45 of the 51 meshes.
+- The vertex attribute `_TENDON` (unsigned byte, normalised, 1 for tendon and 0 for muscle) is written for every muscle mesh. A mesh whose faces never use the `Tendon` slot has the attribute with zeros only; six meshes are like that (the supraspinatus, teres minor, subscapularis, teres major, supinator and palmar interossei). Nothing is added where the model has none. The manifest says per mesh how many triangles are tendon (`tendonTriangles`); the totals are in the numbers block.
 - The border is clean. The muscle faces and the tendon faces of a mesh are simplified separately with their common border fixed, and the border vertices are duplicated, one copy for each side. Every triangle then has the same `_TENDON` value at all three corners, so a shader that uses `step(0.5, tendon)` draws a sharp line along the border. Normals are computed before the vertices are duplicated, so the surface still looks smooth across it. The check and the browser test count mixed triangles: zero.
 - Bones do the same with the model's `Cartilage` slot, in `_CARTILAGE`. This is the articular cartilage as modelled, not an addition. The context and attachment layers have no such attribute.
 
@@ -106,7 +113,7 @@ Normals are made after simplifying: angle-weighted over the welded mesh, so a si
 
 ### Compression
 
-`EXT_meshopt_compression` with `KHR_mesh_quantization`: positions at 14 bits relative to each mesh's own box, normals at 8 bits, the tendon attribute at 8 bits. One material per layer, no textures. The viewer needs `MeshoptDecoder` of three.js; no Draco decoder. Meshopt was chosen against Draco on all four layers: about half the size and about seven times faster to decode (numbers in "Results").
+`EXT_meshopt_compression` with `KHR_mesh_quantization`: positions at 14 bits relative to each mesh's own box, normals at 8 bits, the tendon attribute at 8 bits. One material per layer, no textures. The viewer needs `MeshoptDecoder` of three.js; no Draco decoder. Meshopt was chosen against Draco although Draco is smaller on every layer (by about a sixth of the first view in Brotli): Draco decodes several times slower and needs a wasm decoder in the page. The measurement and the reasons are in "Results".
 
 ### The same output every time
 
@@ -124,9 +131,9 @@ An ID is written once and never reused. IDs are lower-case ASCII with dashes.
 | Bone that has no row of its own | `ta2-<parent row>-<side>-<slug of the name>` | `ta2-1265-l-first-metacarpal-bone` |
 | Attachment area | `<mesh id of the part, or of the whole muscle>-<o or e><number>` | `ta2-2464-l-short-head-of-biceps-brachii-o`, `ta2-2500-l-e3` |
 
-Side is `l`, or `m` for a single mesh on the midline (sternum, vertebrae). `r` is reserved for the right side. `o` is an origin area and `e` is an end area. This is how Z-Anatomy names them (`Biceps brachii muscle.el`), and `kind` in the manifest says `origin` or `end`. TA2 and our texts call the end an insertion; the viewer may use either word. The model also colours these areas with materials named `Origin-...` and `End-...`. In 3 of the 82 areas read from the model the material disagrees with the name; the model has 20 such areas in the whole body. The name decides `kind` unless the bone and an opened source say otherwise. Each case: `Long head of triceps brachii.ol` (named origin, material says end): the area lies on the scapula, where Gray puts the long head's origin, so the name is right and the manifest keeps `kindConflict: "end"`. `Deep head of flexor pollicis brevis.ol` is withheld with its head. `Adductor pollicis.el` (named end, material says origin) lies on the capitate bone, which Gray lists as an origin of the adductor pollicis and not as an end, so it is an origin: the ID is `ta2-2526-l-o`, the original name stays in `originalName`, and the manifest records `correction` (from `end` to `origin`, the reason `bone-agrees-with-material`, and the source with page and quote). The old ID `ta2-2526-l-e` is gone. No other ID changed because of a kind.
+Side is `l`, or `m` for a single mesh on the midline (sternum, vertebrae). `r` is reserved for the right side. `o` is an origin area and `e` is an end area. This is how Z-Anatomy names them (`Biceps brachii muscle.el`), and `kind` in the manifest says `origin` or `end`. TA2 and our texts call the end an insertion; the viewer may use either word. The model also colours these areas with materials named `Origin-...` and `End-...`. In a few of the areas read from the model the material disagrees with the name; the model has 20 such areas in the whole body. The name decides `kind` unless the bone and an opened source say otherwise. The cases: `Long head of triceps brachii.ol` (named origin, material says end): the area lies on the scapula, where Gray puts the long head's origin, so the name is right and the manifest keeps `kindConflict: "end"`. `Deep head of flexor pollicis brevis.ol` is withheld with its head. `Adductor pollicis.el` (named end, material says origin) lies on the capitate bone, which Gray lists as an origin of the adductor pollicis; the first round called it an origin with ID `ta2-2526-l-o`. It is now withheld (below), so neither `ta2-2526-l-o` nor `ta2-2526-l-e` is exported.
 
-**TA2 IDs of bones** come from the Z-Anatomy table (`TA2.csv`) by exact English name, and the row must be in the official TA2 Part 2 (rows 351 to 2771 except 2259, `src/data/ta2-row-index.json`). A bone that Z-Anatomy adds with a compound number such as `1265*1` has no row of its own. The manifest records the row before the asterisk, with `ta2Exact: false` and the term of that row, for example the first metacarpal bone gets row 1265 "Metacarpal bone", the third to seventh ribs row 1106 "True ribs", the finger bones rows 1277, 1278 and 1279. This is the parent's number, not the bone's. The build compares each recorded row and term with the file. Vertebra C7 has the exact row 1057 "Vertebra prominens": the official Part 2 lists "Vertebra C7" under it (`vendor-models/ta2-official/part2.txt`, row 1057, lines 1343 to 1345; Z-Anatomy's table has no row of that name, so the allowlist gives `ta2Name` for the lookup). Its ID is `ta2-1057-m`, not `ta2-1032-m-vertebra-c7`.
+**TA2 IDs of bones** come from the Z-Anatomy table (`TA2.csv`) by exact English name, and the row must be in the official TA2 Part 2 (rows 351 to 2771 except 2259, `src/data/ta2-row-index.json`). A bone that Z-Anatomy adds with a compound number such as `1265*1` has no row of its own. The manifest records the row before the asterisk, with `ta2Exact: false` and the term of that row, for example the first metacarpal bone gets row 1265 "Metacarpal bone", the third to seventh ribs row 1106 "True ribs", the finger bones rows 1277, 1278 and 1279. This is the parent's number, not the bone's. The build compares each recorded row and term with the file. Two vertebrae have exact rows through a synonym of the official Part 2 (`vendor-models/ta2-official/part2.txt`): C7 is row 1057 "Vertebra prominens", which lists "Vertebra C7" (lines 1343 to 1345), and T1 is row 1063 "First thoracic vertebra", which lists "Vertebra T1". Z-Anatomy's table has no row of those object names, so the allowlist gives `ta2Name` for the lookup. The IDs are `ta2-1057-m` and `ta2-1063-m` (T1 was `ta2-1063-m-vertebra-t1` with `ta2Exact: false` before; that ID is gone). **A name override is allowed only from a fixed list of object and term pairs** (`NAME_OVERRIDES` in `model-export.mjs`: the two above), checked against the allowlist in the build, in `check:models` and in the allowlist check. The review's mutation, T2 given the row of T1 as an exact row, is now refused; a unit test does exactly that. T2 to T12 keep their parent rows with `ta2Exact: false`.
 
 **TA2 IDs of muscle meshes are exact.** Every muscle, head and part is a term of the TA2 muscle chapter, and the build derives the row from the object name (the English term, with or without the word "muscle") and stops if it differs from the allowlist. `ta2Id` is that row, for example 2466 for the short head of the biceps and 2454 for the acromial part of the deltoid, with `ta2Exact: true`. `muscleId` and `muscleTa2Id` stay the muscle's (`ta2-2464`, 2464), for grouping. The mesh ID keeps the muscle ID, so no mesh ID changed. An attachment area has no row of its own: its `ta2Id` is the row of its owner, the head or the muscle that its name gives, with `ta2Exact: false`. The earlier version of this spec said that heads have no rows; that was wrong.
 
@@ -136,18 +143,19 @@ Side is `l`, or `m` for a single mesh on the midline (sternum, vertebrae). `r` i
 
 ## The manifest
 
-`public/models/manifest.json`, schema 1, one line for each mesh, file and muscle. About 121 KB (17 KB gzip). Top level:
+`public/models/manifest.json`, schema 1, one line for each mesh, file and muscle. Its size is in the numbers block. Top level:
 
 - `generator` (script and tool versions), `source` (repository, commit, SHA-256 of the zip and of `Startup.blend`, licence), `coordinates` (units `m`, up `+Y`, front `+Z`, left `+X`, origin, conversion from the model, side tolerance), `compression`, `budget` (limits and actual sizes).
 - `files`: for each file its `path`, `layer`, `region`, `side`, `bytes`, `sha256`, `nodes`, `triangles`.
-- `muscles`: for each of the 42 muscles of the region: `id`, `ta2Id`, `state` (`from-model` or `missing`), `coverage` (`complete`, `partial`, `missing`), `coverageReason` (a code or null), `meshes`, `attachments` (the IDs), `partsExpected`, `partsFound` and `partsSource` for the three grouped muscles, and `reason` for a missing one.
-- `withheld`: the objects read and measured and not exported, each with `name`, `layer`, `muscleId`, `part`, `reason` (a code), `source` (id, page, quote), a short `note` for a reader of the file, and the numbers that show why (`evidence`). No text for a learner.
+- `muscles`: for each muscle of the region: `id`, `ta2Id`, `state` (`from-model` or `missing`), `coverage` (`complete`, `partial`, `missing`), `coverageReason` (a code or null), `reach` (the gap of each end to the bones the source names), `meshes`, `attachments` (the IDs), `partsExpected`, `partsFound` and `partsSource` for the three grouped muscles, and `reason` for a missing one.
+- `limits`: the limits of the three tests on pieces and the reach tolerance, so a reader of the manifest sees what "passes" meant.
+- `withheld`: the objects read and measured and not exported, each with `name`, `layer`, `muscleId`, `part`, `reason` (a code), `source` (id, page, quote) where a source is the reason, a short `note` for a reader of the file, the numbers that show why (`evidence`) and, for areas, the `pieces`. No text for a learner.
 - `anatomySources`: the opened texts the sources point to, with their SHA-256.
-- `meshes`: for each mesh: `id`, `layer`, `region`, `side`, `file` (index into `files`), `node` (the node name in the file, equal to `id`), `ta2Id`, `ta2Exact`, `ta2Term` (bones), `muscleId` and `muscleTa2Id` (muscles and areas), `part` (slug or null), `source` (`z-anatomy@4a317a3b`), `licence` (`CC-BY-SA-4.0`), `state`, `originalName` (the object name in the model), `bounds` (world min and max, metres), `triangles`, `sourceTriangles`, `limitMm`, `maxDeviationMm`, `closed`, `simplified: false` where it applies, `tendonTriangles` and `components` (muscles) or `cartilageTriangles` (bones), and for areas `kind`, `kindConflict`, `correction`, `bone`, `boneMeanMm`, `boneException`, `muscleMinMm`, `muscleMeanMm` and `repair`.
+- `meshes`: for each mesh: `id`, `layer`, `region`, `side`, `file` (index into `files`), `node` (the node name in the file, equal to `id`), `ta2Id`, `ta2Exact`, `ta2Term` (bones), `muscleId` and `muscleTa2Id` (muscles and areas), `part` (slug or null), `source` (`z-anatomy@4a317a3b`), `licence` (`CC-BY-SA-4.0`), `state`, `originalName` (the object name in the model), `bounds` (world min and max, metres), `triangles`, `sourceTriangles`, `limitMm`, `maxDeviationMm`, `closed`, `simplified: false` where it applies, `tendonTriangles` and `components` (muscles) or `cartilageTriangles` (bones), and for areas `review` (always `unreviewed` for now), `kind`, `kindConflict`, `correction`, `bone`, `boneMeanMm`, `boneException`, `muscleMinMm`, `muscleMeanMm`, `pieces` (the three tests on each connected piece) and `repair`.
 - `exclusions`: the deny rules, how many objects were checked, and every material and collection name that an exported object has.
 - `evidence`: the numbers behind the side repairs (mirror symmetry, and the contact of each repaired area).
 
-`state` is one of `from-model`, `reconstructed`, `schematic`. Everything is `from-model` except the three repaired areas, which are `reconstructed` because we changed their position (see "Sides"). The same word is written into the node's `extras` in the file, with the ID, the TA2 ID, the muscle ID, the side, the kind and the original name, so a loaded file identifies its meshes even without the manifest.
+`state` is one of `from-model`, `reconstructed`, `schematic`. Everything is `from-model` except the three repaired areas, which are `reconstructed` because we changed their position (see "Sides"). The same word is written into the node's `extras` in the file, with the ID, the TA2 ID, the muscle ID, the side, the kind, the review value of an area and the original name, so a loaded file identifies its meshes even without the manifest.
 
 ## No excluded part
 
@@ -155,53 +163,250 @@ Decision 0003 leaves out the inner ear, the kidney, "Brainder" and the white mat
 
 1. **The allowlist.** Nothing is read from the model unless `allowlist.json` names its object. There is no wildcard. The allowlist is checked against the muscle records, the model report (each muscle's meshes must be exactly the ones the report lists) and the official TA2 rows.
 2. **The guard.** Whatever the allowlist says, `assertAllowed` checks every name before Blender starts, and every object read from the model (its name, its materials, and every collection that holds it, at any level of the model's tree) against deny rules: inner ear (cochlea, semicircular, vestibul, labyrinth, utricle, saccule, inner and internal ear), middle ear (ossicle, malleus, incus, stapes, whose licence needs a separate check, research 03 section 3.1), kidney (kidney, renal), Brainder, white matter. A hit stops the build with the object's name. Tried for real: a kidney, a cochlea and a white-matter tract added to the allowlist each stop the build with `Excluded part: ... matches the ... rule`.
-3. **The check of the committed files.** `pnpm verify` runs the same rules on every `originalName` in the manifest and in the files, on every material name and every collection name that the manifest records for the exported objects (`exclusions.materialsSeen`, `collectionsSeen`: 45 materials and 54 collections, none hit), and on the `extras` of every node.
+3. **The check of the committed files.** `pnpm verify` runs the same rules on every `originalName` in the manifest and in the files, on every material name and every collection name that the manifest records for the exported objects (`exclusions.materialsSeen`, `collectionsSeen`, none hit), and on the `extras` of every node.
 
 ## Sides
 
 Left is +X, with the 2 mm tolerance of the model report. Every mesh named `l` must have its bounding-box centre more than 2 mm to the left, and every `m` mesh within 2 mm of the midline. The build refuses to write otherwise, and `pnpm verify` checks the manifest's bounds of every mesh. A bad example fails (unit test).
 
-Of the 82 areas of these muscles that are named left, 79 are on the left. Three are not: `Pronator quadratus.el`, `Pronator quadratus.ol` and `Short head of biceps brachii.ol`. They lie 140 to 270 mm to the right of the midline, and no right-named partner exists. The model report counted them among its 54.
+Of the areas of these muscles that are named left, all but three are on the left. The three that are not: `Pronator quadratus.el`, `Pronator quadratus.ol` and `Short head of biceps brachii.ol`. They lie 140 to 270 mm to the right of the midline, and no right-named partner exists. The model report counted them among its 54.
 
-**The rule that repairs them, and its proof.** The model's left body is a mirror of its right body. The build measures this on 95 pairs, every exported muscle and bone that has a right twin: the largest distance from a mirrored right mesh to its left twin, in both directions, is 0.046 mm (sixth rib; `evidence.mirror`). An area that is named left, lies wholly on the right, and has no right-named partner is therefore a right area that carries the wrong name, and its mirror image (X to -X, with the face direction turned) is the left area. The build proves each repair by contact: the mirrored area must touch the left bone as closely as the original touches the right bone (within 0.05 mm), must be within 0.5 mm of that bone on average and 1 mm at the farthest, and the partner must not exist. All three pass, at a mean distance of 0.24 to 0.29 mm (the 75 areas that touch their bone have 0.26 mm on average). If any condition fails the build stops, and the area has to be left out and listed. The manifest marks them `repair: "mirrored-from-right"` and `state: "reconstructed"`.
+**The rule that repairs them, and its proof.** The model's left body is a mirror of its right body. The build measures this on every exported muscle and bone that has a right twin (the count and the largest distance, in both directions, are in the numbers block and in `evidence.mirror`). An area that is named left, lies wholly on the right, and has no right-named partner is therefore a right area that carries the wrong name, and its mirror image (X to -X, with the face direction turned) is the left area. The build proves each repair by contact: the mirrored area must touch the left bone as closely as the original touches the right bone (within 0.05 mm), must be within 0.5 mm of that bone on average and 1 mm at the farthest, and the partner must not exist. All three pass, at a mean distance of 0.24 to 0.29 mm from the bone, which is what the areas that touch their bone have. If any condition fails the build stops, and the area has to be left out and listed. The manifest marks them `repair: "mirrored-from-right"` and `state: "reconstructed"`.
 
 No area of this region is within 2 mm of the midline.
 
 ## Coverage and what is withheld
 
-An independent review of the first version found that the model itself has mistakes in this region, and that the export carried them on. For each of the 82 areas the build now measures its distance to the surface of its owner (the muscle, or the head its name gives): `muscleMinMm`, `muscleMeanMm`. It also measures the bone the area touches (`bone`, `boneMeanMm`), and compares that bone with the opened source in `scripts/model-export/attachment-sources.json` (Gray, *Anatomy of the Human Body*, 1918, public domain, SHA-256 in the file; each entry has the printed page and the words of the book). The build stops, and `pnpm check:models` fails, if an area
+Two reviews of the first versions found mistakes in the model's attachment areas, and the second review found new ones after the first had been fixed. The lesson is that geometry cannot prove an area right, so the data makes two separate statements, and the first is only a list of known faults.
 
-- lies on a bone that the source does not name for that muscle (or head) and kind;
-- has its nearest point more than 3 mm from its owner;
-- lies on average more than 1 mm from its bone and has no reviewed exception with a quote.
+### Tests on every area
 
-Each of the five objects below was checked on the geometry first. Where an opened source and the geometry disagree with the model, the object is **withheld**: it is read, measured and listed in `manifest.withheld` with a reason code and the source, and not exported.
+For every area the build measures its distance to the surface of its owner (the muscle, or the head its name gives): `muscleMinMm`, `muscleMeanMm`. It measures the bone it touches (`bone`, `boneMeanMm`) and compares that bone with the opened source in `scripts/model-export/attachment-sources.json` (Gray, *Anatomy of the Human Body*, 1918, public domain, SHA-256 in the file; each entry has the printed page and the words of the book). It then cuts every area into its connected pieces and runs three tests on **each piece on its own** (`scripts/lib/model-attach.mjs`; the measured values are `pieces` in the manifest):
+
+1. **Nearest point to the owner**, at most the limit in `limits.piece.ownerMinMm`. The second review found a detached piece of 22 vertices on cartilage that a minimum over the whole area hid.
+2. **Share of the piece's vertices that are nearer to another muscle than to the owner**, at most `otherShare`. The minimum alone passes an area that touches its owner at one edge and lies on a neighbour (the ulnar head of the flexor carpi ulnaris: 618 of 621 vertices nearer to the deep flexor).
+3. **Share of the piece's vertices whose nearest bone surface is cartilage**, at most `cartilageShare`.
+
+The build stops, and `pnpm check:models` fails, if an area lies on a bone that the source does not name for that muscle (or head) and kind, if a piece fails a test, or if it lies on average more than 1 mm from its bone and has no exception with a quote. A failing area is **withheld**: read, measured and listed in `manifest.withheld` with a reason code and its numbers, and not exported.
+
+**Where the limits come from.** The limits are read from the distribution of the measured pieces (the last table of the numbers block): nearly every piece of the shipped areas touches its owner within a hair of a millimetre, has a small share nearer to another muscle, and none lies on cartilage. The nearest-point limit sits above that bulk. The share limit sits where the first area that the review found wrong lies below it and the shipped areas lie under it. The first test on the source is stricter in places than on the decoded files, because the files are simplified; `check:models` measures them again with a tolerance (1 mm, and 0.15 for a share) and compares with the manifest. **Borderline cases are withheld and not argued**: an area with a piece at or above a limit is withheld. This costs some areas that may be right; they are `unreviewed` either way, and a later review can bring them back.
+
+| Code | Meaning |
+| --- | --- |
+| `wrong-bone` | The patch lies on a bone the opened source does not name for that end, or on the covering expansion and not on an insertion. Needs a source |
+| `detached-from-muscle` | The patch is far from its muscle. Needs a source |
+| `nearer-another-muscle` | A piece has more than the share limit of its vertices nearer to another muscle than to its owner |
+| `not-touching-owner` | A piece is farther from its owner than the limit |
+| `on-cartilage` | More than the share limit of a piece lies on cartilage |
+| `identity-unverified`, `head-withheld` | A whole muscle head is withheld (below) |
+
+### Withheld
+
+The numbers block lists every withheld object with its code. The cases that need a word:
 
 | Object | Code | What was measured | Source |
 | --- | --- | --- | --- |
-| `Extensor carpi ulnaris.el` (the only end area of the muscle) | `wrong-bone` | The patch lies on the triquetrum (0.25 mm). The ulnar head of the muscle reaches the fifth metacarpal (0.03 mm), and the patch is 8.8 mm from that bone. | Gray p. 454: inserted into the tubercle at the base of the fifth metacarpal. No replacement is built. |
-| `Flexor pollicis longus.ol` | `detached-from-muscle` | The patch lies on the ulna (0.22 mm) and its nearest point is 39 mm from the exported muscle. The other origin patch (`.o1l`, radius) touches the muscle. | Gray p. 449: the muscle arises from the radius and the interosseous membrane, "and generally by a fleshy slip from the medial border of the coronoid process". Whether the model means that variable slip is not decided here. |
-| `Deep head of flexor pollicis brevis.l` and its patches `.ol`, `.o1l` | `identity-unverified`, `head-withheld` | The head has two origin patches and no end patch. One (`.o1l`) lies on the first metacarpal (0.24 mm), where Gray places the origin. The other (`.ol`) lies on the trapezium (0.26 mm), which Gray does not name. The head stops 7.7 mm from the proximal phalanx of the thumb, where Gray ends it; the superficial head stops 3.4 mm short. The reviewer found the head's landmarks like those of the opponens pollicis; the measurement does not show that (the two meshes are 0.4 mm apart at the nearest point and 7.9 mm on average), so the head is not proved wrong. The sources and the model disagree and no anatomist has looked at it. | Gray p. 461 (origin and end). Withheld by decision, until an anatomist has looked. The muscle keeps its superficial head and is `partial` with reason `part-withheld`. |
+| `Extensor digitorum.el`, `.e1l`, `.e2l`, `.e3l` | `wrong-bone` | The four patches lie on the proximal phalanges of fingers 5 to 2. Gray p. 452 separates the expansion that covers the first phalanx from the insertions: "the former is inserted into the base of the second phalanx" and the other slips "are inserted into the dorsal surface of the last phalanx". The table of expected bones for the end of the muscle is now the middle and distal phalanges, and a proximal-phalanx patch is refused (unit test). | Gray p. 452. The patches `e4` to `e7` stay: they are on the middle and distal phalanges, and unreviewed |
+| `Ulnar head of flexor carpi ulnaris.ol` | `nearer-another-muscle` | All 621 vertices lie in front of the ulna's centre, nearly all are nearer to the deep flexor of the fingers than to the head, and the distribution of distances (not only the nearest vertex) is far from the head. | Gray p. 448: the ulnar head arises from the medial margin of the olecranon and the upper two-thirds of the dorsal border of the ulna, by an aponeurosis |
+| `Adductor pollicis.el` | `nearer-another-muscle` | The area has two pieces. The small one (22 vertices) is detached from both heads by about 15 mm and lies on the capitate cartilage; it fails all three tests. The piece that touches the muscle has more of its vertices nearer to another muscle than the limit allows. The first round exported this area as an origin with ID `ta2-2526-l-o`; that ID, and the correction of its kind, are gone | Gray p. 462 lists the capitate bone among the origins of the muscle, and says nothing about this patch |
+| `Extensor carpi ulnaris.el` | `wrong-bone` | The patch lies on the triquetrum (0.25 mm). The ulnar head of the muscle reaches the fifth metacarpal (0.03 mm), and the patch is 8.8 mm from that bone. | Gray p. 454: inserted into the tubercle at the base of the fifth metacarpal. No replacement is built |
+| `Flexor pollicis longus.ol` | `detached-from-muscle` | The patch lies on the ulna (0.22 mm) and its nearest point is 39 mm from the exported muscle. The other origin patch (`.o1l`, radius) touches the muscle | Gray p. 449: the muscle arises from the radius and the interosseous membrane, "and generally by a fleshy slip from the medial border of the coronoid process". Whether the model means that variable slip is not decided here |
+| `Deep head of flexor pollicis brevis.l` and its patches `.ol`, `.o1l` | `identity-unverified`, `head-withheld` | The head has two origin patches and no end patch. One (`.o1l`) lies on the first metacarpal, where Gray places the origin. The other (`.ol`) lies on the trapezium, which Gray does not name. The head stops short of the proximal phalanx of the thumb, where Gray ends it. A reviewer found the head's landmarks like those of the opponens pollicis; the measurement does not show that, so the head is not proved wrong, but no anatomist has looked at it | Gray p. 461. Withheld by decision until an anatomist has looked |
 
-**Coverage.** Every muscle has `coverage`: `complete`, `partial` or `missing`, and `coverageReason`, a code. A viewer decides the words.
+### Coverage of the muscle's shape
 
-| Muscle | Coverage | Code |
-| --- | --- | --- |
-| `ta2-2475` (articular muscle of the elbow), `ta2-2520` (short palmar muscle) | `missing` | `no-mesh-in-model` |
-| `ta2-2522` (flexor pollicis brevis) | `partial` | `part-withheld`: the deep head |
-| `ta2-2534` (palmar interossei) | `partial` | `parts-missing-in-model`: the model has one of the three muscles of the group (76 vertices at the fifth metacarpal), where Gray p. 465 says "three in number". The geometry is exported as it is, `from-model` |
-| the other 38 | `complete` | |
+`coverage` speaks only about the shape of the muscle in the model, and says nothing about attachment areas. **`complete`** means that every named part is present (the grouped muscles are counted against their expected parts: `partsExpected`, each with its quote, against the connected parts of the mesh) **and** that each far end reaches the bone that the opened source names for it. **`partial`** has a code in `coverageReason`: `part-withheld` (a head is withheld), `parts-missing-in-model` (fewer parts than the muscle has) or `stops-short-of-insertion`. **`missing`**: `no-mesh-in-model`. A viewer decides the words. The check recomputes the coverage from the meshes, the withheld list and the reach rows and fails if the manifest says something else.
 
-The grouped muscles are counted in the allowlist (`partsExpected`, each with its quote) against the connected parts of the mesh (`components`, found on the welded source): the lumbricals have 4 of 4, the dorsal interossei 4 of 4, the palmar interossei 1 of 3. The check recomputes the coverage from the meshes and the withheld list and fails if the manifest says something else.
+### Reach: the gap to the bones the source names
+
+For every muscle mesh, including those with no area, the build measures the gap between the muscle (the nearest vertex of its meshes) and each bone that the opened source names for that end (`reach` in `attachment-sources.json`, each tied to an entry with its page and quote; `muscles[].reach` in the manifest). A row says "all" when the source names several bones that all must be reached (the four distal phalanges, for example) and "any" when it names alternatives. `check:models` measures the gaps again from the decoded meshes and bones. The source's words for the ends are Gray (1918); where the book names a bone group and not a bone ("the base of the first phalanges"), the row lists the bones of the model that the words cover.
+
+The table, the tolerance and what stops short are in the numbers block. **The tolerance is 2 mm, chosen from the data**: the gaps of the muscles that reach are all about a millimetre or less (the model's muscles touch their bone, or stop a hair from it), and the gaps of those that stop short start above 3 mm, so a tolerance anywhere between them gives the same result; 2 mm is in the middle of that empty stretch. The extensor digitorum is 11 to 23 mm short of its four distal phalanges, and the book says it ends there; the abductor pollicis brevis and the superficial head of the flexor pollicis brevis stop short of the proximal phalanx of the thumb, and the superficial head also stops short of the trapezium at its origin. No other end in the table stops short. Ends for which the opened text names no bone (for example an insertion into a fascia or a common tendon) are not measured; they are listed as not measured in "Limits and open questions".
+
+**What `complete` still does not say.** It says nothing about the colour, the smoothness or the anatomy of the mesh, only the two facts above. A mesh that reaches the bone can still be the wrong shape.
 
 **Suspicious, and kept.** Nothing else fails a rule, and an anatomist should still look at these:
 
-- `ta2-2500-l-e3` (extensor digitorum, end on the proximal phalanx of the index finger): its nearest point is 1.7 mm from the muscle, because the index tendon of the mesh stops short. The bone agrees with the source.
-- Four origins on an aponeurosis or the interosseous membrane lie more than 1 mm from their bone (reviewed exceptions above).
+- Small separate pieces in muscle meshes (`components`): the flexor digitorum profundus, the extensor carpi radialis longus and the oblique head of the adductor pollicis have several, some of two triangles. They are in the model. `check:models` counts the welded pieces of every decoded muscle mesh and compares with `components`.
+- Muscles with an origin only or an end only in the area list. The export does not add what the model lacks, and where Gray names more than the model has (the humeral head of the flexor carpi ulnaris has no origin area), nothing is added.
 - `Long head of triceps brachii.ol`: the material says end, the name and the bone say origin.
-- Small separate pieces in muscle meshes (`components`): the flexor digitorum profundus has four (6,476 triangles and three pieces of 78, 30 and 16), the extensor carpi radialis longus two (the second has 2 triangles), the oblique head of the adductor pollicis two (the second has 2 triangles). They are in the model. They are exported as they are, and an anatomist or a mesh repair should decide.
-- Eight muscles have no area in the export (above), and 8 of the 32 that have areas have only an origin or only an end (`ta2-2462`, `2468`, `2507`, `2531`, `2533`: origin only; `2491`, `2499`, `2500`: end only). The export does not add what the model lacks.
-- Where Gray names more than the model has (for example the humeral head of the flexor carpi ulnaris has no origin area), nothing is added.
+
+### Numbers of the build
+
+<!-- numbers:start (generated by pnpm model:build) -->
+
+**Counts**
+
+| What | Number |
+| --- | ---: |
+| Meshes in the four files | 171 |
+| Meshes of the layer `muscles` | 50 |
+| Meshes of the layer `bones` | 32 |
+| Meshes of the layer `context` | 27 |
+| Meshes of the layer `attachments` | 62 |
+| Muscles of the region in the manifest | 42 |
+| Muscles with a mesh | 40 |
+| Coverage `complete` | 36 |
+| Coverage `partial` | 4 |
+| Coverage `missing` | 2 |
+| Withheld objects (muscle heads, areas) | 1, 20 |
+| Areas that are `unreviewed` | 62 |
+| Areas mirrored from the right | 3 |
+| Tendon triangles, in how many muscle meshes | 39,023 in 44 of 50 |
+| Mirror evidence: pairs, largest distance | 94, 0.0455 mm |
+| Source model commit | `4a317a3b` |
+
+**Files** (bytes; deviation is the largest of the layer, with its limit)
+
+| File (hash) | Meshes | Triangles (source to output) | Bytes | gzip | Brotli | Largest deviation (limit) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `muscles` (`7d32556c39e3`) | 50 | 122,000 to 116,632 | 648,356 | 451,720 | 422,014 | 0.165 mm (0.197) |
+| `bones` (`dbd6e98dfaa6`) | 32 | 46,856 to 24,774 | 192,260 | 114,455 | 106,669 | 0.148 mm (0.15) |
+| `context` (`59ca7e776efe`) | 27 | 121,413 to 13,977 | 111,840 | 67,852 | 62,981 | 0.962 mm (1) |
+| `attachments` (`e6035d366c15`) | 62 | 112,120 to 21,996 | 202,828 | 104,351 | 96,904 | 0.147 mm (0.15) |
+| First view (muscles, bones, context) | 109 | 155,383 | 952,456 | 634,027 | 591,664 |  |
+
+Manifest: 138,811 bytes. Budget: first view at most 3,145,728 bytes, attachments at most 2,097,152.
+
+**How far the end of every muscle stops short of the bone the opened source names** (millimetres, from the source meshes; tolerance 2 mm; "all" means every listed bone, "any" the nearest of them)
+
+| Muscle or part | End | Mode | Gap (mm) | Result |
+| --- | ---: | ---: | ---: | ---: |
+| `ta2-2500` | end | all | 23.15 | **stops short** |
+| `ta2-2522/superficial-head-of-flexor-pollicis-brevis` | origin | all | 5.63 | **stops short** |
+| `ta2-2521` | end | all | 4.85 | **stops short** |
+| `ta2-2522` | end | all | 3.35 | **stops short** |
+| `ta2-2481` | origin | all | 1.07 | reaches |
+| `ta2-2482` | origin | all | 1.07 | reaches |
+| `ta2-2478/superficial-head-of-pronator-teres` | origin | all | 0.53 | reaches |
+| `ta2-2478/deep-head-of-pronator-teres` | origin | all | 0.20 | reaches |
+| `ta2-2534` | end | any | 0.14 | reaches |
+| `ta2-2464/long-head-of-biceps-brachii` | origin | all | 0.11 | reaches |
+| `ta2-2530` | origin | all | 0.09 | reaches |
+| `ta2-2533` | end | all | 0.07 | reaches |
+| `ta2-2493` | origin | all | 0.06 | reaches |
+| `ta2-2506` | end | all | 0.05 | reaches |
+| `ta2-2496` | origin | all | 0.05 | reaches |
+| `ta2-2483/ulnar-head-of-flexor-carpi-ulnaris` | origin | all | 0.03 | reaches |
+| `ta2-2531` | origin | all | 0.03 | reaches |
+| `ta2-2497` | end | all | 0.03 | reaches |
+| `ta2-2486` | end | all | 0.03 | reaches |
+| `ta2-2491` | end | all | 0.03 | reaches |
+| `ta2-2471/long-head-of-triceps-brachii` | origin | all | 0.03 | reaches |
+| `ta2-2486/humero-ulnar-head-of-flexor-digitorum-superficialis` | origin | any | 0.03 | reaches |
+| `ta2-2507` | end | all | 0.02 | reaches |
+| `ta2-2510` | origin | all | 0.02 | reaches |
+| `ta2-2521` | origin | any | 0.01 | reaches |
+| `ta2-2464` | end | all | 0.01 | reaches |
+| `ta2-2515` | origin | all | 0.01 | reaches |
+| `ta2-2491` | origin | all | 0.01 | reaches |
+| `ta2-2507/humeral-head-of-extensor-carpi-ulnaris` | origin | all | 0.01 | reaches |
+| `ta2-2452/clavicular-part-of-deltoid-muscle` | origin | all | 0.01 | reaches |
+| `ta2-2517` | origin | any | 0.01 | reaches |
+| `ta2-2530` | end | all | 0.01 | reaches |
+| `ta2-2483` | end | all | 0.01 | reaches |
+| `ta2-2492` | origin | all | 0.01 | reaches |
+| `ta2-2518` | end | all | 0.01 | reaches |
+| `ta2-2534` | origin | any | 0.01 | reaches |
+| `ta2-2515` | end | all | 0.01 | reaches |
+| `ta2-2468` | origin | all | 0.01 | reaches |
+| `ta2-2500` | origin | all | 0.01 | reaches |
+| `ta2-2469` | end | all | 0.01 | reaches |
+| `ta2-2496` | end | all | 0.01 | reaches |
+| `ta2-2518` | origin | all | 0.01 | reaches |
+| `ta2-2529` | end | all | 0.01 | reaches |
+| `ta2-2457` | end | all | 0.01 | reaches |
+| `ta2-2510` | end | all | 0.01 | reaches |
+| `ta2-2462` | origin | all | 0.01 | reaches |
+| `ta2-2471` | end | all | 0.01 | reaches |
+| `ta2-2481` | end | all | 0.01 | reaches |
+| `ta2-2499` | end | all | 0.01 | reaches |
+| `ta2-2516` | end | all | 0.01 | reaches |
+| `ta2-2526` | end | all | 0.01 | reaches |
+| `ta2-2529` | origin | all | 0.01 | reaches |
+| `ta2-2457` | origin | all | 0.00 | reaches |
+| `ta2-2459` | end | all | 0.00 | reaches |
+| `ta2-2464/short-head-of-biceps-brachii` | origin | all | 0.00 | reaches |
+| `ta2-2469` | origin | all | 0.00 | reaches |
+| `ta2-2452/acromial-part-of-deltoid-muscle` | origin | all | 0.00 | reaches |
+| `ta2-2452` | end | all | 0.00 | reaches |
+| `ta2-2458` | end | all | 0.00 | reaches |
+| `ta2-2468` | end | all | 0.00 | reaches |
+| `ta2-2478` | end | all | 0.00 | reaches |
+| `ta2-2486/radial-head-of-flexor-digitorum-superficialis` | origin | all | 0.00 | reaches |
+| `ta2-2492` | end | all | 0.00 | reaches |
+| `ta2-2493` | end | all | 0.00 | reaches |
+| `ta2-2512` | origin | any | 0.00 | reaches |
+| `ta2-2517` | end | all | 0.00 | reaches |
+| `ta2-2525` | origin | all | 0.00 | reaches |
+| `ta2-2459` | origin | all | 0.00 | reaches |
+| `ta2-2462` | end | all | 0.00 | reaches |
+| `ta2-2471/lateral-head-of-triceps-brachii` | origin | all | 0.00 | reaches |
+| `ta2-2507/ulnar-head-of-extensor-carpi-ulnaris` | origin | all | 0.00 | reaches |
+| `ta2-2526/transverse-head-of-adductor-pollicis` | origin | all | 0.00 | reaches |
+| `ta2-2533` | origin | any | 0.00 | reaches |
+| `ta2-2460` | origin | all | 0.00 | reaches |
+| `ta2-2471/medial-head-of-triceps-brachii` | origin | all | 0.00 | reaches |
+| `ta2-2483/humeral-head-of-flexor-carpi-ulnaris` | origin | all | 0.00 | reaches |
+| `ta2-2499` | origin | all | 0.00 | reaches |
+| `ta2-2512` | end | all | 0.00 | reaches |
+| `ta2-2525` | end | all | 0.00 | reaches |
+| `ta2-2526/oblique-head-of-adductor-pollicis` | origin | any | 0.00 | reaches |
+| `ta2-2531` | end | all | 0.00 | reaches |
+| `ta2-2452/scapular-spinal-part-of-deltoid-muscle` | origin | all | 0.00 | reaches |
+| `ta2-2458` | origin | all | 0.00 | reaches |
+| `ta2-2460` | end | all | 0.00 | reaches |
+| `ta2-2497` | origin | all | 0.00 | reaches |
+| `ta2-2516` | origin | all | 0.00 | reaches |
+
+The largest gap that reaches is 1.07 mm and the smallest that stops short is 3.35 mm. The tolerance of 2 mm lies in that gap of the data: the muscles that reach do so within about a millimetre of surface (the model's meshes touch the bone or stop a hair from it), and nothing lies between a hair and 3 mm.
+
+**Partial muscles**
+
+| Muscle | Code | Why |
+| --- | ---: | ---: |
+| `ta2-2500` | `stops-short-of-insertion` | stops short: ta2-2500 end 23.2 mm |
+| `ta2-2521` | `stops-short-of-insertion` | stops short: ta2-2521 end 4.8 mm |
+| `ta2-2522` | `part-withheld` | stops short: ta2-2522/superficial-head-of-flexor-pollicis-brevis origin 5.6 mm; ta2-2522 end 3.4 mm |
+| `ta2-2534` | `parts-missing-in-model` | 1 of 3 parts |
+
+**Withheld**
+
+| Object | Layer | Code |
+| --- | ---: | ---: |
+| `Deep head of flexor pollicis brevis.l` | muscles | `identity-unverified` |
+| `Deep head of flexor pollicis brevis.ol` | attachments | `head-withheld` |
+| `Deep head of flexor pollicis brevis.o1l` | attachments | `head-withheld` |
+| `Extensor carpi ulnaris.el` | attachments | `wrong-bone` |
+| `Flexor pollicis longus.ol` | attachments | `detached-from-muscle` |
+| `Extensor digitorum.el` | attachments | `wrong-bone` |
+| `Extensor digitorum.e1l` | attachments | `wrong-bone` |
+| `Extensor digitorum.e2l` | attachments | `wrong-bone` |
+| `Extensor digitorum.e3l` | attachments | `wrong-bone` |
+| `Ulnar head of flexor carpi ulnaris.ol` | attachments | `nearer-another-muscle` |
+| `Supraspinatus muscle.el` | attachments | `nearer-another-muscle` |
+| `Anconeus muscle.ol` | attachments | `nearer-another-muscle` |
+| `Extensor pollicis brevis.el` | attachments | `nearer-another-muscle` |
+| `Flexor digiti minimi of hand.el` | attachments | `nearer-another-muscle` |
+| `Extensor carpi ulnaris.ol` | attachments | `nearer-another-muscle` |
+| `Flexor digiti minimi of hand.ol` | attachments | `nearer-another-muscle` |
+| `Brachioradialis muscle.ol` | attachments | `nearer-another-muscle` |
+| `Pronator teres.ol` | attachments | `not-touching-owner` |
+| `Adductor pollicis.el` | attachments | `nearer-another-muscle` |
+| `Extensor carpi radialis longus.ol` | attachments | `nearer-another-muscle` |
+| `Extensor pollicis brevis.ol` | attachments | `nearer-another-muscle` |
+
+**The three tests on every piece of an area** (limits: own muscle within 0.5 mm, at most 0.3 of the vertices nearer to another muscle, at most 0.5 on cartilage). 69 pieces of the shipped areas and 21 of the withheld ones were measured on the source.
+
+| Test | Largest of the shipped pieces | Largest of the withheld pieces |
+| --- | ---: | ---: |
+| Nearest point to the owner (mm) | 0.228 | 39.128 |
+| Share nearer to another muscle | 0.234 | 1.000 |
+| Share on cartilage | 0.000 | 1.000 |
+
+Areas with a reviewed exception for the distance to their bone: `ta2-2516-l-o` (1.17 mm), `ta2-2517-l-o` (4.481 mm).
+
+<!-- numbers:end -->
 
 ## The checks of `pnpm verify`
 
@@ -216,10 +421,17 @@ The grouped muscles are counted in the allowlist (`partsExpected`, each with its
 - a mesh named left is not on the left by more than 2 mm;
 - a mesh deviates from its source by more than its limit;
 - the size limits are broken: the first view (muscles, bones, context) at most 3 MB, attachments at most 2 MB;
-- the credits text of either language lacks the authors, the BodyParts3D notice word for word, the licence or the list of changes;
+- the credits text of either language lacks the authors, the BodyParts3D notice word for word, the licence, the link to its conditions or the list of changes;
 - the manifest contains the path of a computer.
 
-And since the review, each of these too:
+And since the reviews, each of these too:
+
+- **the shape of the manifest and of the table of sources** is wrong, tested in one place (`model-shape.mjs`): a type, a non-finite or unordered bound, `coordinates` that are not metres, up +Y, front +Z, left +X, a negative or missing distance, a repair, correction or exception with no evidence, an empty text, an empty list of materials seen, a source with an empty page or quote, a limit that is not the build's;
+- an area is not `unreviewed`, or a piece of a shipped area fails a test, or a withheld area shows no piece that fails the test of its reason;
+- the manifest measures something that the decoded files do not show (tolerance 1 mm, and 0.15 for a share): the distance of an area to its owner, the pieces of an area, the number of welded pieces of a muscle mesh, the gap of a muscle to a bone; or the coverage differs from what the reach rows, the parts and the withheld list give;
+- a name override is not in the fixed list of object and term pairs;
+- a file has an accessor that no mesh uses (the set of accessors is compared, not the count), a mesh that does not use its own accessors, a primitive that is not triangles, a material that is not the layer's, or a scene that does not hold exactly the mesh nodes;
+- the credits text has an empty change entry, or an intro that lists some licence conditions and not all of them;
 
 - the manifest differs from the allowlist in any of: ID, layer, side, region, original name, `ta2Id`, `ta2Exact`, muscle, part, kind, bone term; or the allowlist differs from the names (owners, part slugs and rows are derived from the TA2 chapter); or the model report; or a mesh is not in both;
 - the source differs from the approved pin (name, repository, commit, both hashes, licence), a mesh names another source, or the recorded anatomy sources differ from the table;
@@ -235,65 +447,59 @@ A build removes only an older file of the form `upper-limb.l.<layer>.<12 hex>.gl
 
 To load, pick, highlight and frame one muscle:
 
-- **Load.** `fetch('/models/manifest.json')`, then load the files of the layers wanted with three.js `GLTFLoader` and `MeshoptDecoder` (`three/addons/libs/meshopt_decoder.module.js`). No Draco decoder is needed. Files are immutable by name; only the manifest should be fetched fresh. The muscles file is 654 KB, and the first view (muscles, bones, context) 958 KB. Load the attachments file when the learner asks for it.
+- **Load.** `fetch('/models/manifest.json')`, then load the files of the layers wanted with three.js `GLTFLoader` and `MeshoptDecoder` (`three/addons/libs/meshopt_decoder.module.js`). No Draco decoder is needed. Files are immutable by name; only the manifest should be fetched fresh. The sizes are in the numbers block. Load the attachments file only when areas may be shown, which is not yet (see Areas).
 - **Find.** `scene.getObjectByName(id)` in a loaded file finds a mesh by its manifest ID. A muscle's meshes are `manifest.muscles[i].meshes`, its areas `manifest.muscles[i].attachments`. A muscle with `state: "missing"` has no mesh: show it as missing.
 - **Pick.** Raycast against the objects of the muscle layer. The name of the hit object is the mesh ID, and `object.userData` holds the node `extras` (three.js puts them there), including `muscleId`. A head is its own mesh, so the pick returns the head, and the muscle is `userData.muscleId`.
 - **Highlight.** The material is shared by every mesh of a layer. Clone it for the mesh to highlight (`mesh.material = mesh.material.clone()`), or swap in a second material, and never change the shared one.
 - **Frame.** Take `bounds` (world, metres) of the mesh, or the union of the meshes of the muscle, from the manifest before the file is loaded; centre the camera on the box and set the distance from its size and the field of view. The browser test proves the manifest bounds equal the loaded objects' boxes to 0.05 mm, and that a camera placed this way sees the whole box.
 - **Tendon.** Read the attribute `_TENDON` (three.js names it `_tendon`, values 0 and 1) in a patched `MeshStandardMaterial`: in `onBeforeCompile` add `attribute float _tendon; varying float vTendon;` and mix `diffuseColor.rgb` with the tendon colour by `step(0.5, vTendon)` after `#include <color_fragment>`. The colours belong to the design, not to the export. Bones have `_cartilage` the same way.
 - **Coordinates.** Y up, front +Z, left +X, metres. Meshes are in place, with no transform of their own except the lossless one of the quantisation (three.js applies it).
-- **Areas.** They overlap the bone surface (0.2 mm from it on average): draw them with a polygon offset to avoid z-fighting. `kind` (`origin` or `end`) is in the manifest and in `extras`; the material is one for the layer. `bone` names the bone the area is nearest to. `kindConflict` and a `boneMeanMm` above 1 are open questions for an anatomist, listed above.
-- **State.** Show `reconstructed` differently from `from-model` (decision 0003). Here only three areas are `reconstructed`; no mesh is `schematic`.
+- **Areas.** **Do not show an area to a learner while `review` is `unreviewed`**, which is every area for now: the data does not claim any of them is right. When one is `reviewed` in a later issue, they overlap the bone surface (a fraction of a millimetre from it on average): draw them with a polygon offset to avoid z-fighting. `kind` (`origin` or `end`) is in the manifest and in `extras`; the material is one for the layer. `bone` names the bone the area is nearest to. `kindConflict` and a `boneMeanMm` above 1 are open questions for an anatomist.
+- **Coverage.** Show a muscle whose `coverage` is `partial` as incomplete, with the code in `coverageReason`: a head withheld, a part missing, or an end that stops short of its bone (`reach` says by how much).
+- **State.** Show `reconstructed` differently from `from-model` (decision 0003). Only the three mirrored areas are `reconstructed`; no mesh is `schematic`.
 - **Right side and other regions.** Add files named `<region>.<side>.<layer>.<hash>.glb` and entries in the same manifest. For the right side, mirror the allowlist: the left body is an exact mirror of the right one in the model, and `evidence.mirror` shows how exact.
 
 ## Testing
 
-- `scripts/tests/model-export.test.mjs` (in `pnpm test:unit`): the guard and the allowlist (a deny hit stops the build, also when the allowlist names the object); names and IDs; side rules; the repair rule on good and bad examples; weld, face direction and negative scale on a cube; simplification and the exact measuring of deviation on cases with a known answer; normals on a sphere; the tendon border (no mixed triangle, duplicated border vertices with equal position and normal, border vertices unmoved); a file written twice is byte-identical; each check of `pnpm check:models` failing on a bad example, including each mutation the review found (adductor kind, withheld objects, coverage, exact rows, swapped heads and owners, bones and kinds against the source, provenance, exclusion evidence, glTF mesh names, loose accessors, stray files); a build that keeps every file it does not own; and that every quote of the source table is in the opened text, when that text is on the computer; and that the committed manifest is the generated text.
-- `tests/credits.spec.ts`: in Russian and English, the credits page is reached from the footer, shows the authors, the BodyParts3D notice word for word, the two licence links and the changes, links to the four files and the manifest, each of which downloads at the size the manifest gives, and the language switch keeps the page.
-- `tests/model-files.spec.ts` (desktop and phone, against the built site). It adds no page to the site: a document made by the test loads three.js from `node_modules` and the files from `/models/`. It checks that the nodes are the manifest's meshes and the files are cached as immutable, that the manifest bounds equal the loaded boxes and a camera framed from the manifest sees a head whole, that a ray from 1 cm outside picks every one of the 50 muscle meshes first and gives its muscle ID, that each layer has one material and a highlight on one mesh leaves another unchanged, that the short head of the biceps has `_tendon` values of 0 and 1 with no mixed triangle and the supraspinatus has zeros, and that all 78 areas are on the left, each with a bone of the limb, with no withheld object in any file. Run against a manifest with one bound and one ID changed, it fails.
-- The same output twice: `pnpm model:build` run twice, then the hashes of the five files compared. The result is below.
+- `scripts/tests/model-export.test.mjs` (in `pnpm test:unit`): the guard and the allowlist (a deny hit stops the build, also when the allowlist names the object); names, IDs and the fixed list of name overrides (T2 with the row of T1 is refused); side rules; the repair rule on good and bad examples; weld, face direction and negative scale on a cube; simplification and the exact measuring of deviation on cases with a known answer; normals on a sphere; the tendon border; a file written twice is byte-identical; the three tests on pieces and the reach on small meshes with a known answer; each check of `pnpm check:models` failing on a bad example, including each mutation the reviews found and the further ones the build's author tried (see the test names: shape, withheld evidence, decoded geometry, the glTF inventory); a build that keeps every file it does not own; that every quote of the source table is in the opened text, when that text is on the computer; that the numbers block of this spec is the generated text; and that the committed manifest is the generated text.
+- `tests/credits.spec.ts`: in Russian and English, the credits page is reached from the footer, shows the authors, the BodyParts3D notice word for word, the two licence links and the changes, links to the four files and the manifest, each of which downloads at the size the manifest gives, the language switch keeps the page, and at 320 px wide the page has no sideways scroll with the commit hash wrapped and no two sentences run together.
+- `tests/model-files.spec.ts` (desktop and phone, against the built site). It adds no page to the site: a document made by the test loads three.js from `node_modules` and the files from `/models/`. It checks that the nodes are the manifest's meshes and the files are cached as immutable, that the manifest bounds equal the loaded boxes and a camera framed from the manifest sees a head whole, that a ray from 1 cm outside picks every muscle mesh first and gives its muscle ID, that each layer has one material and a highlight on one mesh leaves another unchanged, that the short head of the biceps has `_tendon` values of 0 and 1 with no mixed triangle and the supraspinatus has zeros, and that every area is on the left, each with a bone of the limb, each `unreviewed`, with no withheld object in any file. Run against a manifest with one bound and one ID changed, it fails.
+- The same output twice: `pnpm model:build` run twice, then the hashes of the files compared.
 
 ## Results
 
-Measured on the pinned model (Blender 5.3.1, glTF-Transform 4.5.1, meshoptimizer 1.3.0), after the repair round.
+Measured on the pinned model (Blender 5.3.1, glTF-Transform 4.5.1, meshoptimizer 1.3.0). The sizes, counts, hashes and deviations of the files are in "Numbers of the build" and are not repeated here.
 
-| File | Meshes | Triangles (source to output) | Bytes | gzip | Brotli | Largest deviation (limit) |
-| --- | ---: | --- | ---: | ---: | ---: | --- |
-| `muscles` | 50 | 122,000 to 116,632 | 648,356 | 453,856 | 422,014 | 0.165 mm (0.15 to 0.197) |
-| `bones` | 32 | 46,856 to 24,774 | 192,260 | 114,691 | 106,669 | 0.148 mm (0.15 to 0.4) |
-| `context` | 27 | 121,413 to 13,977 | 111,912 | 67,894 | 63,003 | 0.962 mm (1.0) |
-| `attachments` | 78 | 124,036 to 25,658 | 243,528 | 122,786 | 113,698 | 0.147 mm (0.15) |
-| First view (first three) | 109 | 155,383 | 952,528 | 636,441 | 591,686 | |
-| `manifest.json` | | | 121,020 | 16,867 | 12,071 | |
-
-The first view is 0.91 MB against a limit of 3 MB, the attachments 0.23 MB against 2 MB. The muscles keep almost all their triangles because the limit of 0.15 to 0.2 mm is tight against meshes that are already coarse; the bones, the context and the areas lose most.
-
-- **Deviation.** Largest deviation of any mesh from its source, measured on the decoded files: 0.165 mm for a muscle, 0.962 mm for the trunk context. Every mesh is within its limit.
-- **Output twice.** `pnpm model:build` run twice, and `shasum -a 256` of all five files was identical both times (first 12 digits: manifest `d29d1c5eab54`, muscles `7d32556c39e3`, bones `dbd6e98dfaa6`, context `4333d37b167e`, attachments `565ea3650f2c`). The hashes in this section were generated from that build. The earlier hash `385337ef` was from the first version, before the repair round.
-- **Meshopt against Draco** (`node scripts/model-compare-draco.mjs`). The first comparison encoded both codecs into one file and was wrong (reviewer's finding). The script now makes one float document from the committed files (dequantised, every extension removed), encodes it once with meshopt and twice with Draco (both with 14-bit positions; normals at 8 bits like the shipped files, and at 10), stops if an output uses the wrong codec, and decodes each in Node. Size in KB, raw / gzip / Brotli; decode time in Node for one file, so only the order counts:
+- **Budget.** The first view is far below its limit and the attachments are far below theirs (numbers block). The muscles keep almost all their triangles because the limit of 0.15 to 0.2 mm is tight against meshes that are already coarse; the bones, the context and the areas lose most.
+- **Deviation.** Every mesh is within its limit, measured on the decoded files; the largest of each layer is in the numbers block.
+- **Output twice.** `pnpm model:build` run twice, and `shasum -a 256` of the four files and the manifest identical both times; the file names carry the first 12 digits (numbers block). `node scripts/model-build.mjs --check` rebuilds in memory and agrees.
+- **Meshopt against Draco** (`node scripts/model-compare-draco.mjs`, run on the files of this build). The script makes one float document from the committed files (dequantised, every extension removed), encodes it once with meshopt and twice with Draco (both with 14-bit positions; normals at 8 bits like the shipped files, and at 10), stops if an output uses the wrong codec, and decodes each in Node. Size in KB, raw / gzip / Brotli; decode time in Node for one file on one computer, so only the order counts:
 
   | Layer | meshopt (8-bit normals) | decode | Draco (8-bit normals) | decode | Draco (10-bit normals) | decode |
   | --- | --- | ---: | --- | ---: | --- | ---: |
-  | muscles | 633 / 442 / 412 | 4.4 ms | 405 / 357 / 345 | 36 ms | 443 / 395 / 381 | 34 ms |
-  | bones | 188 / 112 / 104 | 2.8 ms | 116 / 84 / 81 | 7.3 ms | 123 / 91 / 88 | 9.8 ms |
-  | context | 109 / 66 / 62 | 0.8 ms | 76 / 55 / 53 | 3.0 ms | 79 / 58 / 56 | 3.7 ms |
-  | attachments | 238 / 120 / 111 | 4.3 ms | 168 / 103 / 97 | 7.5 ms | 175 / 110 / 104 | 9.9 ms |
+  | muscles | 633 / 442 / 412 | 3.7 ms | 405 / 357 / 345 | 25.8 ms | 443 / 395 / 381 | 26.8 ms |
+  | bones | 188 / 112 / 104 | 1.2 ms | 116 / 84 / 81 | 6.5 ms | 123 / 91 / 88 | 6.3 ms |
+  | context | 109 / 66 / 61 | 0.8 ms | 76 / 55 / 52 | 3.5 ms | 79 / 58 / 56 | 2.9 ms |
+  | attachments | 198 / 103 / 95 | 1.8 ms | 140 / 87 / 82 | 5.0 ms | 146 / 94 / 88 | 6.0 ms |
 
-  **Draco is smaller on every layer.** For the first view it is 479 KB in Brotli (345 + 81 + 53) against 578 KB for meshopt, 99 KB or 17 % less; raw, 597 against 930. It decodes 2 to 8 times slower in Node (46 ms against 8 ms for the first view). What the first, wrong table said (about half the size, Draco twice as large) was not true.
+  **Draco is smaller on every layer.** For the first view it is 478 KB in Brotli (345 + 81 + 52) against 577 KB for meshopt, 99 KB or 17 % less. It decodes about 3 to 7 times slower in Node (36 ms against 6 ms for the first view).
 
-  **Is meshopt still the right choice?** Yes, for now, and the reasons are not the size. (1) The first view is 0.91 MB against a limit of 3 MB, and a gain of about 100 KB on the wire is small. (2) Draco needs its decoder in the page: three.js ships a 63 KB gzip (49 KB Brotli) wasm plus a wrapper, against 8 KB for the meshopt decoder, which takes back about half of the gain on the first visit and all of it for a learner who loads only the muscles. (3) Decoding is 40 ms or more on a fast computer and has to run in a worker on a phone, where it may be several times slower (not measured); meshopt decodes in a few milliseconds on the main thread. (4) The tendon border (duplicated border vertices and a normalised 8-bit attribute) has been proved to survive only with meshopt; Draco reorders and may re-merge vertices, and that has not been tested. (5) The pipeline, the checks and the browser tests are built on meshopt. This should be looked at again when the whole body (242 muscles, four to five times the muscles file) approaches the budget: Draco would then save about 270 KB in Brotli on the muscles alone (four times 67 KB).
-- **Crossing** (`node scripts/model-compare-crossing.mjs`): of 1,098 ordered pairs of muscle meshes with overlapping boxes, 237 have vertices inside another muscle in the source. Vertices inside another muscle: 6,796 in the source and 6,891 in the output. Deepest crossing: 7.322 mm in the source and 7.325 mm in the output. Largest increase in depth for any pair: 0.063 mm (oblique head of the adductor pollicis inside the opponens pollicis). So the output crosses no more than the source.
-- **Pictures** (source on the left, output on the right, three.js with studio light on a dark stage, tendon in pale, drawn with a one-off page that is not in the repository): made with the first version of the export; the meshes shown are unchanged by the repair round except for the withheld head. Front, back and both sides at region level, and close-ups of the short head of the biceps, the flexor digitorum superficialis, the supraspinatus, the abductor pollicis brevis and the opponens digiti minimi. The silhouettes and the tendon borders are the same. The tendon border is sharp and has no seam. The abductor pollicis brevis and the other small hand muscles are coarse in the model itself (300 to 700 vertices), and the output is as coarse as the source and no coarser.
-- **Sides.** 187 of 187 meshes are on the correct side by the 2 mm rule. Three areas were repaired (above).
-- **Browser.** The Playwright runs of `model-files.spec.ts` (6 tests) and `credits.spec.ts` (4 tests), each on desktop and phone, pass. Loading all four files and decoding them took under a second in headless Chromium here.
+  **Is meshopt still the right choice?** Yes, for now, and the reasons are not the size. (1) The first view is a third of its budget, and a gain of about 100 KB on the wire is small. (2) Draco needs its decoder in the page: three.js ships a wasm decoder of about 63 KB gzip (49 KB Brotli) plus a wrapper, against 8 KB for the meshopt decoder, which takes back about half of the gain on the first visit and all of it for a learner who loads only the muscles. (3) Decoding Draco is tens of milliseconds on a fast computer and has to run in a worker on a phone, where it may be several times slower (not measured); meshopt decodes in a few milliseconds on the main thread. (4) The tendon border (duplicated border vertices and a normalised 8-bit attribute) has been proved to survive only with meshopt; Draco reorders and may re-merge vertices, and that has not been tested. (5) The pipeline, the checks and the browser tests are built on meshopt. This should be looked at again when the whole body (242 muscles, four to five times the muscles file) approaches the budget: Draco would then save about 270 KB in Brotli on the muscles alone.
+- **Crossing** (`node scripts/model-compare-crossing.mjs`, on the muscles file, which this round did not change): of 1,098 ordered pairs of muscle meshes with overlapping boxes, 237 have vertices inside another muscle in the source. Vertices inside another muscle: 6,796 in the source and 6,891 in the output. Deepest crossing: 7.322 mm in the source and 7.325 mm in the output. Largest increase in depth for any pair: 0.063 mm (oblique head of the adductor pollicis inside the opponens pollicis). So the output crosses no more than the source.
+- **Pictures** (source on the left, output on the right, three.js with studio light on a dark stage, tendon in pale, drawn with a one-off page that is not in the repository): made with the first version of the export; the muscle meshes are the same bytes now. Front, back and both sides at region level, and close-ups of the short head of the biceps, the flexor digitorum superficialis, the supraspinatus, the abductor pollicis brevis and the opponens digiti minimi. The silhouettes and the tendon borders are the same. The tendon border is sharp and has no seam. The abductor pollicis brevis and the other small hand muscles are coarse in the model itself (300 to 700 vertices), and the output is as coarse as the source and no coarser. Pictures of the muscles that stop short of their bone were drawn for the review of this round (not in the repository): the extensor digitorum ends on the proximal phalanges without reaching the last ones, and the abductor and the flexor of the thumb end in the air before the proximal phalanx.
+- **Sides.** Every mesh is on the correct side by the 2 mm rule. Three areas were repaired (above).
+- **Browser.** The Playwright runs of `model-files.spec.ts` and `credits.spec.ts`, each on desktop and phone, pass. Loading all four files and decoding them took under a second in headless Chromium here.
 
 ## Limits and open questions
 
 - Names, shapes and placement of the muscles are the model's. The model report says that nobody has checked them against an anatomy source, and this issue does not change that. The meshes are `from-model`, not reviewed by an anatomist.
-- The anatomist's list: the one area whose material disagrees with its name (`ta2-2471-l-long-head-of-triceps-brachii-o`), the four reviewed exceptions, the withheld objects and the palmar interossei (one of three), the small separate pieces of three muscle meshes, and the two areas named "Common ..." that belong to no muscle. Withheld objects need a decision before they return.
+- **No area is reviewed.** All areas are `unreviewed`; the review that turns one into `reviewed` is a later issue, against an opened source, by someone who looked at the area on the bone. Until then a viewer shows none.
+- The anatomist's list: the one area whose material disagrees with its name (`ta2-2471-l-long-head-of-triceps-brachii-o`), the exceptions for the distance to the bone, the withheld objects, the muscles that stop short of their bone, the palmar interossei (one of three), the small separate pieces of three muscle meshes, and the two areas named "Common ..." that belong to no muscle. Withheld objects need a decision before they return.
+- **Ends not measured.** The reach is measured only where the opened text names a bone for the end. Ends that Gray gives as a fascia, a common tendon or a general region (the origin of the extensor digiti minimi "from the common Extensor tendon", for example), and the muscles with no row in the reach table, have no measure. The distal extent of several muscles is therefore as the model has it.
+- **Tests on areas are a screen, not a proof.** A piece can pass all three tests and still be on the wrong spot of the right bone. The tolerances were chosen from this model's measurements and may need a second look when the right side is added.
 - The table of expected attachments lists bones by TA2 term from one text (Gray, 1918), whose terms are older than TA2. It does not say which metacarpal or which finger. A second text should confirm what the first says before the teaching texts rely on it.
 - The measure of deviation uses vertices, not interior points. One mesh is kept unsimplified because the simplifier's estimate missed a spike.
 - The `.blend` has two open meshes in this region (humerus, vertebra T8). They are exported as they are.
 - The five placeholder colours in the files are not a design.
 - Z-Anatomy content from 2027 is non-commercial only (decision 0003). The pinned file is from before; do not update the pin without a new licence check.
-- Decision 0002 says model files go on R2 because static assets are limited to 25 MiB per file. These files are far below that (the largest is 0.6 MB), so they are served as static assets for now. The address of the manifest is the only thing a viewer needs to configure if that changes.
+- Decision 0002 says model files go on R2 because static assets are limited to 25 MiB per file. These files are far below that (the largest is under 1 MB), so they are served as static assets for now. The address of the manifest is the only thing a viewer needs to configure if that changes.

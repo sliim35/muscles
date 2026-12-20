@@ -132,6 +132,14 @@
           "page": "442",
           "quote": "arises from the oval area on the dorsal surface of the inferior angle of the scapula"
         }
+      },
+      "end": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "442",
+          "quote": "which is inserted into the crest of the lesser tubercle of the humerus"
+        }
       }
     },
     "ta2-2464/long-head-of-biceps-brachii": {
@@ -171,6 +179,14 @@
           "id": "gray-1918",
           "page": "443",
           "quote": "It arises from the apex of the coracoid process"
+        }
+      },
+      "end": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "211",
+          "quote": "About its center is a slight impression for the insertion of the Coracobrachialis"
         }
       }
     },
@@ -296,6 +312,14 @@
           "page": "449",
           "quote": "are finally inserted into the bases of the last phalanges"
         }
+      },
+      "origin": {
+        "bones": ["Ulna"],
+        "source": {
+          "id": "gray-1918",
+          "page": "448",
+          "quote": "It arises from the upper threefourths of the volar and medial surfaces of the body of the ulna"
+        }
       }
     },
     "ta2-2492": {
@@ -390,15 +414,26 @@
     },
     "ta2-2500": {
       "end": {
-        "bones": [
-          "Proximal phalanx of hand",
-          "Middle phalanx of hand",
-          "Distal phalanx of hand"
-        ],
+        "bones": ["Middle phalanx of hand", "Distal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "452",
-          "quote": "it spreads out into a broad aponeurosis, which covers the dorsal surface of the first phalanx"
+          "quote": "the former is inserted into the base of the second phalanx"
+        },
+        "moreSources": [
+          {
+            "id": "gray-1918",
+            "page": "452",
+            "quote": "are inserted into the dorsal surface of the last phalanx"
+          }
+        ]
+      },
+      "origin": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "452",
+          "quote": "The Extensor digitorum communis arises from the lateral epicondyle of the humerus, by the common tendon"
         }
       }
     },
@@ -612,6 +647,14 @@
           "page": "464",
           "quote": "It arises from the convexity of the hamulus of the hamate bone"
         }
+      },
+      "end": {
+        "bones": ["Metacarpal bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "464",
+          "quote": "it is inserted into the whole length of the metacarpal bone of the little finger"
+        }
       }
     },
     "ta2-2533": {
@@ -622,20 +665,140 @@
           "page": "464",
           "quote": "each arising by two heads from the adjacent sides of the metacarpal bones"
         }
+      },
+      "end": {
+        "bones": ["Proximal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "464",
+          "quote": "They are inserted into the bases of the first phalanges and into the aponeuroses of the tendons of the Extensor digitorum communis"
+        }
+      }
+    },
+    "ta2-2481": {
+      "origin": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "446",
+          "quote": "It arises from the medial epicondyle by the common tendon"
+        }
+      },
+      "end": {
+        "bones": ["Metacarpal bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "446",
+          "quote": "is inserted into the base of the second metacarpal bone"
+        }
+      }
+    },
+    "ta2-2482": {
+      "origin": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "446",
+          "quote": "It arises from the medial epicondyle of the humerus by the common tendon"
+        }
+      }
+    },
+    "ta2-2506": {
+      "end": {
+        "bones": ["Proximal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "454",
+          "quote": "joins the expansion of the Extensor digitorum communis tendon on the dorsum of the first phalanx of the little finger"
+        }
+      }
+    },
+    "ta2-2521": {
+      "origin": {
+        "bones": ["Scaphoid bone", "Trapezium bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "461",
+          "quote": "It arises from the transverse carpal ligament, the tuberosity of the navicular, and the ridge of the greater multangular"
+        }
+      },
+      "end": {
+        "bones": ["Proximal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "461",
+          "quote": "inserted by a thin, flat tendon into the radial side of the base of the first phalanx of the thumb"
+        }
+      }
+    },
+    "ta2-2522/superficial-head-of-flexor-pollicis-brevis": {
+      "origin": {
+        "bones": ["Trapezium bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "461",
+          "quote": "arises from the lower border of the transverse carpal ligament and the lower part of the ridge on the greater multangular bone"
+        }
+      }
+    },
+    "ta2-2522": {
+      "end": {
+        "bones": ["Proximal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "461",
+          "quote": "is inserted into the radial side of the base of the first phalanx of the thumb"
+        }
+      }
+    },
+    "ta2-2525": {
+      "origin": {
+        "bones": ["Trapezium bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "461",
+          "quote": "arises from the ridge on the greater multangular and from the transverse carpal ligament"
+        }
+      },
+      "end": {
+        "bones": ["Metacarpal bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "461",
+          "quote": "inserted into the whole length of the metacarpal bone of the thumb on its radial side"
+        }
+      }
+    },
+    "ta2-2534": {
+      "origin": {
+        "bones": ["Metacarpal bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "465",
+          "quote": "The third arises from the radial side of the fifth metacarpal bone"
+        }
+      },
+      "end": {
+        "bones": ["Proximal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "465",
+          "quote": "is inserted into the side of the base of the first phalanx and aponeurotic expansion of the Extensor communis tendon to the same finger"
+        }
+      }
+    },
+    "ta2-2483/humeral-head-of-flexor-carpi-ulnaris": {
+      "origin": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "448",
+          "quote": "medial epicondyle of the humerus by the common tendon; the ulnar bead arises from the medial margin of the olecranon"
+        }
       }
     }
   },
   "exceptions": [
-    {
-      "id": "ta2-2483-l-ulnar-head-of-flexor-carpi-ulnaris-o",
-      "maxBoneMeanMm": 2.0,
-      "reason": "aponeurosis",
-      "source": {
-        "id": "gray-1918",
-        "page": "448",
-        "quote": "by an aponeurosis, common to it and the Extensor carpi ulnaris and Flexor digitorum profundus"
-      }
-    },
     {
       "id": "ta2-2516-l-o",
       "maxBoneMeanMm": 1.25,
@@ -655,16 +818,513 @@
         "page": "455",
         "quote": "membrane, and from the middle third of the dorsal surface of the body of the radius"
       }
+    }
+  ],
+  "reachToleranceMm": 2.0,
+  "reach": {
+    "ta2-2452/acromial-part-of-deltoid-muscle": {
+      "origin": {
+        "bones": ["ta2-1143-l"],
+        "mode": "all"
+      }
     },
-    {
-      "id": "ta2-2518-l-o",
-      "maxBoneMeanMm": 3.75,
-      "reason": "interosseous-membrane",
-      "source": {
-        "id": "gray-1918",
-        "page": "455",
-        "quote": "below that muscle, and from the interosseous membrane"
+    "ta2-2452/clavicular-part-of-deltoid-muscle": {
+      "origin": {
+        "bones": ["ta2-1168-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2452/scapular-spinal-part-of-deltoid-muscle": {
+      "origin": {
+        "bones": ["ta2-1143-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2452": {
+      "end": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2457": {
+      "origin": {
+        "bones": ["ta2-1143-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2458": {
+      "origin": {
+        "bones": ["ta2-1143-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2459": {
+      "origin": {
+        "bones": ["ta2-1143-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2460": {
+      "origin": {
+        "bones": ["ta2-1143-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2462": {
+      "origin": {
+        "bones": ["ta2-1143-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2464/long-head-of-biceps-brachii": {
+      "origin": {
+        "bones": ["ta2-1143-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2464/short-head-of-biceps-brachii": {
+      "origin": {
+        "bones": ["ta2-1143-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2464": {
+      "end": {
+        "bones": ["ta2-1210-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2468": {
+      "origin": {
+        "bones": ["ta2-1143-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2469": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1230-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2471/long-head-of-triceps-brachii": {
+      "origin": {
+        "bones": ["ta2-1143-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2471/lateral-head-of-triceps-brachii": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2471/medial-head-of-triceps-brachii": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2471": {
+      "end": {
+        "bones": ["ta2-1230-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2478/superficial-head-of-pronator-teres": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2478/deep-head-of-pronator-teres": {
+      "origin": {
+        "bones": ["ta2-1230-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2478": {
+      "end": {
+        "bones": ["ta2-1210-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2481": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1265-l-second-metacarpal-bone"],
+        "mode": "all"
+      }
+    },
+    "ta2-2482": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2483/humeral-head-of-flexor-carpi-ulnaris": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2483/ulnar-head-of-flexor-carpi-ulnaris": {
+      "origin": {
+        "bones": ["ta2-1230-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2483": {
+      "end": {
+        "bones": ["ta2-1254-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2486/humero-ulnar-head-of-flexor-digitorum-superficialis": {
+      "origin": {
+        "bones": ["ta2-1180-l", "ta2-1230-l"],
+        "mode": "any"
+      }
+    },
+    "ta2-2486/radial-head-of-flexor-digitorum-superficialis": {
+      "origin": {
+        "bones": ["ta2-1210-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2486": {
+      "end": {
+        "bones": [
+          "ta2-1278-l-middle-phalanx-of-second-finger-of-hand",
+          "ta2-1278-l-middle-phalanx-of-third-finger-of-hand",
+          "ta2-1278-l-middle-phalanx-of-fourth-finger-of-hand",
+          "ta2-1278-l-middle-phalanx-of-fifth-finger-of-hand"
+        ],
+        "mode": "all"
+      }
+    },
+    "ta2-2491": {
+      "origin": {
+        "bones": ["ta2-1230-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": [
+          "ta2-1279-l-distal-phalanx-of-second-finger-of-hand",
+          "ta2-1279-l-distal-phalanx-of-third-finger-of-hand",
+          "ta2-1279-l-distal-phalanx-of-fourth-finger-of-hand",
+          "ta2-1279-l-distal-phalanx-of-fifth-finger-of-hand"
+        ],
+        "mode": "all"
+      }
+    },
+    "ta2-2492": {
+      "origin": {
+        "bones": ["ta2-1210-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1279-l-distal-phalanx-of-first-finger-of-hand"],
+        "mode": "all"
+      }
+    },
+    "ta2-2493": {
+      "origin": {
+        "bones": ["ta2-1230-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1210-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2496": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1210-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2497": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1265-l-second-metacarpal-bone"],
+        "mode": "all"
+      }
+    },
+    "ta2-2499": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1269-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2500": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": [
+          "ta2-1278-l-middle-phalanx-of-second-finger-of-hand",
+          "ta2-1278-l-middle-phalanx-of-third-finger-of-hand",
+          "ta2-1278-l-middle-phalanx-of-fourth-finger-of-hand",
+          "ta2-1278-l-middle-phalanx-of-fifth-finger-of-hand",
+          "ta2-1279-l-distal-phalanx-of-second-finger-of-hand",
+          "ta2-1279-l-distal-phalanx-of-third-finger-of-hand",
+          "ta2-1279-l-distal-phalanx-of-fourth-finger-of-hand",
+          "ta2-1279-l-distal-phalanx-of-fifth-finger-of-hand"
+        ],
+        "mode": "all"
+      }
+    },
+    "ta2-2506": {
+      "end": {
+        "bones": ["ta2-1277-l-proximal-phalanx-of-fifth-finger-of-hand"],
+        "mode": "all"
+      }
+    },
+    "ta2-2507/humeral-head-of-extensor-carpi-ulnaris": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2507/ulnar-head-of-extensor-carpi-ulnaris": {
+      "origin": {
+        "bones": ["ta2-1230-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2507": {
+      "end": {
+        "bones": ["ta2-1265-l-fifth-metacarpal-bone"],
+        "mode": "all"
+      }
+    },
+    "ta2-2510": {
+      "origin": {
+        "bones": ["ta2-1180-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1230-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2512": {
+      "origin": {
+        "bones": ["ta2-1230-l", "ta2-1180-l"],
+        "mode": "any"
+      },
+      "end": {
+        "bones": ["ta2-1210-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2515": {
+      "origin": {
+        "bones": ["ta2-1230-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": [
+          "ta2-1278-l-middle-phalanx-of-second-finger-of-hand",
+          "ta2-1279-l-distal-phalanx-of-second-finger-of-hand"
+        ],
+        "mode": "all"
+      }
+    },
+    "ta2-2516": {
+      "origin": {
+        "bones": ["ta2-1230-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1279-l-distal-phalanx-of-first-finger-of-hand"],
+        "mode": "all"
+      }
+    },
+    "ta2-2517": {
+      "origin": {
+        "bones": ["ta2-1230-l", "ta2-1210-l"],
+        "mode": "any"
+      },
+      "end": {
+        "bones": ["ta2-1265-l-first-metacarpal-bone"],
+        "mode": "all"
+      }
+    },
+    "ta2-2518": {
+      "origin": {
+        "bones": ["ta2-1210-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"],
+        "mode": "all"
+      }
+    },
+    "ta2-2521": {
+      "origin": {
+        "bones": ["ta2-1250-l", "ta2-1255-l"],
+        "mode": "any"
+      },
+      "end": {
+        "bones": ["ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"],
+        "mode": "all"
+      }
+    },
+    "ta2-2522/superficial-head-of-flexor-pollicis-brevis": {
+      "origin": {
+        "bones": ["ta2-1255-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2522": {
+      "end": {
+        "bones": ["ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"],
+        "mode": "all"
+      }
+    },
+    "ta2-2525": {
+      "origin": {
+        "bones": ["ta2-1255-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1265-l-first-metacarpal-bone"],
+        "mode": "all"
+      }
+    },
+    "ta2-2526/oblique-head-of-adductor-pollicis": {
+      "origin": {
+        "bones": [
+          "ta2-1258-l",
+          "ta2-1265-l-second-metacarpal-bone",
+          "ta2-1269-l"
+        ],
+        "mode": "any"
+      }
+    },
+    "ta2-2526/transverse-head-of-adductor-pollicis": {
+      "origin": {
+        "bones": ["ta2-1269-l"],
+        "mode": "all"
+      }
+    },
+    "ta2-2526": {
+      "end": {
+        "bones": ["ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"],
+        "mode": "all"
+      }
+    },
+    "ta2-2529": {
+      "origin": {
+        "bones": ["ta2-1254-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1277-l-proximal-phalanx-of-fifth-finger-of-hand"],
+        "mode": "all"
+      }
+    },
+    "ta2-2530": {
+      "origin": {
+        "bones": ["ta2-1259-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1277-l-proximal-phalanx-of-fifth-finger-of-hand"],
+        "mode": "all"
+      }
+    },
+    "ta2-2531": {
+      "origin": {
+        "bones": ["ta2-1259-l"],
+        "mode": "all"
+      },
+      "end": {
+        "bones": ["ta2-1265-l-fifth-metacarpal-bone"],
+        "mode": "all"
+      }
+    },
+    "ta2-2533": {
+      "origin": {
+        "bones": [
+          "ta2-1265-l-first-metacarpal-bone",
+          "ta2-1265-l-second-metacarpal-bone",
+          "ta2-1269-l",
+          "ta2-1265-l-fourth-metacarpal-bone",
+          "ta2-1265-l-fifth-metacarpal-bone"
+        ],
+        "mode": "any"
+      },
+      "end": {
+        "bones": [
+          "ta2-1277-l-proximal-phalanx-of-second-finger-of-hand",
+          "ta2-1277-l-proximal-phalanx-of-third-finger-of-hand",
+          "ta2-1277-l-proximal-phalanx-of-fourth-finger-of-hand"
+        ],
+        "mode": "all"
+      }
+    },
+    "ta2-2534": {
+      "origin": {
+        "bones": [
+          "ta2-1265-l-second-metacarpal-bone",
+          "ta2-1265-l-fourth-metacarpal-bone",
+          "ta2-1265-l-fifth-metacarpal-bone"
+        ],
+        "mode": "any"
+      },
+      "end": {
+        "bones": [
+          "ta2-1277-l-proximal-phalanx-of-second-finger-of-hand",
+          "ta2-1277-l-proximal-phalanx-of-fourth-finger-of-hand",
+          "ta2-1277-l-proximal-phalanx-of-fifth-finger-of-hand"
+        ],
+        "mode": "any"
       }
     }
-  ]
+  }
 }

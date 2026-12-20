@@ -87,6 +87,7 @@ export interface Messages {
   atlas: AtlasMessages;
   creditsTitle: string;
   creditsIntro: string;
+  creditsConditions: string;
   creditsSourcesTitle: string;
   creditsZAnatomy: string;
   creditsAuthors: string;
