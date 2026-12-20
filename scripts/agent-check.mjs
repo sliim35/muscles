@@ -3,6 +3,7 @@
 // The checker comes from the other model family than the author.
 // Exit code: 0 pass, 1 fail, 3 cannot tell, 2 the run itself broke.
 import { execFileSync, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import {
   mkdirSync,
   mkdtempSync,
@@ -64,6 +65,8 @@ const CODEX_OFF = [
   "plugins",
   "memories",
   "multi_agent",
+  "multi_agent_v2",
+
   "goals",
   "computer_use",
   "browser_use",
@@ -78,8 +81,12 @@ function command(
 ) {
   if (family === "codex") {
     // The user's own configuration is ignored, so a checker cannot reach personal MCP servers.
+    // Strict mode stops the run if a setting below is unknown to this version of Codex.
     const args = [
       "exec",
+      "--strict-config",
+      "-c",
+      "agents.enabled=false",
       "-m",
       model,
       "-c",
@@ -151,15 +158,43 @@ function command(
 
 function run({ file, args, input }, cwd, minutes) {
   return new Promise((done, failed) => {
-    const child = spawn(file, args, { cwd, stdio: ["pipe", "pipe", "pipe"] });
+    // Its own process group, so that helpers it starts can be stopped with it.
+    const child = spawn(file, args, {
+      cwd,
+      detached: true,
+      stdio: ["pipe", "pipe", "pipe"],
+    });
     let out = "";
     let log = "";
     let problem = "";
-    // The tool may answer a stop signal with a normal exit, so the timeout is remembered here.
-    const timer = setTimeout(() => {
+    let timer;
+    const stop = (signal) => {
+      try {
+        process.kill(-child.pid, signal);
+      } catch {
+        // Nothing is left to stop.
+      }
+    };
+    const finish = () => {
+      clearTimeout(timer);
+      process.off("SIGINT", interrupted).off("SIGTERM", interrupted);
+      if (child.pid) stop("SIGKILL");
+      for (const stream of child.stdio) stream.destroy();
+      child.unref();
+      if (problem)
+        failed(new Error(`${problem}\n${(log || out).slice(-2000)}`));
+      else done(out);
+    };
+    const interrupted = () => {
+      problem = "The check was interrupted";
+      finish();
+    };
+    process.on("SIGINT", interrupted).on("SIGTERM", interrupted);
+    // The tool may answer a stop signal with a normal exit, so the timeout is remembered in `problem`.
+    timer = setTimeout(() => {
       problem = `${file} did not finish within ${minutes} minutes`;
-      child.kill("SIGTERM");
-      setTimeout(() => child.kill("SIGKILL"), 5000).unref();
+      stop("SIGTERM");
+      timer = setTimeout(finish, 2000);
     }, minutes * 60_000);
     child.stdout.setEncoding("utf8").on("data", (d) => {
       out += d;
@@ -171,16 +206,13 @@ function run({ file, args, input }, cwd, minutes) {
       problem ||= `${file} did not read the whole brief: ${e.message}`;
     });
     child.on("error", (e) => {
-      clearTimeout(timer);
-      failed(new Error(`Could not start ${file}: ${e.message}`));
+      problem = `Could not start ${file}: ${e.message}`;
+      finish();
     });
     child.on("close", (code, signal) => {
-      clearTimeout(timer);
       if (code !== 0)
         problem ||= `${file} stopped with exit ${code}, signal ${signal}`;
-      if (problem)
-        failed(new Error(`${problem}\n${(log || out).slice(-2000)}`));
-      else done(out);
+      finish();
     });
     child.stdin.end(input);
   });
@@ -198,6 +230,9 @@ async function main() {
     },
   });
   const [name] = positionals;
+  if (positionals.length !== 1)
+    throw new Error("Name exactly one checking role");
+  if (!opt.out.trim()) throw new Error("--out needs a folder");
   const { roles } = JSON.parse(readFileSync("agents/swarm.json", "utf8"));
   const role = Object.hasOwn(roles, name ?? "") ? roles[name] : undefined;
   if (role?.kind !== "check")
@@ -218,6 +253,10 @@ async function main() {
   let brief = readFileSync(opt.brief, "utf8").trim();
   if (!brief) throw new Error("The brief is empty");
   if (opt.diff) brief += `\n\n${describeChange(opt.diff)}`;
+
+  // Returned by the checker, which proves that it read the brief to the end.
+  const receipt = randomUUID();
+  brief += `\n\nEnd of the brief. Put this code in the field "receipt": ${receipt}`;
 
   const family = opt.author === "claude" ? "codex" : "claude";
   const [model, effort] = role[family];
@@ -259,9 +298,14 @@ async function main() {
       JSON.parse(readFileSync(schemaPath, "utf8")),
       result,
     );
-    if (!errors.length) errors.push(...contradictions(result));
+    if (!errors.length) errors.push(...contradictions(name, result));
+    if (!errors.length && result.receipt !== receipt)
+      errors.push(
+        "the receipt is wrong, so the checker did not read the whole brief",
+      );
     if (errors.length)
       throw new Error(`The answer cannot be used:\n${errors.join("\n")}`);
+    delete result.receipt;
     mkdirSync(opt.out, { recursive: true });
     const file = join(
       opt.out,

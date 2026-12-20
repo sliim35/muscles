@@ -29,14 +29,22 @@ export function schemaErrors(schema, value, path = "result") {
   ];
 }
 
-// A verdict has to agree with its own findings.
-export function contradictions({ verdict, findings }) {
+// A verdict has to agree with the rest of the result and with the rules of its role.
+export function contradictions(
+  role,
+  { verdict, findings, scores, not_checked },
+) {
   const serious = findings.filter((f) => f.severity !== "minor").length;
-  if (verdict === "pass" && serious)
+  if (verdict === "fail" && !findings.length)
+    return ["the verdict is fail, but there are no findings"];
+  if (verdict !== "pass") return [];
+  if (serious)
     return [
       `the verdict is pass, but ${serious} finding(s) are blocker or major`,
     ];
-  if (verdict === "fail" && !findings.length)
-    return ["the verdict is fail, but there are no findings"];
+  if (role === "mock-grader" && !scores.length)
+    return ["the verdict is pass, but there are no scores"];
+  if (role === "auditor" && not_checked.length)
+    return ["the verdict is pass, but some facts were not checked"];
   return [];
 }

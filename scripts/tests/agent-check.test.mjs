@@ -18,19 +18,29 @@ const dir = mkdtempSync(join(tmpdir(), "agent-check-test-"));
 after(() => rmSync(dir, { recursive: true, force: true }));
 const fake = `#!/usr/bin/env node
 const { writeFileSync, readFileSync } = require("node:fs");
+const { spawn } = require("node:child_process");
 const { FAKE_ANSWER, FAKE_EXIT, FAKE_MODE, FAKE_ARGS } = process.env;
 const args = process.argv.slice(2);
 writeFileSync(FAKE_ARGS, JSON.stringify(args));
 const toFile = args.includes("-o");
-if (toFile) writeFileSync(args[args.indexOf("-o") + 1], FAKE_ANSWER);
-if (FAKE_MODE === "hang") {
+const save = (text) => toFile && writeFileSync(args[args.indexOf("-o") + 1], text);
+save(FAKE_ANSWER);
+
+if (FAKE_MODE === "helper") {
+  // The helper ignores the polite stop signal and keeps the output open.
+  spawn(process.execPath, ["-e", "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000)"], { stdio: ["ignore", "inherit", "inherit"] });
   process.on("SIGTERM", () => process.exit(0));
-  setInterval(() => {}, 1000);
-} else if (FAKE_MODE === "deaf") {
+} else if (FAKE_MODE === "hang") {
+  process.on("SIGTERM", () => process.exit(0));
+  setInterval(() => {}, 1000);} else if (FAKE_MODE === "deaf") {
   process.exit(0);
+} else if (FAKE_MODE === "chatty-deaf") {
+  process.stdout.write(FAKE_ANSWER, () => process.exit(0));
 } else {
-  readFileSync(0);
-  const bytes = Buffer.from(FAKE_ANSWER);
+    const receipt = readFileSync(0, "utf8").match(/"receipt": (\\S+)$/)[1];
+  const answer = FAKE_ANSWER.replace("RECEIPT", receipt);
+  save(answer);
+  const bytes = Buffer.from(answer);
   const cut = bytes.findIndex((b) => b > 127) + 1;
   if (!toFile) process.stdout.write(bytes.subarray(0, cut));
   setTimeout(() => {
@@ -56,6 +66,11 @@ const good = {
   scores: [],
   not_checked: [],
   next_step: "None",
+  receipt: "RECEIPT",
+};
+const graded = {
+  ...good,
+  scores: [{ item: "A", criterion: "clarity", score: 3, reason: "r" }],
 };
 const finding = {
   severity: "minor",
@@ -144,6 +159,8 @@ test("a malformed or contradictory answer is a broken run, never a pass", () => 
     { ...good, extra: 1 },
     { ...good, findings: [major] },
     { ...good, verdict: "fail" },
+    { ...good, not_checked: ["a fact whose source did not open"] },
+    { ...good, receipt: "made up" },
   ]) {
     const result = check(answer);
     assert.deepEqual(
@@ -152,6 +169,13 @@ test("a malformed or contradictory answer is a broken run, never a pass", () => 
       JSON.stringify(answer),
     );
   }
+  assert.equal(check(good, { role: "mock-grader" }).code, 2);
+  assert.equal(check(graded, { role: "mock-grader" }).code, 0);
+  assert.equal(
+    check({ ...good, not_checked: ["something"] }, { role: "peer-reviewer" })
+      .code,
+    0,
+  );
   const contradiction = check(fromClaude({ ...good, findings: [major] }), {
     author: "codex",
   });
@@ -166,9 +190,30 @@ test("a tool that fails, hangs or ignores the brief is a broken run, even with a
   });
   assert.equal(late.code, 2);
   assert.match(late.error, /did not finish/);
-  const deaf = check(good, { mode: "deaf", args: ["--brief", bigBrief] });
-  assert.equal(deaf.code, 2);
-  assert.match(deaf.error, /did not read the whole brief/);
+  const started = Date.now();
+  const helper = check(good, {
+    mode: "helper",
+    args: ["--brief", briefFile, "--minutes", "0.01"],
+  });
+  assert.equal(helper.code, 2);
+  assert.match(helper.error, /did not finish/);
+  assert.ok(
+    Date.now() - started < 10_000,
+    "a helper must not keep the check open",
+  );
+  for (const file of [briefFile, bigBrief]) {
+    const deaf = check(good, { mode: "deaf", args: ["--brief", file] });
+    assert.equal(deaf.code, 2);
+    assert.match(deaf.error, /did not read the whole brief/);
+    assert.equal(
+      check(fromClaude(good), {
+        mode: "chatty-deaf",
+        author: "codex",
+        args: ["--brief", file],
+      }).code,
+      2,
+    );
+  }
 });
 
 test("Claude's reply must say that the run succeeded", () => {
@@ -190,7 +235,14 @@ test("Russian text survives being split between two chunks", () => {
 
 test("checkers run read-only and without hooks, and blind ones without tools", () => {
   const codex = check(good).args.join(" ");
-  assert.match(codex, /--disable hooks/);
+  for (const part of [
+    "--strict-config",
+    "agents.enabled=false",
+    "--disable hooks",
+    "--disable multi_agent_v2",
+  ]) {
+    assert.ok(codex.includes(part), part);
+  }
   assert.match(codex, /--ignore-user-config -s read-only/);
   const blindCodex = check(good, { role: "mock-grader" }).args.join(" ");
   for (const part of [
@@ -224,6 +276,8 @@ test("wrong input is a broken run", () => {
     { args: ["--brief", briefFile, "--diff", ""] },
     { args: ["--brief", briefFile, "--minutes", "soon"] },
     { args: ["--brief", briefFile, "--diff", "HEAD"], role: "mock-grader" },
+    { args: ["auditor", "--brief", briefFile] },
+    { args: ["--brief", briefFile, "--out", ""] },
     { role: "captain" },
     { role: "toString" },
     { author: "someone" },

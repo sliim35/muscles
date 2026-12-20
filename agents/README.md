@@ -30,7 +30,7 @@ In Claude Code and Cursor those models are used directly. The Codex column for b
 1. **Claim.** Take an issue that the owner labelled `ready` and whose dependencies are closed, assign it and label it `in-progress`. One owner per issue. A claim with no new commit for 24 hours is free again.
 2. **Build.** One Captain takes the issue from source to passing tests. A shared table has one writer, the Tool builder.
 3. **Check by script first.** `pnpm verify` decides everything a script can decide.
-4. **Check by another model family.** `pnpm agent:check <role> --author claude --brief <file> --diff main` runs a checker in its own read-only process and saves the result in `.agent-runs/`. Read a result before you paste it into a pull request, because a checker may mention details of your computer or account. Blind checkers get no project files or tools, but Codex still sees your personal `~/.codex/AGENTS.md`.
+4. **Check by another model family.** `pnpm agent:check <role> --author claude --brief <file> --diff main` runs a checker in its own read-only process and saves the result in `.agent-runs/`. Read a result before you paste it into a pull request, because a checker may mention details of your computer or account. The Mock grader is blind, so leave out `--diff` and put everything it needs in the brief: `pnpm agent:check mock-grader --author claude --brief <file>`. It gets no project files or tools, but Codex still sees your personal `~/.codex/AGENTS.md`.
 5. **Repair, at most twice.** If it still fails, label the issue `blocked` and say what is needed.
 6. **Hand over.** Open a pull request with the evidence. Only a person merges.
 

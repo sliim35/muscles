@@ -7,11 +7,17 @@
     "findings",
     "scores",
     "not_checked",
-    "next_step"
+    "next_step",
+    "receipt"
   ],
   "properties": {
-    "verdict": { "type": "string", "enum": ["pass", "fail", "cannot_tell"] },
-    "summary": { "type": "string" },
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "fail", "cannot_tell"]
+    },
+    "summary": {
+      "type": "string"
+    },
     "findings": {
       "type": "array",
       "items": {
@@ -23,10 +29,18 @@
             "type": "string",
             "enum": ["blocker", "major", "minor"]
           },
-          "claim": { "type": "string" },
-          "location": { "type": "string" },
-          "evidence": { "type": "string" },
-          "fix": { "type": "string" }
+          "claim": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
         }
       }
     },
@@ -37,14 +51,32 @@
         "additionalProperties": false,
         "required": ["item", "criterion", "score", "reason"],
         "properties": {
-          "item": { "type": "string" },
-          "criterion": { "type": "string" },
-          "score": { "type": "integer" },
-          "reason": { "type": "string" }
+          "item": {
+            "type": "string"
+          },
+          "criterion": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          }
         }
       }
     },
-    "not_checked": { "type": "array", "items": { "type": "string" } },
-    "next_step": { "type": "string" }
+    "not_checked": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next_step": {
+      "type": "string"
+    },
+    "receipt": {
+      "type": "string"
+    }
   }
 }
