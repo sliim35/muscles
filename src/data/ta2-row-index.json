@@ -1,0 +1,174 @@
+{
+  "official": {
+    "name": "FIPAT, Terminologia Anatomica 2nd ed., Part 2 (chapters 2 to 4: bones, joints, muscular system)",
+    "pdfSha256": "d30ce0d578b266ce4c47a6ff911e007a0cc440d65e9acaeb0680ec3eafa2231b",
+    "textLayerSha256": "db64b0bf9a2150d6e1529559c63d368a4494a5a7cc465a66aa06f17bada97059",
+    "licence": "CC BY-ND 4.0",
+    "covers": "rows 351 to 2771; a row that prints only its number is left out",
+    "ranges": [
+      [
+        351,
+        2258
+      ],
+      [
+        2260,
+        2771
+      ]
+    ],
+    "emptyRows": [
+      2259
+    ]
+  },
+  "zAnatomy": {
+    "commit": "4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97",
+    "sha256": "0f9092a328b27dcd15d696d9f9a4087deb229a1aad21b75876657622de835974",
+    "licence": "CC BY-SA 4.0",
+    "covers": "rows with a plain numeric ID from 1 up and a name. Not indexed: row 0 (the label \"Added terms\"), 105 rows with a compound ID such as \"911*18\", and 1 named row(s) without an ID. The table also holds rows that are not in the official TA2 (Z-Anatomy's own additions), so a row outside Part 2's range is not necessarily from another official part.",
+    "ranges": [
+      [
+        1,
+        910
+      ],
+      [
+        912,
+        1139
+      ],
+      [
+        1141,
+        2258
+      ],
+      [
+        2260,
+        2773
+      ],
+      [
+        2775,
+        2843
+      ],
+      [
+        2845,
+        3019
+      ],
+      [
+        3021,
+        3134
+      ],
+      [
+        3136,
+        3139
+      ],
+      [
+        3141,
+        3188
+      ],
+      [
+        3190,
+        3314
+      ],
+      [
+        3316,
+        3556
+      ],
+      [
+        3558,
+        3616
+      ],
+      [
+        3618,
+        3657
+      ],
+      [
+        3659,
+        3673
+      ],
+      [
+        3675,
+        3681
+      ],
+      [
+        3683,
+        3699
+      ],
+      [
+        3702,
+        3893
+      ],
+      [
+        3895,
+        4508
+      ],
+      [
+        4510,
+        5178
+      ],
+      [
+        5180,
+        5180
+      ],
+      [
+        5182,
+        5185
+      ],
+      [
+        5187,
+        5188
+      ],
+      [
+        5190,
+        6129
+      ],
+      [
+        6131,
+        6728
+      ],
+      [
+        6730,
+        6730
+      ],
+      [
+        6732,
+        6820
+      ],
+      [
+        6822,
+        6835
+      ],
+      [
+        6837,
+        6862
+      ],
+      [
+        6867,
+        6924
+      ],
+      [
+        6926,
+        6930
+      ],
+      [
+        6932,
+        6935
+      ],
+      [
+        6937,
+        6940
+      ],
+      [
+        6942,
+        6984
+      ],
+      [
+        6986,
+        7228
+      ]
+    ]
+  },
+  "differences": {
+    "note": "Within rows 351 to 2771. Outside it the Z-Anatomy table has rows 1 to 350 and 2772 onward, which are not in Part 2; they may come from other parts of the official TA2 or be Z-Anatomy's own additions.",
+    "inOfficialNotInZAnatomy": [
+      911,
+      1140
+    ],
+    "inZAnatomyNotInOfficial": []
+  }
+}

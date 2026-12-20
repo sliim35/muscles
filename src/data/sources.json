@@ -1,0 +1,41 @@
+[
+  {
+    "id": "ta2-z-anatomy",
+    "title": "Terminologia Anatomica 2 table (TA2.csv) in Z-Anatomy, English and Latin terms",
+    "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+    "accessed": "2026-12-20",
+    "licence": "CC BY-SA 4.0",
+    "note": "Commit 4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97. Locator is the TA2 ID. See src/data/ta2-muscle-chapter.json."
+  },
+  {
+    "id": "fipat-ta2",
+    "title": "FIPAT. Terminologia Anatomica, 2nd edition, Part 2 (approved by the IFAA General Assembly, 2020)",
+    "url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf",
+    "accessed": "2026-12-20",
+    "licence": "CC BY-ND 4.0",
+    "note": "Locator is the TA2 ID. Only single terms are cited. File SHA-256 d30ce0d578b266ce4c47a6ff911e007a0cc440d65e9acaeb0680ec3eafa2231b."
+  },
+  {
+    "id": "kolesnikov-ta-ru",
+    "title": "Международная анатомическая терминология / Terminologia Anatomica, Latin, Russian and English terms with TA98 codes (file \"Kolesnikov - Terminologia Anatomica 1.pdf\", the systemic part)",
+    "url": "https://rsmu.ru/fileadmin/templates/DOC/Faculties/PF/Dept_latin_language/",
+    "accessed": "2026-12-20",
+    "licence": "No open licence stated. Only individual terms are cited, with TA98 code and PDF page.",
+    "note": "Editor: Kolesnikov (as named in the file). Published by the Pirogov Russian National Research Medical University (RSMU), Department of Latin. The file has no title page; the Russian column was read from page images, not from its OCR text. File SHA-256 4b609072c41f076c88f37d1a9561464d0e1a7b60eb5b97768005556ae20e31b9. Printed page numbers differ from PDF page numbers by one after about PDF page 64; records give PDF pages. Entries printed in brackets in the source are variants; the brackets are dropped."
+  },
+  {
+    "id": "mkgtu-anatomy-helper",
+    "title": "Анатомический помощник: Соматология. Остеология. Краниология. Артросиндесмология. Миология + Латинский лексический минимум (Майкопский государственный технологический университет, Медицинский институт, 2016)",
+    "url": "https://mkgtu.ru/vikon/sveden/files/Anatomicheskiy_pomoschnik_-_uchebnoe_posobie(1).pdf",
+    "accessed": "2026-12-20",
+    "licence": "No open licence stated. Only individual terms are cited."
+  },
+  {
+    "id": "paragraph-deep-back-muscles",
+    "title": "Глубокие мышцы спины (online medical reference, ИС Параграф)",
+    "url": "https://online.zakon.kz/Document/?doc_id=30128799",
+    "accessed": "2026-12-20",
+    "licence": "No open licence stated. Only individual terms are cited.",
+    "note": "The page names no author. Weaker than a textbook; replace when one is opened."
+  }
+]

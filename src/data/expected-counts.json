@@ -1,0 +1,21 @@
+{
+  "source": "docs/research/05-coverage-gaps.md section 2.2, count by region; muscles counted on one side",
+  "total": 242,
+  "regions": {
+    "head-eye": 7,
+    "head-face-scalp": 24,
+    "head-middle-ear": 2,
+    "head-chewing": 4,
+    "head-tongue": 7,
+    "head-soft-palate": 5,
+    "neck": 21,
+    "pharynx": 5,
+    "larynx": 7,
+    "back": 34,
+    "thorax": 12,
+    "abdominal-wall": 7,
+    "pelvic-floor-perineum": 13,
+    "upper-limb": 42,
+    "lower-limb": 52
+  }
+}

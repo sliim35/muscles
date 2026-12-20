@@ -1,0 +1,970 @@
+[
+  {
+    "id": "ta2-2042",
+    "region": "head-eye"
+  },
+  {
+    "id": "ta2-2043",
+    "region": "head-eye"
+  },
+  {
+    "id": "ta2-2044",
+    "region": "head-eye"
+  },
+  {
+    "id": "ta2-2045",
+    "region": "head-eye"
+  },
+  {
+    "id": "ta2-2048",
+    "region": "head-eye"
+  },
+  {
+    "id": "ta2-2051",
+    "region": "head-eye"
+  },
+  {
+    "id": "ta2-2052",
+    "region": "head-eye"
+  },
+  {
+    "id": "ta2-2056",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2057",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2058",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2061",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2062",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2065",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2066",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2071",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2072",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2073",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2076",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2077",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2078",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2079",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2080",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2081",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2082",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2083",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2084",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2086",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2087",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2089",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2090",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2091",
+    "region": "head-face-scalp"
+  },
+  {
+    "id": "ta2-2102",
+    "region": "head-middle-ear"
+  },
+  {
+    "id": "ta2-2103",
+    "region": "head-middle-ear"
+  },
+  {
+    "id": "ta2-2105",
+    "region": "head-chewing"
+  },
+  {
+    "id": "ta2-2108",
+    "region": "head-chewing"
+  },
+  {
+    "id": "ta2-2109",
+    "region": "head-chewing"
+  },
+  {
+    "id": "ta2-2113",
+    "region": "head-chewing"
+  },
+  {
+    "id": "ta2-2117",
+    "region": "head-tongue"
+  },
+  {
+    "id": "ta2-2118",
+    "region": "head-tongue"
+  },
+  {
+    "id": "ta2-2121",
+    "region": "head-tongue"
+  },
+  {
+    "id": "ta2-2122",
+    "region": "head-tongue"
+  },
+  {
+    "id": "ta2-2123",
+    "region": "head-tongue"
+  },
+  {
+    "id": "ta2-2124",
+    "region": "head-tongue"
+  },
+  {
+    "id": "ta2-2125",
+    "region": "head-tongue"
+  },
+  {
+    "id": "ta2-2128",
+    "region": "head-soft-palate"
+  },
+  {
+    "id": "ta2-2129",
+    "region": "head-soft-palate"
+  },
+  {
+    "id": "ta2-2130",
+    "region": "head-soft-palate"
+  },
+  {
+    "id": "ta2-2131",
+    "region": "head-soft-palate"
+  },
+  {
+    "id": "ta2-2132",
+    "region": "head-soft-palate"
+  },
+  {
+    "id": "ta2-2147",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2148",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2149",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2150",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2151",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2152",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2153",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2154",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2156",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2160",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2164",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2165",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2166",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2168",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2169",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2173",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2174",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2249",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2250",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2251",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2252",
+    "region": "neck"
+  },
+  {
+    "id": "ta2-2179",
+    "region": "pharynx"
+  },
+  {
+    "id": "ta2-2184",
+    "region": "pharynx"
+  },
+  {
+    "id": "ta2-2187",
+    "region": "pharynx"
+  },
+  {
+    "id": "ta2-2190",
+    "region": "pharynx"
+  },
+  {
+    "id": "ta2-2191",
+    "region": "pharynx"
+  },
+  {
+    "id": "ta2-2193",
+    "region": "larynx"
+  },
+  {
+    "id": "ta2-2196",
+    "region": "larynx"
+  },
+  {
+    "id": "ta2-2198",
+    "region": "larynx"
+  },
+  {
+    "id": "ta2-2199",
+    "region": "larynx"
+  },
+  {
+    "id": "ta2-2202",
+    "region": "larynx"
+  },
+  {
+    "id": "ta2-2203",
+    "region": "larynx"
+  },
+  {
+    "id": "ta2-2205",
+    "region": "larynx"
+  },
+  {
+    "id": "ta2-2226",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2231",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2232",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2233",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2234",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2235",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2236",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2237",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2238",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2239",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2258",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2260",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2261",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2263",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2265",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2266",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2268",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2269",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2270",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2273",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2274",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2277",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2278",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2279",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2281",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2282",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2283",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2284",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2291",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2292",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2293",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2295",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2296",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2297",
+    "region": "back"
+  },
+  {
+    "id": "ta2-2300",
+    "region": "thorax"
+  },
+  {
+    "id": "ta2-2301",
+    "region": "thorax"
+  },
+  {
+    "id": "ta2-2305",
+    "region": "thorax"
+  },
+  {
+    "id": "ta2-2306",
+    "region": "thorax"
+  },
+  {
+    "id": "ta2-2307",
+    "region": "thorax"
+  },
+  {
+    "id": "ta2-2308",
+    "region": "thorax"
+  },
+  {
+    "id": "ta2-2311",
+    "region": "thorax"
+  },
+  {
+    "id": "ta2-2312",
+    "region": "thorax"
+  },
+  {
+    "id": "ta2-2313",
+    "region": "thorax"
+  },
+  {
+    "id": "ta2-2314",
+    "region": "thorax"
+  },
+  {
+    "id": "ta2-2315",
+    "region": "thorax"
+  },
+  {
+    "id": "ta2-2327",
+    "region": "thorax"
+  },
+  {
+    "id": "ta2-2357",
+    "region": "abdominal-wall"
+  },
+  {
+    "id": "ta2-2363",
+    "region": "abdominal-wall"
+  },
+  {
+    "id": "ta2-2364",
+    "region": "abdominal-wall"
+  },
+  {
+    "id": "ta2-2373",
+    "region": "abdominal-wall"
+  },
+  {
+    "id": "ta2-2374",
+    "region": "abdominal-wall"
+  },
+  {
+    "id": "ta2-2375",
+    "region": "abdominal-wall"
+  },
+  {
+    "id": "ta2-2382",
+    "region": "abdominal-wall"
+  },
+  {
+    "id": "ta2-2404",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "ta2-2405",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "ta2-2406",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "ta2-2412",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "ta2-2416",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "ta2-2417",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "ta2-2418",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "ta2-2420",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "ta2-2421",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "ta2-2423",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "ta2-2424",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "ta2-2426",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "added-puborectalis",
+    "region": "pelvic-floor-perineum"
+  },
+  {
+    "id": "ta2-2452",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2457",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2458",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2459",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2460",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2462",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2464",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2468",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2469",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2471",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2475",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2478",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2481",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2482",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2483",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2486",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2491",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2492",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2493",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2496",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2497",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2499",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2500",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2506",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2507",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2510",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2512",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2515",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2516",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2517",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2518",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2520",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2521",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2522",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2525",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2526",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2529",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2530",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2531",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2532",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2533",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2534",
+    "region": "upper-limb"
+  },
+  {
+    "id": "ta2-2594",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2595",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2596",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2598",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2599",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2600",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2602",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2604",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2605",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2606",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2607",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2608",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2610",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2614",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2618",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2619",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2620",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2625",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2627",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2628",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2629",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2630",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2635",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2636",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2638",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2641",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2642",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2644",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2645",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2649",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2650",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2652",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2653",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2657",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2660",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2663",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2665",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2666",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2667",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2668",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2670",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2671",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2672",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2673",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2676",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2679",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2682",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2683",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2684",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2685",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2686",
+    "region": "lower-limb"
+  },
+  {
+    "id": "ta2-2687",
+    "region": "lower-limb"
+  }
+]

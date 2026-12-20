@@ -1,0 +1,72 @@
+[
+  {
+    "ta2Id": 2198,
+    "lang": "la",
+    "text": "Musculus cricoarytenoideus lateralis",
+    "source": {
+      "source": "kolesnikov-ta-ru",
+      "locator": "A06.2.08.006, PDF page 77"
+    },
+    "reason": "TA2 itself prints \"cricoarytendoideus\" here, but \"cricoarytenoid-\" in its other rows (1667, 1668)."
+  },
+  {
+    "ta2Id": 2421,
+    "lang": "la",
+    "text": "Sphincter externus urethrae masculinae",
+    "source": {
+      "source": "fipat-ta2",
+      "locator": "2421"
+    },
+    "reason": "The Z-Anatomy table abbreviates the name and adds its own label."
+  },
+  {
+    "ta2Id": 2421,
+    "lang": "en",
+    "text": "Male external urethral sphincter",
+    "source": {
+      "source": "fipat-ta2",
+      "locator": "2421"
+    },
+    "reason": "The Z-Anatomy table adds its own label."
+  },
+  {
+    "ta2Id": 2486,
+    "lang": "la",
+    "text": "Flexor superficialis digitorum",
+    "source": {
+      "source": "fipat-ta2",
+      "locator": "2486"
+    },
+    "reason": "The Z-Anatomy table repeats a word."
+  },
+  {
+    "ta2Id": 2596,
+    "lang": "la",
+    "text": "(Psoas minor)",
+    "source": {
+      "source": "fipat-ta2",
+      "locator": "2596"
+    },
+    "reason": "The official TA2 prints the name in brackets (a muscle that not everyone has); the Z-Anatomy table drops them. Checked on the rendered page."
+  },
+  {
+    "ta2Id": 2596,
+    "lang": "en",
+    "text": "(Psoas minor)",
+    "source": {
+      "source": "fipat-ta2",
+      "locator": "2596"
+    },
+    "reason": "The official TA2 prints the name in brackets (a muscle that not everyone has); the Z-Anatomy table drops them. Checked on the rendered page."
+  },
+  {
+    "ta2Id": 2682,
+    "lang": "la",
+    "text": "Flexor digiti minimi pedis",
+    "source": {
+      "source": "fipat-ta2",
+      "locator": "2682"
+    },
+    "reason": "The Z-Anatomy table repeats a word."
+  }
+]
