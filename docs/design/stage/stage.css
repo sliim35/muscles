@@ -97,9 +97,9 @@
   --mx: 0.6514; /* middle of the lit muscle */
   --my: 0.3098;
   --zoom: 3.7; /* the longer side of the muscle is then 44% of the stage height */
-  --zoom-two: 2.3; /* two limbs side by side: each muscle 27% of the stage height */
-  --cx: 0.66; /* middle of the muscle it is compared with */
-  --cy: 0.335;
+  --zoom-two: 2.3; /* two limbs side by side: the asked muscle 27% of the stage height */
+  --lx: 0.6519; /* middle of the asked muscle in the picture of its limb */
+  --ly: 0.3064;
 
   color-scheme: dark;
 }
@@ -394,6 +394,12 @@ kbd {
   border: 1px solid var(--hair);
   border-radius: 16px;
   background: var(--stage-lift);
+  /* the list ends inside the window and scrolls: stage.js sets its greatest height from where it
+     stands, and keeps the active row in sight */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-strong) transparent;
 }
 .results [role="option"] {
   display: grid;
@@ -615,8 +621,8 @@ kbd {
 /* the second limb of the comparison has its own camera */
 .cam-b {
   opacity: 0;
-  --ox: var(--mx);
-  --oy: var(--my);
+  --ox: var(--lx);
+  --oy: var(--ly);
   --s: var(--zoom);
   --px: calc(var(--b2x) + 6cqw);
   --py: var(--zy);
@@ -666,7 +672,11 @@ kbd {
 }
 
 /* the comparison: the body falls away, the limb stays where it was, and a second limb comes beside it */
+/* Both limbs have one scale and one framing, set by the asked muscle: (--lx, --ly) is its middle
+   in the picture of its limb, and it lands at --ax in the first limb and at --b2x in the second. */
 [data-compare] .cam-a {
+  --ox: var(--lx);
+  --oy: var(--ly);
   --s: var(--zoom-two);
   --px: var(--ax);
 }
@@ -714,6 +724,8 @@ kbd {
 
 .pins {
   position: absolute;
+  /* above a note on the stage and the dark under it */
+  z-index: 1;
   inset: 0;
   pointer-events: none;
 }
@@ -835,7 +847,7 @@ kbd {
 }
 .pin-explore[data-side="up"] .pin-line {
   width: 1px;
-  height: var(--up, 28px);
+  height: var(--up, 40px);
 }
 .pin-q {
   display: grid;
@@ -863,7 +875,7 @@ kbd {
   left: calc(
     var(--ax) +
     var(--wf) *
-    (var(--rpx) - var(--mx)) *
+    (var(--rpx) - var(--lx)) *
     var(--zoom-two)
   );
   height: calc(
@@ -872,7 +884,7 @@ kbd {
     22px +
     5.5px +
     var(--hf) *
-    (var(--rpy) - var(--my)) *
+    (var(--rpy) - var(--ly)) *
     var(--zoom-two)
   );
 }
@@ -880,7 +892,7 @@ kbd {
   left: calc(
     var(--b2x) +
     var(--wf) *
-    (var(--npx) - var(--mx)) *
+    (var(--npx) - var(--lx)) *
     var(--zoom-two)
   );
   height: calc(
@@ -889,7 +901,7 @@ kbd {
     22px +
     5.5px +
     var(--hf) *
-    (var(--npy) - var(--my)) *
+    (var(--npy) - var(--ly)) *
     var(--zoom-two)
   );
 }
@@ -996,6 +1008,17 @@ kbd {
     width: 190px;
     max-width: none;
     font-size: 0.9375rem;
+    isolation: isolate;
+  }
+  /* The body may stand behind a note, as it does in a question from the back: the stage is
+     darkened under it in the same way as under the view controls. */
+  .stage-note::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -60px -110px;
+    background: radial-gradient(closest-side, var(--stage) 78%, transparent);
+    pointer-events: none;
   }
 }
 .stage-note b {
@@ -1111,6 +1134,14 @@ kbd {
 }
 .views-note:empty {
   display: none;
+}
+/* In a comparison the second limb stands beside the controls. The dark is then a band that
+   begins 40 px to their left, with a soft edge there and at its top: the second muscle, its dot
+   and its line stay out of it, and the hand of the limb is still dark behind the words. */
+[data-compare] .views::before {
+  left: -40px;
+  background: linear-gradient(to right, transparent, var(--stage) 36px);
+  mask-image: linear-gradient(to bottom, transparent, #000 28px);
 }
 /* with a note the controls are higher, so the dark under them reaches higher too */
 html[data-unseen] .views::before {
@@ -1388,6 +1419,15 @@ main {
 .again {
   margin-top: 16px;
 }
+/* misses that got no correction today: said in words, in the colour of the other notes */
+.end-over {
+  max-width: 54ch;
+  margin-top: 14px;
+  color: var(--quiet);
+  font-size: var(--fs-label);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
 
 /* where am I: the way back, or the place in the session */
 .where {
@@ -1641,7 +1681,7 @@ main {
   text-wrap: pretty;
 }
 /* the muscle that was named is shown only when the answer names one */
-:root:not([data-result="other"]) .facts-mix,
+:root:not([data-named="one"]) .facts-mix,
 :root:not([data-compare]) .facts-mix .tell {
   display: none;
 }
@@ -1882,14 +1922,13 @@ main {
     left: calc(
       var(--b2x) +
       var(--wf) *
-      (var(--cx) - var(--mx)) *
+      (var(--npx) - var(--lx)) *
       var(--zoom-two)
     );
   }
   /* the two limbs stand lower, under their captions */
   [data-compare] .stage {
     --zy: 62cqh;
-    --zoom-two: calc(var(--zoom) * 0.66);
   }
   .pin-label,
   .pin-cap .latin {
@@ -1911,7 +1950,7 @@ main {
       8px +
       5.5px +
       var(--hf) *
-      (var(--cy) - var(--my)) *
+      (var(--npy) - var(--ly)) *
       var(--zoom-two)
     );
   }
@@ -2064,7 +2103,9 @@ main {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
+    /* zero, and not a very short time: with any time at all every change of every property
+       would wait for the next frame, and a title would be measured at its old size */
+    transition-duration: 0s !important;
     transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
   }
