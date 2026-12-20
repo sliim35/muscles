@@ -56,14 +56,28 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
-  # The rule on main asks for this name. It passes only if every job above passed.
+  # The rule on main asks for this name. It passes only if every single job above passed.
   verify:
     needs: [checks, browser]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     steps:
       - run: test "$CHECKS" = success && test "$BROWSER" = success
         env:
           CHECKS: ${{ needs.checks.result }}
           BROWSER: ${{ needs.browser.result }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: |
+          set -o pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" | node scripts/check-run.mjs 8
+        env:
+          GH_TOKEN: ${{ github.token }}
