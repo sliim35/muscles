@@ -765,3 +765,80 @@ test("the names in brackets are the ones compared with the official TA2", () => 
     .map((m) => m.id);
   assert.deepEqual(bracketed, ["ta2-2300", "ta2-2596"]);
 });
+
+// ---- repair round 1
+
+test("only facts may cite a TA2 row other than their own", () => {
+  const registered = [...sources, { ...sources[0], id: "fipat-ta2" }];
+  const official = (locator) => ref("fipat-ta2", locator);
+  const m = good();
+  m[0].names.ru = {
+    ...m[0].names.ru,
+    source: official("1667"),
+    note: "why",
+  };
+  fails(m, /names.ru must not cite a TA2 table/, { sources: registered });
+  const n = good();
+  n[0].names.la.source = official("1667");
+  fails(n, /names.la must cite ta2-z-anatomy 2001/, { sources: registered });
+  // Puborectalis has no TA2 row: nothing about it may cite one.
+  const withPubo = [
+    ...approved.slice(0, 2),
+    { id: "added-puborectalis", region: "back" },
+  ];
+  const pubo = () => {
+    const p = good();
+    p[2].ta2Id = null;
+    p[2].id = "added-puborectalis";
+    p[2].addedBecause = {
+      reason: "not in TA2",
+      source: ref("kolesnikov-ta-ru", "A04.5.04.007"),
+    };
+    for (const lang of ["la", "en"])
+      p[2].names[lang].source = ref("kolesnikov-ta-ru", "A04.5.04.007");
+    return p;
+  };
+  const over = { sources: registered, approved: withPubo };
+  assert.deepEqual(run(pubo(), over), []);
+  for (const source of ["fipat-ta2", "ta2-z-anatomy"]) {
+    for (const where of ["la", "en"]) {
+      const p = pubo();
+      p[2].names[where].source = ref(source, "1667");
+      fails(p, new RegExp(`names.${where} must not cite a TA2 table`), over);
+    }
+    const q = pubo();
+    q[2].addedBecause.source = ref(source, "1667");
+    fails(q, /addedBecause must not cite a TA2 table/, over);
+  }
+});
+
+test("the real data: facts may cite real rows of either table and nothing else", () => {
+  const data = loadAll();
+  const check = (source, locator) => {
+    const d = structuredClone(data);
+    d.muscles[0].facts = [
+      {
+        id: "origin-1",
+        kind: "origin",
+        ru: "а",
+        en: "a",
+        sources: [{ source, ...(locator ? { locator } : {}) }],
+      },
+    ];
+    return checkMuscles(d).filter((p) => /no TA2 row/.test(p)).length === 0;
+  };
+  // [row, in the official Part 2, in the Z-Anatomy table]
+  for (const [row, official, zAnatomy] of [
+    ["1667", true, true],
+    ["2259", false, false], // an official row with no term, and not in the table
+    ["911", true, false],
+    ["1140", true, false],
+    ["2772", false, true], // Z-Anatomy only: after the end of Part 2
+    ["0", false, false], // the table's label "Added terms", not a term
+    ["9999", false, false],
+    ["911*18", false, false], // compound IDs are not indexed
+  ]) {
+    assert.equal(check("fipat-ta2", row), official, `fipat-ta2 ${row}`);
+    assert.equal(check("ta2-z-anatomy", row), zAnatomy, `z-anatomy ${row}`);
+  }
+});

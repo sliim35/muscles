@@ -23,10 +23,10 @@
     "commit": "4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97",
     "sha256": "0f9092a328b27dcd15d696d9f9a4087deb229a1aad21b75876657622de835974",
     "licence": "CC BY-SA 4.0",
-    "covers": "every row that has an ID and a name",
+    "covers": "rows with a plain numeric ID from 1 up and a name. Not indexed: row 0 (the label \"Added terms\"), 105 rows with a compound ID such as \"911*18\", and 1 named row(s) without an ID. The table also holds rows that are not in the official TA2 (Z-Anatomy's own additions), so a row outside Part 2's range is not necessarily from another official part.",
     "ranges": [
       [
-        0,
+        1,
         910
       ],
       [
@@ -164,7 +164,7 @@
     ]
   },
   "differences": {
-    "note": "Within rows 351 to 2771. The Z-Anatomy table also holds the rows before 351 and after 2771, which belong to other parts of TA2 and not to Part 2.",
+    "note": "Within rows 351 to 2771. Outside it the Z-Anatomy table has rows 1 to 350 and 2772 onward, which are not in Part 2; they may come from other parts of the official TA2 or be Z-Anatomy's own additions.",
     "inOfficialNotInZAnatomy": [
       911,
       1140

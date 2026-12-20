@@ -284,20 +284,27 @@ export function checkMuscles({
     seenIds.add(m.id);
     regionCount[m.region]++;
 
-    const refs = [
-      m.names.la.source,
-      m.names.en.source,
-      m.names.ru.source,
-      ...(m.addedBecause ? [m.addedBecause.source] : []),
-      ...m.facts.flatMap((f) => f.sources),
+    // Only a fact may cite any row of a TA2 table. A name cites its own row (checked below) or
+    // another source; an entry without a TA2 row, and every Russian name, cites no TA2 table.
+    const isTa2 = (ref) => [TA2_SOURCE, TA2_OFFICIAL].includes(ref.source);
+    const named = [
+      ["names.ru", m.names.ru.source, true],
+      ["names.la", m.names.la.source, m.ta2Id === null],
+      ["names.en", m.names.en.source, m.ta2Id === null],
+      ...(m.addedBecause
+        ? [["addedBecause", m.addedBecause.source, true]]
+        : []),
     ];
-    for (const ref of refs) {
+    for (const [where, ref, noTa2] of named) {
       if (!sourceIds.has(ref.source))
         add(label, `unknown source ${ref.source}`);
-      if (
-        [TA2_SOURCE, TA2_OFFICIAL].includes(ref.source) &&
-        !citedRowExists(ref.source, ref.locator)
-      )
+      if (noTa2 && isTa2(ref))
+        add(label, `${where} must not cite a TA2 table (${ref.source})`);
+    }
+    for (const ref of m.facts.flatMap((f) => f.sources)) {
+      if (!sourceIds.has(ref.source))
+        add(label, `unknown source ${ref.source}`);
+      if (isTa2(ref) && !citedRowExists(ref.source, ref.locator))
         add(label, `no TA2 row ${ref.locator}`);
     }
     if (m.ta2Id !== null) {

@@ -87,6 +87,34 @@ for (const [why, lines, range] of [
   });
 }
 
+test("a repeated row number fails", () => {
+  assert.throws(
+    () =>
+      parseOfficialRows(text("351 A", "351 A", "352 B", "ENDNOTES"), {
+        first: 351,
+        last: 352,
+      }),
+    /row 351 appears twice/,
+  );
+  // A repeat after a later row, and a repeat of an empty row, fail too.
+  assert.throws(
+    () =>
+      parseOfficialRows(text("1 A", "2", "3 C", "2 B", "ENDNOTES"), {
+        first: 1,
+        last: 3,
+      }),
+    /row 2 appears twice/,
+  );
+  assert.throws(
+    () =>
+      parseOfficialRows(text("1 A", "2", "2 B", "ENDNOTES"), {
+        first: 1,
+        last: 2,
+      }),
+    /row 2 appears twice/,
+  );
+});
+
 test("ranges join neighbours and leave gaps", () => {
   assert.deepEqual(toRanges([5, 1, 2, 3, 7, 8, 3]), [
     [1, 3],
@@ -111,14 +139,24 @@ test("a file with another checksum is refused and nothing is written", () => {
   }
 });
 
-test("the script gives the committed index, twice", {
-  skip:
-    !vendor("vendor-models/ta2-official/part2.txt") &&
-    "the pinned files are not on this machine",
+const inputs = [
+  "vendor-models/z-anatomy/4a317a3b/TA2.csv",
+  "vendor-models/ta2-official/part2.txt",
+  "vendor-models/ta2-official/FIPAT-TA2-Part-2.pdf",
+];
+test("the script gives the committed index, twice, without touching it", {
+  skip: !inputs.every(vendor) && "the pinned files are not on this machine",
 }, () => {
-  const want = readFileSync(committed, "utf8");
-  for (let i = 0; i < 2; i++) {
-    execFileSync("node", [script], { stdio: "pipe" });
-    assert.equal(readFileSync(committed, "utf8"), want);
+  const dir = mkdtempSync(join(tmpdir(), "ta2-index-out-"));
+  try {
+    const before = readFileSync(committed, "utf8");
+    const out = join(dir, "index.json");
+    for (let i = 0; i < 2; i++) {
+      execFileSync("node", [script, "--out", out], { stdio: "pipe" });
+      assert.equal(readFileSync(out, "utf8"), before);
+    }
+    assert.equal(readFileSync(committed, "utf8"), before);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

@@ -6,8 +6,8 @@ const FOOTER = /FIPAT\.library\.dal\.ca TA2, Part 2 \d+/g;
 const ROW = /^[([]?(\d{1,4})(?= |$)/;
 
 /**
- * Finds rows `first` to `last`, each exactly once and in order. A line that starts with a number
- * that is not the next row (a page number, an endnote number, a wrapped line) belongs to the row
+ * Finds rows `first` to `last`, each exactly once and in order; a row number that comes again throws.
+ * A line that starts with a number above the next row (a page number, an endnote number, a wrapped line) belongs to the row
  * above. Reading stops at the ENDNOTES heading. Anything else throws.
  * @returns {{id: number, hasTerm: boolean}[]} `hasTerm` is false for a row that prints only its number.
  */
@@ -22,6 +22,8 @@ export function parseOfficialRows(text, { first, last }) {
     const line = raw.replace(FOOTER, " ").trim();
     const next = rows.length ? rows[rows.length - 1].id + 1 : first;
     const m = ROW.exec(raw.replace(FOOTER, " ").trimStart());
+    if (m && rows.length && Number(m[1]) >= first && Number(m[1]) < next)
+      throw new Error(`row ${Number(m[1])} appears twice`);
     if (m && Number(m[1]) === next) {
       rows.push({ id: next, body: line.slice(m[0].length).trim() });
     } else if (rows.length && line) {
