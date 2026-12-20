@@ -74,6 +74,7 @@ interface SceneProps {
 
 /** Builds the stage once, draws frames only while something moves, and offers `window.__viewer` to the tests. */
 function Scene(props: SceneProps) {
+  const frameMs = useRef<number[]>([]);
   const { gl, camera, scene, invalidate, size } = useThree();
   const stage = useRef<Stage | null>(null);
   const latest = useRef(props);
@@ -176,6 +177,8 @@ function Scene(props: SceneProps) {
       visibleMuscles: () => s.visibleMuscles(),
       ghosts: () => s.ghosts(),
       viewScores: (id: string) => s.viewScores(id),
+      stats: () => ({ ...s.stats }),
+      frameMs: () => [...frameMs.current],
       loseContext: () => ext?.loseContext(),
       restoreContext: () => ext?.restoreContext(),
     };
@@ -206,8 +209,11 @@ function Scene(props: SceneProps) {
   useFrame((_, dt) => {
     const s = stage.current;
     if (!s) return;
+    const t0 = performance.now();
     const more = s.tick(Math.min(dt, 0.1));
     latest.current.onFrame(s);
+    frameMs.current.push(performance.now() - t0);
+    if (frameMs.current.length > 300) frameMs.current.shift();
     if (more) invalidate();
   });
   return null;
@@ -469,6 +475,11 @@ export default function Viewer(props: ViewerProps) {
     },
     [shaped, desktop],
   );
+  // A muscle without a shape has no pin: the frame loop does not run for it, so the pin is cleared here.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the chosen muscle changes
+  useEffect(() => {
+    if (!shaped && pinRef.current) pinRef.current.dataset.on = "0";
+  }, [shaped]);
   const onPick = useCallback(
     (id: string | null) => {
       if (id) select(id);

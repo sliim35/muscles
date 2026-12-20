@@ -1287,3 +1287,88 @@ test.describe("partial muscles", () => {
     });
   }
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// Speed: while the camera moves or the learner drags, nothing is searched for the pin (it is one 3D point that is
+// only projected), and the search for a visible point runs once when the view has come to rest. Counted, not timed,
+// so a busy computer does not change the result.
+
+test.describe("speed", () => {
+  test("a camera move and a drag make no ray search for the pin, the search runs once at rest, and the fade of ribs is throttled", async ({
+    page,
+  }) => {
+    test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, "en");
+    type Stats = {
+      pinSearches: number;
+      pinRays: number;
+      fadeRays: number;
+      pinMs: number;
+    };
+    const stats = () =>
+      page.evaluate(() =>
+        (
+          window as unknown as { __viewer: { stats(): Stats } }
+        ).__viewer.stats(),
+      );
+    await press(page, "KeyN");
+    await settle(page);
+    const rested = await stats();
+    expect(rested.pinSearches, "one search when the view came to rest").toBe(1);
+    expect(rested.pinRays, "one ray to turn the found pixel into a point").toBe(
+      1,
+    );
+
+    // A drag: the camera turns for about a second.
+    const box = await page.locator("canvas").boundingBox();
+    if (!box) throw new Error("no canvas");
+    const t0 = Date.now();
+    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.5);
+    await page.mouse.down();
+    for (let i = 0; i < 30; i++) {
+      await page.mouse.move(
+        box.x + box.width * 0.7 + i * 6,
+        box.y + box.height * 0.5 + i * 2,
+      );
+      await page.waitForTimeout(16);
+    }
+    const during = await stats();
+    const elapsed = Date.now() - t0;
+    await page.mouse.up();
+    expect(
+      during.pinSearches - rested.pinSearches,
+      "no pin search while dragging",
+    ).toBe(0);
+    expect(during.pinRays - rested.pinRays, "no pin ray while dragging").toBe(
+      0,
+    );
+    // Nine rays for one pass of the fade, at most one pass in 250 ms (plus the one waiting at the end).
+    expect(during.fadeRays - rested.fadeRays).toBeLessThanOrEqual(
+      9 * (Math.ceil(elapsed / 250) + 1),
+    );
+
+    // A move to another muscle and back to a view.
+    await settle(page);
+    await press(page, "KeyN");
+    await settle(page);
+    await press(page, "Digit3");
+    await settle(page);
+    const after = await stats();
+    // Two changes (a muscle, a view) cause a few searches at rest (one for the state, one for the camera), never one for each frame.
+    expect(after.pinSearches - during.pinSearches).toBeLessThanOrEqual(6);
+    expect(after.pinRays - during.pinRays).toBe(
+      after.pinSearches - during.pinSearches,
+    );
+    // A muscle with no shape has no pin at all.
+    const noShape = list.find((m) => !m.shaped);
+    if (!noShape) throw new Error("no muscle without a shape");
+    await page.keyboard.press("Slash");
+    await page.keyboard.type(nameOf(noShape.id, "en"));
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(heading(page)).toHaveText(nameOf(noShape.id, "en"));
+    await expect(page.locator(".pin")).toHaveAttribute("data-on", "0");
+  });
+});

@@ -391,6 +391,9 @@ export class Stage {
     this.frame(this.subject, { instant: true, view: "front" });
     // Shaders are built before the learner sees the first picture.
     await this.opts.renderer.compileAsync(this.opts.scene, this.camera);
+    // The flat-colour picture used to find the pin is drawn once now, so that its shader is not built on the
+    // first muscle the learner chooses.
+    this.drawIds();
     this.opts.invalidate();
   }
 
