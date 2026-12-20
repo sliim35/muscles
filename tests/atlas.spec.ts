@@ -573,7 +573,7 @@ test.describe("keyboard rules", () => {
     const distance = async () => {
       const c = await camera(page);
       return Math.hypot(
-        ...c.position.map((v: number, i: number) => v - c.target[i]),
+        ...c.position.map((v: number, i: number) => v - (c.target[i] ?? 0)),
       );
     };
     const d0 = await distance();
@@ -615,8 +615,9 @@ test.describe("keyboard rules", () => {
     await press(page, "Escape");
     await expect(heading(page)).toHaveText(words.en.region);
     await expect.poll(async () => (await visible(page)).length).toBe(all - 1);
+    // Choosing a muscle shows it, even if it was hidden; isolation does not come back by itself.
     await press(page, "KeyN");
-    await expect.poll(async () => (await visible(page)).length).toBe(all - 1);
+    await expect.poll(async () => (await visible(page)).length).toBe(all);
   });
 });
 
