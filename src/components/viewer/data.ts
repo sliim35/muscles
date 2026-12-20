@@ -10,7 +10,7 @@ export interface MuscleEntry {
   /** `partial`: the model has only some parts of this muscle. */
   coverage: "complete" | "partial" | "missing";
   /** The manifest's reason code for a muscle that is not complete. */
-  coverageReason?: string;
+  coverageReason?: string | undefined;
 }
 
 export interface ManifestMesh {

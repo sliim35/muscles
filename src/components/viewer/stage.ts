@@ -788,16 +788,6 @@ export class Stage {
     return points;
   }
 
-  private firstHit(ndc: Vector2): Mesh | null {
-    this.raycaster.setFromCamera(ndc, this.camera);
-    const live = this.allMeshes.filter(
-      (m) => m.visible && !this.isGhost(m) && !this.isFaded(m),
-    );
-    return (
-      (this.raycaster.intersectObjects(live, false)[0]?.object as Mesh) ?? null
-    );
-  }
-
   /**
    * Where the label of a muscle points. While the camera moves nothing is searched: one 3D point on the muscle is
    * only projected. When the view has stood still for 120 ms, the point is looked for once: the scene is drawn into

@@ -718,14 +718,6 @@ test.describe("screen", () => {
 // ---------------------------------------------------------------------------------------------------------------
 // Pins, text and sizes from a wide tablet to a desktop. The phone is postponed (docs/specs/7-viewer.md).
 
-const luminance = (r: number, g: number, b: number) => {
-  const f = (v: number) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-};
-
 /**
  * The worst contrast of the text in the text column against what the stage really shows behind it: the page is
  * drawn with the text hidden, and the brightest pixel under every text box is compared with the text colour.
