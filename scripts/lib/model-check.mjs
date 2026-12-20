@@ -35,6 +35,7 @@ import {
   muscleMeshId,
   nameOverrideProblems,
   REGION,
+  reachMeasured,
   SOURCE,
   STATES,
   sideProblem,
@@ -43,7 +44,11 @@ import {
 } from "./model-export.mjs";
 import { buildTree, surfaceDistance } from "./model-geometry.mjs";
 import { readGlb } from "./model-gltf.mjs";
-import { anatomyShapeProblems, manifestShapeProblems } from "./model-shape.mjs";
+import {
+  anatomyShapeProblems,
+  manifestShapeProblems,
+  reachAccountProblems,
+} from "./model-shape.mjs";
 
 // What is measured again from the decoded files differs a little from what was measured on the source, because the
 // files are simplified (by at most the limit of each mesh) and quantised. These are the tolerances.
@@ -132,6 +137,7 @@ export async function checkModels(manifest, io, context, options = {}) {
   const shape = [
     ...manifestShapeProblems(manifest),
     ...anatomyShapeProblems(context.anatomy),
+    ...reachAccountProblems(context.allowlist, context.anatomy),
   ];
   let rest;
   try {
@@ -456,6 +462,18 @@ async function checkModelsBody(
       continue;
     }
     const { mirrored: a, original: b } = found[0];
+    // The record names this mesh, its bone, and the same bone on the right side.
+    const boneName = manifest.meshes.find((x) => x.id === m.bone)?.originalName;
+    if (found[0].area !== m.originalName)
+      bad(`${m.id}: its repair record is for "${found[0].area}"`);
+    if (
+      !boneName ||
+      a?.bone !== boneName ||
+      b?.bone !== boneName?.replace(/\.l$/, ".r")
+    )
+      bad(
+        `${m.id}: its repair record names the bones "${a?.bone}" and "${b?.bone}", the area lies on "${boneName}"`,
+      );
     if (
       ![a?.meanMm, a?.maxMm, a?.minMm, b?.meanMm, b?.maxMm].every(
         (v) => finite(v) && v >= 0,
@@ -503,7 +521,10 @@ async function checkModelsBody(
       (got.reason !== w.reason ||
         got.muscleId !== w.muscleId ||
         got.layer !== w.layer ||
-        (w.layer === "muscles" && got.ta2Id !== w.ta2Row))
+        (got.part ?? null) !== (w.part ?? null) ||
+        (w.layer === "muscles" && got.ta2Id !== w.ta2Row) ||
+        (w.layer === "attachments" &&
+          got.kind !== (areaKind(w) === "o" ? "origin" : "end")))
     )
       bad(`${w.name}: the manifest says something else than the allowlist`);
   }
@@ -610,10 +631,15 @@ async function checkModelsBody(
           r.bones.map((b) => b.id),
           spec.bones,
         ) ||
-        r.mode !== spec.mode
+        r.mode !== spec.mode ||
+        !sameJson(r.inferred, spec.inferred ?? []) ||
+        !sameJson(
+          (r.variable ?? []).map((b) => b.id),
+          spec.variable ?? [],
+        )
       )
         bad(
-          `${m.id}: the reach of ${r.key} (${r.kind}) names other bones than the table`,
+          `${m.id}: the reach of ${r.key} (${r.kind}) names other bones, inferred or variable targets than the table`,
         );
       const stated = reachBoneTerms(spec.bones, manifest);
       const listed = (
@@ -649,6 +675,14 @@ async function checkModelsBody(
       bad(
         `${m.id}: its list of ends that are not measured differs from the table of the sources`,
       );
+    if (
+      m.state !== "missing" &&
+      !sameJson(
+        m.reachMeasured,
+        reachMeasured(reachRows, m.reachNotMeasured ?? []),
+      )
+    )
+      bad(`${m.id}: reachMeasured does not follow from its rows`);
     const want = coverageOf({
       stopsShort: reachRows.some((r) => !r.ok),
       meshes: own.length,
@@ -1000,6 +1034,23 @@ async function checkModelsBody(
           `${fileKey}|reach|${r.key}|${r.kind}|${r.bones.map((b) => b.id).join(",")}|${r.mode}`,
           () => reachGap(shapes, trees, r.mode),
         );
+        for (const v of r.variable ?? []) {
+          const vt = decoded.has(v.id) ? treeOfMesh(v.id) : null;
+          if (!vt) {
+            bad(
+              `${mu.id}: ${r.key} (${r.kind}) names the variable bone ${v.id}, which the files do not have`,
+            );
+            continue;
+          }
+          const vg = cached(
+            `${fileKey}|reachv|${r.key}|${r.kind}|${v.id}`,
+            () => reachGap(shapes, [vt], "all"),
+          );
+          if (Math.abs(vg.gapMm - v.gapMm) > DECODED_TOLERANCE.mm)
+            bad(
+              `${mu.id}: ${r.key} (${r.kind}) stops ${vg.gapMm.toFixed(2)} mm from the variable bone ${v.id} in the file, the manifest says ${v.gapMm}`,
+            );
+        }
         r.bones.forEach((b, i) => {
           if (Math.abs(got.gaps[i] - b.gapMm) > DECODED_TOLERANCE.mm)
             bad(

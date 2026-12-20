@@ -499,18 +499,6 @@
           "page": "456",
           "quote": "It arises, from the dorsal surface of the body of the ulna below the origin of the Extensor pollicis longus"
         }
-      },
-      "end": {
-        "bones": [
-          "Proximal phalanx of hand",
-          "Middle phalanx of hand",
-          "Distal phalanx of hand"
-        ],
-        "source": {
-          "id": "gray-1918",
-          "page": "456",
-          "quote": "joins the ulnar side of the tendon of the Extensor digitorum communis which belongs to the index finger"
-        }
       }
     },
     "ta2-2516": {
@@ -960,7 +948,8 @@
           "id": "gray-1918",
           "page": "442",
           "quote": "The Teres major (Fig. 412) is a thick but somewhat flattened muscle, which arises from the oval area on the dorsal surface of the inferior angle of the scapula, and from the fibrous septa interposed between the muscle and the Teres minor and Infraspinatus; the fibers are directed upward and lateralward, and end in a flat tendon, about 5 cm. long, which is inserted into the crest of the lesser tubercle of the humerus."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       },
       "end": {
         "mode": "all",
@@ -969,7 +958,8 @@
           "id": "gray-1918",
           "page": "442",
           "quote": "The Teres major (Fig. 412) is a thick but somewhat flattened muscle, which arises from the oval area on the dorsal surface of the inferior angle of the scapula, and from the fibrous septa interposed between the muscle and the Teres minor and Infraspinatus; the fibers are directed upward and lateralward, and end in a flat tendon, about 5 cm. long, which is inserted into the crest of the lesser tubercle of the humerus."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       }
     },
     "ta2-2464/long-head-of-biceps-brachii": {
@@ -1013,7 +1003,8 @@
           "id": "gray-1918",
           "page": "443",
           "quote": "It arises from the apex of the coracoid process, in common with the short head of the Biceps brachii, and from the intermuscular septum between the two muscles; it is inserted by means of a flat tendon into an impression at the middle of the medial surface and border of the body of the humerus between the origins of the Triceps brachii and Brachialis."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       },
       "end": {
         "mode": "all",
@@ -1022,7 +1013,8 @@
           "id": "gray-1918",
           "page": "443",
           "quote": "It arises from the apex of the coracoid process, in common with the short head of the Biceps brachii, and from the intermuscular septum between the two muscles; it is inserted by means of a flat tendon into an impression at the middle of the medial surface and border of the body of the humerus between the origins of the Triceps brachii and Brachialis."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       }
     },
     "ta2-2469": {
@@ -1032,7 +1024,7 @@
         "source": {
           "id": "gray-1918",
           "page": "444",
-          "quote": "It arises from the lower half of the front of the humerus, commencing above at the insertion of the Deltoideus, which it embraces by two angular processes."
+          "quote": "It arises from the lower half of the front of the humerus, commencing above at the insertion of the Deltoideus, which it embraces by two angular processes. Its origin extends below to within 2.5 cm. of the margin of the articular surface. It also arises from the intermuscular septa, but more extensively from the medial than the lateral; it is separated from the lateral below by the Brachioradialis and Extensor carpi radialis longus."
         }
       },
       "end": {
@@ -1198,7 +1190,9 @@
           "id": "gray-1918",
           "page": "448",
           "quote": "The humeral head arises from the medial epicondyle of the humerus by the common tendon, from the ulnar collateral ligament of the elbow-joint, and from the intermuscular septa between it and the preceding muscles. [...] The ulnar head arises from the medial side of the coronoid process, above the ulnar origin of the Pronator teres (see Fig. 213, page 216)."
-        }
+        },
+        "inferred": ["ta2-1180-l", "ta2-1230-l"],
+        "inferredReason": "Gray describes a humeral head and an ulnar head of the flexor digitorum superficialis separately; the TA2 chapter has one humero-ulnar head, so both bones are required of it."
       }
     },
     "ta2-2486/radial-head-of-flexor-digitorum-superficialis": {
@@ -1260,8 +1254,10 @@
         "source": {
           "id": "gray-1918",
           "page": "449",
-          "quote": "It arises from the grooved volar surface of the body of the radius, extending from immediately below the tuberosity and oblique line to within a short distance of the Pronator quadratus."
-        }
+          "quote": "It arises from the grooved volar surface of the body of the radius, extending from immediately below the tuberosity and oblique line to within a short distance of the Pronator quadratus. It arises also from the adjacent part of the interosseous membrane, and generally by a fleshy slip from the medial border of the coronoid process, or from the medial epicondyle of the humerus."
+        },
+        "variable": ["ta2-1230-l", "ta2-1180-l"],
+        "variableWords": "generally by a fleshy slip from the medial border of the coronoid process, or from the medial epicondyle of the humerus"
       },
       "end": {
         "mode": "all",
@@ -1289,7 +1285,7 @@
         "source": {
           "id": "gray-1918",
           "page": "449",
-          "quote": "The fibers pass lateral ward 29 450 MYOLOGY and slightly downward, to be inserted into the lower fourth of the lateral border and the volar surface of the body of the radius."
+          "quote": "The fibers pass lateral ward 29 450 MYOLOGY and slightly downward, to be inserted into the lower fourth of the lateral border and the volar surface of the body of the radius. The deeper fibers of the muscle are inserted into the triangular area above the ulnar notch of the radius — an attachment comparable with the origin of the Supinator from the triangular area below the radial notch of the ulna."
         }
       }
     },
@@ -1378,7 +1374,7 @@
         "source": {
           "id": "gray-1918",
           "page": "452",
-          "quote": "It divides below into four tendons, which pass, together with that of the Extensor indicis proprius, through a separate compartment of the dorsal carpal ligament, within a mucous sheath. [...] Opposite the first interphalangeal joint this aponeurosis divides into three slips ; an intermediate and two collateral : the former is inserted into the base of the second phalanx; and the two collateral, which are continued onward along the sides of the second phalanx, unite by their contiguous margins, and are inserted into the dorsal surface of the last phalanx."
+          "quote": "It divides below into four tendons, which pass, together with that of the Extensor indicis proprius, through a separate compartment of the dorsal carpal ligament, within a mucous sheath. The tendons then diverge on the back of the hand, and are inserted into the second and third phalanges of the fingers in the following manner. Opposite the metacarpophalangeal articulation each tendon is bound by fasciculi to the collateral ligaments and serves as the dorsal ligament of this joint; after having crossed the joint, it spreads out into a broad aponeurosis, which covers the dorsal surface of the first phalanx and is reinforced, in this situation, by the tendons of the Interossei and Lumbricalis. Opposite the first interphalangeal joint this aponeurosis divides into three slips ; an intermediate and two collateral : the former is inserted into the base of the second phalanx; and the two collateral, which are continued onward along the sides of the second phalanx, unite by their contiguous margins, and are inserted into the dorsal surface of the last phalanx."
         }
       }
     },
@@ -1427,7 +1423,8 @@
           "id": "gray-1918",
           "page": "454",
           "quote": "It arises by a separate tendon from the back part of the lateral epicondyle of the humerus ; its fibers diverge and are inserted into the side of the olecranon, and upper fourth of the dorsal surface of the body of the ulna."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       },
       "end": {
         "mode": "all",
@@ -1436,7 +1433,8 @@
           "id": "gray-1918",
           "page": "454",
           "quote": "It arises by a separate tendon from the back part of the lateral epicondyle of the humerus ; its fibers diverge and are inserted into the side of the olecranon, and upper fourth of the dorsal surface of the body of the ulna."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       }
     },
     "ta2-2512": {
@@ -1455,7 +1453,7 @@
         "source": {
           "id": "gray-1918",
           "page": "454",
-          "quote": "The superficial fibers surround the upper part of the radius, and are inserted into the lateral edge of the radial tuberosity and the oblique line of the radius, as low down as the insertion of the Pronator teres."
+          "quote": "The superficial fibers surround the upper part of the radius, and are inserted into the lateral edge of the radial tuberosity and the oblique line of the radius, as low down as the insertion of the Pronator teres. The upper fibers of the deeper plane THE DORSAL ANTIBRACHIAL MUSCLES 455 the neck of the radius above the tuberits medial surface; the greater part of the dorsal and lateral surfaces of the oblique line and the head of the bone."
         }
       }
     },
@@ -1506,8 +1504,10 @@
         "source": {
           "id": "gray-1918",
           "page": "455",
-          "quote": "Passing obliquely downward and lateralward, it ends in a tendon, which runs through a groove on the lateral side of the lower end of the radius, accompanied by the tendon of the Extensor pollicis brevis, and is inserted into the radial side of the base of the first metacarpal bone."
-        }
+          "quote": "Passing obliquely downward and lateralward, it ends in a tendon, which runs through a groove on the lateral side of the lower end of the radius, accompanied by the tendon of the Extensor pollicis brevis, and is inserted into the radial side of the base of the first metacarpal bone. It occasionally gives off two slips near its insertion: one to the greater multangular bone and the other to blend with the origin of the Abductor pollicis brevis."
+        },
+        "variable": ["ta2-1255-l"],
+        "variableWords": "It occasionally gives off two slips near its insertion: one to the greater multangular bone"
       }
     },
     "ta2-2518": {
@@ -1546,7 +1546,7 @@
         "source": {
           "id": "gray-1918",
           "page": "461",
-          "quote": "It arises from the transverse carpal ligament, the tuberosity of the navicular, and the ridge of the greater multangular, frequently by two distinct slips."
+          "quote": "Running lateralward and downward, it is inserted by a thin, flat tendon into the radial side of the base of the first phalanx of the thumb and the capsule of the metacarpophalangeal articulation."
         }
       }
     },
@@ -1560,7 +1560,8 @@
           "quote": "The lateral and more superficial portion arises from the lower border of the transverse carpal ligament and the lower part of the ridge on the greater multangular bone; it passes along the radial side of the tendon of the Flexor pollicis longus, and, becoming tendinous, is inserted into the radial side of the base of the first phalanx of the thumb; in its tendon of insertion there is a sesamoid bone."
         },
         "inferred": ["ta2-1255-l"],
-        "inferredReason": "Gray calls this the lateral and more superficial portion; the TA2 chapter calls it the superficial head, and the match follows the name"
+        "inferredReason": "Gray calls this the lateral and more superficial portion; the TA2 chapter calls it the superficial head, and the match follows the name",
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       }
     },
     "ta2-2522": {
@@ -1571,7 +1572,8 @@
           "id": "gray-1918",
           "page": "461",
           "quote": "The lateral and more superficial portion arises from the lower border of the transverse carpal ligament and the lower part of the ridge on the greater multangular bone; it passes along the radial side of the tendon of the Flexor pollicis longus, and, becoming tendinous, is inserted into the radial side of the base of the first phalanx of the thumb; in its tendon of insertion there is a sesamoid bone."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       }
     },
     "ta2-2525": {
@@ -1582,7 +1584,8 @@
           "id": "gray-1918",
           "page": "461",
           "quote": "It arises from the ridge on the greater multangular and from the transverse carpal ligament, passes downward and lateralward, and is inserted into the whole length of the metacarpal bone of the thumb on its radial side."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       },
       "end": {
         "mode": "all",
@@ -1591,7 +1594,8 @@
           "id": "gray-1918",
           "page": "461",
           "quote": "It arises from the ridge on the greater multangular and from the transverse carpal ligament, passes downward and lateralward, and is inserted into the whole length of the metacarpal bone of the thumb on its radial side."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       }
     },
     "ta2-2526/oblique-head-of-adductor-pollicis": {
@@ -1605,7 +1609,7 @@
         "source": {
           "id": "gray-1918",
           "page": "462",
-          "quote": "The medial part of the Flexor brevis pollicis is sometimes described as the first Interosseous volaris. 462 MYOLOGY The Adductor pollicis (obliquus) (Adductor obliquus pollicis) arises by several slips from the capitate bone, the bases of the second and third metacarpals, the intercarpal ligaments, and the sheath of the tendon of the Flexor carpi radialis."
+          "quote": "The Adductor pollicis (obliquus) (Adductor obliquus pollicis) arises by several slips from the capitate bone, the bases of the second and third metacarpals, the intercarpal ligaments, and the sheath of the tendon of the Flexor carpi radialis."
         }
       }
     },
@@ -1627,7 +1631,7 @@
         "source": {
           "id": "gray-1918",
           "page": "462",
-          "quote": "From this origin the greater number of fibers pass obliquely downward and converge to a tendon, which, uniting with the tendons of the medial portion of the Flexor pollicis brevis and the transverse part of the Adductor, is inserted into the ulnar side of the base of the first phalanx of the thumb, a sesamoid bone being present in the tendon."
+          "quote": "From this origin the greater number of fibers pass obliquely downward and converge to a tendon, which, uniting with the tendons of the medial portion of the Flexor pollicis brevis and the transverse part of the Adductor, is inserted into the ulnar side of the base of the first phalanx of the thumb, a sesamoid bone being present in the tendon. A considerable fasciculus, however, passes more obliquely beneath the tendon of the Flexor pollicis longus to join the lateral portion of the Flexor brevis and the Abductor pollicis brevis."
         }
       }
     },
@@ -1638,8 +1642,9 @@
         "source": {
           "id": "gray-1918",
           "page": "463",
-          "quote": "It arises from the pisiform bone and from the tendon of the Flexor carpi ulnaris, and ends in a flat tendon, which divides into two slips; one is inserted into the ulnar side of the base of the first phalanx of the little finger; the other into the ulnar border of the aponeurosis of the Extensor digiti quinti proprius. 464 MYOLOGY The Flexor digit! quinti brevis (Flexor brevis minimi digiti) lies on the same plane as the preceding muscle, on its radial side."
-        }
+          "quote": "It arises from the pisiform bone and from the tendon of the Flexor carpi ulnaris, and ends in a flat tendon, which divides into two slips; one is inserted into the ulnar side of the base of the first phalanx of the little finger; the other into the ulnar border of the aponeurosis of the Extensor digiti quinti proprius."
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       },
       "end": {
         "mode": "all",
@@ -1647,8 +1652,9 @@
         "source": {
           "id": "gray-1918",
           "page": "463",
-          "quote": "It arises from the pisiform bone and from the tendon of the Flexor carpi ulnaris, and ends in a flat tendon, which divides into two slips; one is inserted into the ulnar side of the base of the first phalanx of the little finger; the other into the ulnar border of the aponeurosis of the Extensor digiti quinti proprius. 464 MYOLOGY The Flexor digit! quinti brevis (Flexor brevis minimi digiti) lies on the same plane as the preceding muscle, on its radial side."
-        }
+          "quote": "It arises from the pisiform bone and from the tendon of the Flexor carpi ulnaris, and ends in a flat tendon, which divides into two slips; one is inserted into the ulnar side of the base of the first phalanx of the little finger; the other into the ulnar border of the aponeurosis of the Extensor digiti quinti proprius."
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       }
     },
     "ta2-2530": {
@@ -1659,7 +1665,8 @@
           "id": "gray-1918",
           "page": "464",
           "quote": "It arises from the convex surface of the hamulus of the hamate bone, and the volar surface of the transverse carpal ligament, and is inserted into the ulnar side of the base of the first phalanx of the little finger."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       },
       "end": {
         "mode": "all",
@@ -1668,7 +1675,8 @@
           "id": "gray-1918",
           "page": "464",
           "quote": "It arises from the convex surface of the hamulus of the hamate bone, and the volar surface of the transverse carpal ligament, and is inserted into the ulnar side of the base of the first phalanx of the little finger."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       }
     },
     "ta2-2531": {
@@ -1679,7 +1687,8 @@
           "id": "gray-1918",
           "page": "464",
           "quote": "It arises from the convexity of the hamulus of the hamate bone, and contiguous portion of the transverse carpal ligament; it is inserted into the whole length of the metacarpal bone of the little finger, along its ulnar margin."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       },
       "end": {
         "mode": "all",
@@ -1688,7 +1697,8 @@
           "id": "gray-1918",
           "page": "464",
           "quote": "It arises from the convexity of the hamulus of the hamate bone, and contiguous portion of the transverse carpal ligament; it is inserted into the whole length of the metacarpal bone of the little finger, along its ulnar margin."
-        }
+        },
+        "sameSentence": "One sentence of the book gives the origin and the insertion of the muscle, so both rows quote it."
       }
     },
     "ta2-2533": {
@@ -1732,16 +1742,11 @@
     {
       "key": "ta2-2482",
       "kind": "end",
-      "reason": "Gray gives the palmar aponeurosis, which is not a bone"
-    },
-    {
-      "key": "ta2-2506",
-      "kind": "origin",
-      "reason": "Gray gives the common extensor tendon, which is not a bone",
+      "reason": "Gray gives the transverse carpal ligament and the palmar aponeurosis, which are not bones",
       "source": {
         "id": "gray-1918",
-        "page": "454",
-        "quote": "It arises from the common Extensor tendon by a thin tendinous slip, from the intermuscular septa between it and the adjacent muscles."
+        "page": "446",
+        "quote": "It ends in a slender, flattened tendon, which passes over the upper part of the transverse carpal ligament, and is inserted into the central part of the transverse carpal ligament and lower part of the palmar aponeurosis, frequently sending a tendinous slip to the short muscles of the thumb."
       }
     },
     {
@@ -1755,6 +1760,16 @@
       }
     },
     {
+      "key": "ta2-2506",
+      "kind": "origin",
+      "reason": "Gray gives the common extensor tendon, which is not a bone",
+      "source": {
+        "id": "gray-1918",
+        "page": "454",
+        "quote": "It arises from the common Extensor tendon by a thin tendinous slip, from the intermuscular septa between it and the adjacent muscles."
+      }
+    },
+    {
       "key": "ta2-2515",
       "kind": "end",
       "reason": "the tendon joins the tendon of the extensor digitorum for the index finger; the book names no insertion into a bone",
@@ -1762,6 +1777,36 @@
         "id": "gray-1918",
         "page": "456",
         "quote": "Its tendon passes under the dorsal carpal ligament in the same compartment as that which transmits the tendons of the Extensor digitorum communis, and opposite the head of the second metacarpal bone, joins the ulnar side of the tendon of the Extensor digitorum communis which belongs to the index finger."
+      }
+    },
+    {
+      "key": "ta2-2532",
+      "kind": "end",
+      "reason": "Gray gives the expansion of the extensor digitorum on the finger as the insertion of the lumbricals, which is not a bone",
+      "source": {
+        "id": "gray-1918",
+        "page": "464",
+        "quote": "Each passes to the radial side of the corresponding finger, and opposite the metacarpophalangeal articulation is inserted into the tendinous expansion of the Extensor digitorum communis covering the dorsal aspect of the finger."
+      }
+    },
+    {
+      "key": "ta2-2532",
+      "kind": "origin",
+      "reason": "Gray gives the tendons of the flexor digitorum profundus as the origin of the lumbricals, which are not bones",
+      "source": {
+        "id": "gray-1918",
+        "page": "464",
+        "quote": "The Lumbricales (Fig. 427) are four small fleshy fasciculi, associated with the tendons of the Flexor digitorum profundus. The first and second ari^e from the radial sides and volar surfaces of the tendons of the index and middle fingers respectively; the third, from the contiguous sides of the tendons of the middle and ring fingers; and the fourth, from the contiguous sides of the tendons of the ring and little fingers."
+      }
+    },
+    {
+      "key": "ta2-2534",
+      "kind": "end",
+      "reason": "the model has one of the three muscles of the group and the book describes each of the three separately, so no bone is required for the one that is there",
+      "source": {
+        "id": "gray-1918",
+        "page": "465",
+        "quote": "Each arises from the entire length of the metacarpal bone of one finger, and is inserted into the side of the base of the first phalanx and aponeurotic expansion of the Extensor communis tendon to the same finger."
       }
     },
     {
@@ -1773,16 +1818,130 @@
         "page": "465",
         "quote": "Each arises from the entire length of the metacarpal bone of one finger, and is inserted into the side of the base of the first phalanx and aponeurotic expansion of the Extensor communis tendon to the same finger."
       }
-    },
-    {
-      "key": "ta2-2534",
-      "kind": "end",
-      "reason": "the model has one of the three muscles of the group and the book describes each of the three separately, so no bone is required for the one that is there",
-      "source": {
-        "id": "gray-1918",
-        "page": "465",
-        "quote": "Each arises from the entire length of the metacarpal bone of one finger, and is inserted into the side of the base of the first phalanx and aponeurotic expansion of the Extensor communis tendon to the same finger."
-      }
     }
-  ]
+  ],
+  "reachRequired": {
+    "ta2-2452/acromial-part-of-deltoid-muscle origin": ["ta2-1143-l"],
+    "ta2-2452/clavicular-part-of-deltoid-muscle origin": ["ta2-1168-l"],
+    "ta2-2452/scapular-spinal-part-of-deltoid-muscle origin": ["ta2-1143-l"],
+    "ta2-2452 end": ["ta2-1180-l"],
+    "ta2-2457 origin": ["ta2-1143-l"],
+    "ta2-2457 end": ["ta2-1180-l"],
+    "ta2-2458 origin": ["ta2-1143-l"],
+    "ta2-2458 end": ["ta2-1180-l"],
+    "ta2-2459 origin": ["ta2-1143-l"],
+    "ta2-2459 end": ["ta2-1180-l"],
+    "ta2-2460 origin": ["ta2-1143-l"],
+    "ta2-2460 end": ["ta2-1180-l"],
+    "ta2-2462 origin": ["ta2-1143-l"],
+    "ta2-2462 end": ["ta2-1180-l"],
+    "ta2-2464/long-head-of-biceps-brachii origin": ["ta2-1143-l"],
+    "ta2-2464/short-head-of-biceps-brachii origin": ["ta2-1143-l"],
+    "ta2-2464 end": ["ta2-1210-l"],
+    "ta2-2468 origin": ["ta2-1143-l"],
+    "ta2-2468 end": ["ta2-1180-l"],
+    "ta2-2469 origin": ["ta2-1180-l"],
+    "ta2-2469 end": ["ta2-1230-l"],
+    "ta2-2471/long-head-of-triceps-brachii origin": ["ta2-1143-l"],
+    "ta2-2471/lateral-head-of-triceps-brachii origin": ["ta2-1180-l"],
+    "ta2-2471/medial-head-of-triceps-brachii origin": ["ta2-1180-l"],
+    "ta2-2471 end": ["ta2-1230-l"],
+    "ta2-2478/superficial-head-of-pronator-teres origin": ["ta2-1180-l"],
+    "ta2-2478/deep-head-of-pronator-teres origin": ["ta2-1230-l"],
+    "ta2-2478 end": ["ta2-1210-l"],
+    "ta2-2481 origin": ["ta2-1180-l"],
+    "ta2-2481 end": ["ta2-1265-l-second-metacarpal-bone", "ta2-1269-l"],
+    "ta2-2482 origin": ["ta2-1180-l"],
+    "ta2-2483/humeral-head-of-flexor-carpi-ulnaris origin": ["ta2-1180-l"],
+    "ta2-2483/ulnar-head-of-flexor-carpi-ulnaris origin": ["ta2-1230-l"],
+    "ta2-2483 end": ["ta2-1254-l"],
+    "ta2-2486/humero-ulnar-head-of-flexor-digitorum-superficialis origin": [
+      "ta2-1180-l",
+      "ta2-1230-l"
+    ],
+    "ta2-2486/radial-head-of-flexor-digitorum-superficialis origin": [
+      "ta2-1210-l"
+    ],
+    "ta2-2486 end": [
+      "ta2-1278-l-middle-phalanx-of-second-finger-of-hand",
+      "ta2-1278-l-middle-phalanx-of-third-finger-of-hand",
+      "ta2-1278-l-middle-phalanx-of-fourth-finger-of-hand",
+      "ta2-1278-l-middle-phalanx-of-fifth-finger-of-hand"
+    ],
+    "ta2-2491 origin": ["ta2-1230-l"],
+    "ta2-2491 end": [
+      "ta2-1279-l-distal-phalanx-of-second-finger-of-hand",
+      "ta2-1279-l-distal-phalanx-of-third-finger-of-hand",
+      "ta2-1279-l-distal-phalanx-of-fourth-finger-of-hand",
+      "ta2-1279-l-distal-phalanx-of-fifth-finger-of-hand"
+    ],
+    "ta2-2492 origin": ["ta2-1210-l"],
+    "ta2-2492 end": ["ta2-1279-l-distal-phalanx-of-first-finger-of-hand"],
+    "ta2-2493 origin": ["ta2-1230-l"],
+    "ta2-2493 end": ["ta2-1210-l"],
+    "ta2-2496 origin": ["ta2-1180-l"],
+    "ta2-2496 end": ["ta2-1210-l"],
+    "ta2-2497 origin": ["ta2-1180-l"],
+    "ta2-2497 end": ["ta2-1265-l-second-metacarpal-bone"],
+    "ta2-2499 origin": ["ta2-1180-l"],
+    "ta2-2499 end": ["ta2-1269-l"],
+    "ta2-2500 origin": ["ta2-1180-l"],
+    "ta2-2500 end": [
+      "ta2-1278-l-middle-phalanx-of-second-finger-of-hand",
+      "ta2-1278-l-middle-phalanx-of-third-finger-of-hand",
+      "ta2-1278-l-middle-phalanx-of-fourth-finger-of-hand",
+      "ta2-1278-l-middle-phalanx-of-fifth-finger-of-hand",
+      "ta2-1279-l-distal-phalanx-of-second-finger-of-hand",
+      "ta2-1279-l-distal-phalanx-of-third-finger-of-hand",
+      "ta2-1279-l-distal-phalanx-of-fourth-finger-of-hand",
+      "ta2-1279-l-distal-phalanx-of-fifth-finger-of-hand"
+    ],
+    "ta2-2507/humeral-head-of-extensor-carpi-ulnaris origin": ["ta2-1180-l"],
+    "ta2-2507/ulnar-head-of-extensor-carpi-ulnaris origin": ["ta2-1230-l"],
+    "ta2-2507 end": ["ta2-1265-l-fifth-metacarpal-bone"],
+    "ta2-2510 origin": ["ta2-1180-l"],
+    "ta2-2510 end": ["ta2-1230-l"],
+    "ta2-2512 origin": ["ta2-1180-l", "ta2-1230-l"],
+    "ta2-2512 end": ["ta2-1210-l"],
+    "ta2-2515 origin": ["ta2-1230-l"],
+    "ta2-2516 origin": ["ta2-1230-l"],
+    "ta2-2516 end": ["ta2-1279-l-distal-phalanx-of-first-finger-of-hand"],
+    "ta2-2517 origin": ["ta2-1230-l", "ta2-1210-l"],
+    "ta2-2517 end": ["ta2-1265-l-first-metacarpal-bone"],
+    "ta2-2518 origin": ["ta2-1210-l"],
+    "ta2-2518 end": ["ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"],
+    "ta2-2521 origin": ["ta2-1250-l", "ta2-1255-l"],
+    "ta2-2521 end": ["ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"],
+    "ta2-2522/superficial-head-of-flexor-pollicis-brevis origin": [
+      "ta2-1255-l"
+    ],
+    "ta2-2522 end": ["ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"],
+    "ta2-2525 origin": ["ta2-1255-l"],
+    "ta2-2525 end": ["ta2-1265-l-first-metacarpal-bone"],
+    "ta2-2526/oblique-head-of-adductor-pollicis origin": [
+      "ta2-1258-l",
+      "ta2-1265-l-second-metacarpal-bone",
+      "ta2-1269-l"
+    ],
+    "ta2-2526/transverse-head-of-adductor-pollicis origin": ["ta2-1269-l"],
+    "ta2-2526 end": ["ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"],
+    "ta2-2529 origin": ["ta2-1254-l"],
+    "ta2-2529 end": ["ta2-1277-l-proximal-phalanx-of-fifth-finger-of-hand"],
+    "ta2-2530 origin": ["ta2-1259-l"],
+    "ta2-2530 end": ["ta2-1277-l-proximal-phalanx-of-fifth-finger-of-hand"],
+    "ta2-2531 origin": ["ta2-1259-l"],
+    "ta2-2531 end": ["ta2-1265-l-fifth-metacarpal-bone"],
+    "ta2-2533 origin": [
+      "ta2-1265-l-first-metacarpal-bone",
+      "ta2-1265-l-second-metacarpal-bone",
+      "ta2-1269-l",
+      "ta2-1265-l-fourth-metacarpal-bone",
+      "ta2-1265-l-fifth-metacarpal-bone"
+    ],
+    "ta2-2533 end": [
+      "ta2-1277-l-proximal-phalanx-of-second-finger-of-hand",
+      "ta2-1277-l-proximal-phalanx-of-third-finger-of-hand",
+      "ta2-1277-l-proximal-phalanx-of-fourth-finger-of-hand"
+    ]
+  }
 }

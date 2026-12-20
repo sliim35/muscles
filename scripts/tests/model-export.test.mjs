@@ -68,7 +68,10 @@ import {
   windForDeterminant,
 } from "../lib/model-geometry.mjs";
 import { makeIo, readGlb, writeGlb } from "../lib/model-gltf.mjs";
-import { anatomyShapeProblems } from "../lib/model-shape.mjs";
+import {
+  anatomyShapeProblems,
+  reachAccountProblems,
+} from "../lib/model-shape.mjs";
 import { specNumbers, withNumbers } from "../lib/model-spec.mjs";
 import {
   checkBoneRows,
@@ -1070,7 +1073,8 @@ const meshOf = (id) => manifest.meshes.findIndex((m) => m.id === id);
 
 test("the capitate patch of the adductor pollicis is withheld: a detached piece on cartilage, and the rest too near other muscles", async () => {
   const w = manifest.withheld.find((x) => x.name === "Adductor pollicis.el");
-  assert.equal(w.kind, "origin");
+  // the name says "end" (.el); the kind is derived from the name, as for every area
+  assert.equal(w.kind, "end");
   assert.equal(w.reason, "nearer-another-muscle");
   assert.equal(w.pieces.length, 2);
   const detached = w.pieces.find((p) => p.cartilageShare === 1);
@@ -1123,6 +1127,7 @@ test("withheld: the listed parts are not exported, and each has a reason with it
     "Extensor digitorum.e2l",
     "Extensor digitorum.e3l",
     "Extensor digitorum.el",
+    "Extensor indicis.el",
     "Extensor pollicis brevis.el",
     "Extensor pollicis brevis.ol",
     "Flexor digiti minimi of hand.el",
@@ -2157,7 +2162,15 @@ test("the numbers block of the spec is the one generated from the committed file
     /958 KB/,
     /about half the size/,
     /No page changes/,
+    /\b621 vertices\b/,
+    /618 of 621/,
+    /Z 0\.03 to 0\.08/,
+    /\(22 vertices\)/,
+    /0\.25 mm\)\. The ulnar head/,
+    /So the output crosses no more than the source/,
   ];
+  // the machine's zlib does not decide a generated number
+  assert.ok(!/gzip|brotli/i.test(block));
   for (const re of stale) assert.ok(!re.test(spec), String(re));
 });
 
@@ -2402,4 +2415,336 @@ test("pieces: at a limit exactly a piece is withheld, below it passes", () => {
   for (const m of manifest.meshes.filter((x) => x.layer === "attachments"))
     for (const p of m.pieces ?? [])
       assert.deepEqual(pieceFailures(p), [], m.id);
+});
+
+// ---- repair round 4 -----------------------------------------------------------------------------------------
+
+// The build reads these two tables and refuses a gap; the same functions run on mutated copies here.
+const tablesProblems = (edit) => {
+  const allow = clone(ctx.allowlist);
+  const a = clone(ctx.anatomy);
+  edit(a, allow);
+  return [...anatomyShapeProblems(a), ...reachAccountProblems(allow, a)];
+};
+
+test("reach: every present muscle accounts for both ends, and the required bones of a row are complete", async () => {
+  assert.deepEqual(
+    tablesProblems(() => {}),
+    [],
+  );
+  // the supraspinatus insertion row is removed (and its second list, as a careful editor would)
+  const noSupra = (a) => {
+    delete a.reach["ta2-2457"].end;
+    delete a.reachRequired["ta2-2457 end"];
+  };
+  assert.ok(
+    has(tablesProblems(noSupra), /ta2-2457: the end is neither measured/),
+  );
+  // the fifth distal phalanx is removed from the extensor digitorum targets: the two lists disagree
+  const noFifth = (a) => {
+    a.reach["ta2-2500"].end.bones = a.reach["ta2-2500"].end.bones.filter(
+      (b) => !/distal-phalanx-of-fifth/.test(b),
+    );
+  };
+  assert.equal(
+    ctx.anatomy.reach["ta2-2500"].end.bones.length -
+      clone(ctx.anatomy).reach["ta2-2500"].end.bones.filter(
+        (b) => !/distal-phalanx-of-fifth/.test(b),
+      ).length,
+    1,
+  );
+  assert.ok(has(tablesProblems(noFifth), /ta2-2500 end.*other targets/));
+  // the lumbricals lose their entries: both ends are silent
+  const noLumbricals = (a) => {
+    a.notMeasured = a.notMeasured.filter((n) => n.key !== "ta2-2532");
+  };
+  const gaps = tablesProblems(noLumbricals);
+  assert.ok(has(gaps, /ta2-2532: the origin is neither/));
+  assert.ok(has(gaps, /ta2-2532: the end is neither/));
+  // a part with no row of its own
+  assert.ok(
+    has(
+      tablesProblems((a) => {
+        delete a.reach["ta2-2471/lateral-head-of-triceps-brachii"];
+        delete a.reachRequired[
+          "ta2-2471/lateral-head-of-triceps-brachii origin"
+        ];
+      }),
+      /ta2-2471: the origin is neither .*lateral-head/,
+    ),
+  );
+  // an entry that is not measured needs a source and a reason
+  assert.ok(
+    has(
+      tablesProblems((a) => {
+        delete a.notMeasured.find((n) => n.key === "ta2-2532").source;
+      }),
+      /notMeasured ta2-2532.*source/,
+    ),
+  );
+  assert.ok(
+    has(
+      tablesProblems((a) => {
+        a.notMeasured.find((n) => n.key === "ta2-2532").reason = " ";
+      }),
+      /notMeasured ta2-2532/,
+    ),
+  );
+  // the same through the full check of the files, with the tables as an input of the check
+  assert.ok(
+    has(
+      await run(() => {}, {
+        mutateCtx: (c) => noSupra(c.anatomy),
+      }),
+      /ta2-2457: the end is neither/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run(() => {}, { mutateCtx: (c) => noFifth(c.anatomy) }),
+      /ta2-2500 end.*other targets/,
+    ),
+  );
+  // the manifest tells a viewer which ends were measured
+  const by = (id) => manifest.muscles.find((m) => m.id === id);
+  assert.deepEqual(by("ta2-2532").reachMeasured, {
+    origin: "not-measured",
+    end: "not-measured",
+  });
+  assert.deepEqual(by("ta2-2457").reachMeasured, {
+    origin: "measured",
+    end: "measured",
+  });
+  assert.equal(by("ta2-2532").coverage, "complete");
+  assert.ok(
+    has(
+      await run((x) => {
+        x.muscles.find((m) => m.id === "ta2-2532").reachMeasured.end =
+          "measured";
+      }),
+      /reachMeasured does not follow/,
+    ),
+  );
+});
+
+test("reach: the passage of a row is the passage of its own end, a variable slip is not required, and a combined head says so", async () => {
+  // one passage for both ends needs a reason on both rows
+  assert.ok(
+    has(
+      tablesProblems((a) => {
+        delete a.reach["ta2-2529"].end.sameSentence;
+      }),
+      /ta2-2529: the origin and the end quote the same passage/,
+    ),
+  );
+  // the abductor pollicis brevis insertion is no longer its origin
+  const apb = ctx.anatomy.reach["ta2-2521"];
+  assert.notEqual(apb.origin.source.quote, apb.end.source.quote);
+  assert.match(apb.end.source.quote, /inserted by a thin, flat tendon/);
+  assert.equal(apb.end.source.page, "461");
+  // every row that quotes one passage for both ends says why
+  for (const [key, kinds] of Object.entries(ctx.anatomy.reach)) {
+    const id = key.split("/")[0];
+    const ends = Object.entries(ctx.anatomy.reach)
+      .filter(([k]) => k.split("/")[0] === id)
+      .flatMap(([, v]) => (v.end ? [v.end] : []));
+    if (
+      kinds.origin &&
+      ends.some((e) => e.source.quote === kinds.origin.source.quote)
+    )
+      assert.ok(kinds.origin.sameSentence, key);
+  }
+  // the flexor pollicis longus: the slip from the coronoid process or the medial epicondyle is variable
+  const fpl = ctx.anatomy.reach["ta2-2492"].origin;
+  assert.equal(fpl.variable.length, 2);
+  assert.match(
+    fpl.source.quote,
+    /generally by a fleshy slip from the medial border of the coronoid process/,
+  );
+  const row = by492(manifest);
+  assert.ok(row.variable.every((v) => v.gapMm > 5));
+  assert.equal(row.ok, true, "a variable slip never makes the muscle partial");
+  assert.equal(
+    manifest.muscles.find((m) => m.id === "ta2-2492").coverage,
+    "complete",
+  );
+  // a variable target may not be a required one, and its words must stand in the quote
+  assert.ok(
+    has(
+      tablesProblems((a) => {
+        a.reach["ta2-2492"].origin.variable.push(
+          a.reach["ta2-2492"].origin.bones[0],
+        );
+      }),
+      /variable targets/,
+    ),
+  );
+  assert.ok(
+    has(
+      tablesProblems((a) => {
+        a.reach["ta2-2492"].origin.variableWords =
+          "words that are not in the passage";
+      }),
+      /variable targets/,
+    ),
+  );
+  // the manifest and the table agree on variable targets and on inferred targets
+  assert.ok(
+    has(
+      await run((x) => {
+        x.muscles.find((m) => m.id === "ta2-2492").reach[0].variable = [];
+        delete x.muscles.find((m) => m.id === "ta2-2492").reach[0].variable;
+      }),
+      /other bones, inferred or variable targets/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.muscles.find((m) => m.id === "ta2-2452").reach[0].inferred = [];
+      }),
+      /other bones, inferred or variable targets/,
+    ),
+  );
+  // the combined head of the flexor digitorum superficialis carries its inference
+  const fds =
+    ctx.anatomy.reach[
+      "ta2-2486/humero-ulnar-head-of-flexor-digitorum-superficialis"
+    ].origin;
+  assert.deepEqual(fds.inferred, fds.bones);
+  assert.match(fds.inferredReason, /humeral head and an ulnar head/);
+});
+const by492 = (m) =>
+  m.muscles
+    .find((x) => x.id === "ta2-2492")
+    .reach.find((r) => r.kind === "origin");
+
+test("allowlist: the kind and the index of a withheld area come from its name, and the manifest agrees", async () => {
+  const allow = read("scripts/model-export/allowlist.json");
+  const report = read("docs/model-report/report.json");
+  const c = {
+    muscles: ctx.muscles,
+    reportMeshes: new Map(
+      report.muscles
+        .filter((m) => m.region === allow.region)
+        .map((m) => [
+          m.id,
+          m.meshes.filter((x) => x.side === "l").map((x) => x.name),
+        ]),
+    ),
+    officialRanges: ctx.officialRanges,
+    chapter: ctx.chapter,
+  };
+  assert.deepEqual(checkAllowlist(allow, c), []);
+  const mutate = (name, f) => {
+    const a = clone(allow);
+    f(a.withheld.find((w) => w.name === name));
+    return checkAllowlist(a, c);
+  };
+  // the supraspinatus patch is an end (.el); changing it to an origin is refused
+  assert.ok(
+    has(
+      mutate("Supraspinatus muscle.el", (w) => {
+        w.kind = "o";
+      }),
+      /does not match its kind and index/,
+    ),
+  );
+  assert.ok(
+    has(
+      mutate("Extensor digitorum.e1l", (w) => {
+        w.index = "2";
+      }),
+      /does not match its kind and index/,
+    ),
+  );
+  assert.ok(
+    has(
+      mutate("Adductor pollicis.el", (w) => {
+        w.kind = "o";
+      }),
+      /does not match its kind and index/,
+    ),
+  );
+  // a deliberate correction needs a source
+  assert.ok(
+    has(
+      mutate("Supraspinatus muscle.el", (w) => {
+        w.kindOverride = { kind: "o", reason: "x" };
+      }),
+      /a changed kind needs a source/,
+    ),
+  );
+  // the committed record says end, and the manifest is compared with the allowlist (kind and part)
+  assert.equal(
+    manifest.withheld.find((w) => w.name === "Adductor pollicis.el").kind,
+    "end",
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.withheld.find((w) => w.name === "Supraspinatus muscle.el").kind =
+          "origin";
+      }),
+      /says something else than the allowlist/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.withheld.find(
+          (w) => w.name === "Deep head of flexor pollicis brevis.ol",
+        ).part = "superficial-head-of-flexor-pollicis-brevis";
+      }),
+      /says something else than the allowlist/,
+    ),
+  );
+  // the extensor indicis end patch needs separate evidence of its bone: it is withheld, not exported
+  const w = manifest.withheld.find((x) => x.name === "Extensor indicis.el");
+  assert.equal(w.reason, "identity-unverified");
+  assert.ok(w.source);
+  assert.equal(meshOf("ta2-2515-l-e"), -1);
+  assert.ok(meshOf("ta2-2515-l-o") >= 0);
+});
+
+test("check: repair identities, withheld parts and the credits labels are compared with their tables", async () => {
+  assert.ok(
+    has(
+      await run((x) => {
+        x.evidence.repairs[0].area = "Pronator quadratus.ol";
+      }),
+      /its repair record is for/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.evidence.repairs[0].mirrored.bone = "Radius.l";
+        x.evidence.repairs[0].original.bone = "Radius.r";
+      }),
+      /names the bones/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.evidence.repairs[1].original.bone = "Radius.l";
+      }),
+      /names the bones/,
+    ),
+  );
+  // the labels of the two links of the credits page are in the locale files, in both languages
+  const page = readFileSync(
+    join(root, "src/pages/[lang]/credits.astro"),
+    "utf8",
+  );
+  assert.ok(!/>\s*Z-Anatomy\s*</.test(page));
+  assert.ok(!/>\s*CC BY 4\.0\s*</.test(page));
+  for (const lang of ["en", "ru"]) {
+    assert.equal(ctx.credits[lang].creditsZAnatomyLink, "Z-Anatomy");
+    assert.equal(ctx.credits[lang].creditsBodyPartsLicenceLink, "CC BY 4.0");
+  }
+  const broken = clone({ en: ctx.credits.en, ru: ctx.credits.ru });
+  delete broken.ru.creditsZAnatomyLink;
+  assert.ok(creditProblems(broken).some((p) => /creditsZAnatomyLink/.test(p)));
 });

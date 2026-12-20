@@ -27,6 +27,8 @@ export interface Messages {
   creditsConditions: string;
   creditsSourcesTitle: string;
   creditsZAnatomy: string;
+  creditsZAnatomyLink: string;
+  creditsBodyPartsLicenceLink: string;
   creditsAuthors: string;
   creditsBodyParts: string;
   creditsNotice: string;

@@ -24,6 +24,8 @@ export const en: Messages = {
     "The 3D shapes on this site are modified copies of a model made by others. You can reuse the files under the licence CC BY-SA 4.0. Every reuse has conditions, so read them first. The files are plain: nothing in them is locked.",
   creditsConditions: "Conditions of CC BY-SA 4.0",
   creditsSourcesTitle: "Where the shapes come from",
+  creditsZAnatomyLink: "Z-Anatomy",
+  creditsBodyPartsLicenceLink: "CC BY 4.0",
   creditsZAnatomy:
     "Z-Anatomy, the open 3D atlas of anatomy (human model), version of commit 4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97, licensed under CC BY-SA 4.0.",
   creditsAuthors:

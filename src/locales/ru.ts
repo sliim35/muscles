@@ -25,6 +25,8 @@ export const ru: Messages = {
     "3D-формы на этом сайте — изменённые копии модели, сделанной другими людьми. Файлы можно использовать повторно по лицензии CC BY-SA 4.0. У каждого повторного использования есть условия, поэтому сначала прочитайте их. Файлы обычные, ничего в них не заблокировано.",
   creditsConditions: "Условия лицензии CC BY-SA 4.0",
   creditsSourcesTitle: "Откуда взяты формы",
+  creditsZAnatomyLink: "Z-Anatomy",
+  creditsBodyPartsLicenceLink: "CC BY 4.0",
   creditsZAnatomy:
     "Z-Anatomy — открытый 3D-атлас анатомии (модель человека), версия commit 4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97, лицензия CC BY-SA 4.0.",
   creditsAuthors:

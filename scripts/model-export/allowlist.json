@@ -1178,13 +1178,6 @@
       "index": "7"
     },
     {
-      "name": "Extensor indicis.el",
-      "muscleId": "ta2-2515",
-      "part": null,
-      "kind": "e",
-      "index": ""
-    },
-    {
       "name": "Extensor indicis.ol",
       "muscleId": "ta2-2515",
       "part": null,
@@ -1661,7 +1654,7 @@
       "layer": "attachments",
       "muscleId": "ta2-2526",
       "part": null,
-      "kind": "o",
+      "kind": "e",
       "index": "",
       "reason": "nearer-another-muscle",
       "note": "The model has a second, detached piece on the capitate cartilage, about 15 mm from both heads (96 source triangles, it fails all three tests). The piece that touches the muscle is nearer to another muscle for 0.369 of its vertices, which is above the limit, so the whole area is withheld."
@@ -1683,6 +1676,21 @@
       "kind": "o",
       "index": "",
       "reason": "nearer-another-muscle"
+    },
+    {
+      "name": "Extensor indicis.el",
+      "layer": "attachments",
+      "muscleId": "ta2-2515",
+      "part": null,
+      "kind": "e",
+      "index": "",
+      "reason": "identity-unverified",
+      "source": {
+        "id": "gray-1918",
+        "page": "456",
+        "quote": "joins the ulnar side of the tendon of the Extensor digitorum communis which belongs to the index finger"
+      },
+      "note": "Gray says the tendon joins another tendon and names no bone for it. The patch lies on a bone that no opened source gives for this end, so it is withheld until separate evidence names the bone."
     }
   ],
   "partsExpected": [
