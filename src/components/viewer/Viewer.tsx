@@ -914,7 +914,11 @@ export default function Viewer(props: ViewerProps) {
                 )}
                 <p className="sample">{t.factsAll}</p>
                 {shaped && entry.coverage === "partial" && (
-                  <p className="note">{t.partialNote}</p>
+                  <p className="note">
+                    {(entry.coverageReason
+                      ? t.partialReasons[entry.coverageReason]
+                      : undefined) ?? t.partialNote}
+                  </p>
                 )}
                 {shaped && <p className="note">{t.shapeNote}</p>}
               </>

@@ -25,7 +25,7 @@ interface Mesh {
 const manifest = JSON.parse(
   readFileSync(join(process.cwd(), "public/models/manifest.json"), "utf8"),
 ) as {
-  muscles: { id: string; state: string }[];
+  muscles: { id: string; state: string; coverage?: string }[];
   meshes: Mesh[];
 };
 type Lang = "ru" | "en";
@@ -1237,4 +1237,53 @@ test.describe("chosen without colour", () => {
     expect(low, JSON.stringify(low)).toEqual([]);
     await doc.close();
   });
+});
+
+test.describe("partial muscles", () => {
+  for (const lang of ["ru", "en"] as const) {
+    test(`every muscle the model has only in part says so, with a line for its reason or a neutral one (${lang})`, async ({
+      page,
+    }) => {
+      test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
+      const partial = manifest.muscles.filter((m) => m.coverage === "partial");
+      expect(partial.length).toBeGreaterThan(0);
+      await open(page, lang, true);
+      const line =
+        lang === "ru"
+          ? /В модели есть только часть этой мышцы/
+          : /The model has only part of this muscle/;
+      for (const m of partial) {
+        await page.keyboard.press("Slash");
+        await page.keyboard.type(nameOf(m.id, lang));
+        // Several muscles can share a first word: take the option with this muscle's full name.
+        await page
+          .getByRole("option", {
+            name: new RegExp(nameOf(m.id, lang).slice(0, 12), "i"),
+          })
+          .first()
+          .click();
+        await expect(heading(page)).toHaveText(nameOf(m.id, lang));
+        await expect(
+          page.locator("main .note").filter({ hasText: line }),
+        ).toHaveCount(1);
+      }
+      // A muscle that is complete has no such line.
+      const whole = manifest.muscles.find(
+        (m) => m.coverage === "complete" && m.state !== "missing",
+      );
+      if (!whole) throw new Error("no complete muscle");
+      await page.keyboard.press("Slash");
+      await page.keyboard.type(nameOf(whole.id, lang));
+      await page
+        .getByRole("option", {
+          name: new RegExp(nameOf(whole.id, lang).slice(0, 12), "i"),
+        })
+        .first()
+        .click();
+      await expect(heading(page)).toHaveText(nameOf(whole.id, lang));
+      await expect(
+        page.locator("main .note").filter({ hasText: line }),
+      ).toHaveCount(0);
+    });
+  }
 });

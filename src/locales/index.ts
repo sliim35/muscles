@@ -33,7 +33,10 @@ export interface AtlasMessages {
   showAll: string;
   hiddenNote: string;
   factsAll: string;
+  /** The line for a muscle the model shows only in part, for a reason code it does not know. */
   partialNote: string;
+  /** The same line for each reason code of the model manifest; a code that is not here takes `partialNote`. */
+  partialReasons: Record<string, string>;
   shapeNote: string;
   noShapeText: string;
   viewLabel: string;

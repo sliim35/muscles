@@ -50,6 +50,14 @@ export const en: Messages = {
     factsAll:
       "Origin, insertion, action, innervation and blood supply appear after they are checked against sources, each fact with its link.",
     partialNote: "The model has only part of this muscle.",
+    partialReasons: {
+      "part-withheld":
+        "The model has only part of this muscle: one part is withheld until it is checked.",
+      "parts-missing-in-model":
+        "The model has only part of this muscle: other parts are missing from it.",
+      "stops-short-of-insertion":
+        "The model has only part of this muscle: its tendon ends before the bone it belongs to.",
+    },
     shapeNote:
       "The shape comes from the Z-Anatomy model. An anatomist has not checked it yet.",
     noShapeText: "This muscle has no 3D shape yet.",
