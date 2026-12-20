@@ -1353,7 +1353,7 @@ main a {
 
 /* A low window: the hint line is dropped (DESIGN.md, tight windows). */
 @media (max-height: 759px) {
-  .views .hint {
+  .views-hint {
     display: none;
   }
 }

@@ -827,7 +827,7 @@ async function worstTextContrast(page: Page) {
       colour: ReturnType<typeof rgba>;
     }[] = [];
     const leaves = document.querySelectorAll(
-      "main h1, main p, main button, main dd, main dt, main a, .foot p, .foot a, .views button, .views button span, .views .hint, .views-more button",
+      "main h1, main p, main button, main dd, main dt, main a, .foot p, .foot a, .views button, .views button span, .views-hint, .views button kbd, .views-more button",
     );
     for (const el of leaves) {
       const style = getComputedStyle(el);
@@ -851,6 +851,27 @@ async function worstTextContrast(page: Page) {
     }
     return out;
   });
+  // Every group of text has at least one sample: an empty group would pass for nothing.
+  const groups: Record<string, string> = {
+    title: "main h1",
+    text: "main p, main dd, main dt, main a",
+    notice: ".foot p, .foot a",
+    "view buttons": ".views button span",
+    keycaps: ".views button kbd",
+    hint: ".views-hint",
+  };
+  for (const [name, selector] of Object.entries(groups)) {
+    const n = await page.locator(selector).count();
+    if (n === 0) continue; // a group that this page does not have
+    const sampled = await page.evaluate((sel) => {
+      return [...document.querySelectorAll(sel)].filter((el) =>
+        [...el.childNodes].some(
+          (c) => c.nodeType === 3 && (c.textContent ?? "").trim() !== "",
+        ),
+      ).length;
+    }, selector);
+    expect(sampled, `${name} has text to sample`).toBeGreaterThan(0);
+  }
   const hidden = await page.addStyleTag({
     content:
       "main *, .foot *, .views *{color:transparent!important;text-decoration-color:transparent!important;border-color:transparent!important} main i, .views i{background:transparent!important}",

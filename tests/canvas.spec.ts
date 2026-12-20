@@ -386,9 +386,24 @@ test.describe("without JavaScript", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         words[lang].h1.home,
       );
-      // Playwright's text search skips <noscript>, so use a CSS selector.
-      await expect(page.locator("noscript p")).toHaveText(words[lang].noJs);
-      await expect(page.locator("noscript p")).toBeVisible();
+      // Playwright's text search skips <noscript>, so use CSS selectors.
+      await expect(
+        page.locator("noscript p", { hasText: words[lang].noJs }),
+      ).toBeVisible();
+      // The navigation, both language links, the page's text, the AI-review notice and the credits are all there, once.
+      const html = await page.content();
+      for (const href of [
+        `/${lang}/about/`,
+        `/${lang}/credits/`,
+        "/ru/",
+        "/en/",
+      ])
+        expect(html, href).toContain(`href="${href}"`);
+      await expect(page.locator("nav a")).toHaveCount(4);
+      await expect(page.locator("main#main p")).toHaveCount(1);
+      await expect(page.locator(".foot p")).toHaveCount(2);
+      await expect(page.locator(".foot a")).toHaveCount(1);
+      await expect(page.locator("h1")).toHaveCount(1);
     });
   }
 });
