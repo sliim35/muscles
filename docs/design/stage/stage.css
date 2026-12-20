@@ -239,26 +239,27 @@ kbd {
   padding: 0 var(--pad-r) 0 var(--pad);
 }
 
+/* The mark "m." stands on the baseline of the name and is as high as its capitals. */
 .brand {
   display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  align-items: baseline;
+  gap: 0.53em;
+  line-height: 44px;
   font-size: 1.1875rem;
   font-weight: 500;
   letter-spacing: -0.02em;
   text-decoration: none;
 }
 .mark {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: var(--bone);
-  stroke-width: 1.5;
+  flex: none;
+  width: auto;
+  height: 0.731em;
+  /* round parts reach a little under the line, as in type */
+  margin-bottom: -0.012em;
+  fill: var(--bone);
 }
 .mark-dot {
   fill: var(--red);
-  stroke: none;
 }
 
 .nav {

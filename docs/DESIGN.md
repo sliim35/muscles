@@ -124,7 +124,7 @@ components:
 
 This file is the one reference for every screen. The working example is `docs/design/stage/` (open `index.html`); the live Atlas screen is `src/components/viewer/`. Where they differ, this file says which is right.
 
-**Approved by the owner:** the design language as it stands on the Atlas screen (stage, light, type, colour, header, title stack, fact rows, buttons), with two corrections that are now rules: view controls align at their start, and the label beside a muscle is a solid card. **Only proposed, not yet seen by the owner:** the Today screen, the question, the answer with two muscles compared, the whole-body resting view, the "Brighter" switch, the loading, error and empty states, and the logo (`docs/design/logo/`).
+**Approved by the owner:** the design language as it stands on the Atlas screen (stage, light, type, colour, header, title stack, fact rows, buttons), with two corrections that are now rules: view controls align at their start, and the label beside a muscle is a solid card. The owner also chose the logo: “m.” with a lit full stop (`docs/design/logo/`). **Only proposed, not yet seen by the owner:** the Today screen, the question, the answer with two muscles compared, the whole-body resting view, the "Brighter" switch, and the loading, error and empty states.
 
 **Sizes.** The owner has postponed phones: they are not dropped, and nobody designs or tests for them now. Supported are windows from 1024 px wide: 1024x768, 1180x820 and 1366x1024 (tablets held sideways: touch, no hover), 1440x900 and 1920x1080. Under 960 px the page falls back to the stage on top and the text under it; this serves a desktop zoomed to 200% and must stay usable.
 
@@ -236,7 +236,7 @@ These are the values of the live Atlas screen (`src/components/viewer/stage.ts`)
 
 ## Components
 
-- **Brand:** the mark (26 px) and the name, 19 px, weight 500. The mark is being redrawn; see `docs/design/logo/`.
+- **Brand (owner's choice).** The mark is “m.”, as anatomists write it before the Latin name of a muscle: a heavy bone m and a red full stop. Beside it stands the name, 19 px, weight 500. The mark stands on the baseline of the name and is as high as its capitals (0.731 em with its round overshoot); the gap is 0.53 em, about twice a word space, so the two do not read as one line of text. The tab icon is a separate drawing on the 16 px grid. Files, sizes, colours and what not to do: `docs/design/logo/README.md`.
 - **Search:** one field for all muscles, a 46 px pill with a hair edge and a 5% bone fill; a magnifier at the start, the key hint `/` at the end. With more than one region, a region select sits inside the pill behind a hair divider. Focus: bone edge, `stage-lift` fill. **Results:** a `stage-lift` list, 16 px radius, 6 px padding; each result has the name over the Latin name in quiet serif italic; the active one has an 8% bone fill and a hair-strong outline. "Nothing found" is a quiet line in the same list.
 - **Title stack:** the way back or the place in the session (label size, 44 px high), then the three names. The way back is ring, line, words and the key hint `Esc`.
 - **Buttons:** one **solid** button a screen: 56 px pill, bone, ink text, key hint inside. **Line** button: the same pill with a hair-strong edge, edge turns bone on hover. **Round:** 56 px circle for "previous". **Small:** 44 px, 15 px text, for tools that act on the model ("Hide this muscle", "Only this muscle"); pressed is a bone edge. Pressed in: scale 0.985.

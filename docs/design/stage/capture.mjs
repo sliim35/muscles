@@ -28,13 +28,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "screenshots");
 
 // The prototype also opens from the disk. Here it is served from this computer only, so that the
-// checks can read its files.
+// checks can read its files. The folder above is served, because the page takes its icon from ../logo.
 const TYPES = {
   ".html": "text/html",
   ".css": "text/css",
   ".js": "text/javascript",
   ".webp": "image/webp",
   ".woff2": "font/woff2",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
 };
 const server = createServer(async (req, res) => {
   const path =
@@ -43,7 +45,7 @@ const server = createServer(async (req, res) => {
     ).replace(/^[/\\]+/, "") || "index.html";
   try {
     if (path.startsWith("..")) throw new Error("outside");
-    const body = await readFile(join(here, path));
+    const body = await readFile(join(here, "..", path));
     res
       .writeHead(200, {
         "content-type": TYPES[extname(path)] ?? "application/octet-stream",
@@ -54,7 +56,7 @@ const server = createServer(async (req, res) => {
   }
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
-const page0 = `http://127.0.0.1:${server.address().port}/index.html`;
+const page0 = `http://127.0.0.1:${server.address().port}/stage/index.html`;
 const filter = process.argv[2] ?? "";
 
 const MOMENTS = {
