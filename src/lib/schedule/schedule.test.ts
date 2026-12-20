@@ -709,6 +709,103 @@ test("bad example: a missed item must have a one-day interval and must have been
   );
 });
 
+test("bad example: values that are not plain, whole or in range are refused with their own message", () => {
+  const withValue = (path: string[], value: unknown) => {
+    const root = JSON.parse(
+      JSON.stringify(stateOf({ [id(0)]: item(5, T) })),
+    ) as Record<string, unknown>;
+    let at = root;
+    for (const key of path.slice(0, -1))
+      at = at[key] as Record<string, unknown>;
+    at[path[path.length - 1] as string] = value;
+    return root;
+  };
+  const cases: Array<[string[], unknown, RegExp]> = [
+    [["items"], null, /no items/],
+    [["items"], [], /no items/],
+    [["items"], "x", /no items/],
+    [["daily"], null, /no daily record/],
+    [["daily"], [], /no daily record/],
+    [["items", id(0)], [], /Bad item in state/],
+    [["items", id(0)], null, /Bad item in state/],
+    // Whole numbers: a fraction, NaN or a string is refused, and so is a one-day interval of 0.
+    [["items", id(0), "interval"], 2.5, /interval/],
+    [["items", id(0), "interval"], Number.NaN, /interval/],
+    [["items", id(0), "interval"], "5", /interval/],
+    [["items", id(0), "interval"], 0, /interval/],
+    [["items", id(0), "last"], 1.5, /last/],
+    [["items", id(0), "due"], T + 5.5, /due/],
+    [["items", id(0), "wrong"], 0.5, /wrong/],
+    [["daily", "corrections"], 0.5, /corrections/],
+    [["daily", "day"], T + 0.5, /daily.day/],
+    // Numbers in a range: NaN, infinity and a string are refused.
+    [["items", id(0), "stability"], Number.NaN, /stability/],
+    [["items", id(0), "stability"], Number.POSITIVE_INFINITY, /stability/],
+    [["items", id(0), "stability"], "3", /stability/],
+    [["items", id(0), "difficulty"], Number.NaN, /difficulty/],
+    [["items", id(0), "difficulty"], "5", /difficulty/],
+  ];
+  // An interval of 0 whose due day agrees with it (due = last): only the interval's own range refuses it.
+  const zero = withValue(["items", id(0), "interval"], 0) as {
+    items: Record<string, { due: number }>;
+  };
+  (zero.items[id(0)] as { due: number }).due = T;
+  assert.throws(() => parseState(zero), /interval/);
+  for (const [path, value, message] of cases)
+    assert.throws(
+      () => parseState(withValue(path, value)),
+      message,
+      `${path.join(".")} = ${String(value)}`,
+    );
+});
+
+test("counters: a first answer starts both at 0, and only a miss raises its own", () => {
+  const counters = (grades: Grade[]) => {
+    let state = emptyState();
+    let day = T;
+    for (const g of grades) {
+      state = review(state, id(0), g, day);
+      day = at(state, id(0)).due;
+    }
+    const v = at(state, id(0));
+    return [v.wrong, v.unknown];
+  };
+  assert.deepEqual(counters(["right"]), [0, 0]);
+  assert.deepEqual(counters(["nearly"]), [0, 0]);
+  assert.deepEqual(counters(["wrong"]), [1, 0]);
+  assert.deepEqual(counters(["unknown"]), [0, 1]);
+  assert.deepEqual(counters(["wrong", "right", "unknown", "nearly"]), [1, 1]);
+});
+
+test("day 0 is a day like any other, and a success the same day takes the item off the missed list", () => {
+  let state = review(emptyState(), id(0), "right", 0);
+  assert.equal(state.daily.day, 0);
+  assert.equal(at(state, id(0)).last, 0);
+  assert.equal(at(state, id(0)).first, 0);
+  // Missed, then answered right again on the same day: no longer missed, and the state parses.
+  state = review(emptyState(), id(0), "wrong", T);
+  state = review(state, id(1), "wrong", T);
+  state = review(state, id(0), "right", T);
+  assert.deepEqual(state.daily.missed, [id(1)]);
+  assert.deepEqual(correctionItems(state, T, ALL), [id(1)]);
+  assert.deepEqual(roundTrip(state), state);
+});
+
+test("a queue of two or three items starts at each of its places on some day", () => {
+  for (const size of [2, 3]) {
+    const order = Array.from({ length: size }, (_, i) => id(5 - i));
+    const starts = new Set<string | undefined>();
+    for (let day = T; day < T + 40; day++) {
+      let state = emptyState();
+      for (const x of order) state = review(state, x, "wrong", day);
+      const shown = correctionItems(state, day, ALL);
+      assertRotationOf(order, shown, `${size} items, day ${day}`);
+      starts.add(shown[0]);
+    }
+    assert.equal(starts.size, size, `${size} items: every start is used`);
+  }
+});
+
 const item0Path = (field: string) => ["items", id(0), field];
 
 test("a stability at the model's minimum and maximum is accepted and can be reviewed", () => {
