@@ -1,555 +1,270 @@
 ---
 name: Muscles
-description: An atlas plate that asks questions. A calm, light interface for medical students who learn every human muscle on a 3D body, in Russian or English with Latin terms.
+description: One lit body on a warm, near-black stage. Words stand directly on the stage, light does the work of paint, and each screen has one solid button.
 colors:
-  page: "#e8f1ec"
-  panel: "#fbfdfc"
-  inset: "#ddeae3"
-  shell: "#2a1c49"
-  text: "#211a34"
-  text-soft: "#514c61"
-  on-shell: "#f8f8fc"
-  on-shell-soft: "#c5c0dc"
-  on-action: "#fbfdfc"
-  line: "#c9d4cf"
-  line-strong: "#6a7871"
-  action: "#5b2c9b"
-  action-hover: "#441a79"
-  action-tint: "#eae3fd"
-  focus: "#5b2c9b"
-  focus-on-shell: "#d4c2fe"
-  bone: "#e5dac1"
-  bone-edge: "#877860"
-  muscle: "#d49a95"
-  muscle-edge: "#8b504c"
-  muscle-dim: "#e6cecb"
-  muscle-hover: "#c07973"
-  highlight: "#5b2c9b"
-  selected: "#beabea"
-  right: "#046450"
-  right-text: "#004939"
-  right-tint: "#d1f4e8"
-  wrong: "#cf5604"
-  wrong-edge: "#7f2300"
-  wrong-text: "#882700"
-  wrong-tint: "#ffe7dd"
-  partly: "#e0af3b"
-  partly-text: "#694501"
-  partly-tint: "#fdeec5"
+  stage: "#0e0c0b"
+  stage-lift: "#181412"
+  bone: "#f1ebe1"
+  quiet: "#beb5a9"
+  faint: "#a0978d"
+  red: "#f0603f"
+  ink: "#15110f"
+  key-on-bone: "#4b423b"
+  selection: "#7d2616"
+  pool: "#ffd0a8"
+  model-muscle: "#45342d"
+  model-tendon: "#7c7168"
+  model-dim: "#2b2623"
+  model-dim-tendon: "#3f3834"
+  model-bone: "#58514a"
+  model-context: "#1f1c1a"
+  model-chosen: "#c22d18"
+  model-chosen-tendon: "#f4e6d0"
+  model-outline: "#ff6b52"
 typography:
   display:
-    fontFamily: Source Sans 3
-    fontSize: 2rem
-    fontWeight: 700
-    lineHeight: 1.2
-  headline:
-    fontFamily: Source Sans 3
-    fontSize: 1.625rem
-    fontWeight: 700
-    lineHeight: 1.2
-  title:
-    fontFamily: Source Sans 3
-    fontSize: 1.375rem
-    fontWeight: 700
-    lineHeight: 1.2
-  lead:
-    fontFamily: Source Sans 3
-    fontSize: 1.1875rem
-    fontWeight: 400
-    lineHeight: 1.5
-  body:
-    fontFamily: Source Sans 3
-    fontSize: 1.0625rem
-    fontWeight: 400
-    lineHeight: 1.5
-  label:
-    fontFamily: Source Sans 3
-    fontSize: 0.9375rem
-    fontWeight: 600
-    lineHeight: 1.35
-  caption:
-    fontFamily: Source Sans 3
-    fontSize: 0.875rem
-    fontWeight: 400
-    lineHeight: 1.35
+    fontFamily: "Onest, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(3.25rem, min(2.2rem + 3.9vw, 11.4vh), 6rem)"
+    fontWeight: 300
+    lineHeight: 0.98
+    letterSpacing: "-0.038em"
+  display-2:
+    fontFamily: "Onest, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.5rem, min(1.6rem + 2.9vw, 8.6vh), 4.5rem)"
+    fontWeight: 300
+    lineHeight: 1.02
+    letterSpacing: "-0.034em"
   latin:
-    fontFamily: Source Serif 4
-    fontStyle: italic
+    fontFamily: "Source Serif 4, Iowan Old Style, Georgia, serif"
+    fontSize: "clamp(1.375rem, 1rem + 0.75vw, 1.875rem)"
     fontWeight: 400
-    lineHeight: 1.3
+    lineHeight: 1.2
+    letterSpacing: "0em"
+  lead:
+    fontFamily: "Onest, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.0625rem, 0.95rem + 0.32vw, 1.3125rem)"
+    fontWeight: 400
+    lineHeight: 1.45
+    letterSpacing: "-0.008em"
+  value:
+    fontFamily: "Onest, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.25rem, 1.05rem + 0.5vw, 1.625rem)"
+    fontWeight: 400
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
+  body:
+    fontFamily: "Onest, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  control:
+    fontFamily: "Onest, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 500
+    letterSpacing: "-0.005em"
+  label:
+    fontFamily: "Onest, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: 1.45
 rounded:
-  sm: 6px
-  md: 8px
-  lg: 12px
-  full: 999px
+  pill: "999px"
+  list: "16px"
+  card: "12px"
+  item: "10px"
+  key: "6px"
+  focus: "4px"
 spacing:
-  "1": 0.25rem
-  "2": 0.5rem
-  "3": 0.75rem
-  "4": 1rem
-  "5": 1.5rem
-  "6": 2rem
-  "7": 3rem
-  "8": 4rem
+  head: "78px"
+  pad: "clamp(20px, 5.3vw, 112px)"
+  pad-r: "clamp(20px, 2.8vw, 56px)"
+  column: "min(40vw, 620px)"
+  gap-actions: "12px"
+  row: "clamp(6px, 1.05vh, 12px)"
 components:
-  button-primary:
-    backgroundColor: "{colors.action}"
-    textColor: "{colors.on-action}"
-    rounded: "{rounded.md}"
-    height: 2.75rem
-  button-default:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.text}"
-    borderColor: "{colors.line-strong}"
-    rounded: "{rounded.md}"
-    height: 2.75rem
-  input:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.text}"
-    borderColor: "{colors.line-strong}"
-    rounded: "{rounded.md}"
-    height: 2.75rem
-  answer-input:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.text}"
-    borderColor: "{colors.line-strong}"
-    rounded: "{rounded.md}"
-    height: 3.25rem
-  pin:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.text}"
-    borderColor: "{colors.text}"
-    rounded: "{rounded.full}"
-  panel:
-    backgroundColor: "{colors.panel}"
-    borderColor: "{colors.line}"
-    rounded: "{rounded.lg}"
-  shell:
-    backgroundColor: "{colors.shell}"
-    textColor: "{colors.on-shell}"
-    height: 3.5rem
+  button-solid:
+    backgroundColor: "{colors.bone}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    height: "56px"
+    padding: "0 26px"
+  button-solid-hover:
+    backgroundColor: "#fffaf2"
+  button-line:
+    textColor: "{colors.bone}"
+    rounded: "{rounded.pill}"
+    height: "56px"
+    padding: "0 26px"
+  button-small:
+    textColor: "{colors.bone}"
+    rounded: "{rounded.pill}"
+    height: "44px"
+    padding: "0 18px"
+  search:
+    backgroundColor: "rgb(241 235 225 / 0.05)"
+    textColor: "{colors.bone}"
+    rounded: "{rounded.pill}"
+    height: "46px"
+    width: "clamp(300px, 29vw, 430px)"
+  results:
+    backgroundColor: "{colors.stage-lift}"
+    rounded: "{rounded.list}"
+    padding: "6px"
+  pin-card:
+    backgroundColor: "{colors.stage-lift}"
+    textColor: "{colors.bone}"
+    rounded: "{rounded.card}"
+    padding: "10px 14px 11px"
+  view-controls:
+    textColor: "{colors.quiet}"
+    width: "190px"
 ---
 
-# Muscles design system
+# Design System: Muscles
 
-The values above are the same ones in [`docs/design/css/tokens.css`](design/css/tokens.css). That file is the source: copy it into the site, and change a value there and here together. The working prototype is in [`docs/design/`](design/README.md), with a screenshot of every screen in [`docs/design/screenshots/`](design/screenshots/). What a Captain still has to build is in [`docs/specs/4-interface.md`](specs/4-interface.md).
+This file is the one reference for every screen. The working example is `docs/design/stage/` (open `index.html`); the live Atlas screen is `src/components/viewer/`. Where they differ, this file says which is right.
+
+**Approved by the owner:** the design language as it stands on the Atlas screen (stage, light, type, colour, header, title stack, fact rows, buttons), with two corrections that are now rules: view controls align at their start, and the label beside a muscle is a solid card. **Only proposed, not yet seen by the owner:** the Today screen, the question, the answer with two muscles compared, the whole-body resting view, the "Brighter" switch, the loading, error and empty states, and the logo (`docs/design/logo/`).
+
+**Sizes.** The owner has postponed phones: they are not dropped, and nobody designs or tests for them now. Supported are windows from 1024 px wide: 1024x768, 1180x820 and 1366x1024 (tablets held sideways: touch, no hover), 1440x900 and 1920x1080. Under 960 px the page falls back to the stage on top and the text under it; this serves a desktop zoomed to 200% and must stay usable.
 
 ## Overview
 
-**An atlas plate that asks questions.** A student opens Muscles at a desk beside a paper atlas, or on a phone in a bright corridor ten minutes before a practical exam. So the interface is light, flat and quiet, and the body is the only thing on the screen with strong colour.
+**Creative North Star: "The stage".** A body of warm stone stands on a near-black stage, as in a museum at night. One muscle is alive: it is lit, red, with a pale tendon. Everything else steps back. The name of that muscle is the largest thing on the screen and stands directly on the stage, with no panel under it.
 
-Three ideas carry the whole design:
+The signature is a hairline that starts in a dot on the muscle and ends at its name: the pin. The same ring, line and dot mark the way back and the place in a session, because a muscle also has a start and an end.
 
-1. **The pin.** An anatomical plate names a structure with a dot on it, a straight line and a label. Every screen does the same: the dot sits on the muscle, the line leads out, and the label carries a name, a letter or a sign. The pin is what makes a muscle state readable without colour and without turning the model.
-2. **Violet means "this one".** One violet marks the muscle a screen is about, the main button, links and the focus ring. It is used for nothing else, so a learner never has to ask what a violet thing is.
-3. **Three names, three voices.** The name in the learner's language is set in bold sans. The Latin term is set in serif italic, as Russian and English textbooks print it. The name in the other language is set small and soft.
-
-The interface is in Russian or English. Russian text runs about a third longer, so every layout was drawn with the Russian text first and with the longest muscle names in the project's list: 46 characters in Russian, 50 in English and 54 in Latin.
-
-### What a learner sees
-
-| Screen | Prototype | Desktop | Phone |
-| --- | --- | --- | --- |
-| Atlas | `viewer.html` | [picture](design/screenshots/viewer--ready--ru--desktop.png) | [picture](design/screenshots/viewer--ready--ru--phone.png) |
-| Muscle page | `muscle.html` | [picture](design/screenshots/muscle--ready--ru--desktop.png) | [picture](design/screenshots/muscle--ready--ru--phone.png) |
-| Recall question | `question.html` | [picture](design/screenshots/question--ready--ru--desktop.png) | [picture](design/screenshots/question--ready--ru--phone.png) |
-| Feedback | `feedback.html` | [picture](design/screenshots/feedback--wrong--ru--desktop.png) | [picture](design/screenshots/feedback--wrong--ru--phone.png) |
-| Session end | `session-end.html` | [picture](design/screenshots/session-end--done--ru--desktop.png) | [picture](design/screenshots/session-end--done--ru--phone.png) |
-| Every state on one sheet | `states.html` | [picture](design/screenshots/states--normal--ru--desktop.png) | [picture](design/screenshots/states--normal--ru--phone.png) |
+**Key Characteristics:**
+- The model is the picture. At rest it fills most of the free height; a chosen muscle fills 44% of it.
+- Light, not paint: the chosen muscle keeps its shading and the others are dimmed, never coloured over.
+- Words on the stage. Hardly any boxes: hairlines between rows, one solid button, one solid card for the pin.
+- Dark only. A bright room is answered by more light on the stage and stronger secondary text, not by a light theme.
 
 ## Colors
 
-Colours were chosen in OKLCH and are stored as hex so every browser shows the same value. There is one theme, a light one. A dark theme is not designed: the muscle states were tuned against a light stage, and a second theme would need all of them tuned and checked again.
+Warm near-black, bone white and one red. All text meets AA; ratios are measured against `stage`, and on rendered screens the lowest found was 5.9:1.
 
-### Surfaces and text
+### Primary
+- **Bone** (`#f1ebe1`, 16.5:1): all main text, the solid button, the pin, the focus ring.
+- **Living red** (`#f0603f`, 6.0:1): rare. One word of a headline, the dot of the progress line, the caret. Never for an error or a wrong answer.
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--c-page` | `#e8f1ec` | The stage behind the model and the page background. A pale surgical-drape green: the muscle rose is its complement, so the body stands out without a dark background. |
-| `--c-panel` | `#fbfdfc` | Reading surfaces: lists, the muscle card, the answer panel. |
-| `--c-inset` | `#ddeae3` | A hovered row, a disabled field, the loading skeleton. |
-| `--c-shell` | `#2a1c49` | The top bar. The one dark surface. It frames the page and holds navigation and session progress. |
-| `--c-text` | `#211a34` | Text. 16.29:1 on a panel, 14.44:1 on the page. |
-| `--c-text-soft` | `#514c61` | Secondary text. 8.04:1 on a panel, 7.13:1 on the page. |
-| `--c-on-shell`, `--c-on-shell-soft` | `#f8f8fc`, `#c5c0dc` | Text on the top bar. 14.57:1 and 8.78:1. |
-| `--c-line` | `#c9d4cf` | Dividers. Decoration only: nothing depends on seeing them. |
-| `--c-line-strong` | `#6a7871` | Borders of fields and buttons. 4.53:1 on a panel, 4.02:1 on the page. |
+### Neutral
+- **Stage** (`#0e0c0b`): the page. **Stage lift** (`#181412`): the only raised surfaces, which are the search results and the pin card.
+- **Quiet** (`#beb5a9`, 9.6:1): secondary text and labels. **Faint** (`#a0978d`, 6.8:1): key hints, tags, the hint line. Nothing paler carries text.
+- **Hair** `rgb(241 235 225 / 0.14)` for dividers and field edges, **hair strong** `rgb(241 235 225 / 0.36)` for the outlined button and the answer line.
+- **Ink** (`#15110f`, 15.8:1 on bone): text on the solid button; key hints on it use `#4b423b` (8.3:1).
+- **Pool** (`#ffd0a8` at 5 to 13%): the glow behind the model, as radial gradients only.
 
-### Action and focus
-
-| Token | Value | Use |
-| --- | --- | --- |
-| `--c-action` | `#5b2c9b` | The main button, links, the open row's mark. Light text on it is 9.02:1. As link text it is 9.02:1 on a panel and 8.00:1 on the page. |
-| `--c-action-hover` | `#441a79` | The main button under the pointer. |
-| `--c-action-tint` | `#eae3fd` | The open row in a list. |
-| `--c-focus` | `#5b2c9b` | The focus ring: 3px, 2px away from the control. |
-| `--c-focus-on-shell` | `#d4c2fe` | The focus ring on the top bar. 9.51:1. |
-
-### The body
-
-| Token | Value | Use |
-| --- | --- | --- |
-| `--c-bone` | `#e5dac1` | Bone. Ivory, close to the stage in lightness on purpose, so bone recedes and muscles lead. Its edge `--c-bone-edge` `#877860` is 3.73:1 on the stage. |
-| `--c-muscle` | `#d49a95` | A muscle at rest. A muted clay rose, not red: red is kept for nothing, so no state has to compete with the tissue colour. Its edge `--c-muscle-edge` `#8b504c` is 5.44:1 on the stage and 4.52:1 on bone. |
-| `--c-muscle-dim` | `#e6cecb` | The muscles around an answer, pushed back. |
-| `--c-muscle-hover` | `#c07973` | A muscle under the pointer, with a dark outline. |
-| `--c-highlight` | `#5b2c9b` | The muscle a screen is about. 3.89:1 against a resting muscle, 6.64:1 against bone, 8.00:1 against the stage. |
-| `--c-selected` | `#beabea` | A learner's choice that has not been checked. Always with a 3px violet outline, 4.48:1 on its own fill. |
-
-### Verdicts
-
-Each verdict has three values: a fill for shapes, a dark value for text and signs, and a tint for the banner.
-
-| Verdict | Fill | Text and sign | Tint | Text on tint |
-| --- | --- | --- | --- | --- |
-| Correct | `--c-right` `#046450` | `--c-right-text` `#004939` | `--c-right-tint` `#d1f4e8` | 8.85:1 |
-| Nearly correct | `--c-partly` `#e0af3b` | `--c-partly-text` `#694501` | `--c-partly-tint` `#fdeec5` | 7.43:1 |
-| Not correct | `--c-wrong` `#cf5604` | `--c-wrong-text` `#882700` | `--c-wrong-tint` `#ffe7dd` | 7.58:1 |
-
-Green and vermilion were chosen over green and red because that pair stays apart for most colour-blind learners. It is still the weakest pair in the palette, which is why a verdict is never told by colour: see [Muscle states](#muscle-states).
-
-"No answer" is not a verdict colour. Its band uses the neutral tokens: `--c-inset` for the fill, `--c-text-soft` for the border and the sign, `--c-text` for the words (14.03:1 on the fill).
-
-`node docs/design/check-contrast.mjs` checks 44 pairs from the token file and fails if one drops under WCAG AA. Two pairs fail and are forbidden: dark text on the vermilion fill (3.95:1) and light text on the amber fill (1.98:1).
+### Named Rules
+**The One Red Rule.** Red on the model means "this muscle". It is never the only sign: see "Chosen without colour". A wrong answer is said in words with a cross in a ring, and the muscle that was named by mistake is lit in bone white, never in red.
 
 ## Typography
 
-| Family | Role | File | Size |
-| --- | --- | --- | --- |
-| Source Sans 3, variable weight | All interface and body text, in Latin and Cyrillic | `source-sans-3-latin-wght-normal.woff2`, `source-sans-3-cyrillic-wght-normal.woff2` | 28.9 KB and 18.5 KB |
-| Source Serif 4 Italic, variable weight | Latin anatomical terms only | `source-serif-4-latin-wght-italic.woff2` | 51.6 KB |
+**Display and text:** Onest, variable, weights 100 to 900, with Cyrillic, extended Cyrillic and Latin (SIL Open Font License 1.1). **Latin terms only:** Source Serif 4 Italic, variable, Latin subset (SIL OFL 1.1). Both are self-hosted as WOFF2 in `public/fonts/`; the licence texts are in `docs/design/stage/fonts/`. No other family.
 
-Both are under the SIL Open Font License 1.1, which allows self-hosting. The files are the unmodified subsets from `@fontsource-variable/source-sans-3` 5.3.2 and `@fontsource-variable/source-serif-4` 5.3.2. Versions, checksums and the licence text are in [`docs/design/fonts/`](design/fonts/README.md). The three files weigh 99 KB together, and a Russian page that shows no Latin term loads 47 KB.
+### Hierarchy
+- **Display** (300, 52 to 96 px, 0.98, -0.038em): the name of the open muscle, or the headline of a screen. Names of 25 to 36 characters are set at 78% and longer ones at 60% (line height 1.04, -0.03em). `text-wrap: balance`.
+- **Display 2** (300, 40 to 72 px): a question.
+- **Latin** (Source Serif italic 400, 22 to 30 px; 19 px in a row, 16 px in the pin card): always italic, always marked `lang="la"`, never letter-spaced.
+- **Lead** (400, 17 to 21 px, 1.45), **Value** (400, 20 to 26 px), **Body** (400, 16 px, 1.5).
+- **Control** (500, 15 px): view controls, small buttons. **Button** (500, 16 px, -0.012em).
+- **Label** (500, 14 px): row labels, notes, key hints. The language switch and the "EN" tag add +0.08em.
 
-Why these two:
-
-- **Source Sans 3** has narrow, even Cyrillic. Russian muscle names are long, and in a rendered specimen beside five other families (Golos, Onest, PT Sans, Geologica, Commissioner) it set them the most compactly without looking condensed. One variable file per script covers every weight.
-- **Source Serif 4 Italic** gives Latin its own voice. A learner can find the Latin term on any screen by shape alone, and it matches how anatomy books print it.
-- The serif has no Cyrillic subset on purpose. Russian text never uses it.
-
-### Scale
-
-Seven sizes. The smallest text in the product is 14px.
-
-| Token | Size | Use |
-| --- | --- | --- |
-| `--text-display` | 32px | The muscle name on its page, the title of the session end |
-| `--text-headline` | 26px | The question and the verdict word |
-| `--text-title` | 22px | Section headings, the muscle name in a card, the Latin term on a muscle page |
-| `--text-lead` | 19px | The line under a page title |
-| `--text-body` | 17px | Reading text and facts |
-| `--text-label` | 15px | Buttons, list rows, field labels, the notice |
-| `--text-caption` | 14px | Hints, counters, axis labels |
-
-Line height is 1.2 for headings, 1.35 for interface text and 1.5 for reading text. Weights are 400, 600 and 700. Reading text is at most 68 characters wide.
-
-### Rules for names
-
-- Show the name in the page language first, the Latin term under it in serif italic with `lang="la"`, and the name in the other language third. This order holds everywhere, the table of names in feedback included.
-- In feedback, show all three with a label for each language.
-- The Latin term is the Terminologia Anatomica 2 form. Where the older form that Russian courses print differs by more than "M." for "Musculus", show it as a synonym: on the muscle page as a line "Also, in the older nomenclature:", and in feedback as a fourth row "Also". Do not show it in list rows or on pins.
-- Print a Russian name as its source prints it. Search and answers treat "е" and "ё" as one letter.
-- Never shorten a name with an ellipsis. Names wrap. Headings use `text-wrap: balance`.
-- Mark every Latin term `lang="la"` and every name in the other language with its `lang`, so a screen reader pronounces it correctly.
-- Use tabular numbers for counters, sizes and dates.
+### Named Rules
+**The Three Names Rule.** A muscle is always shown as: its name in the page language (display), the Latin name in serif italic, then the other language in quiet text behind a faint tag (EN or RU).
+**The Floor Rule.** No text under 14 px. Body text stays under 75 characters a line.
 
 ## Layout
 
-Space is on a 4px base: `--space-1` to `--space-8` are 4, 8, 12, 16, 24, 32, 48 and 64px. Use the tokens for the space between and around components.
+One continuous stage: the canvas is fixed behind everything (`inset: 0`), the header has no bar and no background, and the text column stands on the left over the dark side of the stage.
 
-Inside a component the 4px step is sometimes too coarse. The style sheet uses three kinds of smaller value, inside one component and never between two:
-
-| Value | Use |
-| --- | --- |
-| 2px | The gap between parts that read as one thing: the options inside the frame of the view control and the toolbar, the parts of the answers bar, the two lines of one name or one answer, the icon and the word of a tab |
-| 6px | The gap between an icon or a sign and its text on one line (badge, link, phase pill, field error, a `details` summary), and between a label and its field |
-| 5px and 10px | The padding of parts with fully round ends, where the round end needs less room than the text end: pin label, badge, phase pill, key hint. 5px also brings a source marker to its 24px target |
-
-Do not add a fourth kind without recording it here.
-
-Two breakpoints, both set by when the content stops fitting:
-
-| Name | Width | What changes |
-| --- | --- | --- |
-| Desktop | 1100px and wider | Three columns in the atlas, two in a session and on a muscle page |
-| Medium | 720px to 1099px | The atlas keeps the list beside the stage and moves the muscle card under the stage |
-| Phone | under 720px | One column. Navigation moves to a bar at the bottom |
-
-One more width matters for a single component: under 1280px the session bar shows only the current phase, as "1/5 · Review", because the five Russian labels no longer fit in one line.
-
-Reading order is the order on the screen at every width. Where a phone shows parts in another order than a desktop does, the source follows the phone and the desktop layout places the parts with the grid: the muscle page is written as names, figure, text.
-
-### Atlas
-
-Desktop: the list (272 to 320px), the stage (the rest) and the muscle card (304 to 360px). The page is exactly one screen high. The list and the card scroll inside their own columns, and the stage never scrolls.
-
-Phone: the stage comes first, at 52% of the screen height and at most 432px, and the muscle card follows. The list is a screen of its own with the search and both filters. The search button on the stage and "Muscle list and search" on the card open it, and its close button returns to the model. While the list is open, the stage and the card are not on the screen and cannot take focus.
-
-The list has two filters under the search: the region and the 3D shape (any, from a model, reconstructed by us, schematic, no 3D shape).
-
-### Session
-
-Desktop: the stage on the left, the task panel (384 to 480px) on the right. The panel has a body that scrolls and a dock at the bottom that holds the main action, so "Check" and "Next" are always in the same place and always visible.
-
-Phone: the stage, then the task. The dock sticks to the bottom of the screen above the thumb.
-
-The top bar turns into a session bar: the five phases of a session, the count of questions, the language switch and a button that ends the session, in that order. Under 1280px it shows only the current phase, as "1/5 · Review".
-
-In the dock the main action takes the room that is left, and the second action keeps its words on one line.
-
-### Muscle page
-
-Desktop: the figure stays in view on the left while the names and the text scroll on the right. Phone: names, the study strip, the figure, then the text. The source is written in the phone order.
-
-### The stage
-
-- The standard view control sits at the top left. The model controls sit at the bottom centre.
-- Controls on the stage are white cards with a border, so they read over any part of the body.
-- The stage holds nothing else except pins and one message when there is no model to show.
-- On a phone a stage that holds only a message (`stage--card`) is as tall as the message.
+- **Header:** 78 px high, padding `pad` left and `pad-r` right. Brand, main navigation as plain words (the current one underlined, offset 0.5em), then on the right the search and the language switch.
+- **Text column:** `min(40vw, 620px)` wide, starts at `pad`, vertically centred in the space under the header. If it is taller than the window, the page scrolls and the stage stays.
+- **The model** stands at 68% of the width (65% for a single region). A chosen muscle comes to rest at 68% of the width and 50% of the free height. The left 34% of the stage is shaded with a solid gradient that ends at 56%, so text never lies on lit tissue.
+- **View controls:** fixed at the bottom right, 190 px wide, `pad-r` from the edge.
+- **From 1024 to 1920** nothing is rearranged: type and padding scale by the clamps above, the search narrows to 300 px and uses its short placeholder, and the column gets 40% of the width until it reaches 620 px. A short window (under 820 px high) tightens the row padding to 6 px and the gaps to 18 px.
+- **Touch** (`pointer: coarse`): every target is at least 44 px, key hints are hidden, and nothing depends on hover.
 
 ## Elevation & Depth
 
-There are no shadows and no blur. Depth is shown three ways:
-
-- **Tone.** A panel is lighter than the page. The top bar is dark.
-- **Lines.** A 1px `--c-line` divides surfaces that touch. A 1px `--c-line-strong` outlines anything that can be pressed.
-- **Stacking on the stage.** From back to front: the model, pins, controls, a message card.
-
-A flat interface keeps the 3D body as the only thing with shading, and it costs nothing to draw on a slow phone.
+Flat. Depth comes from light on the model and from the glow, not from layers. There are two raised surfaces only, both solid `stage-lift` with a 1 px hair edge: the search results and the pin card. The pin card alone has a shadow, `0 10px 28px rgb(0 0 0 / 0.45)`, because it lies over lit tissue. No glass, no blur, no gradients on text.
 
 ## Shapes
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--radius-sm` | 6px | Key hints |
-| `--radius-md` | 8px | Buttons and fields |
-| `--radius-lg` | 12px | Panels and cards |
-| `--radius-full` | 999px | Pins, badges, the phase pill |
+Pills for everything pressed (`999px`), 16 px for the results list, 12 px for the pin card, 10 px for a result, 6 px for a key hint. Rows are divided by 1 px hairlines, never boxed. Rings and dots are 9 to 11 px circles with a 1.5 px line. Icons are drawn for this product as 20 px outlines with a 1.5 px round stroke.
 
-Every control is at least 44px high (`--size-control`). The answer field and the buttons in the dock are 52px (`--size-control-large`). Two exceptions:
+## The stage in three.js
 
-- On desktop only, the options of the view control and the buttons of the model toolbar are 38px high inside a 44px frame. On a phone they are 44px.
-- A source marker such as `[1]` and a link inside a sentence stay in the line of text. A source marker has padding that makes its target 24px by 24px, the WCAG 2.2 minimum. A link that stands on its own line, in a list or a row, is 44px high on a phone.
+These are the values of the live Atlas screen (`src/components/viewer/stage.ts`), which the owner approved. The stills in `docs/design/stage/img/` were rendered in Blender to design screens that are not live yet; where a still and the live stage differ, **the live stage is right** and the still shows intent.
 
-Icons are simple 1.75px line drawings on a 24px grid, shown at 20px and coloured by the text around them. An icon never stands alone as the only label of an action, except the four model controls and the end-session button on a phone, which have a hidden text name.
+- **Output:** AgX tone mapping, exposure 0.95, antialiasing, pixel ratio capped at 2 (1.5 on small screens). No post-processing.
+- **Camera:** perspective, field of view 30 degrees. Orbit with damping 0.09, no panning, distance 0.12 to 4 m.
+- **Lights**, all in a rig that turns with the camera, so the model is lit the same from every side:
 
-## Components
+| Light | Colour | Strength | Position in the rig | Notes |
+| --- | --- | --- | --- | --- |
+| Sky and ground | `#f4eee6` / `#2b1f18` | 0.22 | hemisphere | no flat grey shadows |
+| Key | `#fff3e6` | 3.4 | (-0.9, 1.1, 1.6) | the only shadow: 2048 px map, soft |
+| Rim | `#ff9a45` | 4.2 | (1.3, 0.7, -1.6) | the warm edge that parts the model from the stage |
+| Fill | `#e9eef5` | 0.55 | (0.9, 0.1, 1.3) | cool and weak |
 
-All of these are in `docs/design/css/app.css` and on `states.html`.
+- **Reflections:** no image file. A room of four long light panels on black is drawn once and turned into the environment map: a softbox above and in front (8 x 2.2, white, strength 7), a tall strip front left (1.6 x 7, strength 4), a warm strip behind right (1.2 x 7, colour 6 / 2.9 / 1.1) and a dim warm floor (10 x 1.5). It turns with the camera.
+- **Materials** (standard, metalness 0; a tendon is the second colour of the same material):
 
-### The pin
+| Part | Colour, tendon | Roughness | Reflection strength |
+| --- | --- | --- | --- |
+| Muscle at rest | `#45342d`, `#7c7168` | 0.62 | 0.45 |
+| Muscle that steps back | `#2b2623`, `#3f3834` | 0.70 | 0.30 |
+| Chosen muscle | `#c22d18`, `#f4e6d0` | 0.42 | 0.70 |
+| Bone | `#58514a` | 0.60 | 0.40 |
+| Bones of the trunk, for orientation | `#1f1c1a` | 0.75 | 0.20 |
 
-A pin has a dot, a leader line and a label.
-
-- The dot is 16px with a 2px white ring and sits on the muscle.
-- The leader is a straight horizontal 2px line, 56px long, or 20px where room is short and on a phone.
-- The label is a white pill with a 2px dark border. It holds a round mark and the name over the Latin term. A label is at most 272px wide, and a longer name wraps inside it.
-- The mark carries the meaning: `?` for the muscle being asked, a check for a correct answer, a half-filled circle for a nearly correct one, and letters `A` and `B` when two muscles are compared. A pin that only names the open muscle has no mark.
-- A second pin, B, appears only for a muscle the learner named. "I don't know" and an answer that names no muscle leave the correct muscle with one pin and no letter.
-
-A label never leaves the stage and never covers a control, another label or another pin's dot. The stage clips, so a label that does not fit must move. The label is measured and placed in this order (`pin--left`, `pin--short`, `pin--mark`):
-
-1. The whole label on the side that points away from the middle of the model.
-2. The whole label on the other side.
-3. The same two sides with the 20px leader.
-4. The mark alone, with the 20px leader. A pin without a mark becomes a dot.
-
-A label keeps 8px from the stage edge, the controls and other dots, and 4px from another label. If one pin on a stage comes to step 4, every pin on that stage does, so two answers are never labelled in two ways. On a phone every pin starts at step 4. The names are always in the panel as text, with the same letters, so nothing is lost when a label shrinks.
-
-### Buttons
-
-| Kind | Look | Use |
-| --- | --- | --- |
-| Primary | Violet fill, light text | The one main action of a screen |
-| Default | White fill, dark border | Other actions |
-| Quiet | No fill, violet text | Minor actions inside a panel |
-| On the top bar | No fill, light border and text | "End session" |
-
-States: under the pointer the fill darkens. Focus shows the ring. A disabled button has a pale fill and soft text and keeps its place. A busy button keeps its place, changes its label to a verb with an ellipsis ("Checking…") and gets `aria-busy`. There are no spinners.
-
-A key hint (`kbd`) sits inside a button when a key triggers it. Key hints are hidden on touch devices.
-
-### Fields
-
-A label above, the field, then a hint. An error replaces nothing: the border turns dark vermilion, and a line with a warning sign appears between the field and the hint. The search field shows its key hint, `/`, inside the field.
-
-### Standard view control
-
-A group of four radio buttons: Front, Back, Left, Right. It is always on the stage, because the standard views are what an exam shows. The arrow keys move between the options.
-
-### List row
-
-A mark, the name, the Latin term under it and, when needed, a shape badge. The open row has a tint and its mark changes from a ring to a pin. A row is at least 56px high and is one link.
-
-### Shape badge
-
-Says where a muscle's 3D shape comes from. Each badge has its own icon and words:
-
-| Badge | Meaning |
-| --- | --- |
-| 3D shape from a model | The shape comes from the reference model |
-| Shape reconstructed by us | We made the shape from sources |
-| Schematic shape | The shape shows position and direction, not true form |
-| No 3D shape | There is no shape yet. Dashed border |
-
-A dashed border always means "something is missing here".
-
-### Verdict
-
-A banner with a 2px border, a tint, a round sign and one or two words: "Correct", "Nearly correct" or "Not correct". The sign and the word carry the verdict. The colour repeats it.
-
-"I don't know" gets a fourth band in the neutral colours, with a dash and the words "No answer". It counts as a miss for the schedule, and it is not shown as a wrong answer: the learner gave none.
-
-Under the band, "Your answer" shows the learner's text exactly as typed. Text that names no muscle is followed by one sentence that says so. The screen never shows a muscle name as the learner's answer unless the learner typed it.
-
-### Feedback without the model
-
-When the correct muscle has no 3D shape, or the model did not load, the stage holds one card that says why the answer is explained in text and when the model will show it. The names, the explanation and the actions do not change. After the learner named another muscle, the two muscles are compared as two text rows, A and B, with a line that says when a comparison on the model is possible. On a phone such a stage is as tall as its card.
-
-### Fact list
-
-A label on the left and the fact on the right, on a phone one above the other. Every fact ends with the number of its source as a link. A fact without a checked source is not shown as text: the row says "There is no checked source yet, so this fact is not published."
-
-### Charts
-
-- **Answers** on the session end: one bar split into three parts, each with its sign and its number inside, and a legend under it in the same order. The third part is "Not correct or no answer". The number in the amber part is in the dark text colour.
-- **Reviews in the next 7 days**: seven thin columns on one axis. Tomorrow is violet with its number above it, the rest are neutral.
-- Both have a table of the same numbers behind "Show as a table".
-
-### AI notice and error reports
-
-The notice is the last line of every screen, with the wording in `src/locales/`:
-
-> Content is checked by AI against the cited sources, not by a medical professional.
-
-It is plain text, never a banner that can be closed, and "Report an error" sits beside it. A learner can report an error from these places, each named for what it reports:
-
-| Place | Link |
-| --- | --- |
-| The line at the bottom of every screen | Report an error |
-| The muscle card in the atlas and the end of a muscle page | Report an error in this muscle |
-| Under a question | Report an error in this question |
-| Under a wrong or nearly correct verdict | Was your answer right? Report an error |
-| Under a correct verdict and under "No answer" | Report an error |
+- **Others step back** when a muscle is chosen: they change to the dimmed material. They stay readable in shape; they are never hidden or made transparent by the choice itself.
+- **Chosen without colour.** Three signs besides red: (1) the muscle is at least 3:1 brighter than the tissue beside it, measured on rendered pixels by mean luminance, also as seen with protanopia and deuteranopia (the design stills measure 3.8:1, 3.2:1 and 4.1:1; measure the canvas the same way after any change of light or colour); (2) a pale outline 1.3 px wide, `#ff6b52`, around its silhouette; (3) the pin and its card.
+- **Framing:** a chosen muscle fills 44% of the stage height, a region at rest 82%. From some sides a muscle cannot be seen: then a line beside the view controls says so.
+- **A region at rest** (today: the left shoulder and arm with ribs and spine) stands alone as a specimen: centred at 65% of the width, the glow behind it, no floor and no reflection. The way back from a muscle is called «Весь регион» / "Whole region", and the screen says in words that only this region is ready.
+- **Proposed for the whole body:** it stands on a floor at 94% of the free height with a pool of light under the feet and a faint mirrored reflection (34% opacity, fading out within half the body's width). The camera looks from 24 degrees to the model's left and 3 degrees above, which keeps the face calm.
+- **Proposed refinement of the chosen muscle** (in the stills, not live): a fine bump along the fibres and a self-light of a quarter of its colour, so that the shadow side stays red and the form reads as tissue, not plastic.
 
 ## Motion
 
-Motion shows what changed. It never decorates.
+- **Camera:** the most important motion. In three.js every value eases by frame-rate independent exponential damping (`MathUtils.damp`, lambda 7, frame step capped at 0.1 s): fast at first, settled in about 0.6 s. It can be interrupted at any moment: a drag takes over at once. In CSS the same move is 760 ms with `cubic-bezier(0.16, 1, 0.3, 1)`.
+- **Light and materials:** 420 ms ease-out; in three.js a muscle that is hidden or shown fades by damping, lambda 14. **Interface states:** 180 ms. **A new block of text:** opacity over 420 ms and a rise of 12 px over 520 ms. **The pin:** fades in 160 ms and follows the muscle while the camera moves.
+- **Loading:** the dark stage and the glow first, then the canvas fades in over 760 ms once shaders are compiled. Frames are drawn only while something moves.
+- **Reduced motion:** every duration becomes zero and the camera jumps to its goal.
+- Never: idle rotation, intro sequences, smooth-scroll libraries, scroll-driven camera, custom cursors.
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--duration-fast` | 120ms | Hover and press |
-| `--duration-base` | 200ms | A muscle changes state, a panel opens |
-| `--duration-slow` | 320ms | The camera moves to a standard view, a pin label is revealed |
-| `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Everything |
+## Components
 
-- Animate only colour, opacity, transform, clip-path and the width of a progress bar.
-- When the system asks for reduced motion, all three durations are zero. The camera jumps to its view and a pin appears at once. Nothing is hidden behind an animation.
-- The model never turns on its own. A learner turns it, or presses "Reset view".
-- Loading shows a progress bar with real numbers ("1.4 of 2.8 MB") and a still outline of the body. Nothing pulses or shimmers.
-
-## States
-
-### Muscle states
-
-Each state differs from every other by something that is not colour.
-
-| State | Fill | Edge | What marks it besides colour | Where it appears |
-| --- | --- | --- | --- | --- |
-| Rest | Rose | Thin, in the muscle's tone | Nothing | Every muscle that nothing is happening to |
-| Dimmed | Pale rose | Weaker | Lower contrast | Around an answer in feedback and on a muscle page |
-| Hover or focus | Darker rose | Dark, 2px | The outline | The pointer is over the muscle, or its list row has focus |
-| Highlighted | Solid violet | Dark, 1.5px | A pin | The muscle a screen is about |
-| Selected | Lilac | Violet, 3px | The thick outline and a hollow pin | A choice in a "find the muscle" task, before it is checked |
-| Correct | Solid green | Dark, 1.5px | A check on the pin and the word "Correct" | Feedback |
-| Not correct | Vermilion hatching at 45° | Dark vermilion, 2px | The hatching, and a sign or a letter on the pin | The muscle a learner named or chose by mistake |
-| Schematic | Rose hatching at 135° | Dashed | The hatching, the dashed edge and the badge | The eight shapes that are not true to form |
-
-How well the states hold apart, as the distance between two colours in OKLab (times 100) for typical vision and three kinds of colour vision deficiency, simulated at full severity:
-
-| Pair | Typical | Protan | Deutan | Tritan |
-| --- | --- | --- | --- | --- |
-| Highlighted and rest | 37 | 34 | 38 | 34 |
-| Correct and rest | 33 | 23 | 30 | 33 |
-| Not correct and rest | 18 | 21 | 16 | 18 |
-| Selected and rest | 12 | 12 | 12 | 10 |
-| Correct and not correct | 28 | 10 | 21 | 32 |
-| Correct and highlighted | 23 | 18 | 16 | 11 |
-
-Read the table this way: 15 and more is clearly different, and under 10 is hard to tell. "Selected and rest" and, for protan vision, "correct and not correct" are the weak pairs. That is why selection has a 3px outline, a wrong muscle is hatched, and every verdict is also a sign and a word. `states.html?state=protan`, `deutan` and `tritan` show the result.
-
-In feedback after a miss, the correct muscle keeps the violet fill it had in the question and gets the letter A. The muscle the learner named is hatched and gets the letter B. The correct muscle does not turn green: it stays the same violet thing the learner was just asked about.
-
-### Screen states
-
-| State | Atlas | Question |
-| --- | --- | --- |
-| Loading | An outline of the body, a card with a progress bar and its numbers. The list and the muscle pages already work. | The same card. The answer field is disabled until the muscle is visible. |
-| Nothing found | The list says what was searched and where, and offers "Search all regions" and "Clear the search". | Does not apply |
-| Error | A card over the empty stage with what happened, "Try again" and a way to continue without the model. | The same, with "Go on with text questions". Answers already given are kept, and the card says so. |
-| No 3D shape yet | The model stays, with one line that says the muscle is not on it. The muscle card explains why and links to all muscles without a shape. | The question becomes a text question, and a card on the stage says why. |
-| Empty answer | Does not apply | The field shows "Type an answer or choose 'I don't know'." |
-| Nothing due | Does not apply | The session end says "No reviews are due today" and offers new muscles or the atlas. |
-
-A muscle without a shape is never drawn as a guess. It keeps its page, its facts and its place in reviews.
-
-### Keyboard
-
-Every action is a visible control that can be reached with Tab and pressed with Enter or Space. Single keys are an addition, shown as key hints on the controls they trigger. They work only when the focus is not in a text field.
-
-| Key | Where | Action |
-| --- | --- | --- |
-| Tab, Shift+Tab | Everywhere | Next and previous control. The first Tab on a page shows "Skip to content". |
-| `/` | Atlas | Go to the search field |
-| Up, Down | Muscle list | Previous and next muscle |
-| Enter | Muscle list | Open the muscle |
-| Escape | Search field | Clear the search. On a phone, with the field empty, close the list |
-| Left, Right, Up, Down | Standard view control | Change the view |
-| Enter | Answer field | Check the answer |
-| Enter | Feedback | Next question |
-| Enter | Session end | Done |
-
-The model is never the only way to do something. Every muscle is in the list, every view has a button, turning and zoom have buttons, and no question needs the learner to turn the model.
-
-Focus order follows reading order: the top bar, the list or the stage controls, then the panel. After "Check", focus moves to "Next" and the verdict is read out. Enter with the focus on no control presses the main action of a feedback or session-end screen.
-
-"Check" is the submit button of the answer form, so Enter in the field works without script. `/`, Up, Down and Escape in the atlas need script. `docs/design/js/keys.js` is the reference for them. `docs/design/capture.mjs` walks the routes of this table in a browser, except the whole Tab order of a page and Escape on the phone list.
-
-### Touch
-
-- On a phone every control and every link that stands on its own is at least 44px high, with 2px or more between targets in a group. A source marker inside a sentence is 24px: see [Shapes](#shapes).
-- On a phone the main action is in a dock at the bottom of the screen.
-- Navigation is a bar at the bottom with three places: Atlas, Study, Progress. Each has an icon and a word.
-- Dragging on the stage turns the model. A page scrolls only when the drag starts outside the stage, so the stage never takes up the whole screen.
-
-### High contrast
-
-In forced-colours mode icons take the text colour, the highlighted and the correct muscle take the system highlight colour, pins and signs get a border, and the open row and the selected view get an outline.
+- **Brand:** the mark (26 px) and the name, 19 px, weight 500. The mark is being redrawn; see `docs/design/logo/`.
+- **Search:** one field for all muscles, a 46 px pill with a hair edge and a 5% bone fill; a magnifier at the start, the key hint `/` at the end. With more than one region, a region select sits inside the pill behind a hair divider. Focus: bone edge, `stage-lift` fill. **Results:** a `stage-lift` list, 16 px radius, 6 px padding; each result has the name over the Latin name in quiet serif italic; the active one has an 8% bone fill and a hair-strong outline. "Nothing found" is a quiet line in the same list.
+- **Title stack:** the way back or the place in the session (label size, 44 px high), then the three names. The way back is ring, line, words and the key hint `Esc`.
+- **Buttons:** one **solid** button a screen: 56 px pill, bone, ink text, key hint inside. **Line** button: the same pill with a hair-strong edge, edge turns bone on hover. **Round:** 56 px circle for "previous". **Small:** 44 px, 15 px text, for tools that act on the model ("Hide this muscle", "Only this muscle"); pressed is a bone edge. Pressed in: scale 0.985.
+- **Fact rows:** a definition list. Each row: label column 9.6rem in quiet label type, then the fact in body type; a hairline above each row and under the last. A fact that is not checked yet is marked as a sample in words.
+- **Answer line:** a single line to write on, 64 px high, type 24 to 34 px weight 300, a hair-strong line under it that turns bone and 2 px on focus.
+- **Pin and card (owner's rule).** A bone dot, 11 px with a 2 px stage ring, sits on the muscle. A hairline (1 px, bone at 62%, 40 to 150 px long) joins it to a solid card: `stage-lift`, 1 px edge `rgb(241 235 225 / 0.16)`, radius 12 px, padding 10/14/11 px, at most 15rem wide. In the card: the name in the page language (15 px, 500), and under it the short Latin name, "m. biceps brachii" (serif italic 16 px, quiet). The card flips to the left of the dot when there is no room on the right. In a question the card is replaced by a ring with a question mark, so the answer is not given away.
+- **View controls (owner's rule).** Groups of controls align at their start. The circles of the four views, the divider, the plain actions under it and the hint share one left edge; the words of the views start on the next edge, 10 px after the circle; the key hints 1 to 4 and R stand in their own column at the right. Rows are 38 px high (44 px on touch). The chosen view has a filled bone circle and bone text. They are native radio buttons: arrows move inside the group.
+- **Hint:** one faint line under the controls that says how to turn the model: «Тяните, чтобы вращать. Колесо или щипок — масштаб.» It makes no claim about what can be seen.
+- **Notices:** always present in quiet label type at the foot of the column: that AI and not a medical professional checked the content, the link to report an error, and the model credit (Z-Anatomy / BodyParts3D, CC BY-SA 4.0, changed). A note on the stage (loading, error, no 3D shape) is body type beside the model, with a line button when there is something to do.
+- **Keys:** `/` search, `1` to `4` views, `R` reset, `Esc` back to the region, arrows for the next and previous muscle, `T` test, `Enter` for the solid button. Every key has a visible control that does the same.
 
 ## Do's and Don'ts
 
-Do:
+### Do:
+- **Do** let the model be the largest thing: at rest most of the free height, a chosen muscle 44%.
+- **Do** put words directly on the stage and divide with hairlines.
+- **Do** keep one solid button a screen, and make it the step that teaches: "Test yourself", "Answer", "Next".
+- **Do** align every group of controls at its start, with keys in their own column.
+- **Do** keep the pin card solid, with the page-language name over the short Latin name.
+- **Do** say every state in words as well: chosen, hidden from this side, wrong, loading.
+- **Do** keep a visible focus ring: 2 px bone, 3 px offset.
 
-- Use violet only for the muscle in question, the main action, links and focus.
-- Give every state a sign, a pattern, an outline or a word as well as a colour.
-- Put a pin on any muscle a screen talks about.
-- Show the Latin term in serif italic, every time, with `lang="la"`.
-- Keep the main action of a step in the same place on every step.
-- Write the text in Russian first and check that it fits.
-- Say what is missing with a dashed border and plain words: no shape, no source.
-- Take every colour, size and duration from `tokens.css`.
-
-Don't:
-
-- Don't put text on the vermilion fill. On the amber fill use only the dark text colour (8.21:1), never the light one (1.98:1).
-- Don't show a muscle as the learner's answer unless the learner named it.
-- Don't let a label leave the stage. Move it, shorten its leader, or reduce it to its mark.
-- Don't use red or pink for anything but tissue.
-- Don't turn the model for the learner, and don't ask a question that needs turning.
-- Don't draw a muscle that has no shape as if its place were known.
-- Don't add shadows, blur, gradients or a second accent colour.
-- Don't use a spinner or a shimmer. Show progress with numbers.
-- Don't shorten a muscle name with an ellipsis.
-- Don't show an anatomy fact without its source.
-- Don't make text smaller than 14px.
+### Don't:
+- **Don't** frame the screen like an admin panel: no top bar, side bar, cards around text, or tab bars. The earlier designs failed on this.
+- **Don't** paint a muscle flat or hide its shading: the learner must still read its form.
+- **Don't** use red for errors, or let colour be the only sign of anything.
+- **Don't** put glass, blur or translucent panels over the model: tissue moves behind them and text loses contrast.
+- **Don't** hide the main navigation on desktop, hijack scrolling, spin the model by itself, play an intro, or replace the cursor: each one takes time or control from a learner who has twenty minutes.
+- **Don't** set text paler than `faint` or smaller than 14 px.
+- **Don't** right-align a group of controls: the circles then form a ragged edge.
+- **Don't** write an anatomy fact without a source that someone opened; a placeholder says that it is one.
