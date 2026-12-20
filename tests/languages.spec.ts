@@ -2,8 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 const home = {
-  ru: { name: "Русский", heading: "Мышцы человека" },
-  en: { name: "English", heading: "Human muscles" },
+  ru: { name: "Русский", heading: "Плечо и рука" },
+  en: { name: "English", heading: "Shoulder and arm" },
 } as const;
 type Lang = keyof typeof home;
 const langs = ["ru", "en"] as const;
@@ -45,7 +45,7 @@ for (const lang of langs) {
     const link = page.getByRole("link", { name: home[other].name });
     for (
       let i = 0;
-      i < 5 && !(await link.evaluate((el) => el === document.activeElement));
+      i < 8 && !(await link.evaluate((el) => el === document.activeElement));
       i++
     )
       await page.keyboard.press("Tab");

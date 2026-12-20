@@ -32,15 +32,7 @@ export interface AtlasMessages {
   isolateOff: string;
   showAll: string;
   hiddenNote: string;
-  facts: {
-    origin: string;
-    insertion: string;
-    action: string;
-    nerve: string;
-    blood: string;
-  };
-  factsPending: string;
-  factsNote: string;
+  factsAll: string;
   shapeNote: string;
   noShapeText: string;
   viewLabel: string;

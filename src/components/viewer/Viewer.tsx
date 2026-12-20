@@ -278,8 +278,8 @@ export default function Viewer(props: ViewerProps) {
   const layout: Layout = useMemo(
     () =>
       desktop
-        ? { shiftX: 0.18, shiftY: 39, muscleFill: 0.4, regionFill: 0.82 }
-        : { shiftX: 0, shiftY: 0, muscleFill: 0.45, regionFill: 0.9 },
+        ? { shiftX: 0.18, shiftY: 39, muscleFill: 0.44, regionFill: 0.82 }
+        : { shiftX: 0, shiftY: 0, muscleFill: 0.5, regionFill: 0.9 },
     [desktop],
   );
 
@@ -367,11 +367,17 @@ export default function Viewer(props: ViewerProps) {
   }, [shaped, entry, hidden, say, t, lang]);
 
   const toggleIsolate = useCallback(() => {
-    setIsolate((i) => {
-      say(i ? t.announceAll : t.announceIsolated);
-      return !i;
-    });
-  }, [say, t]);
+    say(isolate ? t.announceAll : t.announceIsolated);
+    // Showing only this muscle shows it, even if it was hidden before.
+    if (!isolate && shaped)
+      setHidden((h) => {
+        if (!h.has(shaped)) return h;
+        const n = new Set(h);
+        n.delete(shaped);
+        return n;
+      });
+    setIsolate(!isolate);
+  }, [say, t, isolate, shaped]);
 
   const showAll = useCallback(() => {
     setHidden(new Set());
@@ -426,9 +432,10 @@ export default function Viewer(props: ViewerProps) {
           desktop && keep && y > keep.top - 20 && x + need > keep.left - 12;
         if (x + need > box.right - 12 || hitsViews) side = "left";
       }
+      pin.dataset.behind = spot.behind ? "1" : "0";
       pin.dataset.side = side;
       pin.dataset.on = "1";
-      pin.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
+      pin.style.transform = `translate(${side === "left" ? spot.x - pin.offsetWidth + 5.5 : spot.x}px, ${spot.y}px)`;
     },
     [shaped, desktop],
   );
@@ -447,11 +454,19 @@ export default function Viewer(props: ViewerProps) {
     () => searchMuscles(muscles, query),
     [muscles, query],
   );
+  const focusHeading = useRef(false);
   const choose = (m: MuscleEntry) => {
     setOpen(false);
     setQuery("");
+    // The name is announced by the live region, and the keyboard goes on from the name.
+    focusHeading.current = true;
     select(m.id);
   };
+  useEffect(() => {
+    if (!focusHeading.current) return;
+    focusHeading.current = false;
+    document.getElementById("atlas-h1")?.focus();
+  }, [current]);
   const onSearchKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -616,15 +631,14 @@ export default function Viewer(props: ViewerProps) {
                     id={`opt-${i}`}
                     role="option"
                     aria-selected={i === active}
-                    aria-label={`${m.names[lang]}, ${m.names.la}, ${m.names[other]}${m.state === "missing" ? `, ${t.noShapeTag}` : ""}`}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => choose(m)}
                   >
-                    <span aria-hidden="true">{m.names[lang]}</span>
-                    <em className="latin" lang="la" aria-hidden="true">
+                    <span>{m.names[lang]}</span>
+                    <em className="latin" lang="la">
                       {m.names.la}
                     </em>
-                    <span className="other" lang={other} aria-hidden="true">
+                    <span className="other" lang={other}>
                       {m.names[other]}
                       {m.state === "missing" && (
                         <span className="tag-none"> · {t.noShapeTag}</span>
@@ -640,20 +654,20 @@ export default function Viewer(props: ViewerProps) {
               href={links.ru}
               lang="ru"
               hrefLang="ru"
-              aria-label="Русский"
               aria-current={lang === "ru" ? "page" : undefined}
             >
-              RU
+              <span aria-hidden="true">RU</span>
+              <span className="sr">Русский</span>
             </a>
             <span aria-hidden="true" />
             <a
               href={links.en}
               lang="en"
               hrefLang="en"
-              aria-label="English"
               aria-current={lang === "en" ? "page" : undefined}
             >
-              EN
+              <span aria-hidden="true">EN</span>
+              <span className="sr">English</span>
             </a>
           </div>
         </div>
@@ -715,15 +729,15 @@ export default function Viewer(props: ViewerProps) {
         <p className="stage-lost" role="status">
           {lost ? text.lost : ""}
         </p>
+        <p className="sr" role="status" aria-live="polite" data-announce>
+          {announce}
+        </p>
         <p className="sr" role="status" aria-live="polite">
           {stageStatus}
         </p>
       </section>
-      <p className="sr" role="status" aria-live="polite" data-announce>
-        {announce}
-      </p>
 
-      <div className="views" ref={viewsEl}>
+      <aside className="views" ref={viewsEl} aria-label={t.viewLabel}>
         <div className="views-set" role="radiogroup" aria-label={t.viewLabel}>
           {VIEWS.map((v, i) => (
             <button
@@ -768,7 +782,7 @@ export default function Viewer(props: ViewerProps) {
           )}
         </div>
         <p className="views-hint">{t.viewsHint}</p>
-      </div>
+      </aside>
 
       {page === "atlas" && (
         <main id="main">
@@ -788,6 +802,7 @@ export default function Viewer(props: ViewerProps) {
                 <div className="names">
                   <h1
                     id="atlas-h1"
+                    tabIndex={-1}
                     className="display name"
                     data-len={lenClass}
                   >
@@ -857,17 +872,7 @@ export default function Viewer(props: ViewerProps) {
                     {fill(t.hiddenNote, { n: hidden.size })}
                   </p>
                 )}
-                <dl className="facts">
-                  {(
-                    ["origin", "insertion", "action", "nerve", "blood"] as const
-                  ).map((k) => (
-                    <div key={k}>
-                      <dt>{t.facts[k]}</dt>
-                      <dd>{t.factsPending}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="sample">{t.factsNote}</p>
+                <p className="sample">{t.factsAll}</p>
                 {shaped && <p className="note">{t.shapeNote}</p>}
               </>
             ) : (

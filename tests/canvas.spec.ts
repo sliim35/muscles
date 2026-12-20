@@ -2,20 +2,20 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 const words = {
   ru: {
-    home: "Главная",
+    home: "Атлас",
     about: "О проекте",
     name: "Русский",
-    h1: { home: "Мышцы человека", about: "О проекте" },
+    h1: { home: "Плечо и рука", about: "О проекте" },
     region: "3D-вид",
     lost: "3D-вид прервался. Восстанавливаем.",
     noJs: "Для 3D-вида нужен JavaScript.",
     noWebgl: "Этот браузер не может показать 3D-вид.",
   },
   en: {
-    home: "Home",
+    home: "Atlas",
     about: "About",
     name: "English",
-    h1: { home: "Human muscles", about: "About" },
+    h1: { home: "Shoulder and arm", about: "About" },
     region: "3D view",
     lost: "The 3D view was interrupted. Restoring it.",
     noJs: "The 3D view needs JavaScript.",
@@ -42,10 +42,14 @@ interface Cam {
   position: number[];
   target: number[];
 }
-const camera = (page: Page) =>
-  page.evaluate(() =>
-    (window as unknown as { __viewer: { camera(): Cam } }).__viewer.camera(),
-  );
+// Where the camera is: its identity, position and target. (The test interface also gives matrices for atlas.spec.)
+const camera = (page: Page): Promise<Cam> =>
+  page.evaluate(() => {
+    const c = (
+      window as unknown as { __viewer: { camera(): Cam } }
+    ).__viewer.camera();
+    return { id: c.id, position: c.position, target: c.target };
+  });
 const distance = (a: number[], b: number[]) =>
   Math.hypot(...a.map((v, i) => v - (b[i] ?? 0)));
 
@@ -90,7 +94,7 @@ async function ready(page: Page) {
   );
 }
 
-/** Counts the cube's red pixels in a screenshot, so that a blank view cannot pass. */
+/** Counts the model's lit pixels in a screenshot, so that a blank view cannot pass. */
 const cubePixels = (page: Page, shot: Buffer) =>
   page.evaluate(async (base64) => {
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
@@ -103,7 +107,8 @@ const cubePixels = (page: Page, shot: Buffer) =>
     const { data } = context.getImageData(0, 0, image.width, image.height);
     let red = 0;
     for (let i = 0; i < data.length; i += 4) {
-      if ((data[i] ?? 0) > 1.5 * (data[i + 1] ?? 0)) red++;
+      // A lit pixel: the model is dark brown and grey on a near black stage.
+      if ((data[i] ?? 0) + (data[i + 1] ?? 0) + (data[i + 2] ?? 0) > 150) red++;
     }
     return red;
   }, shot.toString("base64"));
@@ -119,6 +124,14 @@ async function startAndMove(page: Page, url: string) {
   const initial = await camera(page);
   const initialShot = await page.locator("canvas").screenshot();
   await orbit(page);
+  // The camera glides on after the finger or the mouse is gone (damping): wait until it has stopped.
+  await expect
+    .poll(async () => {
+      const a = await camera(page);
+      await page.waitForTimeout(300);
+      return JSON.stringify(a) === JSON.stringify(await camera(page));
+    })
+    .toBe(true);
   const moved = await camera(page);
   expect(moved.id).toBe(initial.id);
   expect(distance(moved.position, initial.position)).toBeGreaterThan(0.5);

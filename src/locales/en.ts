@@ -46,16 +46,8 @@ export const en: Messages = {
     isolateOff: "Show all muscles",
     showAll: "Bring everything back",
     hiddenNote: "Muscles hidden: {n}",
-    facts: {
-      origin: "Origin",
-      insertion: "Insertion",
-      action: "Action",
-      nerve: "Innervation",
-      blood: "Blood supply",
-    },
-    factsPending: "To come: a checked fact.",
-    factsNote:
-      "Facts appear after they are checked against sources, each with its link.",
+    factsAll:
+      "Origin, insertion, action, innervation and blood supply appear after they are checked against sources, each fact with its link.",
     shapeNote:
       "The shape comes from the Z-Anatomy model. An anatomist has not checked it yet.",
     noShapeText: "This muscle has no 3D shape yet.",
@@ -65,7 +57,7 @@ export const en: Messages = {
     viewLeft: "Left",
     viewRight: "Right",
     reset: "Reset view",
-    viewsHint: "You never have to rotate: four sides show everything.",
+    viewsHint: "Drag to turn. Wheel or pinch to zoom.",
     loadingTitle: "Loading the 3D model",
     loadingText: "{loaded} of {total} MB",
     errorTitle: "The 3D model did not load",

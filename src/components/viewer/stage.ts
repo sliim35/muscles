@@ -71,8 +71,8 @@ const LAYERS: Layer[] = ["muscles", "bones", "context"];
 
 const COLOURS = {
   // Dark neutral stone, so that one living muscle is the only warm thing on the stage.
-  muscle: ["#3f3935", "#6f665d"],
-  selected: ["#d63a26", "#f4e6d0"],
+  muscle: ["#45342d", "#7c7168"],
+  selected: ["#c22d18", "#f4e6d0"],
   dim: ["#2b2623", "#3f3834"],
   bone: "#58514a",
   context: "#1f1c1a",
@@ -123,7 +123,7 @@ function outlineMaterial(): ShaderMaterial {
     side: BackSide,
     uniforms: {
       viewport: { value: new Vector2(1, 1) },
-      width: { value: 2.5 },
+      width: { value: 1.3 },
     },
     vertexShader: `
       uniform vec2 viewport;
@@ -138,7 +138,7 @@ function outlineMaterial(): ShaderMaterial {
         gl_Position = clip;
       }`,
     fragmentShader: `
-      void main() { gl_FragColor = vec4(0.96, 0.92, 0.85, 1.0); }`,
+      void main() { gl_FragColor = vec4(1.0, 0.42, 0.32, 1.0); }`,
   });
 }
 
@@ -240,8 +240,8 @@ export class Stage {
 
     // The light rig stands with the camera: whichever side the learner looks from, the key light is on its front.
     scene.add(this.root, this.rig, opts.camera);
-    const sky = new HemisphereLight("#f4eee6", "#2b1f18", 0.55);
-    const key = new DirectionalLight("#fff3e6", 2.6);
+    const sky = new HemisphereLight("#f4eee6", "#2b1f18", 0.22);
+    const key = new DirectionalLight("#fff3e6", 3.4);
     key.position.set(-0.9, 1.1, 1.6);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
@@ -256,7 +256,7 @@ export class Stage {
       near: 0.3,
       far: 4,
     });
-    const rim = new DirectionalLight("#ffa65c", 2.4);
+    const rim = new DirectionalLight("#ff9a45", 4.2);
     rim.position.set(1.3, 0.7, -1.6);
     const fill = new DirectionalLight("#e9eef5", 0.55);
     fill.position.set(0.9, 0.1, 1.3);
@@ -308,7 +308,7 @@ export class Stage {
     this.camera.updateProjectionMatrix();
     const dpr = this.opts.renderer.getPixelRatio();
     this.outline.uniforms.viewport!.value.set(w * dpr, h * dpr);
-    this.outline.uniforms.width!.value = 2.5 * dpr;
+    this.outline.uniforms.width!.value = 1.3 * dpr;
     if (this.loaded)
       this.frame(this.subject, { instant: true, keepAngles: true });
     this.opts.invalidate();
@@ -352,7 +352,7 @@ export class Stage {
             ? this.mats.rest
             : layer === "bones"
               ? this.boneMaterial
-              : this.contextMaterial;
+              : this.contextMaterial.clone();
         this.allMeshes.push(mesh);
         if (layer === "muscles") {
           const id = mesh.userData.muscleId as string;
@@ -366,7 +366,7 @@ export class Stage {
     this.root.updateMatrixWorld(true);
     this.loaded = true;
     this.applyState();
-    this.frame(this.subject, { instant: true });
+    this.frame(this.subject, { instant: true, view: "front" });
     // Shaders are built before the learner sees the first picture.
     await this.opts.renderer.compileAsync(this.opts.scene, this.camera);
     this.opts.invalidate();
@@ -379,6 +379,7 @@ export class Stage {
     envMapIntensity: 0.4,
   });
   private contextMaterial = new MeshStandardMaterial({
+    transparent: true,
     color: COLOURS.context,
     roughness: 0.75,
     metalness: 0,
@@ -555,6 +556,7 @@ export class Stage {
   tick(dt: number): boolean {
     this.step(dt);
     const moved = this.controls.update();
+    const fading = this.fade(Math.min(dt, 0.1));
     // The light rig stays with the view.
     this.rig.position.copy(this.controls.target);
     this.rig.quaternion.copy(this.camera.quaternion);
@@ -562,7 +564,7 @@ export class Stage {
       this.camera.position.clone().sub(this.controls.target),
     );
     this.opts.scene.environmentRotation.y = spherical.theta;
-    return moved || this.goal !== null;
+    return moved || fading || this.goal !== null;
   }
 
   // ---- picking and labels ----
@@ -613,50 +615,123 @@ export class Stage {
     return points;
   }
 
-  /** A point on the chosen muscle that faces the camera, near the middle of the muscle, on the stage in pixels. */
-  anchor(id: string): { x: number; y: number } | null {
+  private firstHit(ndc: Vector2): Mesh | null {
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const live = this.allMeshes.filter((m) => m.visible);
+    return (
+      (this.raycaster.intersectObjects(live, false)[0]?.object as Mesh) ?? null
+    );
+  }
+
+  /**
+   * Where the label of a muscle points: a vertex near the middle of the muscle that the learner can really see, so
+   * that the dot lies on the muscle and not on whatever stands in front of it. A point counts when the first thing
+   * under it and under four points 4 px around it is the muscle. If the muscle is hidden behind others from this
+   * side, the middle of its box is used and `behind` is true.
+   */
+  anchor(id: string): { x: number; y: number; behind: boolean } | null {
     if (!this.isVisible(id)) return null;
     const points = this.pointsOf(id);
     if (!points) return null;
     const centre = this.boxOf({ kind: "muscle", id }).getCenter(new Vector3());
-    const toCamera = new Vector3();
-    let best = -1;
-    let bestD = Infinity;
+    // The 40 vertices nearest to the middle.
+    const best: { d: number; i: number }[] = [];
     for (let i = 0; i < points.length; i += 6) {
-      toCamera
-        .set(
-          this.camera.position.x - (points[i] as number),
-          this.camera.position.y - (points[i + 1] as number),
-          this.camera.position.z - (points[i + 2] as number),
-        )
-        .normalize();
-      const facing =
-        toCamera.x * (points[i + 3] as number) +
-        toCamera.y * (points[i + 4] as number) +
-        toCamera.z * (points[i + 5] as number);
-      if (facing < 0.35) continue;
       const dx = (points[i] as number) - centre.x;
       const dy = (points[i + 1] as number) - centre.y;
       const dz = (points[i + 2] as number) - centre.z;
       const d = dx * dx + dy * dy + dz * dz;
-      if (d < bestD) {
-        bestD = d;
-        best = i;
+      if (best.length < 40 || d < (best[best.length - 1] as { d: number }).d) {
+        best.push({ d, i });
+        best.sort((a, b) => a.d - b.d);
+        if (best.length > 40) best.pop();
       }
     }
-    const p =
-      best >= 0
-        ? new Vector3(
-            points[best] as number,
-            points[best + 1] as number,
-            points[best + 2] as number,
-          )
-        : centre;
-    const ndc = p.clone().project(this.camera);
+    const ndc = new Vector3();
+    const toNdc = (p: Vector3) => ndc.copy(p).project(this.camera);
+    const near = new Vector2();
+    const px = 8 / this.width;
+    const py = 8 / this.height;
+    const isIt = (x: number, y: number) => {
+      near.set(x, y);
+      return this.firstHit(near)?.userData.muscleId === id;
+    };
+    for (const { i } of best) {
+      const p = new Vector3(
+        points[i] as number,
+        points[i + 1] as number,
+        points[i + 2] as number,
+      );
+      toNdc(p);
+      if (Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) continue;
+      const { x, y } = ndc;
+      if (
+        isIt(x, y) &&
+        isIt(x - px, y) &&
+        isIt(x + px, y) &&
+        isIt(x, y - py) &&
+        isIt(x, y + py)
+      )
+        return {
+          x: ((x + 1) / 2) * this.width,
+          y: ((1 - y) / 2) * this.height,
+          behind: false,
+        };
+    }
+    toNdc(centre);
     return {
       x: ((ndc.x + 1) / 2) * this.width,
       y: ((1 - ndc.y) / 2) * this.height,
+      behind: true,
     };
+  }
+
+  /** Ribs and spine that stand between the camera and the chosen muscle fade out, the others stay. */
+  private fade(dt: number): boolean {
+    const id = this.selected;
+    const shown = id !== null && this.isVisible(id);
+    const points = shown ? this.pointsOf(id as string) : null;
+    const blocking = new Set<Mesh>();
+    if (points) {
+      const centre = this.boxOf({ kind: "muscle", id: id as string }).getCenter(
+        new Vector3(),
+      );
+      const samples: Vector3[] = [centre];
+      const n = points.length / 6;
+      for (let k = 0; k < 8; k++) {
+        const i = Math.floor((k * n) / 8) * 6;
+        samples.push(
+          new Vector3(
+            points[i] as number,
+            points[i + 1] as number,
+            points[i + 2] as number,
+          ),
+        );
+      }
+      const context = this.allMeshes.filter(
+        (m) => m.userData.layer === "context",
+      );
+      for (const target of samples) {
+        const dir = target.clone().sub(this.camera.position);
+        const far = dir.length();
+        this.raycaster.set(this.camera.position, dir.normalize());
+        for (const hit of this.raycaster.intersectObjects(context, false))
+          if (hit.distance < far - 0.003) blocking.add(hit.object as Mesh);
+      }
+    }
+    let more = false;
+    for (const mesh of this.allMeshes) {
+      if (mesh.userData.layer !== "context") continue;
+      const material = mesh.material as MeshStandardMaterial;
+      const goal = blocking.has(mesh) ? 0.1 : 1;
+      const next = damp(material.opacity, goal, 14, dt);
+      const value = Math.abs(next - goal) < 0.01 ? goal : next;
+      if (value !== material.opacity) {
+        material.opacity = value;
+        more = more || value !== goal;
+      }
+    }
+    return more;
   }
 
   dispose() {

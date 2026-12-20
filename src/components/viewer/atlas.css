@@ -949,7 +949,6 @@ main button {
 .pin[data-side="left"] {
   flex-direction: row-reverse;
   margin-left: 0;
-  margin-right: -5.5px;
 }
 .pin-dot {
   display: block;
@@ -1071,16 +1070,14 @@ main button {
   justify-content: center;
   padding: clamp(4px, 1.2vh, 20px) 0 clamp(12px, 2.4vh, 28px);
 }
+/* The panel slides in. It does not fade: text caught half way would fail the contrast checks. */
 @starting-style {
   .panel {
-    opacity: 0;
     transform: translateY(12px);
   }
 }
 .panel {
-  transition:
-    opacity 420ms ease-out,
-    transform 520ms var(--out);
+  transition: transform 520ms var(--out);
 }
 
 /* ---------- phones, narrow windows and 200% zoom: the stage first, the text under it ---------- */
@@ -1224,4 +1221,9 @@ main button {
   .views-set button[aria-checked="true"]::before {
     background: Highlight;
   }
+}
+
+.pin[data-behind="1"] .pin-dot {
+  background: var(--stage);
+  border: 1.5px solid var(--bone);
 }
