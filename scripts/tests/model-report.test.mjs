@@ -18,7 +18,9 @@ import {
   sideOfX,
   symmetrySummary,
   validateFacts,
+  validatePublished,
 } from "../lib/model-report.mjs";
+import { renderMarkdown } from "../lib/model-report-render.mjs";
 import { makeReport, PINS } from "../model-report.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -539,7 +541,14 @@ const goodRows = () =>
     i > 0 && r.type === "mesh"
       ? {
           ...r,
-          base: { verts: 1 },
+          base: { verts: 1, faces: 1, closed: true, volumeCm3: 1 },
+          evaluated: {
+            ...r.evaluated,
+            boundaryEdges: 0,
+            nonManifoldEdges: 0,
+            inconsistentEdges: 0,
+            looseVerts: 0,
+          },
           groups: [],
           otherCollections: [],
           scale: [1, 1, 1],
@@ -573,7 +582,7 @@ test("facts: a good file passes; a duplicated, a missing and a malformed row fai
 });
 
 const FACTS_SHA256 =
-  "550526c471adffe6de015b62cec11a4229d63c778a9ceb8bb6633371f769381c";
+  "193a262e100b99b1de3befab5165471c88632dff3dd9425f4624aed6907bb447";
 test("the committed facts are exactly the reviewed file; a new extraction needs this pin changed", () => {
   const text = readFileSync(
     join(root, "docs/model-report/facts.jsonl"),
@@ -647,4 +656,74 @@ test("puborectalis stays missing but is a judgement that names the Pubo-analis m
   assert.equal(p.status, "missing");
   assert.equal(p.judgement, true);
   assert.deepEqual(p.candidates, ["Pubo-analis muscle"]);
+});
+
+// ---- after the second review ----
+
+test("facts: one name in two collections, and a missing base or edge value, fail", () => {
+  const rows = () => {
+    const g = goodRows();
+    g[3].modifiers = ["SOLIDIFY"];
+    return g;
+  };
+  const check = (g) => validateFacts(parseFacts(factLines(g)));
+  assert.doesNotThrow(() => check(rows()));
+  const twice = rows();
+  twice[4].names["3: Joints"] = ["Femur.l"];
+  assert.throws(() => check(twice), /"Femur\.l" appears twice/);
+  const base = rows();
+  delete base[1].base.faces;
+  assert.throws(() => check(base), /base mesh lacks faces/);
+  const edge = rows();
+  delete edge[1].evaluated.inconsistentEdges;
+  assert.throws(() => check(edge), /evaluated mesh lacks inconsistentEdges/);
+});
+
+test("published volumes: a missing or zero value, a wrong name or a repeated ID fails", () => {
+  const records = [record("ta2-1", "Masseter")];
+  const item = { id: "ta2-1", muscle: "Masseter", left: 29.5, right: 29.6 };
+  const check = (...items) => validatePublished({ items }, records);
+  assert.doesNotThrow(() => check(item));
+  for (const bad of [
+    { ...item, right: undefined },
+    { ...item, left: 0 },
+    { ...item, left: "29" },
+    { ...item, muscle: "Temporalis" },
+    { ...item, id: "ta2-9" },
+  ])
+    assert.throws(() => check(bad), /published/);
+  assert.throws(() => check(item, item), /twice/);
+});
+
+test("a partner too near the midline is not called correctly placed", () => {
+  const r = checkAttachmentSides(
+    factsOf([area("A muscle.el", -0.05), area("A muscle.er", -0.001, 0.0001)]),
+  );
+  assert.match(r.single[0].partner, /too near the midline/);
+});
+
+test("the reviewed judgements on pectoralis major and the oblique arytenoid hold", () => {
+  const { report } = makeReport();
+  const mapping = JSON.parse(
+    readFileSync(join(root, "docs/model-report/mapping.json"), "utf8"),
+  );
+  assert.deepEqual(mapping.entries["ta2-2301"].optionalMeshes, [
+    "(Abdominal part of pectoralis major muscle)",
+  ]);
+  const oblique = report.muscles.find((m) => m.id === "ta2-2203");
+  assert.equal(oblique.status, "wrong");
+  assert.match(oblique.reasons.join(), /^incomplete: /);
+});
+
+test("the page counts published values, measured muscles and differences from issue 20 apart", () => {
+  const { report } = makeReport();
+  const r = structuredClone(report);
+  r.sizeChecked = r.sizeChecked.slice(0, 2);
+  r.attachments.notInIssue20 = [];
+  r.attachments.onlyInIssue20 = ["Pectineus muscle.el"];
+  const page = renderMarkdown(r);
+  assert.match(page, /3 of the 242 muscles have a published value/);
+  assert.match(page, /2 of them could be measured/);
+  assert.match(page, /Only in the issue: `Pectineus muscle\.el`/);
+  assert.doesNotMatch(page, /just outside the 2 mm limit/);
 });

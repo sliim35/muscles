@@ -181,7 +181,7 @@ reference = {
     "midlineXSpread": [r(min(mids)), r(max(mids))],
     "organs": {},
 }
-for name in ("Left lung.j", "Right lung.j", "Liver", "Spleen", "Stomach", "Heart", "Gallbladder", "Vermiform appendix", "Left kidney", "Right kidney"):
+for name in ("Inferior lobe of left lung", "Inferior lobe of right lung", "Liver", "Spleen", "Stomach", "Heart", "Gallbladder", "Vermiform appendix", "Left kidney", "Right kidney"):
     o = bpy.data.objects.get(name)
     if o is not None and o.type == "MESH":
         c = centre_of(o)

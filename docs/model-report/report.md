@@ -13,7 +13,7 @@ Model: Z-Anatomy/Startup.blend from the pinned Z-Anatomy archive, read with Blen
 | wrong | 5 | a mesh exists but breaks a rule (see below) |
 | total | 242 |  |
 
-Present does not mean complete or right. Anatomical completeness, shape and placement were not checked, and size was checked for the three muscles that have a published value.
+Present does not mean complete or right. Anatomical completeness, shape and placement were not checked, and size was checked only for muscles that have a published value (see "Size check").
 
 | How it was matched | Muscles |
 | --- | --- |
@@ -80,7 +80,7 @@ Rule: A closed mesh is undersized when its volume (sum of the muscle's parts) is
 | Medial pterygoid muscle | left | 2.794 | 8.69 | 32% | undersized |
 | Medial pterygoid muscle | right | 2.794 | 8.92 | 31% | undersized |
 
-Only 3 of the 242 muscles have a published value in this report, so the other 239 were not checked for size.
+Only 3 of the 242 muscles have a published value in this report, and 3 of them could be measured. The other 239 were not checked for size.
 
 ## Missing (39)
 
@@ -177,11 +177,11 @@ Every other match is an exact name, or a part whose name contains the muscle's n
 | ta2-2308 | Levatores costarum | parts | Z-Anatomy models the short and the long levatores costarum. The official TA2 (Part 2) lists both as children of row 2308 (rows 2309 and 2310). Their names do not contain 'levatores costarum', so this match is judgement. |
 | ta2-2417 | Ischiocavernosus muscle | none | No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing. |
 | ta2-2418 | Bulbospongiosus muscle | none | No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing. |
-| added-puborectalis | Puborectalis | none | No mesh is named Puborectalis. The official TA2 (Part 2) prints row 2406 as 'Musculus puboanalis' with the Latin synonym 'Musculus puborectalis' and the English synonym 'Puborectalis muscle', so TA2 treats the two as one muscle, and the model has 'Pubo-analis muscle', which record ta2-2406 claims. The Russian TA98 list prints both as separate entries (research 05 section 2.1). The record is kept and the status stays missing, but whether this is a real gap needs an anatomist. |
+| added-puborectalis | Puborectalis | none | No mesh is named Puborectalis. The official TA2 (Part 2) prints row 2406 as 'Musculus puboanalis' with the Latin synonym 'Musculus puborectalis' and the English synonym 'Puborectalis muscle', so TA2 treats the two as one muscle, and the model has 'Pubo-analis muscle', which record ta2-2406 claims. The Russian TA98 list (Kolesnikov, PDF page 51) prints both as separate entries, A04.5.04.006 and A04.5.04.007. The record is kept and the status stays missing, but whether this is a real gap needs an anatomist. |
 
 ## Attachment areas on the wrong side
 
-Side convention: the body's left is +X. It was read from the file, not assumed. In 118 of 118 paired bones the `.l` bone lies at larger X than its `.r` partner. The organs agree (X in cm from the midline): left lung 13.0, right lung -12.7, spleen 8.5, stomach 3.8, left ventricle 4.2, gallbladder -4.5, appendix -5.4. The midline is at X = 0 m (median of the bone pairs' midpoints, spread -0.00048 to 0 m).
+Side convention: the body's left is +X. It was read from the file, not assumed. In 118 of 118 paired bones the `.l` bone lies at larger X than its `.r` partner. The organs agree (X in cm from the midline): lower lobe of the left lung 7.4, lower lobe of the right lung -6.7, spleen 8.5, stomach 3.8, left ventricle 4.2, gallbladder -4.5, appendix -5.4. The midline is at X = 0 m (median of the bone pairs' midpoints, spread -0.00048 to 0 m).
 
 Rule: an area is on the wrong side when the centre of its bounding box (modifiers applied) is more than 2 mm on the other side of the midline from the side in its name. Areas within 2 mm of the midline are not judged and are listed separately.
 
@@ -196,7 +196,7 @@ Rule: an area is on the wrong side when the centre of its bounding box (modifier
 | too near the midline to judge | 5 |
 | names that do not look like an area name | 0 |
 
-Method difference: the upstream issue (number 20 of the Z-Anatomy repository) uses the mean X of the vertices of the base mesh and skips areas within 2 mm. This report uses the centre of the bounding box of the mesh with modifiers applied. That is why this report has 2 more areas than the issue: `Rectus posterior minor capitis muscle.el` at -2.04 mm, `Rectus posterior minor capitis muscle.er` at 2.04 mm. They lie just outside the 2 mm limit, and their whole bounding boxes are on the wrong side. The spec records a separate check of the base meshes.
+Method difference: the upstream issue (number 20 of the Z-Anatomy repository) uses the mean X of the vertices of the base mesh and skips areas within 2 mm. This report uses the centre of the bounding box of the mesh with modifiers applied. Only in this report: `Rectus posterior minor capitis muscle.el` at -2.04 mm, `Rectus posterior minor capitis muscle.er` at 2.04 mm. Only in the issue: none. The spec records a separate check of the base meshes of the first group.
 
 All areas on the wrong side:
 
@@ -440,7 +440,7 @@ Units: METRIC, scale length 1, so one Blender unit is one metre. The skeleton sp
 
 ## What was not checked
 
-- Size: only the 3 muscles with a published value were checked. The others have no size check.
+- Size: 3 muscles were checked against a published value. The others have no size check.
 - Parts: for muscles present as parts, we did not check that every anatomical part is there, except the oblique arytenoid.
 - Shape: nothing here says that a mesh with the right name has the right shape or place. No mesh was looked at.
 - Muscles merged into an organ mesh (tongue, soft palate, uvula, pharynx, penis) cannot be seen from names. They count as missing.

@@ -47,10 +47,10 @@
       "midlineXSpread": [-0.00048, 0],
       "organs": {
         "Gallbladder": -0.04517,
-        "Left lung.j": 0.12975,
+        "Inferior lobe of left lung": 0.07363,
+        "Inferior lobe of right lung": -0.06659,
         "Left ventricle": 0.04237,
         "Liver": -0.01091,
-        "Right lung.j": -0.12659,
         "Right ventricle": 0.01979,
         "Spleen": 0.08475,
         "Stomach": 0.03832,
@@ -4586,7 +4586,7 @@
       "la": "Musculus puborectalis",
       "match": "none",
       "judgement": true,
-      "note": "No mesh is named Puborectalis. The official TA2 (Part 2) prints row 2406 as 'Musculus puboanalis' with the Latin synonym 'Musculus puborectalis' and the English synonym 'Puborectalis muscle', so TA2 treats the two as one muscle, and the model has 'Pubo-analis muscle', which record ta2-2406 claims. The Russian TA98 list prints both as separate entries (research 05 section 2.1). The record is kept and the status stays missing, but whether this is a real gap needs an anatomist.",
+      "note": "No mesh is named Puborectalis. The official TA2 (Part 2) prints row 2406 as 'Musculus puboanalis' with the Latin synonym 'Musculus puborectalis' and the English synonym 'Puborectalis muscle', so TA2 treats the two as one muscle, and the model has 'Pubo-analis muscle', which record ta2-2406 claims. The Russian TA98 list (Kolesnikov, PDF page 51) prints both as separate entries, A04.5.04.006 and A04.5.04.007. The record is kept and the status stays missing, but whether this is a real gap needs an anatomist.",
       "status": "missing",
       "reasons": [],
       "warnings": [],
@@ -7693,6 +7693,7 @@
       "sizes": []
     }
   ],
+  "publishedFor": ["ta2-2105", "ta2-2109", "ta2-2113"],
   "sizeChecked": ["ta2-2105", "ta2-2109", "ta2-2113"],
   "symmetry": {
     "compared": 194,
@@ -8576,7 +8577,8 @@
     "notInIssue20": [
       "Rectus posterior minor capitis muscle.el",
       "Rectus posterior minor capitis muscle.er"
-    ]
+    ],
+    "onlyInIssue20": []
   },
   "unclaimed": [
     {

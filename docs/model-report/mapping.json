@@ -413,7 +413,7 @@
     "added-puborectalis": {
       "match": "none",
       "judgement": true,
-      "reason": "No mesh is named Puborectalis. The official TA2 (Part 2) prints row 2406 as 'Musculus puboanalis' with the Latin synonym 'Musculus puborectalis' and the English synonym 'Puborectalis muscle', so TA2 treats the two as one muscle, and the model has 'Pubo-analis muscle', which record ta2-2406 claims. The Russian TA98 list prints both as separate entries (research 05 section 2.1). The record is kept and the status stays missing, but whether this is a real gap needs an anatomist.",
+      "reason": "No mesh is named Puborectalis. The official TA2 (Part 2) prints row 2406 as 'Musculus puboanalis' with the Latin synonym 'Musculus puborectalis' and the English synonym 'Puborectalis muscle', so TA2 treats the two as one muscle, and the model has 'Pubo-analis muscle', which record ta2-2406 claims. The Russian TA98 list (Kolesnikov, PDF page 51) prints both as separate entries, A04.5.04.006 and A04.5.04.007. The record is kept and the status stays missing, but whether this is a real gap needs an anatomist.",
       "candidates": ["Pubo-analis muscle"]
     }
   },

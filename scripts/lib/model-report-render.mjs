@@ -61,7 +61,7 @@ export function renderMarkdown(r) {
     "",
   );
   w(
-    "Present does not mean complete or right. Anatomical completeness, shape and placement were not checked, and size was checked for the three muscles that have a published value.",
+    'Present does not mean complete or right. Anatomical completeness, shape and placement were not checked, and size was checked only for muscles that have a published value (see "Size check").',
     "",
   );
   w(
@@ -149,7 +149,7 @@ export function renderMarkdown(r) {
     "",
   );
   w(
-    `Only ${r.sizeChecked.length} of the ${t.total} muscles have a published value in this report, so the other ${t.total - r.sizeChecked.length} were not checked for size.`,
+    `Only ${r.publishedFor.length} of the ${t.total} muscles have a published value in this report, and ${r.sizeChecked.length} of them could be measured. The other ${t.total - r.sizeChecked.length} were not checked for size.`,
     "",
   );
 
@@ -215,7 +215,7 @@ export function renderMarkdown(r) {
   const tol = r.rules.sideToleranceM * 1000;
   w("## Attachment areas on the wrong side", "");
   w(
-    `Side convention: the body's left is +X. It was read from the file, not assumed. In ${ref.skeletonLeftXGreaterThanRight} of ${ref.skeletonPairs} paired bones the \`.l\` bone lies at larger X than its \`.r\` partner. The organs agree (X in cm from the midline): left lung ${cm(ref.organs["Left lung.j"])}, right lung ${cm(ref.organs["Right lung.j"])}, spleen ${cm(ref.organs.Spleen)}, stomach ${cm(ref.organs.Stomach)}, left ventricle ${cm(ref.organs["Left ventricle"])}, gallbladder ${cm(ref.organs.Gallbladder)}, appendix ${cm(ref.organs["Vermiform appendix"])}. The midline is at X = ${ref.midlineX} m (median of the bone pairs' midpoints, spread ${ref.midlineXSpread.join(" to ")} m).`,
+    `Side convention: the body's left is +X. It was read from the file, not assumed. In ${ref.skeletonLeftXGreaterThanRight} of ${ref.skeletonPairs} paired bones the \`.l\` bone lies at larger X than its \`.r\` partner. The organs agree (X in cm from the midline): lower lobe of the left lung ${cm(ref.organs["Inferior lobe of left lung"])}, lower lobe of the right lung ${cm(ref.organs["Inferior lobe of right lung"])}, spleen ${cm(ref.organs.Spleen)}, stomach ${cm(ref.organs.Stomach)}, left ventricle ${cm(ref.organs["Left ventricle"])}, gallbladder ${cm(ref.organs.Gallbladder)}, appendix ${cm(ref.organs["Vermiform appendix"])}. The midline is at X = ${ref.midlineX} m (median of the bone pairs' midpoints, spread ${ref.midlineXSpread.join(" to ")} m).`,
     "",
   );
   w(
@@ -252,7 +252,7 @@ export function renderMarkdown(r) {
   );
   const extra = a.wrong.filter((x) => a.notInIssue20.includes(x.name));
   w(
-    `Method difference: the upstream issue (number 20 of the Z-Anatomy repository) uses the mean X of the vertices of the base mesh and skips areas within 2 mm. This report uses the centre of the bounding box of the mesh with modifiers applied. ${extra.length ? `That is why this report has ${extra.length} more area${extra.length === 1 ? "" : "s"} than the issue: ${extra.map((x) => `${code(x.name)} at ${x.xMm} mm`).join(", ")}. They lie just outside the 2 mm limit, and their whole bounding boxes are on the wrong side. The spec records a separate check of the base meshes.` : "All areas in the issue are found here too."}`,
+    `Method difference: the upstream issue (number 20 of the Z-Anatomy repository) uses the mean X of the vertices of the base mesh and skips areas within 2 mm. This report uses the centre of the bounding box of the mesh with modifiers applied. Only in this report: ${extra.map((x) => `${code(x.name)} at ${x.xMm} mm`).join(", ") || "none"}. Only in the issue: ${a.onlyInIssue20.map(code).join(", ") || "none"}. The spec records a separate check of the base meshes of the first group.`,
     "",
   );
   w("All areas on the wrong side:", "");
@@ -328,7 +328,7 @@ export function renderMarkdown(r) {
   w("## What was not checked", "");
   w(
     [
-      `- Size: only the ${r.sizeChecked.length} muscles with a published value were checked. The others have no size check.`,
+      `- Size: ${r.sizeChecked.length} muscles were checked against a published value. The others have no size check.`,
       "- Parts: for muscles present as parts, we did not check that every anatomical part is there, except the oblique arytenoid.",
       "- Shape: nothing here says that a mesh with the right name has the right shape or place. No mesh was looked at.",
       "- Muscles merged into an organ mesh (tongue, soft palate, uvula, pharynx, penis) cannot be seen from names. They count as missing.",

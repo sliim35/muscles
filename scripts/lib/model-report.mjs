@@ -69,6 +69,31 @@ export function factsDigest(text) {
 const isNum = (x) => typeof x === "number" && Number.isFinite(x);
 const isBox = (b) => Array.isArray(b) && b.length === 3 && b.every(isNum);
 
+const EDGE_FIELDS = [
+  "boundaryEdges",
+  "nonManifoldEdges",
+  "inconsistentEdges",
+  "looseVerts",
+];
+
+// Checks the published volumes: one entry per known muscle, its right name, and two positive numbers.
+export function validatePublished(published, records) {
+  const nameOf = new Map(records.map((r) => [r.id, r.names.en.text]));
+  const problems = [];
+  const seen = new Set();
+  for (const p of published.items ?? []) {
+    if (seen.has(p.id)) problems.push(`published value ${p.id} appears twice`);
+    seen.add(p.id);
+    if (nameOf.get(p.id) !== p.muscle)
+      problems.push(`published value ${p.id}: "${p.muscle}" is not its name`);
+    for (const side of ["left", "right"])
+      if (!isNum(p[side]) || p[side] <= 0)
+        problems.push(`published value ${p.id}: ${side} is not above zero`);
+  }
+  if (problems.length) throw new Error(problems.join("\n"));
+  return published;
+}
+
 // Checks the facts themselves: required fields, one row per mesh name, counts that equal the header.
 export function validateFacts(facts) {
   const problems = [];
@@ -86,6 +111,8 @@ export function validateFacts(facts) {
     if (!e || !isNum(e.verts) || !isNum(e.faces) || !isNum(e.volumeCm3))
       problems.push(`${where}: evaluated mesh lacks verts, faces or volumeCm3`);
     else {
+      for (const k of EDGE_FIELDS)
+        if (!isNum(e[k])) problems.push(`${where}: evaluated mesh lacks ${k}`);
       if (typeof e.closed !== "boolean")
         problems.push(`${where}: closed is not true or false`);
       if (e.verts > 0 && !(isBox(e.boundsMin) && isBox(e.boundsMax)))
@@ -93,8 +120,10 @@ export function validateFacts(facts) {
           `${where}: a mesh with vertices needs boundsMin and boundsMax`,
         );
     }
-    if (!m.base || !isNum(m.base.verts))
-      problems.push(`${where}: no base mesh facts`);
+    for (const k of ["verts", "faces", "volumeCm3"])
+      if (!isNum(m.base?.[k])) problems.push(`${where}: base mesh lacks ${k}`);
+    if (typeof m.base?.closed !== "boolean")
+      problems.push(`${where}: base mesh lacks closed`);
     if (!perCollection[m.collection])
       perCollection[m.collection] = { n: 0, plain: 0 };
     const c = perCollection[m.collection];
@@ -113,16 +142,12 @@ export function validateFacts(facts) {
       );
   }
   for (const [name, list] of Object.entries(facts.others ?? {})) {
-    const inList = new Set();
     for (const n of list) {
       if (typeof n !== "string")
         problems.push(`${name}: a mesh name is not text`);
-      if (inList.has(n)) problems.push(`"${n}" appears twice in ${name}`);
-      inList.add(n);
       if (seen.has(n))
-        problems.push(
-          `"${n}" appears twice: in ${name} and among the detailed meshes`,
-        );
+        problems.push(`"${n}" appears twice: in ${name} and elsewhere`);
+      seen.add(n);
     }
   }
   if (problems.length)
@@ -440,6 +465,7 @@ export function judgeMuscles(records, facts, mapping, published, expected) {
     throw new Error(
       `The mesh mapping has problems:\n- ${problems.join("\n- ")}`,
     );
+  validatePublished(published, records);
   const publishedById = new Map((published.items ?? []).map((p) => [p.id, p]));
   const allBases = [
     ...new Set([...catalog.keys()].map((n) => parseMeshName(n).base)),
@@ -586,7 +612,11 @@ export function checkAttachmentSides(facts) {
       if (!row || !wrongNames.has(row.name)) continue;
       single.push({
         ...row,
-        partner: partner ? "its partner is on its own side" : "no partner",
+        partner: !partner
+          ? "no partner"
+          : partner.where === "midline"
+            ? "its partner is too near the midline to judge"
+            : "its partner is on its own side",
       });
     }
   }
@@ -611,6 +641,7 @@ export function checkAttachmentSides(facts) {
     leftNoPartner,
     nearMidline,
     notInIssue20: [],
+    onlyInIssue20: [],
   };
 }
 
@@ -830,6 +861,9 @@ export function buildReport({
   attachments.notInIssue20 = attachments.wrong
     .map((w) => w.name)
     .filter((n) => !research.wrongSideAreas.names.includes(n));
+  attachments.onlyInIssue20 = research.wrongSideAreas.names.filter(
+    (n) => !attachments.wrong.some((w) => w.name === n),
+  );
   const comparison = compareWithResearch({
     judged: muscles,
     totals: t,
@@ -857,6 +891,7 @@ export function buildReport({
     totals: t,
     comparison,
     muscles,
+    publishedFor: (published.items ?? []).map((p) => p.id),
     sizeChecked: measured.map((m) => m.id),
     symmetry: symmetrySummary(muscles),
     attachments,

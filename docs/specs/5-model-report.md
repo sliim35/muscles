@@ -96,7 +96,7 @@ Only the three chewing muscles have one, from Ng HP et al., "Quantitative analys
 
 Areas are the meshes of `2: Muscular insertions`. A name is `<muscle>.<o or e><number><l or r>`, for example `Piriformis muscle.e1l`.
 
-- **Which side is left.** Left is +X. The report shows how this was read from the file and not assumed: in every one of the 118 paired bones the `.l` bone has the larger X; the lungs, spleen, stomach and ventricles agree.
+- **Which side is left.** Left is +X. The report shows how this was read from the file and not assumed: in every one of the 118 paired bones the `.l` bone has the larger X; the lower lobes of the lungs, the spleen, the stomach and the ventricles agree.
 - **Midline.** X = 0, the median of the bone pairs' midpoints (spread under 0.5 mm).
 - **Rule.** The area's side is the sign of the centre of its bounding box, with modifiers applied. It is wrong when this centre is more than 2 mm on the other side. Areas within 2 mm are too near the midline to judge and are listed, not counted. The report also counts the areas whose whole bounding box is on the wrong side.
 - **Pairs.** A swapped pair is a `.l` and `.r` area of the same muscle and number that are both wrong. The others are reported as single, and the ones named left whose group has no right-named area at all are counted separately, because that is what the research claims.
