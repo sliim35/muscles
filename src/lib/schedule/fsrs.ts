@@ -6,12 +6,20 @@ import {
   schedulerMaximumIntervalMiddleware,
   schedulerScheduledDaysMiddleware,
 } from "ts-fsrs/middlewares";
-import { FSRS6_DEFAULT_WEIGHTS, FSRS6Model } from "ts-fsrs/models/fsrs-6";
 import {
-  DESIRED_RETENTION,
-  MAX_INTERVAL_DAYS,
-  MAX_STABILITY,
-} from "./constants.ts";
+  FSRS6_DEFAULT_WEIGHTS,
+  FSRS6_MODEL_BOUNDS,
+  FSRS6Model,
+} from "ts-fsrs/models/fsrs-6";
+import { DESIRED_RETENTION, MAX_INTERVAL_DAYS } from "./constants.ts";
+
+/** The range of memory values the installed model accepts: stability and difficulty. */
+export const MEMORY_BOUNDS = {
+  stabilityMin: FSRS6_MODEL_BOUNDS.sMin,
+  stabilityMax: FSRS6_MODEL_BOUNDS.sMax,
+  difficultyMin: FSRS6_MODEL_BOUNDS.dMin,
+  difficultyMax: FSRS6_MODEL_BOUNDS.dMax,
+};
 
 const scheduler = defineScheduler({ model: FSRS6Model, chrono: numericChrono })
   .use(schedulerDesiredRetentionMiddleware)
@@ -62,8 +70,14 @@ export function rate(
     now: memory ? elapsedDays : 0,
   }).card;
   return {
-    stability: Math.min(MAX_STABILITY, result.stability),
-    difficulty: result.difficulty,
+    stability: Math.min(
+      MEMORY_BOUNDS.stabilityMax,
+      Math.max(MEMORY_BOUNDS.stabilityMin, result.stability),
+    ),
+    difficulty: Math.min(
+      MEMORY_BOUNDS.difficultyMax,
+      Math.max(MEMORY_BOUNDS.difficultyMin, result.difficulty),
+    ),
     interval: result.scheduledDays,
   };
 }

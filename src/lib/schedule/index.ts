@@ -1,11 +1,8 @@
-export {
-  type Limits,
-  limitsForReviewMinutes,
-  STANDARD_LIMITS,
-} from "./constants.ts";
+export { type Limits, STANDARD_LIMITS } from "./constants.ts";
 export { dayNumber } from "./day.ts";
 export {
   correct,
+  type DailyState,
   emptyState,
   GRADES,
   type Grade,

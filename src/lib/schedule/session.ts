@@ -1,10 +1,27 @@
-import { FORECAST_DAYS, type Limits, STANDARD_LIMITS } from "./constants.ts";
+import {
+  checkLimits,
+  FORECAST_DAYS,
+  type Limits,
+  STANDARD_LIMITS,
+  URGENCY_DAYS,
+} from "./constants.ts";
 import { checkDay } from "./day.ts";
 import { recallChance } from "./fsrs.ts";
 import { checkItemId } from "./ids.ts";
-import { dailyFor, effectiveDay, type ScheduleState } from "./review.ts";
+import {
+  dailyFor,
+  doneOn,
+  effectiveDay,
+  type ScheduleState,
+} from "./review.ts";
 
 export interface Session {
+  /**
+   * The schedule day this plan belongs to. Pass it as `today` to `review` and `correct` for
+   * every answer to this plan. When the clock has moved to a later day, stop asking from this
+   * plan and build a new one: the answers already given stay recorded on this day.
+   */
+  day: number;
   /** Due items to review now. At most the reviews left in today's cap. */
   due: string[];
   /** Due items that are not in `due`. They stay due and are not changed. */
@@ -20,15 +37,28 @@ export interface Session {
 
 const byId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
+function checkCatalogue(catalogue: readonly string[]): string[] {
+  for (const itemId of catalogue) checkItemId(itemId);
+  return [...new Set(catalogue)];
+}
+
 /**
  * Decides what to ask on `today`. `catalogue` lists every item that exists, in teaching order.
- * What was already done today (saved in the state) is taken off the day's limits, so opening the
- * app again never gives a second helping.
+ * What was already done today is counted from the items in the state and taken off the day's
+ * limits, so opening the app again never gives a second helping, and finishing a session in
+ * pieces gives the same items as finishing it at once.
  *
- * Which reviews: `fairSlots` places go to the items that have waited longest (oldest due day,
- * then ID). That is the fairness rule: an item has at most `floor(place / fairSlots) + 1` days
- * to wait, `place` counting the items due before it. The other places go to the items least
- * likely to be remembered now, by the library's forgetting curve.
+ * Order of the reviews: by `due - URGENCY_DAYS * (1 - chance)`, where `chance` is the library's
+ * chance to recall the item today. That is the longest waiting first, with the items least likely
+ * to be remembered moved up by at most 14 days. The key belongs to the item alone, so the order
+ * of the items still waiting does not change when others are answered. Ties: due day, then ID.
+ *
+ * Waiting bound, while the learner finishes each day's reviews and the catalogue stays the same:
+ * an item due on day `d` is offered by day `max(today, d + URGENCY_DAYS) + ceil((n - 1) / reviewCap)`,
+ * `n` being the number of items. After day `d + URGENCY_DAYS` no item that is answered can come
+ * back ahead of it, so the items ahead of it can only be served, and `reviewCap` of them go each day.
+ * Being offered is not being answered, and "due" is not "offered": a miss is due tomorrow, and is
+ * offered tomorrow only if older items leave room.
  */
 export function buildSession(input: {
   state: ScheduleState;
@@ -37,50 +67,47 @@ export function buildSession(input: {
   limits?: Limits;
 }): Session {
   const { state } = input;
-  const limits = input.limits ?? STANDARD_LIMITS;
+  const limits = input.limits === undefined ? STANDARD_LIMITS : input.limits;
+  checkLimits(limits);
   checkDay(input.today);
-  for (const itemId of input.catalogue) checkItemId(itemId);
+  const catalogue = checkCatalogue(input.catalogue);
   const day = effectiveDay(state, input.today);
-  const daily = dailyFor(state, day);
-  const catalogue = [...new Set(input.catalogue)];
+  const done = doneOn(state, day);
 
   const dueAll = catalogue.filter((x) => {
     const v = state.items[x];
     return v !== undefined && v.due <= day;
   });
-  const left = Math.max(0, limits.reviewCap - daily.reviews);
-  const dueOf = (x: string) => state.items[x]?.due ?? 0;
-  const oldest = [...dueAll].sort((a, b) => dueOf(a) - dueOf(b) || byId(a, b));
-  const fair = oldest.slice(0, Math.min(limits.fairSlots, left));
-  const taken = new Set(fair);
-  const chance = new Map<string, number>();
+  const key = new Map<string, number>();
   for (const x of dueAll) {
     const v = state.items[x];
-    if (v && !taken.has(x)) chance.set(x, recallChance(v, day - v.last));
+    if (v)
+      key.set(x, v.due - URGENCY_DAYS * (1 - recallChance(v, day - v.last)));
   }
-  const rest = oldest
-    .filter((x) => !taken.has(x))
+  const left = Math.max(0, limits.reviewCap - done.reviews);
+  const due = [...dueAll]
     .sort(
       (a, b) =>
-        (chance.get(a) ?? 0) - (chance.get(b) ?? 0) ||
-        dueOf(a) - dueOf(b) ||
+        (key.get(a) ?? 0) - (key.get(b) ?? 0) ||
+        (state.items[a]?.due ?? 0) - (state.items[b]?.due ?? 0) ||
         byId(a, b),
-    );
-  const due = [...fair, ...rest.slice(0, left - fair.length)];
+    )
+    .slice(0, left);
 
   // Today's reviews count in the pile, so the decision does not change as the learner works.
-  const newPaused = dueAll.length + daily.reviews > limits.newPauseAbove;
-  const newLeft = newPaused ? 0 : Math.max(0, limits.newCap - daily.introduced);
+  const newPaused = dueAll.length + done.reviews > limits.newPauseAbove;
+  const newLeft = newPaused ? 0 : Math.max(0, limits.newCap - done.introduced);
   const newItems = catalogue
     .filter((x) => state.items[x] === undefined)
     .slice(0, newLeft);
 
   return {
+    day,
     due,
     backlog: dueAll.length - due.length,
     newItems,
     newPaused,
-    correction: correctionItems(state, day, limits),
+    correction: correctionItems(state, day, catalogue, limits),
     forecast: forecast(state, catalogue, day),
   };
 }
@@ -101,20 +128,23 @@ function forecast(
 }
 
 /**
- * Items for the error correction phase: items missed today and not yet corrected, in the order of
- * the first miss, within the attempts left in the day's cap. Items beyond the cap are not lost:
- * a miss is already due tomorrow.
+ * Items for the error correction phase: items of the catalogue missed today and not yet
+ * corrected, in the order of the first miss, within the attempts left in the day's cap. Items
+ * that no catalogue lists take no place. Items beyond the cap are not lost: a miss is already due
+ * tomorrow.
  */
 export function correctionItems(
   state: ScheduleState,
   today: number,
+  catalogue: readonly string[],
   limits: Limits = STANDARD_LIMITS,
 ): string[] {
+  checkLimits(limits);
   checkDay(today);
+  const current = new Set(checkCatalogue(catalogue));
   const day = effectiveDay(state, today);
   const daily = dailyFor(state, day);
-  return daily.missed.slice(
-    0,
-    Math.max(0, limits.correctionCap - daily.corrections),
-  );
+  return daily.missed
+    .filter((x) => current.has(x))
+    .slice(0, Math.max(0, limits.correctionCap - daily.corrections));
 }

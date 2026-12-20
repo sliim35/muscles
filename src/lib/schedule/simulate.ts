@@ -3,7 +3,7 @@
 // a model of memory. It shows what the rule does to the daily load under a steady error rate.
 import {
   type Limits,
-  limitsForReviewMinutes,
+  limitsForReviewSeconds,
   STANDARD_LIMITS,
 } from "./constants.ts";
 import {
@@ -13,7 +13,23 @@ import {
   emptyState,
   type Grade,
   review,
+  type ScheduleState,
 } from "./index.ts";
+
+/** Limits for a number of minutes of due reviews, at least one. New items and corrections keep the plan. */
+export function limitsForReviewMinutes(minutes: number): Limits {
+  if (!(minutes >= 1))
+    throw new RangeError(`Not a number of minutes: ${String(minutes)}`);
+  return limitsForReviewSeconds(minutes * 60);
+}
+
+/** The items that were met and are no longer in the state. Must always be empty. */
+export function lostItems(
+  known: ReadonlySet<string>,
+  state: ScheduleState,
+): string[] {
+  return [...known].filter((x) => state.items[x] === undefined);
+}
 
 export type Pattern = "daily" | "week" | "month" | "reopen3" | "allMiss";
 
@@ -67,6 +83,9 @@ export interface SimulationResult {
   itemsMet: number;
   /** The longest an item was overdue when it was asked, in days. */
   maxLateDays: number;
+  /** Items that were introduced, counted when they were offered. */
+  itemsIntroduced: number;
+  /** Introduced items that are missing from the final state. */
   itemsLost: number;
 }
 
@@ -105,6 +124,7 @@ export function simulate(options: {
   let daysToClear = 0;
   let daysToNewAgain = 0;
   let maxLateDays = 0;
+  const known = new Set<string>();
   for (let d = 0; d < days; d++) {
     const today = start + d;
     const away = awayLength > 0 && d >= awayFrom && d < awayFrom + awayLength;
@@ -129,14 +149,16 @@ export function simulate(options: {
       for (const itemId of s.due) {
         const v = state.items[itemId];
         if (v) maxLateDays = Math.max(maxLateDays, today - v.due);
-        state = review(state, itemId, answer(), today);
+        state = review(state, itemId, answer(), s.day);
       }
-      for (const itemId of s.newItems)
-        state = review(state, itemId, answer(), today);
+      for (const itemId of s.newItems) {
+        known.add(itemId);
+        state = review(state, itemId, answer(), s.day);
+      }
       reviews += s.due.length;
       items += s.due.length + s.newItems.length;
-      for (const itemId of correctionItems(state, today, limits)) {
-        state = correct(state, itemId, answer(), today);
+      for (const itemId of correctionItems(state, s.day, catalogue, limits)) {
+        state = correct(state, itemId, answer(), s.day);
         items += 1;
       }
     }
@@ -163,8 +185,9 @@ export function simulate(options: {
     daysToClear,
     daysToNewAgain,
     itemsMet: met,
+    itemsIntroduced: known.size,
     maxLateDays,
-    itemsLost: Object.values(state.items).length - met,
+    itemsLost: lostItems(known, state).length,
   };
 }
 

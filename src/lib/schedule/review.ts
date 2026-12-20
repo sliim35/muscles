@@ -1,11 +1,6 @@
-import {
-  MAX_COUNT,
-  MAX_DAY,
-  MAX_INTERVAL_DAYS,
-  MAX_STABILITY,
-} from "./constants.ts";
+import { MAX_COUNT, MAX_DAY, MAX_INTERVAL_DAYS } from "./constants.ts";
 import { checkDay } from "./day.ts";
-import { rate } from "./fsrs.ts";
+import { MEMORY_BOUNDS, rate } from "./fsrs.ts";
 import { checkItemId, isItemId } from "./ids.ts";
 
 /**
@@ -25,6 +20,8 @@ export interface ItemState {
   interval: number;
   /** Day on which the item is next due. Always `last + interval`. */
   due: number;
+  /** Day of the first answer. It never changes, and the day's new items are counted from it. */
+  first: number;
   /** Day of the last review. */
   last: number;
   /** How many times the answer was wrong. Recorded only: it does not change the schedule. */
@@ -33,13 +30,13 @@ export interface ItemState {
   unknown: number;
 }
 
-/** What was done on one schedule day, so a limit holds when the app is reopened. */
+/**
+ * What was done on the schedule day `day`, the day of the latest review. The reviews and new
+ * items of the day are counted from the items (`last` and `first`), so they cannot disagree
+ * with them. Only what the items cannot show is kept here.
+ */
 export interface DailyState {
   day: number;
-  /** Reviews of items already seen. */
-  reviews: number;
-  /** New items met. */
-  introduced: number;
   /** Attempts in the error correction phase. */
   corrections: number;
   /** Items missed today and not yet corrected, in the order of the first miss. */
@@ -57,7 +54,7 @@ export function emptyState(): ScheduleState {
   return {
     version: 1,
     items: {},
-    daily: { day: 0, reviews: 0, introduced: 0, corrections: 0, missed: [] },
+    daily: { day: 0, corrections: 0, missed: [] },
   };
 }
 
@@ -74,7 +71,7 @@ const bump = (n: number) => Math.min(MAX_COUNT, n + 1);
 export function dailyFor(state: ScheduleState, day: number): DailyState {
   return state.daily.day === day
     ? state.daily
-    : { day, reviews: 0, introduced: 0, corrections: 0, missed: [] };
+    : { day, corrections: 0, missed: [] };
 }
 
 /** The clock never goes back: a day before the last recorded one counts as the last one. */
@@ -83,12 +80,31 @@ export function effectiveDay(state: ScheduleState, today: number): number {
 }
 
 /**
+ * What the items show was done on `day`: reviews of items seen before, and new items met.
+ * An item answered twice on one day takes one place.
+ */
+export function doneOn(state: ScheduleState, day: number) {
+  let reviews = 0;
+  let introduced = 0;
+  for (const v of Object.values(state.items)) {
+    if (v.last !== day) continue;
+    if (v.first === day) introduced++;
+    else reviews++;
+  }
+  return { reviews, introduced };
+}
+
+/**
  * Records one answer and returns a new state. Nothing else in the state changes except the
  * record of the day.
  *
+ * `today` is the schedule day of the session the question came from (`Session.day`). Pass that,
+ * not the clock: an answer to a plan made yesterday then belongs to yesterday, and the day that
+ * has begun since is built from a fresh session.
+ *
  * - `right` is a good recall, `nearly` a successful recall with a slip. Both lengthen the interval
  *   (below the ceiling), and `nearly` never by more than `right`.
- * - `wrong` and `unknown` are the same failed recall. The item comes back tomorrow, and the
+ * - `wrong` and `unknown` are the same failed recall. The item is due tomorrow, and the
  *   library lowers its memory of it. They are kept apart only in the counters.
  */
 export function review(
@@ -145,19 +161,14 @@ export function review(
         difficulty,
         interval,
         due: day + interval,
+        first: old?.first ?? day,
         last: day,
         wrong: grade === "wrong" ? bump(old?.wrong ?? 0) : (old?.wrong ?? 0),
         unknown:
           grade === "unknown" ? bump(old?.unknown ?? 0) : (old?.unknown ?? 0),
       },
     },
-    daily: {
-      day,
-      reviews: old ? bump(daily.reviews) : daily.reviews,
-      introduced: old ? daily.introduced : bump(daily.introduced),
-      corrections: daily.corrections,
-      missed,
-    },
+    daily: { day, corrections: daily.corrections, missed },
   };
 }
 
@@ -194,11 +205,12 @@ const ITEM_KEYS = [
   "difficulty",
   "interval",
   "due",
+  "first",
   "last",
   "wrong",
   "unknown",
 ];
-const DAILY_KEYS = ["day", "reviews", "introduced", "corrections", "missed"];
+const DAILY_KEYS = ["day", "corrections", "missed"];
 
 function isPlain(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -225,10 +237,30 @@ function whole(value: unknown, min: number, max: number, what: string): number {
   return value;
 }
 
+function ranged(
+  value: unknown,
+  min: number,
+  max: number,
+  what: string,
+): number {
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
+    value < min ||
+    value > max
+  )
+    throw new Error(`${what} is not a number from ${min} to ${max}`);
+  return value;
+}
+
 /**
  * Checks data read from storage or an import and returns it as a state. Throws on anything
- * unexpected: unknown fields, wrong numbers, dates that do not agree. Items that no catalogue
- * lists any more are valid.
+ * unexpected: unknown fields, numbers outside what the model accepts, dates that do not agree,
+ * a day record that contradicts the items. Items that no catalogue lists any more are valid.
+ *
+ * Every state accepted here can be reviewed with every grade on every later day, and the result
+ * can be parsed again. This guards against damage. It cannot stop someone who edits the file with
+ * care: they can still lower `corrections`, move a `first` day back, or make up a consistent item.
  */
 export function parseState(data: unknown): ScheduleState {
   if (!isPlain(data)) throw new Error("Schedule state is not an object");
@@ -244,26 +276,11 @@ export function parseState(data: unknown): ScheduleState {
   const rawDaily = data.daily;
   const day = whole(rawDaily.day, 0, MAX_DAY, "daily.day");
   const items: Record<string, ItemState> = {};
+  let latest = 0;
   for (const [itemId, value] of Object.entries(data.items)) {
     if (!isItemId(itemId)) throw new Error(`Bad item ID in state: ${itemId}`);
     if (!isPlain(value)) throw new Error(`Bad item in state: ${itemId}`);
     sameKeys(value, ITEM_KEYS, `Item ${itemId}`);
-    const stability = value.stability;
-    const difficulty = value.difficulty;
-    if (
-      typeof stability !== "number" ||
-      !Number.isFinite(stability) ||
-      stability <= 0 ||
-      stability > MAX_STABILITY
-    )
-      throw new Error(`Bad stability for ${itemId}`);
-    if (
-      typeof difficulty !== "number" ||
-      !Number.isFinite(difficulty) ||
-      difficulty < 1 ||
-      difficulty > 10
-    )
-      throw new Error(`Bad difficulty for ${itemId}`);
     const interval = whole(
       value.interval,
       1,
@@ -281,18 +298,32 @@ export function parseState(data: unknown): ScheduleState {
       throw new Error(
         `Dates of ${itemId} do not agree: due is not last + interval`,
       );
-    if (last > day)
-      throw new Error(`${itemId} was reviewed after the recorded day`);
+    const first = whole(value.first, 0, last, `${itemId} first`);
     items[itemId] = {
-      stability,
-      difficulty,
+      stability: ranged(
+        value.stability,
+        MEMORY_BOUNDS.stabilityMin,
+        MEMORY_BOUNDS.stabilityMax,
+        `${itemId} stability`,
+      ),
+      difficulty: ranged(
+        value.difficulty,
+        MEMORY_BOUNDS.difficultyMin,
+        MEMORY_BOUNDS.difficultyMax,
+        `${itemId} difficulty`,
+      ),
       interval,
       due,
+      first,
       last,
       wrong: whole(value.wrong, 0, MAX_COUNT, `${itemId} wrong`),
       unknown: whole(value.unknown, 0, MAX_COUNT, `${itemId} unknown`),
     };
+    latest = Math.max(latest, last);
   }
+  // The recorded day is the day of the latest review: that is how every review sets it.
+  if (day !== latest)
+    throw new Error("The recorded day is not the day of the latest review");
   const missed = rawDaily.missed;
   if (!Array.isArray(missed)) throw new Error("daily.missed is not a list");
   const seen = new Set<string>();
@@ -303,22 +334,26 @@ export function parseState(data: unknown): ScheduleState {
     if (seen.has(x)) throw new Error(`A missed item is listed twice: ${x}`);
     if (v.last !== day)
       throw new Error(`${x} was not reviewed on the recorded day`);
+    if (v.wrong + v.unknown < 1 || v.interval !== 1)
+      throw new Error(`${x} is listed as missed but was not failed today`);
     seen.add(x);
   }
+  const corrections = whole(
+    rawDaily.corrections,
+    0,
+    MAX_COUNT,
+    "daily.corrections",
+  );
+  if (
+    corrections > 0 &&
+    !Object.values(items).some((v) => v.last === day && v.wrong + v.unknown > 0)
+  )
+    throw new Error(
+      "Correction attempts are recorded but no item was failed today",
+    );
   return {
     version: 1,
     items,
-    daily: {
-      day,
-      reviews: whole(rawDaily.reviews, 0, MAX_COUNT, "daily.reviews"),
-      introduced: whole(rawDaily.introduced, 0, MAX_COUNT, "daily.introduced"),
-      corrections: whole(
-        rawDaily.corrections,
-        0,
-        MAX_COUNT,
-        "daily.corrections",
-      ),
-      missed: missed as string[],
-    },
+    daily: { day, corrections, missed: missed as string[] },
   };
 }
