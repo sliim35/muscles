@@ -20,7 +20,7 @@
     "agents:sync": "node scripts/agents-sync.mjs",
     "check:agents": "node scripts/agents-sync.mjs --check",
     "agent:check": "node scripts/agent-check.mjs",
-    "test:unit": "node --test scripts/tests/agent-check.test.mjs scripts/tests/agents-sync.test.mjs scripts/tests/muscles.test.mjs scripts/tests/import-ta2.test.mjs scripts/tests/ta2-rows.test.mjs scripts/tests/model-report.test.mjs scripts/tests/model-export.test.mjs",
+    "test:unit": "node --test \"scripts/tests/*.test.mjs\" \"src/lib/**/*.test.ts\"",
     "check:muscles": "node scripts/check-muscles.mjs --complete",
     "data:ta2": "node scripts/import-ta2.mjs",
     "data:ta2-index": "node scripts/index-ta2-rows.mjs",
@@ -35,7 +35,8 @@
     "astro": "7.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "ts-fsrs": "6.0.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
