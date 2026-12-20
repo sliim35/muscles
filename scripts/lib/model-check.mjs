@@ -28,6 +28,7 @@ import {
   GEOMETRY_REASONS,
   ID_PATTERN,
   inRanges,
+  judgeRepair,
   LAYERS,
   LICENCE,
   MUSCLE_MIN_LIMIT_MM,
@@ -390,7 +391,12 @@ async function checkModelsBody(
             bad(
               `${at}: it lies ${m.boneMeanMm} mm from its bone on average with no reviewed exception`,
             );
-        }
+          else if (m.boneException !== ex.reason)
+            bad(
+              `${at}: its exception is "${m.boneException}", the table of sources says "${ex.reason}"`,
+            );
+        } else if (m.boneException !== undefined)
+          bad(`${at}: it records an exception though it touches its bone`);
       }
       if (
         m.repair !== undefined &&
@@ -429,6 +435,39 @@ async function checkModelsBody(
         bad(`${at}: the ID does not follow from the TA2 row, side and name`);
       if (m.layer === "bones" && typeof m.cartilageTriangles !== "number")
         bad(`${at}: no count of cartilage triangles`);
+    }
+  }
+  // The repairs: one evidence record for each reconstructed area, and the rule judges the record again.
+  const mirrored = manifest.meshes.filter((m) => m.repair !== undefined);
+  const repairRecords = manifest.evidence?.repairs ?? [];
+  const wantRepaired = allowlist.areas.filter(
+    (a) => a.repair === "mirror-of-misnamed-right",
+  ).length;
+  if (mirrored.length !== wantRepaired)
+    bad(`${mirrored.length} repaired areas, the allowlist has ${wantRepaired}`);
+  if (repairRecords.length !== mirrored.length)
+    bad(
+      `${repairRecords.length} repair records for ${mirrored.length} repaired areas`,
+    );
+  for (const m of mirrored) {
+    const found = repairRecords.filter((r) => r.id === m.id);
+    if (found.length !== 1) {
+      bad(`${m.id}: it has ${found.length} repair records, not one`);
+      continue;
+    }
+    const { mirrored: a, original: b } = found[0];
+    if (
+      ![a?.meanMm, a?.maxMm, a?.minMm, b?.meanMm, b?.maxMm].every(
+        (v) => finite(v) && v >= 0,
+      )
+    )
+      bad(
+        `${m.id}: its repair record has a distance that is missing or negative`,
+      );
+    else {
+      const verdict = judgeRepair({ mirrored: a, original: b });
+      if (!verdict.ok)
+        bad(`${m.id}: the repair rule refuses it (${verdict.reason})`);
     }
   }
   const exportedNames = new Set(manifest.meshes.map((m) => m.originalName));
@@ -596,6 +635,20 @@ async function checkModelsBody(
           `${m.id}: the reach of ${r.key} (${r.kind}) is ok=${r.ok} at ${r.gapMm} mm, the tolerance is ${REACH_TOLERANCE_MM} mm`,
         );
     }
+    const wantNot = (anatomy.notMeasured ?? [])
+      .filter((x) => x.key.split("/")[0] === m.id)
+      .map((x) => `${x.key} ${x.kind}`)
+      .sort();
+    if (
+      m.state !== "missing" &&
+      !sameJson(
+        (m.reachNotMeasured ?? []).map((x) => `${x.key} ${x.kind}`).sort(),
+        wantNot,
+      )
+    )
+      bad(
+        `${m.id}: its list of ends that are not measured differs from the table of the sources`,
+      );
     const want = coverageOf({
       stopsShort: reachRows.some((r) => !r.ok),
       meshes: own.length,
@@ -679,6 +732,12 @@ async function checkModelsBody(
         bad(
           `${n.name}: it uses ${n.distinctAccessors} different accessors, ${wantAcc} are expected`,
         );
+      // Each accessor belongs to its own mesh: the writer names it after the mesh, so a swap shows.
+      for (const [sem, got] of Object.entries(n.accessorNames)) {
+        const want = `${n.name}-${sem === "POSITION" || sem === "NORMAL" ? sem.toLowerCase() : sem === "indices" ? "indices" : sem}`;
+        if (got !== want)
+          bad(`${n.name}: its ${sem} accessor is "${got}", not "${want}"`);
+      }
       if (n.mode !== 4)
         bad(`${n.name}: its primitive mode is ${n.mode}, not triangles`);
       if (n.material !== LAYERS[f.layer]?.material.name)

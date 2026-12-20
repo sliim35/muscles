@@ -234,11 +234,21 @@ export function manifestShapeProblems(m) {
           typeof r.ok === "boolean" &&
           Array.isArray(r.bones) &&
           r.bones.length > 0 &&
-          r.bones.every((b) => isStr(b.id) && isNonNeg(b.gapMm)),
+          r.bones.every((b) => isStr(b.id) && isNonNeg(b.gapMm)) &&
+          Array.isArray(r.inferred) &&
+          r.inferred.every((id) => r.bones.some((b) => b.id === id)),
         at,
         "a reach row is malformed",
       );
     }
+    need(
+      Array.isArray(x.reachNotMeasured) &&
+        x.reachNotMeasured.every(
+          (n) => isStr(n.key) && ["origin", "end"].includes(n.kind),
+        ),
+      at,
+      "reachNotMeasured is malformed",
+    );
     if (x.partsExpected !== undefined)
       need(
         isPosInt(x.partsExpected) &&
@@ -340,9 +350,9 @@ export function manifestShapeProblems(m) {
           isObj(r.mirrored) &&
           isObj(r.original) &&
           isStr(r.mirrored.bone) &&
-          isNonNeg(r.mirrored.meanMm) &&
-          isObj(r.original) &&
-          Object.values(r.original).some((v) => v !== undefined),
+          ["meanMm", "maxMm", "minMm"].every((k) => isNonNeg(r.mirrored[k])) &&
+          isStr(r.original.bone) &&
+          ["meanMm", "maxMm"].every((k) => isNonNeg(r.original[k])),
         "evidence",
         `the repair of ${r.area ?? "an area"} has no evidence`,
       );
@@ -365,10 +375,15 @@ const pieceShape = (p) =>
   p.cartilageShare <= 1;
 
 const failsFor = (p, reason) =>
-  (reason === "not-touching-owner" && p.minOwnMm > PIECE_LIMITS.ownerMinMm) ||
+  (reason === "not-touching-owner" && p.minOwnMm >= PIECE_LIMITS.ownerMinMm) ||
   (reason === "nearer-another-muscle" &&
-    p.otherShare > PIECE_LIMITS.otherShare) ||
-  (reason === "on-cartilage" && p.cartilageShare > PIECE_LIMITS.cartilageShare);
+    p.otherShare >= PIECE_LIMITS.otherShare) ||
+  (reason === "on-cartilage" &&
+    p.cartilageShare >= PIECE_LIMITS.cartilageShare);
+
+// Do the words stand in the quote? A quote may have parts joined by " [...] ".
+const quoteHas = (source, words) =>
+  source.quote.split(" [...] ").some((part) => part.includes(words));
 
 // The anatomy table: every record names a known source with a page and a quote, and every list is filled.
 export function anatomyShapeProblems(a) {
@@ -419,6 +434,32 @@ export function anatomyShapeProblems(a) {
         at,
         "is malformed",
       );
+      need(known(r.source), at, "has no known source with page and quote");
+      if (r.mode === "any")
+        need(
+          isStr(r.anyWords) && quoteHas(r.source, r.anyWords),
+          at,
+          "is 'any' without the words of the source that give the alternatives",
+        );
+      const inferred = r.inferred ?? [];
+      need(
+        isStrList(inferred) &&
+          inferred.every((id) => r.bones?.includes(id)) &&
+          (inferred.length === 0 || isStr(r.inferredReason)),
+        at,
+        "its inferred targets are not bones of the row or have no reason",
+      );
     }
+  for (const n of a?.notMeasured ?? []) {
+    const at = `notMeasured ${n.key} ${n.kind}`;
+    need(
+      isStr(n.key) && ["origin", "end"].includes(n.kind) && isStr(n.reason),
+      at,
+      "is incomplete",
+    );
+    if (n.source !== undefined)
+      need(known(n.source), at, "its source is incomplete");
+    need(!a.reach?.[n.key]?.[n.kind], at, "is also measured");
+  }
   return out;
 }

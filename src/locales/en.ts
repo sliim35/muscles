@@ -37,10 +37,10 @@ export const en: Messages = {
     "Our modified files are shared under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).",
   creditsChangesTitle: "What we changed",
   creditsChanges: [
-    "We took only the left shoulder, arm, forearm and hand: their muscles, their bones, a few trunk bones for orientation, and the areas where the muscles attach.",
+    "We took only the left shoulder, arm, forearm and hand: their muscles and bones, the areas where the muscles attach, and, for orientation, the sternum, the left ribs and the vertebrae C7 and T1 to T12.",
     "We turned the model to the axes of the web format and fixed the face direction of mirrored objects.",
-    "We simplified every shape by at most 0.15 to 0.4 mm (1 mm for the trunk bones), recomputed the smooth shading, and kept the tendon and cartilage marking of the model.",
-    "We mirrored three attachment areas that the model names left but places on the right. We left out the areas and the muscle head that failed our checks, and each one is listed in the manifest with its reason.",
+    "We simplified every shape by at most 0.2 mm (1 mm for the trunk bones), except one muscle head, the oblique head of the adductor pollicis, which we kept as it is. We recomputed the smooth shading. We kept the tendon marking of the muscles and the cartilage marking of the limb bones; the light trunk bones have no cartilage marking.",
+    "We mirrored three attachment areas that the model names left but places on the right. We left out the areas and the muscle head that failed our checks or that we could not confirm, and each one is listed in the manifest with its reason.",
     "We compressed the files and gave every shape an ID, a TA2 number, its source, its licence and its state.",
   ],
   creditsNotUsed:

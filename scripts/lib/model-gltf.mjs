@@ -139,7 +139,11 @@ export async function readGlb(bytes) {
         [prim.getIndices(), ...prim.listAttributes()].filter(Boolean),
       );
       for (const a of used) usedAccessors.add(a);
+      const accessorNames = { indices: prim.getIndices()?.getName() };
+      for (const sem of prim.listSemantics())
+        accessorNames[sem] = prim.getAttribute(sem).getName();
       nodes.push({
+        accessorNames,
         mode: prim.getMode(),
         distinctAccessors: used.size,
         referencedAccessors: [

@@ -8,11 +8,11 @@ import {
 
 // The limits are chosen from the measured distribution (docs/specs/6-arm-export.md, "Tests on every area").
 export const PIECE_LIMITS = {
-  // each connected piece must touch its owner within this distance (mm)
+  // each connected piece must touch its owner closer than this distance (mm); at the limit it is withheld
   ownerMinMm: 0.5,
-  // at most this share of a piece's vertices may be nearer to another muscle than to the owner
+  // less than this share of a piece's vertices may be nearer to another muscle than to the owner
   otherShare: 0.3,
-  // at most this share of a piece's vertices may lie on bone cartilage
+  // less than this share of a piece's vertices may lie on bone cartilage
   cartilageShare: 0.5,
 };
 
@@ -102,9 +102,10 @@ export function pieceStats(pos, tri, { owners, others, bones }) {
 // Why a piece fails, as reason codes (empty when it passes).
 export function pieceFailures(s, limits = PIECE_LIMITS) {
   const out = [];
-  if (s.minOwnMm > limits.ownerMinMm) out.push("not-touching-owner");
-  if (s.otherShare > limits.otherShare) out.push("nearer-another-muscle");
-  if (s.cartilageShare > limits.cartilageShare) out.push("on-cartilage");
+  // At a limit exactly the piece is withheld: borderline cases are not argued.
+  if (s.minOwnMm >= limits.ownerMinMm) out.push("not-touching-owner");
+  if (s.otherShare >= limits.otherShare) out.push("nearer-another-muscle");
+  if (s.cartilageShare >= limits.cartilageShare) out.push("on-cartilage");
   return out;
 }
 

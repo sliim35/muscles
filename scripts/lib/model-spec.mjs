@@ -202,7 +202,7 @@ export function specNumbers(manifest, read, manifestText) {
   const held = manifest.withheld.flatMap((w) => w.pieces ?? []);
   const maxOf = (list, k) => Math.max(...list.map((p) => p[k]));
   out.push(
-    `**The three tests on every piece of an area** (limits: own muscle within ${PIECE_LIMITS.ownerMinMm} mm, at most ${PIECE_LIMITS.otherShare} of the vertices nearer to another muscle, at most ${PIECE_LIMITS.cartilageShare} on cartilage). ${n(kept.length)} pieces of the shipped areas and ${n(held.length)} of the withheld ones were measured on the source.`,
+    `**The three tests on every piece of an area** (a piece passes with its nearest point closer than ${PIECE_LIMITS.ownerMinMm} mm to the owner, less than ${PIECE_LIMITS.otherShare} of its vertices nearer to another muscle and less than ${PIECE_LIMITS.cartilageShare} on cartilage; at a limit exactly it is withheld). ${n(kept.length)} pieces of the shipped areas and ${n(held.length)} of the withheld ones were measured on the source.`,
     "",
   );
   out.push(
@@ -229,6 +229,25 @@ export function specNumbers(manifest, read, manifestText) {
           maxOf(held, "cartilageShare").toFixed(3),
         ],
       ],
+    ),
+    "",
+  );
+  out.push(
+    "**The areas that are shipped, and the bone each lies on** (all `unreviewed`)",
+    "",
+  );
+  const boneName = new Map(
+    meshes.map((m) => [m.id, m.originalName.replace(/\.[lrm]$/, "")]),
+  );
+  out.push(
+    table(
+      ["Area", "Kind", "Bone it lies on", "Mean distance (mm)"],
+      layer("attachments").map((m) => [
+        `\`${m.id}\``,
+        m.kind,
+        boneName.get(m.bone),
+        m.boneMeanMm.toFixed(2),
+      ]),
     ),
     "",
   );

@@ -68,6 +68,7 @@ import {
   windForDeterminant,
 } from "../lib/model-geometry.mjs";
 import { makeIo, readGlb, writeGlb } from "../lib/model-gltf.mjs";
+import { anatomyShapeProblems } from "../lib/model-shape.mjs";
 import { specNumbers, withNumbers } from "../lib/model-spec.mjs";
 import {
   checkBoneRows,
@@ -1490,6 +1491,7 @@ test("check: provenance, exclusion evidence, and the invariants of the manifest"
 async function withEditedFile(layer, edit) {
   const { MeshoptEncoder } = await import("meshoptimizer");
   await MeshoptEncoder.ready;
+  await (await import("meshoptimizer")).MeshoptDecoder.ready;
   const f = manifest.files.find((x) => x.layer === layer);
   const io0 = diskIo();
   const doc = await makeIo().readBinary(io0.read(f.path));
@@ -1638,11 +1640,17 @@ test("every quote of the source table is in the opened text (when the text is on
       .filter((a) => a.kindOverride)
       .map((a) => a.kindOverride.source),
     ...ctx.allowlist.partsExpected.map((p) => p.source),
+    ...Object.values(ctx.anatomy.reach).flatMap((o) =>
+      Object.values(o).map((r) => r.source),
+    ),
+    ...ctx.anatomy.notMeasured.filter((n) => n.source).map((n) => n.source),
   ];
-  assert.ok(quotes.length > 60);
+  assert.ok(quotes.length > 140);
   for (const q of quotes) {
     assert.equal(q.id, "gray-1918");
-    assert.ok(text.includes(norm(q.quote)), `not in the text: ${q.quote}`);
+    // a quote may join passages with " [...] "; each passage is in the text as written
+    for (const part of q.quote.split(" [...] "))
+      assert.ok(text.includes(norm(part)), `not in the text: ${part}`);
   }
 });
 
@@ -1837,6 +1845,7 @@ test("the gap table: the muscles that stop short are the ones named, and the tol
     .map((r) => `${r.key} ${r.kind}`)
     .sort();
   assert.deepEqual(short, [
+    "ta2-2481 end",
     "ta2-2500 end",
     "ta2-2521 end",
     "ta2-2522 end",
@@ -2114,18 +2123,20 @@ test("credits: the notice gives no half of the licence conditions, and an empty 
       creditProblems(bad).some((p) => /change/.test(p)),
       lang,
     );
+    // an incomplete redistribution statement in the intro: it says what may be done and leaves out the conditions
     const half = clone(texts);
-    half[lang].creditsIntro = half[lang].creditsIntro.replace(
-      /https?:\/\/\S+/g,
-      "",
-    );
-    // the intro points to the licence page of the conditions on the credits page, not to a half summary
+    half[lang].creditsIntro = `${half[lang].creditsIntro} ${
+      lang === "en"
+        ? "You may copy and change the models."
+        : "Модели можно копировать и изменять."
+    }`;
     assert.ok(
-      !/may (modify|share)|можно (изменять|делиться)/i.test(
-        texts[lang].creditsIntro,
-      ),
-      lang,
+      creditProblems(half).length > 0,
+      `${lang}: an incomplete statement of the licence is accepted`,
     );
+    const noLink = clone(texts);
+    noLink[lang].creditsConditions = "";
+    assert.ok(creditProblems(noLink).length > 0, `${lang}: no conditions text`);
   }
 });
 
@@ -2148,4 +2159,247 @@ test("the numbers block of the spec is the one generated from the committed file
     /No page changes/,
   ];
   for (const re of stale) assert.ok(!re.test(spec), String(re));
+});
+
+// ---- repair round 3 -----------------------------------------------------------------------------------------
+
+test("reach: a lost required target changes the coverage, and the table of sources is checked against the manifest", async () => {
+  // the flexor carpi radialis: the book names the second and the third metacarpal together
+  const fcr = manifest.muscles.find((m) => m.id === "ta2-2481");
+  const end = fcr.reach.find((r) => r.kind === "end");
+  assert.equal(end.mode, "all");
+  assert.equal(end.bones.length, 2);
+  assert.equal(fcr.coverage, "partial");
+  assert.equal(fcr.coverageReason, "stops-short-of-insertion");
+  const third = end.bones.find((b) => /1269/.test(b.id));
+  assert.ok(third.gapMm > REACH_TOLERANCE_MM, String(third.gapMm));
+  // without the third metacarpal the same muscle would be complete
+  const without = end.bones.filter((b) => b !== third);
+  assert.ok(without.every((b) => b.gapMm <= REACH_TOLERANCE_MM));
+  assert.equal(
+    coverageOf({
+      stopsShort: false,
+      meshes: fcr.meshes.length,
+      withheld: 0,
+      expectedParts: undefined,
+      foundParts: 0,
+      missing: false,
+    }).coverage,
+    "complete",
+  );
+  // the table of sources loses that target: the check finds the manifest and the table apart
+  assert.ok(
+    has(
+      await run(() => {}, {
+        mutateCtx: (c) => {
+          c.anatomy.reach["ta2-2481"].end.bones = [end.bones[0].id];
+        },
+      }),
+      /ta2-2481/,
+    ),
+  );
+  // a row may not say 'any' without the words of the book, an inferred target needs a reason,
+  // and a row cannot be both measured and not measured
+  const problems = (edit) => {
+    const a = clone(ctx.anatomy);
+    edit(a);
+    return anatomyShapeProblems(a);
+  };
+  assert.deepEqual(
+    problems(() => {}),
+    [],
+  );
+  assert.ok(
+    has(
+      problems((a) => {
+        a.reach["ta2-2526/oblique-head-of-adductor-pollicis"].origin.mode =
+          "any";
+      }),
+      /any/,
+    ),
+  );
+  assert.ok(
+    has(
+      problems((a) => {
+        delete a.reach["ta2-2452/acromial-part-of-deltoid-muscle"].origin
+          .inferredReason;
+      }),
+      /inferred/,
+    ),
+  );
+  assert.ok(
+    has(
+      problems((a) => {
+        a.notMeasured.push({
+          key: "ta2-2481",
+          kind: "end",
+          reason: "x",
+        });
+      }),
+      /also measured/,
+    ),
+  );
+  assert.ok(
+    has(
+      problems((a) => {
+        a.reach["ta2-2481"].end.source = {
+          id: "gray-1918",
+          page: "446",
+          quote: "",
+        };
+      }),
+      /source/,
+    ),
+  );
+  // no row of the table uses 'any' without words of the book
+  for (const kinds of Object.values(ctx.anatomy.reach))
+    for (const r of Object.values(kinds))
+      if (r.mode === "any") assert.ok(r.anyWords);
+});
+
+test("allowlist: the row, the owner and the part of a withheld object come from its name", () => {
+  const allow = read("scripts/model-export/allowlist.json");
+  const report = read("docs/model-report/report.json");
+  const c = {
+    muscles: ctx.muscles,
+    reportMeshes: new Map(
+      report.muscles
+        .filter((m) => m.region === allow.region)
+        .map((m) => [
+          m.id,
+          m.meshes.filter((x) => x.side === "l").map((x) => x.name),
+        ]),
+    ),
+    officialRanges: ctx.officialRanges,
+    chapter: ctx.chapter,
+  };
+  assert.deepEqual(checkAllowlist(allow, c), []);
+  const held = "Deep head of flexor pollicis brevis.l";
+  const mutate = (f) => {
+    const a = clone(allow);
+    f(a.withheld.find((w) => w.name === held));
+    return checkAllowlist(a, c);
+  };
+  assert.ok(
+    has(
+      mutate((w) => {
+        w.ta2Row = 1057;
+      }),
+      /TA2 row 1057/,
+    ),
+  );
+  assert.ok(
+    has(
+      mutate((w) => {
+        w.muscleId = "ta2-2471";
+      }),
+      /is a part of ta2-2522/,
+    ),
+  );
+  assert.ok(
+    has(
+      mutate((w) => {
+        w.part = "superficial-head-of-flexor-pollicis-brevis";
+      }),
+      /the name gives/,
+    ),
+  );
+  // a withheld area whose owner is changed
+  const a = clone(allow);
+  const area = a.withheld.find((w) => w.layer === "attachments");
+  area.muscleId = area.muscleId === "ta2-2471" ? "ta2-2464" : "ta2-2471";
+  assert.ok(has(checkAllowlist(a, c), /its name belongs to/));
+});
+
+test("check: the evidence of a repair is complete, valid, judged again and agrees with the exception table", async () => {
+  const repaired = manifest.meshes.filter((m) => m.repair !== undefined);
+  assert.ok(repaired.length > 0);
+  assert.ok(
+    has(
+      await run((x) => {
+        x.evidence.repairs = [];
+      }),
+      /repair records|repair record/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.evidence.repairs[0].original.meanMm = -1;
+      }),
+      /negative|has no evidence/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.evidence.repairs[0].mirrored.meanMm = 2;
+      }),
+      /repair rule refuses|has no evidence|differs/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.evidence.repairs.push(clone(x.evidence.repairs[0]));
+      }),
+      /repair records/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        delete x.meshes[meshOf("ta2-2516-l-o")].boneException;
+      }),
+      /exception/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.meshes[meshOf("ta2-2516-l-o")].boneException = "elsewhere";
+      }),
+      /exception/,
+    ),
+  );
+});
+
+test("check: two meshes of the same size cannot swap their normals", async () => {
+  const a = "ta2-2464-l-long-head-of-biceps-brachii-o";
+  const b = "ta2-2464-l-short-head-of-biceps-brachii-o";
+  const swapped = await withEditedFile("attachments", (doc) => {
+    const prim = (id) =>
+      doc
+        .getRoot()
+        .listMeshes()
+        .find((m) => m.getName() === id)
+        .listPrimitives()[0];
+    const pa = prim(a);
+    const pb = prim(b);
+    const na = pa.getAttribute("NORMAL");
+    const nb = pb.getAttribute("NORMAL");
+    assert.equal(na.getCount(), nb.getCount());
+    pa.setAttribute("NORMAL", nb);
+    pb.setAttribute("NORMAL", na);
+  });
+  const problems = await checkModels(swapped.m, swapped.wrapped, ctx);
+  assert.ok(has(problems, /accessor/), `[${problems.join(" | ")}]`);
+});
+
+test("pieces: at a limit exactly a piece is withheld, below it passes", () => {
+  const at = (s) =>
+    pieceFailures({ minOwnMm: 0, otherShare: 0, cartilageShare: 0, ...s });
+  for (const [key, code, limit] of [
+    ["minOwnMm", "not-touching-owner", PIECE_LIMITS.ownerMinMm],
+    ["otherShare", "nearer-another-muscle", PIECE_LIMITS.otherShare],
+    ["cartilageShare", "on-cartilage", PIECE_LIMITS.cartilageShare],
+  ]) {
+    assert.deepEqual(at({ [key]: limit - 0.001 }), [], `${key} below`);
+    assert.deepEqual(at({ [key]: limit }), [code], `${key} at the limit`);
+    assert.deepEqual(at({ [key]: limit + 0.001 }), [code], `${key} above`);
+  }
+  // every shipped piece is below every limit
+  for (const m of manifest.meshes.filter((x) => x.layer === "attachments"))
+    for (const p of m.pieces ?? [])
+      assert.deepEqual(pieceFailures(p), [], m.id);
 });

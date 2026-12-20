@@ -795,6 +795,7 @@ export async function build({ log = () => {}, sourceSink } = {}) {
           kind,
           mode: spec.mode,
           bones: spec.bones.map((b, i) => ({ id: b, gapMm: r.gaps[i] })),
+          inferred: spec.inferred ?? [],
           gapMm: r.gapMm,
           ok: r.gapMm <= REACH_TOLERANCE_MM,
         });
@@ -853,6 +854,9 @@ export async function build({ log = () => {}, sourceSink } = {}) {
               }
             : {}),
           reach,
+          reachNotMeasured: (anatomy.notMeasured ?? [])
+            .filter((x) => x.key.split("/")[0] === m.id)
+            .map((x) => ({ key: x.key, kind: x.kind })),
           meshes,
           attachments,
         };
