@@ -717,6 +717,7 @@ export default function Viewer(props: ViewerProps) {
             <i className="pin-dot" />
             <i className="pin-line" />
             <span className="pin-label">
+              <b>{entry ? nameOf(entry) : ""}</b>
               <em className="latin">{shortLatin(latin)}</em>
             </span>
           </div>
