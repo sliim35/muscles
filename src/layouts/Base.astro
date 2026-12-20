@@ -3,6 +3,7 @@ import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 import { ClientRouter } from "astro:transitions";
 import Viewer from "../components/viewer/Viewer";
 import { type Locale, locales, messages } from "../locales";
+import { atlasMuscles } from "./atlas-data";
 
 interface Props {
   lang: Locale;
@@ -10,15 +11,22 @@ interface Props {
   description: string;
   /** Page path without the language, for example "" or "muscles/". */
   path?: string;
+  /** The atlas draws its own text next to the model. Other pages give a main element through the slot. */
+  page?: "atlas" | "about" | "credits";
 }
-const { lang, title, description, path = "" } = Astro.props;
+const { lang, title, description, path = "", page = "about" } = Astro.props;
 const t = messages[lang];
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-page={page}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/onest-wght-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/onest-wght-latin.woff2" as="font" type="font/woff2" crossorigin />
     <ClientRouter />
     <title>{`${title} · ${t.siteName}`}</title>
     <meta name="description" content={description} />
@@ -26,20 +34,43 @@ const t = messages[lang];
     {locales.map((l) => <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l, path)} />)}
   </head>
   <body>
-    <header>
-      <nav aria-label={t.languageNav}>
-        {locales.map((l) => (
-          <a href={getRelativeLocaleUrl(l, path)} lang={l} hreflang={l} aria-current={l === lang ? "page" : undefined}>{messages[l].languageName}</a>
-        ))}
-      </nav>
-      <nav aria-label={t.siteName}>
-        <a href={getRelativeLocaleUrl(lang)}>{t.navHome}</a>
-        <a href={getRelativeLocaleUrl(lang, "about/")}>{t.navAbout}</a>
-      </nav>
-    </header>
-    <Viewer client:only="react" transition:persist text={{ label: t.viewerLabel, noWebgl: t.viewerNoWebgl, lost: t.viewerLost }} />
-    <noscript><p>{t.viewerNoJs}</p></noscript>
-    <main><slot /></main>
-    <footer><p>{t.notice}</p><p><a href={getRelativeLocaleUrl(lang, "credits/")}>{t.navCredits}</a></p></footer>
+    <Viewer
+      client:only="react"
+      transition:persist
+      page={page}
+      lang={lang}
+      text={{ label: t.viewerLabel, noWebgl: t.viewerNoWebgl, lost: t.viewerLost }}
+      atlas={t.atlas}
+      muscles={atlasMuscles()}
+      links={{
+        home: getRelativeLocaleUrl(lang),
+        about: getRelativeLocaleUrl(lang, "about/"),
+        ru: getRelativeLocaleUrl("ru", path),
+        en: getRelativeLocaleUrl("en", path),
+        credits: getRelativeLocaleUrl(lang, "credits/"),
+        report: "https://github.com/sliim35/muscles/issues/new",
+      }}
+    />
+    <noscript>
+      <header class="static-head">
+        <a href={getRelativeLocaleUrl(lang)}>{t.atlas.brand}</a>
+        <nav aria-label={t.atlas.navLabel}>
+          <a href={getRelativeLocaleUrl(lang)} aria-current={page === "atlas" ? "page" : undefined}>{t.atlas.navAtlas}</a>
+          <a href={getRelativeLocaleUrl(lang, "about/")} aria-current={page === "about" ? "page" : undefined}>{t.atlas.navAbout}</a>
+        </nav>
+        <nav aria-label={t.languageNav}>
+          <a href={getRelativeLocaleUrl("ru", path)} lang="ru" hreflang="ru" aria-current={lang === "ru" ? "page" : undefined}>{t.atlas.langNames.ru}</a>
+          <a href={getRelativeLocaleUrl("en", path)} lang="en" hreflang="en" aria-current={lang === "en" ? "page" : undefined}>{t.atlas.langNames.en}</a>
+        </nav>
+      </header>
+      <p>{t.viewerNoJs}</p>
+    </noscript>
+    {page === "atlas" && <noscript><main id="main"><h1>{t.atlas.regionTitle}</h1><p>{t.homeIntro}</p></main></noscript>}
+    {page === "atlas"
+      ? <noscript><footer class="foot"><p>{t.notice}</p><p><a href={getRelativeLocaleUrl(lang, "credits/")}>{t.navCredits}</a></p></footer></noscript>
+      : <div class="column page">
+          <main id="main"><slot /></main>
+          <footer class="foot"><p>{t.notice}</p><p><a href={getRelativeLocaleUrl(lang, "credits/")} aria-current={page === "credits" ? "page" : undefined}>{t.navCredits}</a></p></footer>
+        </div>}
   </body>
 </html>

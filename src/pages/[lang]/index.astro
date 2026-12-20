@@ -8,7 +8,4 @@ export function getStaticPaths() {
 const { lang } = Astro.props;
 const t = messages[lang];
 ---
-<Base lang={lang} title={t.homeTitle} description={t.homeIntro}>
-  <h1>{t.homeTitle}</h1>
-  <p>{t.homeIntro}</p>
-</Base>
+<Base lang={lang} title={t.homeTitle} description={t.homeIntro} page="atlas" />

@@ -9,6 +9,6 @@ const { lang } = Astro.props;
 const t = messages[lang];
 ---
 <Base lang={lang} title={t.aboutTitle} description={t.aboutIntro} path="about/">
-  <h1>{t.aboutTitle}</h1>
-  <p>{t.aboutIntro}</p>
+  <h1 class="display display-2">{t.aboutTitle}</h1>
+  <p class="about-text">{t.aboutIntro}</p>
 </Base>

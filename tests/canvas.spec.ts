@@ -1,21 +1,22 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { picture } from "./picture";
 
 const words = {
   ru: {
-    home: "Главная",
+    home: "Атлас",
     about: "О проекте",
     name: "Русский",
-    h1: { home: "Мышцы человека", about: "О проекте" },
+    h1: { home: "Плечо и рука", about: "О проекте" },
     region: "3D-вид",
     lost: "3D-вид прервался. Восстанавливаем.",
     noJs: "Для 3D-вида нужен JavaScript.",
     noWebgl: "Этот браузер не может показать 3D-вид.",
   },
   en: {
-    home: "Home",
+    home: "Atlas",
     about: "About",
     name: "English",
-    h1: { home: "Human muscles", about: "About" },
+    h1: { home: "Shoulder and arm", about: "About" },
     region: "3D view",
     lost: "The 3D view was interrupted. Restoring it.",
     noJs: "The 3D view needs JavaScript.",
@@ -42,10 +43,14 @@ interface Cam {
   position: number[];
   target: number[];
 }
-const camera = (page: Page) =>
-  page.evaluate(() =>
-    (window as unknown as { __viewer: { camera(): Cam } }).__viewer.camera(),
-  );
+// Where the camera is: its identity, position and target. (The test interface also gives matrices for atlas.spec.)
+const camera = (page: Page): Promise<Cam> =>
+  page.evaluate(() => {
+    const c = (
+      window as unknown as { __viewer: { camera(): Cam } }
+    ).__viewer.camera();
+    return { id: c.id, position: c.position, target: c.target };
+  });
 const distance = (a: number[], b: number[]) =>
   Math.hypot(...a.map((v, i) => v - (b[i] ?? 0)));
 
@@ -82,15 +87,28 @@ async function orbit(page: Page) {
 
 async function ready(page: Page) {
   await expect(page.locator("canvas")).toHaveCount(1);
-  await page.waitForFunction(
-    () =>
-      ((
-        window as unknown as { __viewer?: { frames(): number } }
-      ).__viewer?.frames() ?? 0) > 0,
-  );
+  // Ready means the model is loaded, not only that some frame was drawn.
+  await page.waitForFunction(() => {
+    const v = (
+      window as unknown as {
+        __viewer?: { frames(): number; loaded(): boolean };
+      }
+    ).__viewer;
+    return !!v && v.loaded() && v.frames() > 0;
+  });
 }
 
-/** Counts the cube's red pixels in a screenshot, so that a blank view cannot pass. */
+/**
+ * The same camera, at the same place. A restored view recomputes the place from its angles, which can change the last
+ * digit of a number, so a billionth of a metre is allowed.
+ */
+function expectSameCamera(now: Cam, then: Cam) {
+  expect(now.id).toBe(then.id);
+  expect(distance(now.position, then.position)).toBeLessThan(1e-9);
+  expect(distance(now.target, then.target)).toBeLessThan(1e-9);
+}
+
+/** Counts the model's lit pixels in a screenshot, so that a blank view cannot pass. */
 const cubePixels = (page: Page, shot: Buffer) =>
   page.evaluate(async (base64) => {
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
@@ -103,7 +121,8 @@ const cubePixels = (page: Page, shot: Buffer) =>
     const { data } = context.getImageData(0, 0, image.width, image.height);
     let red = 0;
     for (let i = 0; i < data.length; i += 4) {
-      if ((data[i] ?? 0) > 1.5 * (data[i + 1] ?? 0)) red++;
+      // A lit pixel: the model is dark brown and grey on a near black stage.
+      if ((data[i] ?? 0) + (data[i + 1] ?? 0) + (data[i + 2] ?? 0) > 150) red++;
     }
     return red;
   }, shot.toString("base64"));
@@ -117,18 +136,27 @@ async function startAndMove(page: Page, url: string) {
       "same-canvas";
   });
   const initial = await camera(page);
-  const initialShot = await page.locator("canvas").screenshot();
+  const initialShot = await picture(page);
   await orbit(page);
+  // The camera glides on after the finger or the mouse is gone (damping): wait until it has stopped.
+  await expect
+    .poll(
+      async () => {
+        const a = await camera(page);
+        await page.waitForTimeout(300);
+        return JSON.stringify(a) === JSON.stringify(await camera(page));
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(true);
   const moved = await camera(page);
   expect(moved.id).toBe(initial.id);
   expect(distance(moved.position, initial.position)).toBeGreaterThan(0.5);
   // The picture changes too, and nothing but the learner's drag asked for it.
   await expect
-    .poll(async () =>
-      (await page.locator("canvas").screenshot()).equals(initialShot),
-    )
+    .poll(async () => (await picture(page)).equals(initialShot))
     .toBe(false);
-  const shot = await page.locator("canvas").screenshot();
+  const shot = await picture(page);
   expect(await cubePixels(page, shot)).toBeGreaterThan(1000);
   return { initial, moved, shot };
 }
@@ -142,13 +170,14 @@ test("the canvas still shows the cube after zooming as far as possible", async (
   await page.locator("canvas").hover();
   for (const direction of [-1, 1]) {
     const before = await camera(page);
-    for (let i = 0; i < 60; i++) await page.mouse.wheel(0, direction * 100);
+    // The same way as 60 notches of the wheel, in a fifth of the frames.
+    for (let i = 0; i < 12; i++) await page.mouse.wheel(0, direction * 500);
     await expect
       .poll(async () =>
         distance((await camera(page)).position, before.position),
       )
       .toBeGreaterThan(0.5);
-    const shot = await page.locator("canvas").screenshot();
+    const shot = await picture(page);
     expect(await cubePixels(page, shot)).toBeGreaterThan(1000);
   }
 });
@@ -156,6 +185,7 @@ test("the canvas still shows the cube after zooming as far as possible", async (
 test("one canvas and its camera survive 20 page and language changes", async ({
   page,
 }) => {
+  test.setTimeout(120_000); // Forty pictures of the stage, each drawn without a graphics chip.
   const { moved, shot } = await startAndMove(page, "/ru/");
 
   let current: Route = { lang: "ru", where: "home" };
@@ -178,14 +208,12 @@ test("one canvas and its camera survive 20 page and language changes", async ({
             .__mark,
       ),
     ).toBe("same-canvas");
-    expect(await camera(page)).toEqual(moved);
+    expectSameCamera(await camera(page), moved);
     await expect(
       page.getByRole("region", { name: words[route.lang].region }),
     ).toBeVisible();
     await expect
-      .poll(async () =>
-        (await page.locator("canvas").screenshot()).equals(shot),
-      )
+      .poll(async () => (await picture(page)).equals(shot))
       .toBe(true);
     confirmed++;
   };
@@ -247,6 +275,35 @@ test("one canvas and its camera survive 20 page and language changes", async ({
   expect(confirmed).toBe(20);
 });
 
+test("a page change never shows the titles of two pages at once", async ({
+  page,
+}) => {
+  await page.goto("/ru/");
+  await ready(page);
+  // Looks after every change of the page, also in the moment between two drawn frames.
+  await page.evaluate(() => {
+    const seen = window as unknown as { __titles: number };
+    seen.__titles = 0;
+    new MutationObserver(() => {
+      const shown = [...document.querySelectorAll("h1")].filter((h) =>
+        h.checkVisibility(),
+      );
+      seen.__titles = Math.max(seen.__titles, shown.length);
+    }).observe(document, { childList: true, subtree: true, attributes: true });
+  });
+  for (const where of ["about", "home", "about"] as const) {
+    await press(page.getByRole("link", { name: words.ru[where], exact: true }));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      words.ru.h1[where],
+    );
+  }
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __titles: number }).__titles,
+    ),
+  ).toBe(1);
+});
+
 test("context loss: the view comes back by itself with the same camera", async ({
   page,
 }) => {
@@ -269,11 +326,9 @@ test("context loss: the view comes back by itself with the same camera", async (
     ).__viewer.restoreContext(),
   );
   await expect(page.getByText(words.en.lost)).toBeHidden();
-  expect(await camera(page)).toEqual(moved);
+  expectSameCamera(await camera(page), moved);
   // The test asks for no render: the app must redraw by itself.
-  await expect
-    .poll(async () => (await page.locator("canvas").screenshot()).equals(shot))
-    .toBe(true);
+  await expect.poll(async () => (await picture(page)).equals(shot)).toBe(true);
 });
 
 test("context loss during a page change: the view comes back by itself", async ({
@@ -296,10 +351,8 @@ test("context loss during a page change: the view comes back by itself", async (
     ).__viewer.restoreContext(),
   );
   await expect(page.getByText(words.ru.lost)).toBeHidden();
-  expect(await camera(page)).toEqual(moved);
-  await expect
-    .poll(async () => (await page.locator("canvas").screenshot()).equals(shot))
-    .toBe(true);
+  expectSameCamera(await camera(page), moved);
+  await expect.poll(async () => (await picture(page)).equals(shot)).toBe(true);
   expect(
     await page.evaluate(
       () =>
@@ -319,9 +372,24 @@ test.describe("without JavaScript", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         words[lang].h1.home,
       );
-      // Playwright's text search skips <noscript>, so use a CSS selector.
-      await expect(page.locator("noscript p")).toHaveText(words[lang].noJs);
-      await expect(page.locator("noscript p")).toBeVisible();
+      // Playwright's text search skips <noscript>, so use CSS selectors.
+      await expect(
+        page.locator("noscript p", { hasText: words[lang].noJs }),
+      ).toBeVisible();
+      // The navigation, both language links, the page's text, the AI-review notice and the credits are all there, once.
+      const html = await page.content();
+      for (const href of [
+        `/${lang}/about/`,
+        `/${lang}/credits/`,
+        "/ru/",
+        "/en/",
+      ])
+        expect(html, href).toContain(`href="${href}"`);
+      await expect(page.locator("nav a")).toHaveCount(4);
+      await expect(page.locator("main#main p")).toHaveCount(1);
+      await expect(page.locator(".foot p")).toHaveCount(2);
+      await expect(page.locator(".foot a")).toHaveCount(1);
+      await expect(page.locator("h1")).toHaveCount(1);
     });
   }
 });
@@ -362,6 +430,10 @@ for (const [name, patch] of Object.entries(noWebgl2)) {
         words[lang].h1.home,
       );
       await expect(page.getByText(words[lang].noWebgl)).toBeVisible();
+      // Loading, failure and no WebGL exclude each other: no progress, and only one message in the stage.
+      await expect(page.locator(".oi-progress")).toHaveCount(0);
+      await expect(page.locator(".stage-note")).toHaveCount(1);
+      await expect(page.locator(".stage-note")).toHaveText(words[lang].noWebgl);
     });
   }
 }
