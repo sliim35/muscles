@@ -1,3 +1,4 @@
+import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
@@ -11,6 +12,7 @@ export default defineConfig({
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
   integrations: [
+    react(),
     sitemap({ i18n: { defaultLocale: "ru", locales: { ru: "ru", en: "en" } } }),
   ],
 });

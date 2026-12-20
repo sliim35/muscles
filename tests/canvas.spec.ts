@@ -1,0 +1,367 @@
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+const words = {
+  ru: {
+    home: "Главная",
+    about: "О проекте",
+    name: "Русский",
+    h1: { home: "Мышцы человека", about: "О проекте" },
+    region: "3D-вид",
+    lost: "3D-вид прервался. Восстанавливаем.",
+    noJs: "Для 3D-вида нужен JavaScript.",
+    noWebgl: "Этот браузер не может показать 3D-вид.",
+  },
+  en: {
+    home: "Home",
+    about: "About",
+    name: "English",
+    h1: { home: "Human muscles", about: "About" },
+    region: "3D view",
+    lost: "The 3D view was interrupted. Restoring it.",
+    noJs: "The 3D view needs JavaScript.",
+    noWebgl: "This browser cannot show the 3D view.",
+  },
+} as const;
+type Lang = keyof typeof words;
+type Where = "home" | "about";
+interface Route {
+  lang: Lang;
+  where: Where;
+}
+const path = (r: Route) => `/${r.lang}/${r.where === "about" ? "about/" : ""}`;
+
+const isTouch = () => Boolean(test.info().project.use.hasTouch);
+
+async function press(link: Locator) {
+  if (isTouch()) await link.tap();
+  else await link.click();
+}
+
+interface Cam {
+  id: string;
+  position: number[];
+  target: number[];
+}
+const camera = (page: Page) =>
+  page.evaluate(() =>
+    (window as unknown as { __viewer: { camera(): Cam } }).__viewer.camera(),
+  );
+const distance = (a: number[], b: number[]) =>
+  Math.hypot(...a.map((v, i) => v - (b[i] ?? 0)));
+
+/** The learner drags the cube: by touch on the phone, by mouse on the desktop. */
+async function orbit(page: Page) {
+  const box = await page.locator("canvas").boundingBox();
+  if (!box) throw new Error("no canvas");
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  if (isTouch()) {
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (
+      type: "touchStart" | "touchMove" | "touchEnd",
+      dx: number,
+      dy: number,
+    ) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x: x + dx, y: y + dy }],
+      });
+    await touch("touchStart", 0, 0);
+    for (let i = 1; i <= 8; i++) await touch("touchMove", i * 10, i * 4);
+    // The finger rests before it lifts, as a person's does. Lifting at full speed is a flick,
+    // and Chromium on Linux then swallows a tap that follows within a fraction of a second.
+    await page.waitForTimeout(150);
+    await touch("touchEnd", 0, 0);
+  } else {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 80, y + 32, { steps: 8 });
+    await page.mouse.up();
+  }
+}
+
+async function ready(page: Page) {
+  await expect(page.locator("canvas")).toHaveCount(1);
+  await page.waitForFunction(
+    () =>
+      ((
+        window as unknown as { __viewer?: { frames(): number } }
+      ).__viewer?.frames() ?? 0) > 0,
+  );
+}
+
+/** Counts the cube's red pixels in a screenshot, so that a blank view cannot pass. */
+const cubePixels = (page: Page, shot: Buffer) =>
+  page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes]));
+    const context = new OffscreenCanvas(image.width, image.height).getContext(
+      "2d",
+    );
+    if (!context) throw new Error("no 2D context");
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, image.height);
+    let red = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if ((data[i] ?? 0) > 1.5 * (data[i + 1] ?? 0)) red++;
+    }
+    return red;
+  }, shot.toString("base64"));
+
+/** Open a page, drag the cube, and prove the drag moved the real camera. */
+async function startAndMove(page: Page, url: string) {
+  await page.goto(url);
+  await ready(page);
+  await page.evaluate(() => {
+    (document.querySelector("canvas") as unknown as { __mark: string }).__mark =
+      "same-canvas";
+  });
+  const initial = await camera(page);
+  const initialShot = await page.locator("canvas").screenshot();
+  await orbit(page);
+  const moved = await camera(page);
+  expect(moved.id).toBe(initial.id);
+  expect(distance(moved.position, initial.position)).toBeGreaterThan(0.5);
+  // The picture changes too, and nothing but the learner's drag asked for it.
+  await expect
+    .poll(async () =>
+      (await page.locator("canvas").screenshot()).equals(initialShot),
+    )
+    .toBe(false);
+  const shot = await page.locator("canvas").screenshot();
+  expect(await cubePixels(page, shot)).toBeGreaterThan(1000);
+  return { initial, moved, shot };
+}
+
+test("the canvas still shows the cube after zooming as far as possible", async ({
+  page,
+}) => {
+  test.skip(isTouch(), "uses the mouse wheel");
+  await page.goto("/en/");
+  await ready(page);
+  await page.locator("canvas").hover();
+  for (const direction of [-1, 1]) {
+    const before = await camera(page);
+    for (let i = 0; i < 60; i++) await page.mouse.wheel(0, direction * 100);
+    await expect
+      .poll(async () =>
+        distance((await camera(page)).position, before.position),
+      )
+      .toBeGreaterThan(0.5);
+    const shot = await page.locator("canvas").screenshot();
+    expect(await cubePixels(page, shot)).toBeGreaterThan(1000);
+  }
+});
+
+test("one canvas and its camera survive 20 page and language changes", async ({
+  page,
+}) => {
+  const { moved, shot } = await startAndMove(page, "/ru/");
+
+  let current: Route = { lang: "ru", where: "home" };
+  const visited: Route[] = [current];
+  let confirmed = 0;
+
+  const expectRoute = async (route: Route, previous: Route) => {
+    // A step that does nothing leaves the URL unchanged, so it cannot count.
+    expect(path(route)).not.toBe(path(previous));
+    await expect(page).toHaveURL(path(route));
+    await expect(page.locator("html")).toHaveAttribute("lang", route.lang);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      words[route.lang].h1[route.where],
+    );
+    await expect(page.locator("canvas")).toHaveCount(1);
+    expect(
+      await page.evaluate(
+        () =>
+          (document.querySelector("canvas") as unknown as { __mark: string })
+            .__mark,
+      ),
+    ).toBe("same-canvas");
+    expect(await camera(page)).toEqual(moved);
+    await expect(
+      page.getByRole("region", { name: words[route.lang].region }),
+    ).toBeVisible();
+    await expect
+      .poll(async () =>
+        (await page.locator("canvas").screenshot()).equals(shot),
+      )
+      .toBe(true);
+    confirmed++;
+  };
+
+  const link = async (to: Route) => {
+    const previous = current;
+    const name =
+      to.lang !== previous.lang
+        ? words[to.lang].name
+        : words[to.lang][to.where];
+    await press(page.getByRole("link", { name, exact: true }));
+    current = to;
+    visited.push(to);
+    await expectRoute(to, previous);
+  };
+  const other = (): Lang => (current.lang === "ru" ? "en" : "ru");
+
+  // Ten link changes: pages and language switches. The language link keeps the page.
+  await link({ lang: "ru", where: "about" });
+  await link({ lang: other(), where: current.where });
+  await link({ lang: current.lang, where: "home" });
+  await link({ lang: other(), where: current.where });
+  await link({ lang: current.lang, where: "about" });
+  await link({ lang: other(), where: current.where });
+  await link({ lang: current.lang, where: "home" });
+  await link({ lang: current.lang, where: "about" });
+  await link({ lang: other(), where: current.where });
+  await link({ lang: current.lang, where: "home" });
+  expect(visited.map(path)).toEqual([
+    "/ru/",
+    "/ru/about/",
+    "/en/about/",
+    "/en/",
+    "/ru/",
+    "/ru/about/",
+    "/en/about/",
+    "/en/",
+    "/en/about/",
+    "/ru/about/",
+    "/ru/",
+  ]);
+
+  // Five steps back, then five forward, each to an exact known route.
+  let at = visited.length - 1;
+  for (let i = 0; i < 5; i++) {
+    const previous = visited[at] as Route;
+    at--;
+    await page.goBack();
+    current = visited[at] as Route;
+    await expectRoute(current, previous);
+  }
+  for (let i = 0; i < 5; i++) {
+    const previous = visited[at] as Route;
+    at++;
+    await page.goForward();
+    current = visited[at] as Route;
+    await expectRoute(current, previous);
+  }
+  expect(confirmed).toBe(20);
+});
+
+test("context loss: the view comes back by itself with the same camera", async ({
+  page,
+}) => {
+  const { moved, shot } = await startAndMove(page, "/en/");
+  const viewer = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { __viewer: { loseContext(): void } }).__viewer,
+    );
+  void viewer;
+  await page.evaluate(() =>
+    (
+      window as unknown as { __viewer: { loseContext(): void } }
+    ).__viewer.loseContext(),
+  );
+  await expect(page.getByText(words.en.lost)).toBeVisible();
+  await page.evaluate(() =>
+    (
+      window as unknown as { __viewer: { restoreContext(): void } }
+    ).__viewer.restoreContext(),
+  );
+  await expect(page.getByText(words.en.lost)).toBeHidden();
+  expect(await camera(page)).toEqual(moved);
+  // The test asks for no render: the app must redraw by itself.
+  await expect
+    .poll(async () => (await page.locator("canvas").screenshot()).equals(shot))
+    .toBe(true);
+});
+
+test("context loss during a page change: the view comes back by itself", async ({
+  page,
+}) => {
+  const { moved, shot } = await startAndMove(page, "/ru/");
+  await page.evaluate(() =>
+    (
+      window as unknown as { __viewer: { loseContext(): void } }
+    ).__viewer.loseContext(),
+  );
+  await expect(page.getByText(words.ru.lost)).toBeVisible();
+  await press(page.getByRole("link", { name: words.ru.about, exact: true }));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    words.ru.about,
+  );
+  await page.evaluate(() =>
+    (
+      window as unknown as { __viewer: { restoreContext(): void } }
+    ).__viewer.restoreContext(),
+  );
+  await expect(page.getByText(words.ru.lost)).toBeHidden();
+  expect(await camera(page)).toEqual(moved);
+  await expect
+    .poll(async () => (await page.locator("canvas").screenshot()).equals(shot))
+    .toBe(true);
+  expect(
+    await page.evaluate(
+      () =>
+        (document.querySelector("canvas") as unknown as { __mark: string })
+          .__mark,
+    ),
+  ).toBe("same-canvas");
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  for (const lang of ["ru", "en"] as const) {
+    test(`canvas fallback: the ${lang} page still shows its text and a plain message`, async ({
+      page,
+    }) => {
+      await page.goto(`/${lang}/`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        words[lang].h1.home,
+      );
+      // Playwright's text search skips <noscript>, so use a CSS selector.
+      await expect(page.locator("noscript p")).toHaveText(words[lang].noJs);
+      await expect(page.locator("noscript p")).toBeVisible();
+    });
+  }
+});
+
+// Each case removes WebGL 2 in a different way. WebGL 1 stays available.
+const noWebgl2 = {
+  "WebGL 2 missing for every canvas": () => {
+    const orig = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      ...rest: unknown[]
+    ) {
+      if (type === "webgl2") return null;
+      return (orig as (...a: unknown[]) => unknown).call(this, type, ...rest);
+    } as typeof orig;
+  },
+  "renderer creation fails after the capability probe passes": () => {
+    const orig = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      ...rest: unknown[]
+    ) {
+      if (type === "webgl2" && this.isConnected) return null;
+      return (orig as (...a: unknown[]) => unknown).call(this, type, ...rest);
+    } as typeof orig;
+  },
+};
+for (const [name, patch] of Object.entries(noWebgl2)) {
+  for (const lang of ["ru", "en"] as const) {
+    test(`canvas fallback: ${lang} page with ${name} shows its text and a plain message`, async ({
+      page,
+    }) => {
+      await page.addInitScript(patch);
+      await page.goto(`/${lang}/`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        words[lang].h1.home,
+      );
+      await expect(page.getByText(words[lang].noWebgl)).toBeVisible();
+    });
+  }
+}

@@ -1,5 +1,7 @@
 ---
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
+import { ClientRouter } from "astro:transitions";
+import Viewer from "../components/viewer/Viewer";
 import { type Locale, locales, messages } from "../locales";
 
 interface Props {
@@ -17,6 +19,7 @@ const t = messages[lang];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ClientRouter />
     <title>{`${title} · ${t.siteName}`}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={getAbsoluteLocaleUrl(lang, path)} />
@@ -29,7 +32,13 @@ const t = messages[lang];
           <a href={getRelativeLocaleUrl(l, path)} lang={l} hreflang={l} aria-current={l === lang ? "page" : undefined}>{messages[l].languageName}</a>
         ))}
       </nav>
+      <nav aria-label={t.siteName}>
+        <a href={getRelativeLocaleUrl(lang)}>{t.navHome}</a>
+        <a href={getRelativeLocaleUrl(lang, "about/")}>{t.navAbout}</a>
+      </nav>
     </header>
+    <Viewer client:only="react" transition:persist text={{ label: t.viewerLabel, noWebgl: t.viewerNoWebgl, lost: t.viewerLost }} />
+    <noscript><p>{t.viewerNoJs}</p></noscript>
     <main><slot /></main>
     <footer><p>{t.notice}</p></footer>
   </body>
