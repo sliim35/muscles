@@ -1,2 +1,6 @@
 /_astro/*
   Cache-Control: public, max-age=31556952, immutable
+
+# Model files carry a hash of their content in the name, so they never change under one name.
+/models/*.glb
+  Cache-Control: public, max-age=31556952, immutable

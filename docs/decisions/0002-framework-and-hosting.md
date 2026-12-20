@@ -8,7 +8,7 @@
 
 - **Astro 7, static output.** Every lesson is a prerendered page in Russian and English. The 3D viewer will be one React island that persists across pages.
 - **Cloudflare Workers static assets**, with no Worker code. Do not add the Astro Cloudflare adapter or the Cloudflare Vite plugin: both are mid-transition, and static files need neither.
-- **3D models on Cloudflare R2** with hashed file names, because static assets are limited to 25 MiB per file. The model address stays configurable.
+- **Replaced by [decision 0006](0006-releases-and-previews.md) for now: the 3D files are served with the site and R2 waits.** Original text: **3D models on Cloudflare R2** with hashed file names, because static assets are limited to 25 MiB per file. The model address stays configurable.
 - **Progress in IndexedDB**, with export and import from the first release.
 - **pnpm, Biome, Playwright, Wrangler**, all pinned. Vitest is added with the first main function that needs a unit test.
 
@@ -27,4 +27,4 @@ The persistent 3D canvas is the main risk, because Safari has lost it between pa
 ## Notes
 
 - `astro preview` moves to the background when an agent starts it, so the tests use `wrangler dev`, which is also closer to production.
-- The site address `muscles.mdvoy.org` is assumed and is not configured for deployment yet.
+- The site address is `muscles.mdvoy.org`, set up on 2026-12-20 ([spec 8](../specs/8-deploy.md)).
