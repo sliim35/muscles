@@ -37,5 +37,53 @@
     "accessed": "2026-12-20",
     "licence": "No open licence stated. Only individual terms are cited.",
     "note": "The page names no author. Weaker than a textbook; replace when one is opened."
+  },
+  {
+    "id": "gray-1918",
+    "title": "Gray, H. Anatomy of the Human Body, 20th edition, edited by W. H. Lewis (Philadelphia and New York: Lea & Febiger, 1918). Internet Archive copy anatomyofhumanbo1918gray, scan from Brigham Young University",
+    "url": "https://archive.org/details/anatomyofhumanbo1918gray",
+    "accessed": "2026-12-20",
+    "licence": "Public domain: published in 1918 (our reading, not legal advice). The Internet Archive page states no licence or rights.",
+    "note": "Locator is the printed page number, such as \"p. 444\", with a section name for a group paragraph. The full text file anatomyofhumanbo1918gray_djvu.txt has SHA-256 0a12f47784dfa17b349dd39bdfa0ac24a6876e9e74c481f1e217e36e3ade07a6. It has no page breaks, so find the printed page from the running head. Terms are older than TA2 (for example Brachialis anticus). Gives origin, insertion, nerve and action; no artery in the muscle entries. See docs/research/07-anatomy-sources.md."
+  },
+  {
+    "id": "openstax-ap2e",
+    "title": "OpenStax. Anatomy and Physiology 2e, chapter 11, The Muscular System (Rice University, 2022)",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction",
+    "accessed": "2026-12-20",
+    "licence": "CC BY-NC-SA 4.0",
+    "note": "Locator is the section and the table title, such as \"11.5, table Muscles That Move the Forearm\". Source text read from github.com/openstax/osbooks-anatomy-physiology at commit f273762340768a5f50e833c876e40b5a9c565da1, whose LICENSE and collection file both state CC BY-NC-SA 4.0. The muscle tables are images. Gives origin, insertion and action for some muscles; no nerve and no artery. Restate facts in our own words; do not copy tables or figures."
+  },
+  {
+    "id": "wikipedia-en",
+    "title": "English Wikipedia, article revision",
+    "url": "https://en.wikipedia.org/",
+    "accessed": "2026-12-20",
+    "licence": "CC BY-SA 4.0 and GFDL (en.wikipedia.org/wiki/Wikipedia:Copyrights)",
+    "note": "Locator is the article title and revision number, such as \"Brachialis muscle, oldid 1369774255\". Always cite a fixed revision, never the current page. The infobox has all five fact kinds for most muscles, with few references. Use to compare, not as the only source."
+  },
+  {
+    "id": "wikipedia-ru",
+    "title": "Russian Wikipedia, article revision",
+    "url": "https://ru.wikipedia.org/",
+    "accessed": "2026-12-20",
+    "licence": "CC BY-SA 4.0 and GFDL (ru.wikipedia.org/wiki/Википедия:Авторские_права)",
+    "note": "Locator is the article title and revision number, such as \"Плечевая мышца, oldid 151331374\". Always cite a fixed revision. The \"Карточка мышцы\" infobox has the five fact kinds for many muscles, often with no reference. Use to compare Russian wording, not as the only source."
+  },
+  {
+    "id": "wikidata",
+    "title": "Wikidata, item statements for muscles (properties P3490 origin, P3491 insertion, P3189 innervated by, P2286 arterial supply, P3310 muscle action)",
+    "url": "https://www.wikidata.org/",
+    "accessed": "2026-12-20",
+    "licence": "CC0 (www.wikidata.org/wiki/Wikidata:Licensing)",
+    "note": "Locator is the item ID and revision, such as \"Q752441, revision 2575073096\". Most statements have no reference, so Wikidata points to candidates and is not a source for a fact."
+  },
+  {
+    "id": "bgmu-muscle-innervation",
+    "title": "Трушель Н. А. и др. Иннервация скелетных мышц человека: учебно-методическое пособие (Минск: БГМУ, 2020), Latin, Russian and English names with the nerve of each muscle",
+    "url": "https://anatomiaomului.usmf.md/sites/default/files/inline-files/%D0%98%D0%BD%D0%BD%D0%B5%D1%80%D0%B2%D0%B0%D1%86%D0%B8%D1%8F%20%D1%81%D0%BA%D0%B5%D0%BB%D0%B5%D1%82%D0%BD%D1%8B%D1%85%20%D0%BC%D1%8B%D1%88%D1%86%2C%202020.pdf",
+    "accessed": "2026-12-20",
+    "licence": "No open licence stated: \"© УО «Белорусский государственный медицинский университет», 2020\". Cite and restate single facts only.",
+    "note": "By the department of normal anatomy of Belarusian State Medical University. The copy is on the website of the anatomy department of the Nicolae Testemitanu university in Chisinau, not on the BGMU site; find the BGMU copy before relying on this address. Locator is the page (PDF page equals printed page). File SHA-256 53782ab452d982e8d52a209d1ce49067c540bf75df105ff52b0337b68574af41. Nerve only; no larynx or pelvic floor."
   }
 ]
