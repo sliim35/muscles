@@ -63,4 +63,4 @@ The owner accepts each one by merging it. For the 3D model this accepts the tria
 - [Framework and hosting](docs/decisions/0002-framework-and-hosting.md): static Astro on Cloudflare Workers
 - [3D model and coverage](docs/decisions/0003-3d-model-and-coverage.md): Z-Anatomy with gap sources, 242 muscles
 
-Still open: which Russian sources to cite for anatomy terms.
+Still open: which Russian sources to cite for anatomy facts beyond the Russian Terminologia Anatomica, which names all 242 muscles. See [decision 0004](docs/decisions/0004-anatomy-sources.md).
