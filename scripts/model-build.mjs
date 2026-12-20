@@ -111,6 +111,8 @@ export function loadInputs() {
         m.meshes.filter((x) => x.side === allow.side).map((x) => x.name),
       ]),
   );
+  // The guard first, on the names alone: an excluded object stops the build before anything else is looked at.
+  for (const o of allowlistObjects(allow)) assertAllowed({ name: o.name });
   const problems = checkAllowlist(allow, {
     muscles,
     reportMeshes,
@@ -293,7 +295,9 @@ async function processMesh(rec, entry, layer) {
 
 // ---- the build ---------------------------------------------------------------------------------------------
 
-export async function build({ log = () => {} } = {}) {
+// sourceSink(entry, source): called for every mesh with the welded source mesh before simplifying; used to draw
+// source against output.
+export async function build({ log = () => {}, sourceSink } = {}) {
   const { allow, muscles } = loadInputs();
   const source = await locateSource();
   const ta2 = readTa2Csv(source.csv);
@@ -308,6 +312,8 @@ export async function build({ log = () => {} } = {}) {
   const boneNames = allow.bones
     .filter((b) => b.layer === "bones")
     .map((b) => b.name);
+  // Areas are measured against the context bones as well, to show that none of them touches a rib or a vertebra.
+  const contactNames = allow.bones.map((b) => b.name);
   const pairs = [
     ...allow.muscles.flatMap((m) => m.objects.map((o) => o.name)),
     ...allow.bones.filter((b) => b.side === "l").map((b) => b.name),
@@ -319,7 +325,7 @@ export async function build({ log = () => {} } = {}) {
     mirror: a.repair === "mirror-of-misnamed-right",
     partner: `${a.name.slice(0, -1)}r`,
   }));
-  const plan = { objects, symmetry: pairs, contactBones: boneNames, areas };
+  const plan = { objects, symmetry: pairs, contactBones: contactNames, areas };
   const tmp = mkdtempSync(join(tmpdir(), "model-export-"));
   let raw;
   try {
@@ -397,6 +403,10 @@ export async function build({ log = () => {} } = {}) {
     const c = contactOf.get(e.name);
     const said = materialKind(rec.materials);
     if (said && said !== e.kind) e.kindConflict = said;
+    if (!boneNames.includes(c.nearest[0].bone))
+      throw new Error(
+        `${e.name}: the nearest bone is ${c.nearest[0].bone}, which is not a bone of the limb. The context layer is only for orientation.`,
+      );
     e.bone = c.nearest[0].bone;
     e.boneMeanMm = c.nearest[0].meanMm;
     if (e.mirror) {
@@ -425,7 +435,9 @@ export async function build({ log = () => {} } = {}) {
   const results = new Map();
   let n = 0;
   for (const e of entries) {
-    results.set(e.id, await processMesh(byName.get(e.name), e, e.layer));
+    const done = await processMesh(byName.get(e.name), e, e.layer);
+    results.set(e.id, done);
+    sourceSink?.(e, done.src);
     n++;
     if (n % 20 === 0) log(`  ${n} of ${entries.length} meshes`);
   }
