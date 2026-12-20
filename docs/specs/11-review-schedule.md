@@ -92,6 +92,14 @@ Order of `due`: the most overdue relative to its interval first, that is `(today
 
 Nothing is reset and nothing is deleted. Overdue items return at most `REVIEW_CAP` a day, most forgotten first, and new muscles stay paused until at most `NEW_PAUSE_ABOVE` items are due. A late right answer grows from the days actually passed (at most twice the interval). The numbers and the simulation are in decision 0005.
 
+## The numbers
+
+Defined only in `constants.ts`, calculated in decision 0005: `REVIEW_CAP` 48, `NEW_CAP` 18, `CORRECTION_CAP` 12, `NEW_PAUSE_ABOVE` 24, `FORECAST_DAYS` 7, `MAX_INTERVAL_DAYS` 180, `FIRST_RIGHT_DAYS` 2, `AFTER_SHORT_DAYS` 3, `GROWTH` 2.2, `NEARLY_GROWTH` 1.2, `LAPSE_KEEP` 0.4, `LATE_LIMIT` 2.
+
+## Simulation
+
+`node src/lib/schedule/simulate.ts` prints the table of decision 0005: 1,440 items, 180 days, seed 7, a learner who answers right with a fixed chance (70% or 90%), every day, a week away or a month away.
+
 ## Tests
 
 `schedule.test.ts`, written before the code:
