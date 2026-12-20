@@ -231,7 +231,11 @@ test("every form in many spellings is right for its own muscle (nearly only for 
       const what = `${form.id} ${JSON.stringify(s)} -> ${JSON.stringify(r)}`;
       if (isShared(form) && r.kind === "nearly") {
         assert.equal(r.reason, "shared-name", what);
-        assert.ok(r.ids.includes(form.id), what);
+        assert.deepEqual(
+          [...r.ids].sort(),
+          [...partnersOf(form.id)].sort(),
+          what,
+        );
       } else assert.equal(r.kind, "right", what);
     }
   }
@@ -592,23 +596,56 @@ function oracleNames(text: string): {
   return { exact, repaired };
 }
 
-/** Muscles that a muscle is easily mixed up with: one word apart in some name, and the hand/foot partner. */
+/**
+ * Muscles that a muscle is easily mixed up with, from the raw forms and plain loops: names that,
+ * as sorted word lists, differ by one word that is exchanged, added or left out ("extensor
+ * digitorum" and "extensor digitorum longus", "pronator teres" and "teres minor", "levator
+ * labii superioris" and "levator nasolabialis"), a one-word name against a two-word name, and the
+ * hand/foot partner.
+ */
 const rivals = new Map<string, Set<string>>();
 {
-  const masks = new Map<string, Set<string>>();
-  for (const k of oracleKeys.filter((x) => x.words.length > 1))
-    k.words.forEach((_, i) => {
-      const mask = k.words.map((w, j) => (j === i ? "*" : w)).join(" ");
-      masks.set(mask, (masks.get(mask) ?? new Set()).add(k.id));
-    });
-  for (const ids of masks.values())
-    for (const a of ids)
-      for (const b of ids)
-        if (a !== b) rivals.set(a, (rivals.get(a) ?? new Set()).add(b));
+  const sortedWords = (ws: string[]) => [...ws].sort().join(" ");
+  const whole = new Map<string, Set<string>>();
+  const minusOne = new Map<string, Set<string>>();
+  const put = (m: Map<string, Set<string>>, k: string, id: string) =>
+    m.set(k, (m.get(k) ?? new Set()).add(id));
+  for (const k of oracleKeys) {
+    put(whole, sortedWords(k.words), k.id);
+    for (let j = 0; j < k.words.length; j++)
+      put(minusOne, sortedWords(k.words.filter((_, m) => m !== j)), k.id);
+  }
+  const pair = (a: string, b: string) => {
+    if (a !== b) rivals.set(a, (rivals.get(a) ?? new Set()).add(b));
+  };
+  for (const k of oracleKeys)
+    for (let j = 0; j < k.words.length; j++) {
+      const rest = sortedWords(k.words.filter((_, m) => m !== j));
+      // One word exchanged. (Two single-word names share the empty rest, which says nothing.)
+      if (rest !== "")
+        for (const id of minusOne.get(rest) ?? []) {
+          pair(k.id, id);
+          pair(id, k.id);
+        }
+      // One word added or left out: the other name is exactly this one without that word.
+      for (const id of whole.get(rest) ?? []) {
+        pair(k.id, id);
+        pair(id, k.id);
+      }
+    }
+  // One name holds all the words of another and more ("Мышца, поднимающая верхнюю губу" inside
+  // "Мышца, поднимающая верхнюю губу и крыло носа"), whatever the order and the number of extra words.
+  for (const small of oracleKeys.filter((x) => x.words.length > 1))
+    for (const big of oracleKeys)
+      if (
+        big.words.length > small.words.length &&
+        small.words.every((w) => big.words.includes(w))
+      ) {
+        pair(small.id, big.id);
+        pair(big.id, small.id);
+      }
   for (const g of SHARED_PAIRS)
-    for (const a of g)
-      for (const b of g)
-        if (a !== b) rivals.set(a, (rivals.get(a) ?? new Set()).add(b));
+    for (const a of g) for (const b of g) pair(a, b);
 }
 
 test("sweep: every single-letter slip of every name, graded for the muscle and its rivals", () => {
@@ -628,30 +665,48 @@ test("sweep: every single-letter slip of every name, graded for the muscle and i
         const names = oracleNames(slip.text);
         const reach = new Set([...names.exact, ...names.repaired]);
         const own = checkAnswer(index, form.id, slip.text);
-        const grade = gradeOf(own);
         if (own.kind === "right") right++;
         if (own.kind === "nearly" && own.reason === "typo-fits-several")
           nearlyAmbiguous++;
-        // A grade above wrong needs the oracle to name the muscle.
-        const credit = (id: string, g: string) => {
+        // What the oracle says each muscle must get. Several muscles named: nearly for each of them,
+        // with the reason and both ids. One muscle: right for it. Others: wrong. Nothing named: no
+        // credit, except a part of a name.
+        const named = names.exact.size > 0 ? names.exact : names.repaired;
+        const sharedPair = SHARED_PAIRS.some(
+          (g) => g.length === named.size && g.every((id) => named.has(id)),
+        );
+        const credit = (id: string, r: Result) => {
           compared++;
-          if (
-            g !== "wrong" &&
-            !reach.has(id) &&
-            !(
-              g === "nearly" &&
-              own.kind === "nearly" &&
-              own.reason.startsWith("part")
+          const g = gradeOf(r);
+          let fault = "";
+          if (named.size === 0) {
+            if (
+              g !== "wrong" &&
+              !(r.kind === "nearly" && r.reason.startsWith("part"))
             )
-          ) {
+              fault = "credit for a text that names nothing";
+          } else if (!named.has(id)) {
+            if (g !== "wrong") fault = "credit for a muscle that is not named";
+          } else if (named.size === 1) {
+            if (r.kind !== "right") fault = "named alone but not right";
+          } else if (
+            r.kind !== "nearly" ||
+            r.reason !==
+              (names.exact.size > 0 || sharedPair
+                ? "shared-name"
+                : "typo-fits-several") ||
+            [...r.ids].sort().join() !== [...named].sort().join()
+          )
+            fault = "several named but not nearly with the reason and all ids";
+          if (fault) {
             wrongCredit++;
             if (wrongExamples.length < 10)
               wrongExamples.push(
-                `${id} <- ${JSON.stringify(slip.text)} (${form.id}) ${JSON.stringify(own)}`,
+                `${fault}: ${id} <- ${JSON.stringify(slip.text)} (${form.id}) ${JSON.stringify(r)}`,
               );
           }
         };
-        credit(form.id, grade);
+        credit(form.id, own);
         if (reach.size === 1 && reach.has(form.id) && names.exact.size === 0) {
           uniquelyRepairable++;
           if (own.kind !== "right") {
@@ -662,9 +717,8 @@ test("sweep: every single-letter slip of every name, graded for the muscle and i
             ]);
           }
         }
-        if (total % 3 === 0)
-          for (const other of rivals.get(form.id) ?? [])
-            credit(other, gradeOf(checkAnswer(index, other, slip.text)));
+        for (const other of rivals.get(form.id) ?? [])
+          credit(other, checkAnswer(index, other, slip.text));
       }
     }
   }
@@ -685,6 +739,43 @@ test("sweep: every single-letter slip of every name, graded for the muscle and i
     0,
     [...refused.values()].flat().slice(0, 10).join("\n"),
   );
+});
+
+test("a typo of one name never earns credit for a nearby name, and a shared name gives nearly with both muscles", () => {
+  const ask = (id: number, t: string) => checkAnswer(index, idOf(id), t);
+  // Typed by hand from the printed names: a name and the name with a word added, or another word.
+  const pairs: [number, string, number, string][] = [
+    [2500, "Extensor digitorm", 2645, "Extensor digitorum longu"],
+    [2500, "digitorum extensr", 2645, "digitorum extensor lnogus"],
+    [2081, "Levator labii superiors", 2082, "Levator nasolabialiss"],
+    [
+      2081,
+      "Мышца, поднимающая верхнюю губ",
+      2082,
+      "Мышца, поднимающая верхнюю губу и крыло нос",
+    ],
+    [2478, "Pronator tere", 2459, "teres mior"],
+  ];
+  for (const [a, typoA, b, typoB] of pairs) {
+    assert.equal(ask(a, typoA).kind, "right", typoA);
+    assert.deepEqual(f(ask(b, typoA)).ids, [idOf(a)], typoA);
+    assert.equal(gradeOf(ask(b, typoA)), "wrong", typoA);
+    assert.equal(ask(b, typoB).kind, "right", typoB);
+    assert.equal(gradeOf(ask(a, typoB)), "wrong", typoB);
+  }
+  // The hand and foot muscles that share a Latin name: nearly, with the reason and both muscles,
+  // and wrong for any other muscle; the Russian names tell them apart.
+  for (const asked of [2529, 2679]) {
+    const r = ask(asked, "M. abductor digiti minimmi");
+    assert.equal(r.kind, "nearly");
+    assert.equal(f(r).reason, "shared-name");
+    assert.deepEqual(f(r).ids, [idOf(2529), idOf(2679)]);
+    assert.equal(f(r).how, "typo");
+  }
+  assert.equal(gradeOf(ask(2530, "M. abductor digiti minimmi")), "wrong");
+  assert.equal(ask(2529, "Мышца, отводящая мизинц").kind, "right");
+  assert.equal(gradeOf(ask(2679, "Мышца, отводящая мизинц")), "wrong");
+  assert.equal(ask(2679, "Мышца, отводящая мизинц стопы").kind, "right");
 });
 
 test("brackets: a bracketed word is never thrown away, in all three languages", () => {
