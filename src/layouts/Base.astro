@@ -59,8 +59,8 @@ const t = messages[lang];
           <a href={getRelativeLocaleUrl(lang, "about/")} aria-current={page === "about" ? "page" : undefined}>{t.atlas.navAbout}</a>
         </nav>
         <nav aria-label={t.languageNav}>
-          <a href={getRelativeLocaleUrl("ru", path)} lang="ru" hreflang="ru" aria-current={lang === "ru" ? "page" : undefined}>Русский</a>
-          <a href={getRelativeLocaleUrl("en", path)} lang="en" hreflang="en" aria-current={lang === "en" ? "page" : undefined}>English</a>
+          <a href={getRelativeLocaleUrl("ru", path)} lang="ru" hreflang="ru" aria-current={lang === "ru" ? "page" : undefined}>{t.atlas.langNames.ru}</a>
+          <a href={getRelativeLocaleUrl("en", path)} lang="en" hreflang="en" aria-current={lang === "en" ? "page" : undefined}>{t.atlas.langNames.en}</a>
         </nav>
       </header>
       <p>{t.viewerNoJs}</p>

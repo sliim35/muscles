@@ -949,8 +949,8 @@ export default function Viewer(props: ViewerProps) {
               hrefLang="ru"
               aria-current={lang === "ru" ? "page" : undefined}
             >
-              <span aria-hidden="true">RU</span>
-              <span className="sr">Русский</span>
+              <span aria-hidden="true">{t.langShort.ru}</span>
+              <span className="sr">{t.langNames.ru}</span>
             </a>
             <span aria-hidden="true" />
             <a
@@ -959,8 +959,8 @@ export default function Viewer(props: ViewerProps) {
               hrefLang="en"
               aria-current={lang === "en" ? "page" : undefined}
             >
-              <span aria-hidden="true">EN</span>
-              <span className="sr">English</span>
+              <span aria-hidden="true">{t.langShort.en}</span>
+              <span className="sr">{t.langNames.en}</span>
             </a>
           </div>
         </div>
@@ -1129,7 +1129,7 @@ export default function Viewer(props: ViewerProps) {
                         <i />
                       </span>
                       <span>{t.wholeRegion}</span>
-                      <kbd>Esc</kbd>
+                      <kbd>{t.keyEsc}</kbd>
                     </button>
                   </p>
                   <div className="names">

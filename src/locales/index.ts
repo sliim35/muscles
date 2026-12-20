@@ -46,6 +46,10 @@ export interface AtlasMessages {
   viewRight: string;
   reset: string;
   viewsHint: string;
+  /** The names and short forms of the two languages, as a learner sees and hears them. */
+  langNames: { ru: string; en: string };
+  langShort: { ru: string; en: string };
+  keyEsc: string;
   zoomIn: string;
   zoomOut: string;
   loadingTitle: string;

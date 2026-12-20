@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { messages } from "../src/locales";
 
 const home = {
   ru: { name: "Русский", heading: "Плечо и рука" },
@@ -87,3 +88,25 @@ for (const path of ["/", "/ru/", "/en/", "/404.html"]) {
     ).toEqual([]);
   });
 }
+
+// Words a learner sees or hears come from the locale files (single key letters may stay literal).
+for (const lang of ["ru", "en"] as const)
+  test(`the language names, short forms and the Esc key hint on the atlas in ${lang} come from the locale file`, async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), "uses the keyboard");
+    const atlas = messages[lang].atlas;
+    await page.goto(`/${lang}/`);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    for (const other of ["ru", "en"] as const) {
+      const link = page.locator(`.lang a[hreflang="${other}"]`);
+      await expect(link).toHaveText(
+        `${atlas.langShort[other]}${atlas.langNames[other]}`,
+      );
+    }
+    // Choosing a muscle shows the "back to the region" button with its key.
+    await page.keyboard.press("Slash");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".back kbd")).toHaveText(atlas.keyEsc);
+  });
