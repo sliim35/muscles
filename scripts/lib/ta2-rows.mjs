@@ -7,8 +7,8 @@ const ROW = /^[([]?(\d{1,4})(?= |$)/;
 
 /**
  * Finds rows `first` to `last`, each exactly once and in order; a row number that comes again throws.
- * A line that starts with a number above the next row (a page number, an endnote number, a wrapped line) belongs to the row
- * above. Reading stops at the ENDNOTES heading. Anything else throws.
+ * A row number that comes too early throws too. A line that starts with a number outside `first` to `last` (a page number,
+ * an endnote number, a wrapped line) belongs to the row above. Reading stops at the ENDNOTES heading. Anything else throws.
  * @returns {{id: number, hasTerm: boolean}[]} `hasTerm` is false for a row that prints only its number.
  */
 export function parseOfficialRows(text, { first, last }) {
@@ -24,6 +24,8 @@ export function parseOfficialRows(text, { first, last }) {
     const m = ROW.exec(raw.replace(FOOTER, " ").trimStart());
     if (m && rows.length && Number(m[1]) >= first && Number(m[1]) < next)
       throw new Error(`row ${Number(m[1])} appears twice`);
+    if (m && rows.length && Number(m[1]) > next && Number(m[1]) <= last)
+      throw new Error(`row ${Number(m[1])} comes before row ${next}`);
     if (m && Number(m[1]) === next) {
       rows.push({ id: next, body: line.slice(m[0].length).trim() });
     } else if (rows.length && line) {

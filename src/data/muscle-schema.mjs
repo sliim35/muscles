@@ -190,8 +190,8 @@ const inRanges = (ranges, n) =>
  *          unresolved?: unknown[], requireComplete?: boolean,
  *          rowIndex: {official: number[][], zAnatomy: number[][]}}} input
  *   `rowIndex` lists, as [from, to] ranges, the TA2 rows that exist in the official Part 2 and in
- *   the Z-Anatomy table (`src/data/ta2-row-index.json`). A fact or correction may cite any of them;
- *   a name must still cite its own row. `approved` is the reviewed reference list of muscles and their regions. `unresolved` lists
+ *   the Z-Anatomy table (`src/data/ta2-row-index.json`). A fact may cite any of them;
+ *   a name or correction that cites TA2 must cite its own row. `approved` is the reviewed reference list of muscles and their regions. `unresolved` lists
  *   muscles still waiting for a sourced name; they count towards the totals, but any entry in it
  *   is a failure unless `requireComplete` is false (drafting only).
  */

@@ -115,6 +115,17 @@ test("a repeated row number fails", () => {
   );
 });
 
+test("a row number that comes too early fails, even after an empty row", () => {
+  assert.throws(
+    () =>
+      parseOfficialRows(text("1 A", "2", "4 D", "3 C", "4 D", "ENDNOTES"), {
+        first: 1,
+        last: 4,
+      }),
+    /row 4 comes before row 3/,
+  );
+});
+
 test("ranges join neighbours and leave gaps", () => {
   assert.deepEqual(toRanges([5, 1, 2, 3, 7, 8, 3]), [
     [1, 3],
@@ -136,6 +147,16 @@ test("a file with another checksum is refused and nothing is written", () => {
     assert.equal(readFileSync(committed, "utf8"), before);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("--out without a file name is refused before anything is read or written", () => {
+  for (const args of [["--out"], ["--out", ""], ["--out", "--out"]]) {
+    const before = readFileSync(committed, "utf8");
+    const r = spawnSync("node", [script, ...args], { encoding: "utf8" });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /--out needs a file name/);
+    assert.equal(readFileSync(committed, "utf8"), before);
   }
 });
 

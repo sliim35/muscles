@@ -825,7 +825,7 @@ test("the real data: facts may cite real rows of either table and nothing else",
         sources: [{ source, ...(locator ? { locator } : {}) }],
       },
     ];
-    return checkMuscles(d).filter((p) => /no TA2 row/.test(p)).length === 0;
+    return checkMuscles(d);
   };
   // [row, in the official Part 2, in the Z-Anatomy table]
   for (const [row, official, zAnatomy] of [
@@ -838,7 +838,16 @@ test("the real data: facts may cite real rows of either table and nothing else",
     ["9999", false, false],
     ["911*18", false, false], // compound IDs are not indexed
   ]) {
-    assert.equal(check("fipat-ta2", row), official, `fipat-ta2 ${row}`);
-    assert.equal(check("ta2-z-anatomy", row), zAnatomy, `z-anatomy ${row}`);
+    for (const [source, exists] of [
+      ["fipat-ta2", official],
+      ["ta2-z-anatomy", zAnatomy],
+    ]) {
+      const problems = check(source, row);
+      if (exists) assert.deepEqual(problems, [], `${source} ${row}`);
+      else {
+        assert.equal(problems.length, 1, `${source} ${row}`);
+        assert.ok(problems[0].endsWith(`no TA2 row ${row}`), problems[0]);
+      }
+    }
   }
 });

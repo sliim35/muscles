@@ -12,6 +12,8 @@ import { parseOfficialRows, toRanges } from "./lib/ta2-rows.mjs";
 const args = process.argv.slice(2);
 const at = args.indexOf("--out");
 const outPath = at >= 0 ? args.splice(at, 2)[1] : null;
+if (at >= 0 && (!outPath || outPath.startsWith("--")))
+  throw new Error("--out needs a file name");
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sha = (buf) => createHash("sha256").update(buf).digest("hex");
 const CSV_SHA =
