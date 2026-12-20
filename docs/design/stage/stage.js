@@ -1,6 +1,6 @@
-// The stage prototype: four moments of one page, in Russian and English.
+// The stage prototype: five moments of one page, in Russian and English.
 // It shows the design and its transitions. It holds no anatomy facts: the facts are marked samples,
-// and the numbers of the session are samples too.
+// and the numbers of the session are samples too. The names come from the records (names.js).
 (() => {
   const root = document.documentElement;
   const $ = (s, el = document) => el.querySelector(s);
@@ -16,9 +16,11 @@
       navAtlas: "Атлас",
       navProgress: "Прогресс",
       searchLabel: "Найти мышцу",
-      searchPh: "Найти мышцу из 242",
+      searchPh: "Найти мышцу из {n}",
       searchPhShort: "Найти мышцу",
       searchNone: "Ничего не нашлось. Проверьте написание или смените область.",
+      "searchNone@arm": "Ничего не нашлось. Проверьте написание.",
+      noShapeTag: "нет 3D-формы",
       regionLabel: "Область",
       regionAll: "Все области",
       regionHead: "Голова и шея",
@@ -43,7 +45,10 @@
       "stageLit@arm": "Левое плечо и рука. Вид: {view}. Подсвечена {name}.",
       "stageAsk@arm":
         "Левое плечо и рука. Вид: {view}. Подсвечена мышца, которую нужно назвать.",
-      "stageNoShape@arm": "Левое плечо и рука. У этой мышцы пока нет 3D-формы.",
+      "stageNoShape@arm":
+        "Левое плечо и рука. Вид: {view}. У выбранной мышцы пока нет 3D-формы.",
+      "stageNoStill@arm":
+        "Левое плечо и рука. Вид: {view}. В прототипе нет снимка выбранной мышцы.",
       arriveH1a: "Сегодня",
       arriveH1b: "18 мышц",
       arriveLeadStrong: "14 на повторение и 4 новые.",
@@ -52,6 +57,7 @@
       pairRegionV: "Верхняя конечность",
       pairLearned: "Выучено",
       pairLearnedV: "38 из 242",
+      "pairLearnedV@arm": "12 из 42",
       start: "Начать занятие",
       openAtlas: "Открыть атлас",
       sampleNumbers: "Числа на этом экране — образец.",
@@ -61,6 +67,7 @@
       emptyLead: "Завтра вернутся 9 мышц. Новые можно посмотреть в атласе.",
       wholeBody: "Всё тело",
       otherTag: "EN",
+      alsoTag: "также",
       test: "Проверить себя",
       nextMuscle: "Следующая мышца",
       prevMuscle: "Предыдущая мышца",
@@ -78,40 +85,79 @@
         "Образец. Факты появятся после проверки по источникам, каждый со ссылкой.",
       noShapeText:
         "У этой мышцы пока нет 3D-формы. Её учат по тексту, и она открыто стоит в списке пробелов.",
-      noShapePin: "Нет 3D-формы",
-      progress: "Вопрос 7 из 18",
-      progressLabel: "Вопрос 7 из 18",
+      noStillTitle: "Снимка этой мышцы нет",
+      noStillText:
+        "В прототипе снята только двуглавая мышца плеча. В приложении здесь сама мышца.",
+      sampleCaption: "Образец набора",
+      sampleType:
+        "Образец набора: самые длинные названия из записей. Карточки ни на что не указывают, вопроса здесь нет.",
+      progress: "Вопрос {n} из {total}",
       endSession: "Закончить",
       questionH1: "Назовите подсвеченную мышцу",
       answerLabel: "Ваш ответ",
       answerHint: "На русском, латыни или английском.",
       answerHintKeys: "Клавиши 1–4 покажут мышцу с другой стороны.",
+      answerNeed: "Напишите название или нажмите «Не помню».",
       answer: "Ответить",
       dontKnow: "Не помню",
       capRight: "Правильный ответ",
       capYours: "Ваш ответ",
       capHidden: "двуглавая убрана",
-      verdictWrong: "Не то.",
+      unseenFully: "с этой стороны не видна",
+      unseenHardly: "с этой стороны почти не видна",
       verdictRight: "Верно.",
+      verdictNearly: "Почти.",
+      verdictOther: "Не то.",
+      verdictUnknown: "Такого названия мы не нашли.",
       verdictSkip: "Запомним.",
       youSaid: "Вы ответили:",
+      moreNearly:
+        "Это часть названия. Она есть в названиях {n} мышц, поэтому нужно полное. Оно ниже.",
+      moreNearlyOne: "Это часть названия. Полное название ниже.",
+      moreUnknown:
+        "Ответ считается неверным. Если так мышцу называют в ваших учебниках, сообщите об ошибке.",
       youNamed: "Вы назвали",
+      namedNoShape: "У неё пока нет 3D-формы.",
+      namedNoStill: "В прототипе нет её снимка.",
       tellApart: "Как отличить",
       tellApartV: "Здесь будет: чем эти две мышцы отличаются. Образец.",
       next: "Дальше",
       openInAtlas: "Открыть в атласе",
-      againWrong: "Спросим ещё раз через 10 минут.",
+      againWrong: "Спросим ещё раз в конце занятия.",
+      againNearly: "Вернётся через 2 дня.",
       againRight: "Вернётся через 3 дня.",
+      endH1a: "Занятие",
+      endH1b: "окончено",
+      endEarlyH1b: "прервано",
+      endEarlyStrong: "Отвечено {a} из {total}.",
+      endEarlyText:
+        "Ответы сохранены. Осталось вопросов: {r}. Продолжить можно до конца дня.",
+      tallyRight: "Верно",
+      tallyNearly: "Почти",
+      tallyWrong: "Не то",
+      tallySkip: "Не помню",
+      endMissed: "Стоит повторить",
+      endComing: "Ближайшие повторения",
+      week: ["Завтра", "Ср", "Чт", "Пт", "Сб", "Вс", "Пн"],
+      endMainMissed: "Посмотреть ошибки",
+      endMainEarly: "Продолжить занятие",
+      endDone: "Готово",
+      sampleEnd: "Числа и мышцы на этом экране — образец.",
       aiNote: "Содержание проверил ИИ, а не врач.",
       report: "Сообщить об ошибке",
-      credit: "Модель: Z-Anatomy / BodyParts3D, CC BY-SA 4.0, с изменениями",
+      credit:
+        "Авторы модели: Z-Anatomy / BodyParts3D, CC BY-SA 4.0, с изменениями",
       stageBody: "Тело человека, мышцы. Вид: {view}.",
       stageLit: "Тело человека. Вид: {view}. Подсвечена {name}.",
       stageAsk:
         "Тело человека. Вид: {view}. Подсвечена мышца, которую нужно назвать.",
       stageCompare:
         "Две руки рядом. Вид: {view}. На первой подсвечена {name}: это правильный ответ. На второй {other}: это ваш ответ.",
-      stageNoShape: "Тело человека. У этой мышцы пока нет 3D-формы.",
+      stageNoShape:
+        "Тело человека. Вид: {view}. У выбранной мышцы пока нет 3D-формы.",
+      stageNoStill:
+        "Тело человека. Вид: {view}. В прототипе нет снимка выбранной мышцы.",
+      stageSample: "Образец набора: три карточки с названием, без мышцы.",
       hiddenHere: "С этой стороны мышца не видна.",
       hardlyHere: "С этой стороны мышца почти не видна.",
       loadingTitle: "Загружаем 3D-модель",
@@ -129,9 +175,11 @@
       navAtlas: "Atlas",
       navProgress: "Progress",
       searchLabel: "Find a muscle",
-      searchPh: "Find one of 242 muscles",
+      searchPh: "Find one of {n} muscles",
       searchPhShort: "Find a muscle",
       searchNone: "Nothing found. Check the spelling or change the region.",
+      "searchNone@arm": "Nothing found. Check the spelling.",
+      noShapeTag: "no 3D shape",
       regionLabel: "Region",
       regionAll: "All regions",
       regionHead: "Head and neck",
@@ -157,7 +205,9 @@
       "stageAsk@arm":
         "The left shoulder and arm. View: {view}. The muscle to name is lit.",
       "stageNoShape@arm":
-        "The left shoulder and arm. This muscle has no 3D shape yet.",
+        "The left shoulder and arm. View: {view}. The chosen muscle has no 3D shape yet.",
+      "stageNoStill@arm":
+        "The left shoulder and arm. View: {view}. The prototype has no picture of the chosen muscle.",
       arriveH1a: "Today",
       arriveH1b: "18 muscles",
       arriveLeadStrong: "14 to review and 4 new.",
@@ -166,6 +216,7 @@
       pairRegionV: "Upper limb",
       pairLearned: "Learned",
       pairLearnedV: "38 of 242",
+      "pairLearnedV@arm": "12 of 42",
       start: "Start the session",
       openAtlas: "Open the atlas",
       sampleNumbers: "The numbers on this screen are samples.",
@@ -175,6 +226,7 @@
       emptyLead: "9 muscles come back tomorrow. New ones are in the atlas.",
       wholeBody: "Whole body",
       otherTag: "RU",
+      alsoTag: "also",
       test: "Test yourself",
       nextMuscle: "Next muscle",
       prevMuscle: "Previous muscle",
@@ -192,39 +244,77 @@
         "A sample. Facts appear after they are checked against sources, each with its link.",
       noShapeText:
         "This muscle has no 3D shape yet. You learn it from text, and it is listed openly among the gaps.",
-      noShapePin: "No 3D shape",
-      progress: "Question 7 of 18",
-      progressLabel: "Question 7 of 18",
+      noStillTitle: "No picture of this muscle",
+      noStillText:
+        "The prototype pictures only the biceps brachii muscle. The app shows the muscle itself here.",
+      sampleCaption: "Type sample",
+      sampleType:
+        "A type sample: the longest names in the records. The cards point at nothing, and there is no question here.",
+      progress: "Question {n} of {total}",
       endSession: "End",
       questionH1: "Name the highlighted muscle",
       answerLabel: "Your answer",
       answerHint: "In Russian, Latin or English.",
       answerHintKeys: "Keys 1–4 show the muscle from another side.",
+      answerNeed: "Write a name, or press “I don't remember”.",
       answer: "Answer",
       dontKnow: "I don't remember",
       capRight: "Correct answer",
       capYours: "Your answer",
       capHidden: "biceps removed",
-      verdictWrong: "Not this one.",
+      unseenFully: "cannot be seen from this side",
+      unseenHardly: "can hardly be seen from this side",
       verdictRight: "Correct.",
+      verdictNearly: "Nearly.",
+      verdictOther: "Not this one.",
+      verdictUnknown: "We could not find this name.",
       verdictSkip: "Let's learn it.",
       youSaid: "You answered:",
+      moreNearly:
+        "This is part of the name. It is in the names of {n} muscles, so the full name is needed. It is below.",
+      moreNearlyOne: "This is part of the name. The full name is below.",
+      moreUnknown:
+        "The answer counts as wrong. If your textbooks call the muscle this, report an error.",
       youNamed: "You named",
+      namedNoShape: "It has no 3D shape yet.",
+      namedNoStill: "The prototype has no picture of it.",
       tellApart: "How to tell them apart",
       tellApartV: "To come: how these two muscles differ. A sample.",
       next: "Next",
       openInAtlas: "Open in the atlas",
-      againWrong: "We will ask again in 10 minutes.",
+      againWrong: "We will ask again at the end of the session.",
+      againNearly: "It comes back in 2 days.",
       againRight: "It comes back in 3 days.",
+      endH1a: "Session",
+      endH1b: "complete",
+      endEarlyH1b: "paused",
+      endEarlyStrong: "{a} of {total} answered.",
+      endEarlyText:
+        "Your answers are saved. Questions left: {r}. You can go on until the end of the day.",
+      tallyRight: "Correct",
+      tallyNearly: "Nearly",
+      tallyWrong: "Wrong",
+      tallySkip: "Skipped",
+      endMissed: "Worth another look",
+      endComing: "Coming reviews",
+      week: ["Tomorrow", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"],
+      endMainMissed: "Look at the misses",
+      endMainEarly: "Go on with the session",
+      endDone: "Done",
+      sampleEnd: "The numbers and muscles on this screen are samples.",
       aiNote: "Checked by AI, not by a medical professional.",
       report: "Report an error",
-      credit: "Model: Z-Anatomy / BodyParts3D, CC BY-SA 4.0, changed",
+      credit: "Credits: Z-Anatomy / BodyParts3D, CC BY-SA 4.0, changed",
       stageBody: "A human body, muscles. View: {view}.",
       stageLit: "A human body. View: {view}. Lit: {name}.",
       stageAsk: "A human body. View: {view}. The muscle to name is lit.",
       stageCompare:
         "Two arms side by side. View: {view}. On the first, {name} is lit: the correct answer. On the second, {other}: your answer.",
-      stageNoShape: "A human body. This muscle has no 3D shape yet.",
+      stageNoShape:
+        "A human body. View: {view}. The chosen muscle has no 3D shape yet.",
+      stageNoStill:
+        "A human body. View: {view}. The prototype has no picture of the chosen muscle.",
+      stageSample: "A type sample: three cards with a name, and no muscle.",
       hiddenHere: "The muscle cannot be seen from this side.",
       hardlyHere: "The muscle can hardly be seen from this side.",
       loadingTitle: "Loading the 3D model",
@@ -237,73 +327,161 @@
     },
   };
 
-  // Names: page language, Latin, other language. "long" is the longest name a learner meets.
-  const NAMES = {
-    biceps: {
-      ru: "Двуглавая мышца плеча",
-      la: "musculus biceps brachii",
-      en: "Biceps brachii",
-      pin: "m. biceps brachii",
-      region: "upper",
-    },
-    brach: {
-      ru: "Плечевая мышца",
-      la: "musculus brachialis",
-      en: "Brachialis",
-      pin: "m. brachialis",
-      region: "upper",
-    },
-    long: {
-      ru: "Мышца, поднимающая верхнюю губу и крыло носа",
-      la: "musculus levator labii superioris alaeque nasi",
-      en: "Levator labii superioris alaeque nasi",
-      pin: "m. levator labii superioris alaeque nasi",
-      region: "head",
-    },
+  // ---------- the muscles: names from the records, pictures of one ----------
+
+  const NAMES = window.STAGE_NAMES;
+  const BY = new Map(NAMES.map((m) => [m.id, m]));
+  // The prototype has stills of one muscle, and of one more beside it for the comparison.
+  const ASKED = "ta2-2464";
+  const MIXUP = "ta2-2469";
+  const TOTAL = 18; // questions in the sample session
+  // The sample numbers of the screen after a session. Every screen that shows them says "sample".
+  const END = {
+    tally: { right: 13, nearly: 2, wrong: 2, skip: 1 },
+    missed: ["ta2-2464", "ta2-2469", "ta2-2468"],
+    week: [9, 14, 6, 11, 4, 8, 12],
   };
-  // Answers the prototype accepts for the lit muscle, and the one mix-up it can show.
-  const RIGHT = [
-    "двуглавая мышца плеча",
-    "двуглавая плеча",
-    "бицепс",
-    "biceps brachii",
-    "biceps",
-    "musculus biceps brachii",
-  ];
-  const MIXUP = [
-    "плечевая мышца",
-    "плечевая",
-    "brachialis",
-    "musculus brachialis",
-  ];
+
+  // "m." keeps to the word after it: a space that does not break
+  const shortLatin = (latin) =>
+    latin
+      .replace(/^Musculus /, "m.\u00a0")
+      .replace(/^Musculi /, "mm.\u00a0")
+      .replace(/^M\. /, "m.\u00a0");
+  const group = (region) =>
+    region === "upper-limb"
+      ? "upper"
+      : region === "lower-limb"
+        ? "lower"
+        : /^(back|thorax|abdominal-wall|pelvic-floor-perineum)$/.test(region)
+          ? "trunk"
+          : "head";
 
   // The pictures, and where things are in them: written by make-images.mjs from the render data.
   const P = window.STAGE_PICTURES;
   const VIEW_KEYS = ["front", "left", "back", "right"]; // the order of a turn
   const VIEW_NUMBER = ["front", "back", "left", "right"]; // keys 1 to 4
-  const FILL = 0.4; // the lit muscle fills this share of the free height
+  const MOMENTS = ["arrive", "explore", "question", "feedback", "end"];
+  const RESULTS = ["right", "nearly", "other", "unknown", "skip"];
+
+  // The framing of the model, as docs/DESIGN.md gives it. All shares are of the stage height.
+  const MUSCLE = 0.44; // the longer side of a chosen muscle
+  const REST = 0.82; // the longer side of a region or the body at rest
+  const HEAD = 78;
   const FRAME = 0.9923; // height of the camera frame as a share of the free height (stage.css --hf)
+  const desktop = matchMedia("(min-width: 960px)");
 
   const params = new URLSearchParams(location.search);
+  const scope0 = params.get("scope") === "arm" ? "arm" : "body";
+  const inScope = (id, scope) =>
+    BY.has(id) && (scope === "body" || BY.get(id).region === "upper-limb");
   const S = {
-    m: ["arrive", "explore", "question", "feedback"].includes(params.get("m"))
-      ? params.get("m")
-      : "arrive",
+    m: MOMENTS.includes(params.get("m")) ? params.get("m") : "arrive",
     lang: params.get("lang") === "en" ? "en" : "ru",
     state: params.get("state") || "",
-    long: params.has("long"),
+    id: inScope(params.get("id"), scope0) ? params.get("id") : ASKED,
     view: VIEW_KEYS.includes(params.get("view")) ? params.get("view") : "front",
-    scope: params.get("scope") === "arm" ? "arm" : "body",
-    result: ["right", "skip"].includes(params.get("result"))
+    scope: scope0,
+    result: RESULTS.includes(params.get("result"))
       ? params.get("result")
-      : "wrong",
+      : "other",
+    named: inScope(params.get("named"), scope0) ? params.get("named") : MIXUP,
     said: params.get("said") || "",
+    n: Math.min(TOTAL, Math.max(1, Number(params.get("n")) || 7)),
+    end: params.get("end") === "early" ? "early" : "done",
     bright: params.has("bright"),
   };
+  // the older address of the "no 3D shape" state: a muscle that the model really lacks
+  if (S.state === "noshape") {
+    S.state = "";
+    S.m = "explore";
+    S.id = "ta2-2475";
+  }
 
-  const t = (k) => T[S.lang][k + "@" + S.scope] ?? T[S.lang][k] ?? k;
+  const t = (k) => T[S.lang][`${k}@${S.scope}`] ?? T[S.lang][k] ?? k;
+  const fill = (text, values) =>
+    text.replace(/\{(\w+)\}/g, (_, k) => String(values[k] ?? ""));
   const other = () => (S.lang === "ru" ? "en" : "ru");
-  const lit = () => (S.long ? NAMES.long : NAMES.biceps);
+  const list = () =>
+    S.scope === "arm" ? NAMES.filter((m) => m.region === "upper-limb") : NAMES;
+  /** "still": the prototype has pictures; "none": the model has no shape; "nostill": no picture here. */
+  const shapeOf = (id) =>
+    id === ASKED ? "still" : BY.get(id).shape === false ? "none" : "nostill";
+  const comparing = () =>
+    S.m === "feedback" && S.result === "other" && S.named === MIXUP;
+  /** Where the camera is: on the whole subject, on one muscle, or on two limbs. */
+  const camera = () =>
+    comparing()
+      ? "two"
+      : S.m === "question" ||
+          S.m === "feedback" ||
+          (S.m === "explore" &&
+            S.state !== "sample" &&
+            shapeOf(S.id) === "still")
+        ? "muscle"
+        : "rest";
+
+  // ---------- a sample of the answer check ----------
+  // The real checker is src/lib/answers. This one knows the names in the records and no typos, so
+  // that every kind of feedback can be reached by typing.
+
+  const GENERIC = new Set(
+    "musculus musculi m mm muscle muscles мышца мышцы".split(" "),
+  );
+  const wordsOf = (text) =>
+    text
+      .toLowerCase()
+      .replace(/ё/g, "е")
+      .replace(/[^\p{L}\p{N}-]+/gu, " ")
+      .trim()
+      .split(" ")
+      .filter((w) => w && !GENERIC.has(w));
+  const FORMS = NAMES.map((m) => ({
+    id: m.id,
+    forms: [m.ru, m.la, m.en, ...(m.also ?? [])].map(wordsOf),
+  }));
+
+  function judge(raw) {
+    const typed = wordsOf(raw);
+    const key = typed.join(" ");
+    const exact = FORMS.filter((m) => m.forms.some((f) => f.join(" ") === key));
+    if (exact.some((m) => m.id === ASKED)) return { result: "right" };
+    if (exact.length) return { result: "other", named: exact[0].id };
+    // a part of the asked name: two words or more, or one word of four letters or more
+    const partOf = (m) =>
+      m.forms.some((f) => typed.every((w) => f.includes(w)));
+    const asked = FORMS.find((m) => m.id === ASKED);
+    if (
+      typed.length &&
+      (typed.length > 1 || [...typed[0]].length >= 4) &&
+      partOf(asked)
+    ) {
+      const fits = FORMS.filter(partOf).length;
+      if (fits <= 4) return { result: "nearly", fits };
+    }
+    return { result: "unknown" };
+  }
+
+  // ---------- text ----------
+
+  /** A title never breaks a word: its size follows its longest word, down to what the column holds. */
+  function fit(h1) {
+    h1.style.fontSize = "";
+    if (!h1.clientWidth) return;
+    const style = getComputedStyle(h1);
+    const probe = document.createElement("span");
+    probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${style.font};letter-spacing:${style.letterSpacing}`;
+    document.body.append(probe);
+    let widest = 0;
+    for (const word of h1.textContent.split(/\s+|(?<=-)/)) {
+      probe.textContent = word;
+      widest = Math.max(widest, probe.getBoundingClientRect().width);
+    }
+    probe.remove();
+    const room = h1.clientWidth * 0.98;
+    if (widest > room)
+      h1.style.fontSize = `${Math.floor(((Number.parseFloat(style.fontSize) * room) / widest) * 10) / 10}px`;
+  }
 
   function text() {
     root.lang = S.lang;
@@ -311,68 +489,193 @@
     for (const el of $$("[data-t]")) el.textContent = t(el.dataset.t);
     for (const el of $$("[data-t-aria]"))
       el.setAttribute("aria-label", t(el.dataset.tAria));
-    // under 1440 px the search field is short, and so is its placeholder
-    const narrow = matchMedia("(max-width: 1439.98px)").matches;
-    $("#q").placeholder = t(narrow ? "searchPhShort" : "searchPh");
+    // With several regions the field also holds the region select, so under 1440 px its
+    // placeholder is the short one.
+    const several = S.scope === "body";
+    $("#region-box").hidden = !several;
+    const narrow = several && matchMedia("(max-width: 1439.98px)").matches;
+    $("#q").placeholder = narrow
+      ? t("searchPhShort")
+      : fill(t("searchPh"), { n: list().length });
     for (const b of $$(".lang button"))
       b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang));
 
-    const who = { biceps: lit(), brach: NAMES.brach };
+    const who = {
+      asked: BY.get(ASKED),
+      named: BY.get(S.named),
+      shown: BY.get(S.id),
+    };
     for (const el of $$("[data-name]")) {
       const [id, kind] = el.dataset.name.split(".");
       const n = who[id];
       el.textContent =
-        kind === "la" ? n.la : kind === "page" ? n[S.lang] : n[other()];
+        kind === "la"
+          ? n.la
+          : kind === "short"
+            ? shortLatin(n.la)
+            : kind === "page"
+              ? n[S.lang]
+              : n[other()];
       if (kind === "other") el.lang = other();
       if (kind === "page" && el.classList.contains("name")) {
         const len = el.textContent.length;
         el.dataset.len = len > 36 ? "l" : len > 24 ? "m" : "s";
       }
     }
-    $(".pin-explore .latin").textContent = lit().pin;
-    $(".pin-right .latin").textContent = lit().pin;
-    $(".pin-yours .latin").textContent = NAMES.brach.pin;
+    // the older Latin form that Russian courses print, when it differs by more than "M."
+    const also = who.shown.also ?? [];
+    $("#name-also").hidden = !also.length;
+    $("#also").textContent = also.join("; ");
+
+    // the atlas: a question exists only for the muscle that has pictures
+    const shape = shapeOf(S.id);
+    const canTest = shape === "still";
+    $("#test").hidden = !canTest;
+    $("#step-next").classList.toggle("btn-solid", !canTest);
+    $("#step-next").classList.toggle("btn-line", canTest);
+
+    // the place in the session
+    const label = fill(t("progress"), { n: S.n, total: TOTAL });
+    for (const el of $$("[data-progress]")) {
+      el.setAttribute("aria-label", label);
+      $("[data-progress-text]", el).textContent = label;
+      $(".oi i:nth-child(2)", el).style.setProperty("--p", S.n / TOTAL);
+    }
 
     // the verdict
-    const word = {
-      wrong: "verdictWrong",
-      right: "verdictRight",
-      skip: "verdictSkip",
-    }[S.result];
+    const word = `verdict${S.result[0].toUpperCase()}${S.result.slice(1)}`;
     $("#verdict-word").textContent = t(word);
-    $("#verdict-said").firstChild.textContent = `${t("youSaid")} `;
-    $("#said").textContent = S.said || NAMES.brach[S.lang].toLowerCase();
+    const said =
+      S.said ||
+      {
+        nearly: S.lang === "ru" ? "двуглавая" : "biceps",
+        other: who.named[S.lang].toLowerCase(),
+        unknown: S.lang === "ru" ? "бицепс" : "the big arm muscle",
+      }[S.result] ||
+      "";
+    $("#said").textContent = said;
+    // the answer is quoted where the screen shows nothing else of it: for another muscle the row
+    // "You named" already says what was understood
+    $("#verdict-said").hidden =
+      !said || !["nearly", "unknown"].includes(S.result);
+    let more = "";
+    if (S.result === "nearly") {
+      const fits = judge(said).fits ?? 2;
+      more = fits > 1 ? fill(t("moreNearly"), { n: fits }) : t("moreNearlyOne");
+    }
+    if (S.result === "unknown") more = t("moreUnknown");
+    $("#verdict-more").textContent = more;
+    $("#verdict-more").hidden = !more;
+    const namedShape = shapeOf(S.named);
+    $("#mix-note").textContent =
+      namedShape === "none"
+        ? t("namedNoShape")
+        : S.named !== MIXUP
+          ? t("namedNoStill")
+          : "";
     $("#again").textContent = t(
-      S.result === "right" ? "againRight" : "againWrong",
+      S.result === "right"
+        ? "againRight"
+        : S.result === "nearly"
+          ? "againNearly"
+          : "againWrong",
     );
+
+    // the end of the session
+    const early = S.end === "early";
+    const answered = early ? S.n - 1 : TOTAL;
+    const wrong = early ? (answered > 0 ? 1 : 0) : END.tally.wrong;
+    const nearly = early ? (answered > 2 ? 1 : 0) : END.tally.nearly;
+    const skip = early ? 0 : END.tally.skip;
+    const tally = {
+      right: answered - wrong - nearly - skip,
+      nearly,
+      wrong,
+      skip,
+    };
+    const missed = early ? (wrong ? [ASKED] : []) : END.missed;
+    $("#end-h1a").textContent = t("endH1a");
+    $("#end-h1b").textContent = t(early ? "endEarlyH1b" : "endH1b");
+    $("#end-lead").hidden = !early;
+    $("#end-strong").textContent = fill(t("endEarlyStrong"), {
+      a: answered,
+      total: TOTAL,
+    });
+    $("#end-text").textContent = fill(t("endEarlyText"), {
+      r: TOTAL - answered,
+    });
+    for (const el of $$("[data-tally]"))
+      el.textContent = tally[el.dataset.tally];
+    const ul = $("#missed");
+    ul.textContent = "";
+    for (const id of missed.filter((x) => inScope(x, S.scope))) {
+      const m = BY.get(id);
+      const a = document.createElement("a");
+      a.href = `?m=explore&id=${id}`;
+      a.dataset.pick = id;
+      const name = document.createElement("span");
+      name.textContent = m[S.lang];
+      const latin = document.createElement("em");
+      latin.className = "latin";
+      latin.lang = "la";
+      latin.textContent = shortLatin(m.la);
+      a.append(name, latin);
+      const li = document.createElement("li");
+      li.append(a);
+      ul.append(li);
+    }
+    ul.parentElement.hidden = !ul.children.length;
+    const week = $("#week");
+    week.textContent = "";
+    t("week").forEach((day, i) => {
+      const div = document.createElement("div");
+      const dt = document.createElement("dt");
+      dt.textContent = day;
+      const dd = document.createElement("dd");
+      dd.textContent = END.week[i];
+      div.append(dt, dd);
+      week.append(div);
+    });
+    $("#end-main-text").textContent = early
+      ? t("endMainEarly")
+      : ul.children.length
+        ? t("endMainMissed")
+        : t("openAtlas");
+
     stage();
+    for (const h1 of $$("h1.name")) fit(h1);
   }
 
   function stage() {
     const view = t(
       `view${S.view[0].toUpperCase()}${S.view.slice(1)}`,
     ).toLowerCase();
-    const name = lit()[S.lang].toLowerCase();
+    const cam = camera();
+    const shape = shapeOf(S.id);
     let label = t("stageBody");
-    if (S.state === "noshape") label = t("stageNoShape");
-    else if (S.m === "explore" || (S.m === "feedback" && S.result !== "wrong"))
-      label = t("stageLit");
+    if (S.state === "sample") label = t("stageSample");
+    else if (cam === "two") label = t("stageCompare");
     else if (S.m === "question") label = t("stageAsk");
-    else if (S.m === "feedback") label = t("stageCompare");
-    $("#picture").setAttribute(
-      "aria-label",
-      label
-        .replace("{view}", view)
-        .replace("{name}", name)
-        .replace("{other}", NAMES.brach[S.lang].toLowerCase()),
-    );
+    else if (cam === "muscle") label = t("stageLit");
+    else if (S.m === "explore")
+      label = t(shape === "none" ? "stageNoShape" : "stageNoStill");
 
     const v = P[S.scope].views[S.view];
-    const zoomed = S.m !== "arrive";
+    const two = P.limbs[S.view];
     const note = $("#stage-note");
     note.textContent = "";
-    root.removeAttribute("data-hidden-here");
     $("#views-note").textContent = "";
+    root.removeAttribute("data-unseen");
+    for (const side of ["right", "named"]) {
+      const how = cam === "two" ? two[side].hidden : "";
+      const el = $(`#unseen-${side}`);
+      el.hidden = !how;
+      el.textContent = how
+        ? t(how === "fully" ? "unseenFully" : "unseenHardly")
+        : "";
+      if (how) root.setAttribute(`data-unseen-${side}`, how);
+      else root.removeAttribute(`data-unseen-${side}`);
+    }
     if (S.state === "loading" || S.state === "error") {
       const bar =
         S.state === "loading"
@@ -389,26 +692,53 @@
         again.addEventListener("click", () => set({ state: "" }));
         note.append(document.createElement("br"), again);
       }
-    } else if (zoomed && v.hidden && S.state !== "noshape") {
-      // said beside the view controls, which are the way out
-      root.setAttribute("data-hidden-here", v.hidden);
-      $("#views-note").textContent = t(
-        v.hidden === "fully" ? "hiddenHere" : "hardlyHere",
-      );
+    } else if (
+      S.m === "explore" &&
+      S.state !== "sample" &&
+      shape === "nostill"
+    ) {
+      note.innerHTML = "<b></b><span></span>";
+      note.firstElementChild.textContent = t("noStillTitle");
+      note.lastElementChild.textContent = t("noStillText");
+    } else if (cam === "muscle" && v.hidden) {
+      // What is on the screen decides. It is said beside the view controls, which are the way out.
+      root.setAttribute("data-unseen", v.hidden);
+      const words = t(v.hidden === "fully" ? "hiddenHere" : "hardlyHere");
+      $("#views-note").textContent = words;
+      label += ` ${words}`;
     }
+    $("#picture").setAttribute(
+      "aria-label",
+      fill(label, {
+        view,
+        name: BY.get(ASKED)[S.lang].toLowerCase(),
+        other: BY.get(S.named)[S.lang].toLowerCase(),
+      }),
+    );
   }
+
+  // ---------- the picture and the camera ----------
 
   function place(img, pic) {
     img.hidden = !pic;
     if (!pic) return;
     if (img.getAttribute("src") !== pic.src) img.src = pic.src;
-    const pc = pic.box.map((n) => n * 100 + "%");
+    const pc = pic.box.map((n) => `${n * 100}%`);
     Object.assign(img.style, {
       left: pc[0],
       top: pc[1],
       width: pc[2],
       height: pc[3],
     });
+  }
+
+  /** The part of the stage that is free of text and controls, where the model stands. */
+  function freeArea(width) {
+    const pad = Math.min(112, Math.max(20, 0.053 * width));
+    const padRight = Math.min(56, Math.max(20, 0.028 * width));
+    const left = pad + Math.min(0.4 * width, 620);
+    const right = Math.max(left + 240, width - padRight - 190 - 20);
+    return { left, right };
   }
 
   function picture() {
@@ -422,34 +752,89 @@
     place($(".pic-limb"), two.right);
     place($(".pic-other"), two.named);
 
-    // a muscle that hardly shows from this side keeps the scale of the front view
-    const size = v.hidden ? scope.views.front.size : v.size;
     const vars = {
       "--mx": v.mid[0],
       "--my": v.mid[1],
       "--pinx": v.pin[0],
       "--piny": v.pin[1],
-      "--zoom": FILL / (FRAME * size[1]),
-      "--cx": two.namedMid[0],
-      "--cy": two.namedMid[1],
+      "--rpx": two.right.pin[0],
+      "--rpy": two.right.pin[1],
+      "--npx": two.named.pin[0],
+      "--npy": two.named.pin[1],
+      "--cx": two.named.mid[0],
+      "--cy": two.named.mid[1],
       "--floor": P.frame.floor,
     };
-    if (v.region) {
-      // one region: the camera holds its middle, and it fills 90% of the free height
-      const [l, top, w, h] = v.region;
+    const stage = $("#stage");
+    const placed = ["--fl", "--fr", "--bx", "--zx", "--ax", "--b2x"];
+    if (desktop.matches) {
+      const W = innerWidth;
+      const H = innerHeight;
+      const hf = (H - HEAD) * FRAME;
+      const wf = (hf * 2) / 3;
+      const { left, right } = freeArea(W);
+      const free = right - left;
+      // The whole muscle is measured in the view that shows most of it, so that the scale is the
+      // same from every side, as it is for a camera that fits the muscle itself.
+      const sizes = Object.values(scope.views).map((x) => x.size);
+      const longer = Math.max(
+        ...sizes.map((s) => Math.max(s[0] * wf, s[1] * hf)),
+      );
+      const wider = Math.max(...sizes.map((s) => s[0] * wf));
+      const zoom = Math.min((MUSCLE * H) / longer, (0.5 * free) / wider);
+      // at rest: the region or the body, by its own outline in this view
+      const [l, top, w, h] = v.extent;
+      const rest = Math.min(
+        (REST * H) / Math.max(h * hf, w * wf),
+        (0.85 * free) / (w * wf),
+      );
+      // two limbs side by side: smaller, and smaller again where the free area is narrow
+      const share = W < 1280 ? 0.2 : W / H < 1.5 ? 0.22 : 0.27;
+      const limbs = Object.values(P.limbs).map((x) => x.right.size);
+      const limb = Math.max(
+        ...limbs.map((s) => Math.max(s[0] * wf, s[1] * hf)),
+      );
       Object.assign(vars, {
+        "--zoom": zoom,
+        "--zoom-two": (share * H) / limb,
         "--rest-x": l + w / 2,
         "--rest-y": top + h / 2,
-        "--rest-s": 0.9 / (FRAME * h),
+        "--rest-s": rest,
         "--rest-at": 0.5,
       });
+      const mid = (left + right) / 2;
+      const px = {
+        "--fl": left,
+        "--fr": right,
+        "--bx": mid,
+        "--zx": mid,
+        "--ax": left + free * 0.37,
+        "--b2x": left + free * 0.85,
+      };
+      for (const k of placed)
+        stage.style.setProperty(k, `${Math.round(px[k] * 10) / 10}px`);
     } else {
-      Object.assign(vars, {
-        "--rest-x": 0.5,
-        "--rest-y": P.frame.floor,
-        "--rest-s": 1,
-        "--rest-at": 0.94,
-      });
+      // Under 960 px (a desktop zoomed to 200%): the stage is a band on top, laid out by stage.css.
+      for (const k of placed) stage.style.removeProperty(k);
+      const size = v.hidden ? scope.views.front.size : v.size;
+      vars["--zoom"] = 0.4 / (FRAME * size[1]);
+      vars["--zoom-two"] = vars["--zoom"] * 0.74;
+      if (v.region) {
+        const [l, top, w, h] = v.region;
+        Object.assign(vars, {
+          "--rest-x": l + w / 2,
+          "--rest-y": top + h / 2,
+          "--rest-s": 0.9 / (FRAME * h),
+          "--rest-at": 0.5,
+        });
+      } else {
+        Object.assign(vars, {
+          "--rest-x": 0.5,
+          "--rest-y": P.frame.floor,
+          "--rest-s": 1,
+          "--rest-at": 0.94,
+        });
+      }
     }
     for (const [k, n] of Object.entries(vars))
       root.style.setProperty(k, String(Math.round(n * 1e4) / 1e4));
@@ -457,15 +842,111 @@
     for (const r of $$(".views-set input")) r.checked = r.value === S.view;
   }
 
+  /**
+   * The name card never lies over the view controls or the text. If it has no room on the right of
+   * its dot it goes to the left, and if its row would run into the view controls it rides higher.
+   */
+  function settle() {
+    const pin = $("#pin-explore");
+    const card = $(".pin-label", pin);
+    const put = (side, lift = 0, shift = 0, up = 28) => {
+      pin.dataset.side = side;
+      card.style.setProperty("--lift", `${Math.round(lift)}px`);
+      card.style.setProperty("--shift", `${Math.round(shift)}px`);
+      pin.style.setProperty("--up", `${Math.round(up)}px`);
+    };
+    put("right");
+    root.toggleAttribute(
+      "data-scrolls",
+      document.documentElement.scrollHeight > innerHeight + 1,
+    );
+    if (!desktop.matches || root.dataset.pin !== "card") return;
+    const keep = $("#views").getBoundingClientRect();
+    const column = $(".column").getBoundingClientRect().right;
+    const dot = $(".pin-dot", pin).getBoundingClientRect();
+    const x = dot.left + dot.width / 2;
+    const y = dot.top + dot.height / 2;
+    const w = card.offsetWidth;
+    const h = card.offsetHeight;
+    const over = (c) =>
+      c.right > keep.left - 8 &&
+      c.left < keep.right + 8 &&
+      c.bottom > keep.top - 8;
+    // 1. on the right of the dot, riding higher on its line if the view controls are in the way
+    let c = card.getBoundingClientRect();
+    if (c.right <= innerWidth - 12) {
+      if (!over(c)) return;
+      const lift = keep.top - 8 - c.bottom;
+      if (-lift <= h / 2 - 12) return put("right", lift);
+    }
+    // 2. on the left of the dot, if the text column leaves room
+    put("left");
+    c = card.getBoundingClientRect();
+    if (c.left >= column + 12 && !over(c)) return;
+    // 3. above the dot, as high as the view controls ask, and kept inside the free area
+    const left = Math.min(
+      Math.max(x - w / 2, column + 12),
+      innerWidth - 12 - w,
+    );
+    const across = left + w > keep.left - 8 && left < keep.right + 8;
+    const up = across ? Math.max(28, y - 5.5 - (keep.top - 8)) : 28;
+    put("up", 0, left - (x - w / 2), up);
+  }
+
+  /**
+   * The two cards of a comparison never touch, and the first keeps clear of the text column: it
+   * has 24 px from the column where the stage has the room, and never less than 12 px.
+   */
+  function apart() {
+    const caps = [$(".pin-right .pin-cap"), $(".pin-yours .pin-cap")];
+    for (const c of caps) c.style.setProperty("--shift", "0px");
+    if (!desktop.matches || root.dataset.pin !== "two") return;
+    const [a, b] = caps.map((c) => c.getBoundingClientRect());
+    const column = $(".column").getBoundingClientRect().right;
+    const roomRight = Math.max(0, innerWidth - 12 - b.right);
+    // the first card steps away from the column, the second gives way to the right, and what is
+    // still missing the first card takes back
+    let first = Math.max(0, column + 24 - a.left);
+    const second = Math.min(
+      Math.max(0, a.right + first + 12 - b.left),
+      roomRight,
+    );
+    const missing = Math.max(0, a.right + first + 12 - (b.left + second));
+    first = Math.max(column + 12 - a.left, first - missing);
+    caps[0].style.setProperty("--shift", `${Math.round(first)}px`);
+    caps[1].style.setProperty("--shift", `${Math.round(second)}px`);
+  }
+
   function paint() {
+    const cam = camera();
+    const shape = shapeOf(S.id);
+    const v = P[S.scope].views[S.view];
     root.dataset.m = S.m;
     root.dataset.view = S.view;
     root.dataset.scope = S.scope;
     root.dataset.result = S.result;
+    root.dataset.cam = cam;
+    root.dataset.end = S.end;
+    root.dataset.shape = S.m === "explore" ? shape : "";
+    if (comparing()) root.dataset.compare = "1";
+    else delete root.dataset.compare;
     if (S.state) root.dataset.state = S.state;
     else delete root.dataset.state;
     if (S.bright) root.dataset.bright = "1";
     else delete root.dataset.bright;
+    // which pin is shown. A muscle that cannot be seen from this side gets none.
+    root.dataset.pin =
+      cam === "two"
+        ? "two"
+        : cam === "muscle"
+          ? v.hidden === "fully"
+            ? ""
+            : S.m === "question"
+              ? "ask"
+              : "card"
+          : S.scope === "arm" && S.m === "arrive" && !S.state
+            ? "region"
+            : "";
     $("#bright").setAttribute("aria-pressed", String(S.bright));
     for (const a of $$(".nav a")) {
       const on =
@@ -476,16 +957,27 @@
     }
     picture();
     text();
+    settle();
+    apart();
 
     const q = new URLSearchParams();
     if (S.m !== "arrive") q.set("m", S.m);
     if (S.lang !== "ru") q.set("lang", S.lang);
     if (S.state) q.set("state", S.state);
-    if (S.long) q.set("long", "1");
+    if (S.m === "explore" && S.id !== ASKED) q.set("id", S.id);
     if (S.view !== "front") q.set("view", S.view);
     if (S.scope !== "body") q.set("scope", S.scope);
-    if (S.m === "feedback" && S.result !== "wrong") q.set("result", S.result);
-    if (S.m === "feedback" && S.said) q.set("said", S.said);
+    if (S.m === "feedback") {
+      if (S.result !== "other") q.set("result", S.result);
+      else if (S.named !== MIXUP) q.set("named", S.named);
+      if (S.said) q.set("said", S.said);
+    }
+    if ((S.m === "question" || S.m === "feedback") && S.n !== 7)
+      q.set("n", S.n);
+    if (S.m === "end" && S.end === "early") {
+      q.set("end", "early");
+      if (S.n !== 7) q.set("n", S.n);
+    }
     if (S.bright) q.set("bright", "1");
     const s = q.toString();
     history.replaceState(null, "", s ? `?${s}` : location.pathname);
@@ -498,7 +990,7 @@
     const target =
       S.m === "question" ? $("#answer") : $(`[data-panel="${S.m}"] h1`);
     target?.focus({ preventScroll: true });
-    if (matchMedia("(max-width: 959.98px)").matches) scrollTo({ top: 0 });
+    scrollTo({ top: 0 });
   }
 
   function go(m) {
@@ -508,37 +1000,56 @@
     };
     if (m === "question") {
       $("#answer").value = "";
+      $("#answer-need").textContent = "";
       change.said = "";
+      // Started from Today, the sample session is at its last two questions, so that two answers
+      // lead to its end.
+      if (S.m === "arrive") change.n = TOTAL - 1;
     }
+    // the atlas opens on the muscle that was asked, and "Test yourself" asks about it
+    if (m === "explore" && S.m !== "explore") change.id = ASKED;
     if (m === "arrive") change.view = "front";
     set(change, true);
   }
 
   function answer(raw) {
-    const clean = raw
-      .trim()
-      .toLowerCase()
-      .replace(/ё/g, "е")
-      .replace(/\s+/g, " ")
-      .replace(/^m\. ?/, "musculus ")
-      .replace(/ muscle$/, "");
-    if (!clean) return set({ m: "feedback", result: "skip", said: "" }, true);
-    if (RIGHT.includes(clean))
-      return set({ m: "feedback", result: "right", said: raw.trim() }, true);
-    // Any other answer is shown as the one mix-up the prototype has pictures for.
+    const typed = raw.trim();
+    if (!wordsOf(typed).length) {
+      // an empty line is not an answer: "I don't remember" has its own button
+      $("#answer-need").textContent = t("answerNeed");
+      return $("#answer").focus();
+    }
+    const found = judge(typed);
     set(
       {
         m: "feedback",
-        result: "wrong",
-        said: MIXUP.includes(clean) ? raw.trim() : raw.trim(),
+        result: found.result,
+        named: found.named ?? MIXUP,
+        said: typed,
       },
       true,
     );
   }
 
+  function step(d) {
+    const all = list();
+    const at = all.findIndex((m) => m.id === S.id);
+    set({ id: all[(at + d + all.length) % all.length].id, state: "" }, true);
+  }
+
   // ---------- events ----------
 
   document.addEventListener("click", (e) => {
+    if (e.target.closest(".skip")) {
+      // the first stop of the keyboard: straight to the content
+      e.preventDefault();
+      return $("#main").focus();
+    }
+    const pickEl = e.target.closest("[data-pick]");
+    if (pickEl) {
+      e.preventDefault();
+      return set({ m: "explore", id: pickEl.dataset.pick, state: "" }, true);
+    }
     const goEl = e.target.closest("[data-go]");
     if (goEl) {
       e.preventDefault();
@@ -548,15 +1059,42 @@
     if (langEl) return set({ lang: langEl.dataset.lang });
     if (e.target.closest("#reset")) return set({ view: "front" });
     if (e.target.closest("#bright")) return set({ bright: !S.bright });
-    if (e.target.closest('[data-answer="skip"]')) return answer("");
-    const step = e.target.closest("[data-step]");
-    if (step) return set({ long: !S.long, state: "" }, true);
+    if (e.target.closest('[data-answer="skip"]'))
+      return set({ m: "feedback", result: "skip", said: "" }, true);
+    if (e.target.closest("[data-next]")) {
+      if (S.n >= TOTAL)
+        return set({ m: "end", end: "done", view: "front" }, true);
+      S.n += 1;
+      return go("question");
+    }
+    // a button, and not the page itself, which carries data-end too
+    if (e.target.closest("button[data-end]"))
+      return set({ m: "end", end: "early", view: "front" }, true);
+    if (e.target.closest("#end-main")) {
+      if (S.end === "early") return go("question");
+      const first = $("#missed [data-pick]");
+      return set(
+        { m: "explore", id: first ? first.dataset.pick : ASKED, state: "" },
+        true,
+      );
+    }
+    if (e.target.closest("#end-done"))
+      return set(
+        { m: "arrive", state: S.end === "done" ? "empty" : "", view: "front" },
+        true,
+      );
+    const stepEl = e.target.closest("[data-step]");
+    if (stepEl) return step(stepEl.dataset.step === "next" ? 1 : -1);
+    // the other links lead to screens that are not designed yet
     if (e.target.closest('a[href^="#"]')) e.preventDefault();
   });
 
   $("#answer-form").addEventListener("submit", (e) => {
     e.preventDefault();
     answer($("#answer").value);
+  });
+  $("#answer").addEventListener("input", () => {
+    $("#answer-need").textContent = "";
   });
 
   // the four views are one set of radio buttons: arrows move inside it
@@ -596,14 +1134,22 @@
     if (k === "r" || k === "к") return set({ view: "front" });
     if (k === "l" || k === "д") return set({ bright: !S.bright });
     if (S.m === "explore") {
-      if (k === "t" || k === "е") return go("question");
+      if ((k === "t" || k === "е") && !$("#test").hidden) {
+        // or the letter would be typed into the answer line, which gets the focus
+        e.preventDefault();
+        return go("question");
+      }
       // N and P, not the arrows: those already move inside the view buttons and the search list
-      if (k === "n" || k === "т" || k === "p" || k === "з")
-        return set({ long: !S.long, state: "" }, true);
+      if (k === "n" || k === "т") return step(1);
+      if (k === "p" || k === "з") return step(-1);
     }
-    if (S.m === "feedback" && e.key === "Enter" && !el.closest("button, a")) {
-      e.preventDefault(); // or the same key press would send the empty answer line
-      return go("question");
+    // Enter is the solid button of the screen, unless a control has the focus and takes the key
+    if (e.key === "Enter" && !el.closest("button, a, label, [role='option']")) {
+      const main = $$(".panel .btn-solid").find((b) => b.offsetParent);
+      if (main) {
+        e.preventDefault(); // or the same key press would reach the control that gets the focus
+        main.click();
+      }
     }
   });
 
@@ -634,41 +1180,53 @@
   // ---------- the one search field ----------
 
   const q = $("#q");
-  const list = $("#q-list");
+  const results = $("#q-list");
   let active = -1;
 
+  // A closed list holds nothing, so nothing can be chosen from it.
   function closeList() {
-    list.hidden = true;
+    results.hidden = true;
+    results.textContent = "";
     q.setAttribute("aria-expanded", "false");
     q.removeAttribute("aria-activedescendant");
     active = -1;
   }
 
   function search() {
-    const term = q.value.trim().toLowerCase().replace(/ё/g, "е");
-    const region = $("#region").value;
-    list.textContent = "";
-    if (!term) return closeList();
-    const found = Object.entries(NAMES).filter(
-      ([, n]) =>
-        (region === "all" || n.region === region) &&
-        [n.ru, n.la, n.en].some((x) =>
-          x.toLowerCase().replace(/ё/g, "е").includes(term),
-        ),
-    );
-    for (const [id, n] of found) {
+    const term = wordsOf(q.value);
+    const region = S.scope === "body" ? $("#region").value : "all";
+    results.textContent = "";
+    if (!term.length) return closeList();
+    // every word typed must start a word of one of the names
+    const found = list()
+      .filter(
+        (m) =>
+          (region === "all" || group(m.region) === region) &&
+          [m.ru, m.la, m.en, ...(m.also ?? [])].some((name) => {
+            const parts = wordsOf(name).flatMap((w) => [w, ...w.split("-")]);
+            return term.every((w) => parts.some((p) => p.startsWith(w)));
+          }),
+      )
+      .slice(0, 6);
+    for (const m of found) {
       const li = document.createElement("div");
-      li.id = `q-${id}`;
+      li.id = `q-${m.id}`;
       li.setAttribute("role", "option");
-      li.dataset.id = id;
+      li.dataset.id = m.id;
       const a = document.createElement("span");
-      a.textContent = n[S.lang];
+      a.textContent = m[S.lang];
       const b = document.createElement("em");
       b.className = "latin";
       b.lang = "la";
-      b.textContent = n.la;
+      b.textContent = m.la;
       li.append(a, b);
-      list.append(li);
+      if (m.shape === false) {
+        const none = document.createElement("span");
+        none.className = "tag-none";
+        none.textContent = t("noShapeTag");
+        li.append(none);
+      }
+      results.append(li);
     }
     if (!found.length) {
       const li = document.createElement("div");
@@ -676,9 +1234,9 @@
       li.setAttribute("role", "option");
       li.setAttribute("aria-disabled", "true");
       li.textContent = t("searchNone");
-      list.append(li);
+      results.append(li);
     }
-    list.hidden = false;
+    results.hidden = false;
     q.setAttribute("aria-expanded", "true");
     active = -1;
   }
@@ -686,13 +1244,15 @@
   function pick(id) {
     q.value = "";
     closeList();
-    set({ m: "explore", long: id === "long", state: "" }, true);
+    set({ m: "explore", id, state: "" }, true);
   }
 
   q.addEventListener("input", search);
+  q.addEventListener("focus", search);
   $("#region").addEventListener("change", search);
   q.addEventListener("keydown", (e) => {
-    const items = $$("[data-id]", list);
+    if (results.hidden) return;
+    const items = $$("[data-id]", results);
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       if (!items.length) return;
       e.preventDefault();
@@ -708,22 +1268,41 @@
       if (li) pick(li.dataset.id);
     }
   });
-  list.addEventListener("mousedown", (e) => {
+  results.addEventListener("mousedown", (e) => {
     const li = e.target.closest("[data-id]");
     if (li) {
       e.preventDefault();
       pick(li.dataset.id);
     }
   });
-  q.addEventListener("blur", () => setTimeout(closeList, 120));
+  // the list closes a moment after the field is left, unless the learner is back by then
+  let closing = 0;
+  q.addEventListener("blur", () => {
+    closing = setTimeout(closeList, 120);
+  });
+  q.addEventListener("focus", () => clearTimeout(closing));
 
   matchMedia("(max-width: 1439.98px)").addEventListener("change", text);
+  addEventListener("resize", () => {
+    picture();
+    for (const h1 of $$("h1.name")) fit(h1);
+    settle();
+    apart();
+  });
   // a note about the model stands above the view controls, whatever their height
-  new ResizeObserver(([entry]) =>
+  new ResizeObserver(([entry]) => {
     root.style.setProperty(
       "--views-h",
       `${Math.round(entry.borderBoxSize[0].blockSize)}px`,
-    ),
-  ).observe($("#views"));
+    );
+    settle();
+    apart();
+  }).observe($("#views"));
   paint();
+  // the faces arrive after the first paint, and words are then wider or narrower
+  document.fonts?.ready.then(() => {
+    for (const h1 of $$("h1.name")) fit(h1);
+    settle();
+    apart();
+  });
 })();

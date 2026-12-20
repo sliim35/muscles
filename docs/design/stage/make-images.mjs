@@ -108,7 +108,37 @@ async function lit(pass) {
   };
 }
 
+// the outline of what a render shows: [left, top, width, height] in the frame, from its alpha
+async function extent(pass) {
+  const { data, info } = await sharp(join(from, `${pass}.png`))
+    .ensureAlpha()
+    .extractChannel("alpha")
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let x0 = info.width;
+  let y0 = info.height;
+  let x1 = -1;
+  let y1 = -1;
+  for (let y = 0; y < info.height; y++)
+    for (let x = 0; x < info.width; x++)
+      if (data[y * info.width + x] > 24) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+  const [l, t, w, h] = box(pass);
+  return [
+    l + (x0 / info.width) * w,
+    t + (y0 / info.height) * h,
+    ((x1 - x0 + 1) / info.width) * w,
+    ((y1 - y0 + 1) / info.height) * h,
+  ].map(r4);
+}
+
 const VIEWS = { front: "", back: "-back", left: "-left", right: "-right" };
+// under 4% of the best side nothing can be pointed at; under 40% the muscle hardly shows
+const how = (seen) => (seen < 0.04 ? "fully" : seen < 0.4 ? "hardly" : "");
 const has = (pass) => existsSync(join(from, `${pass}.png`));
 const pictures = {};
 for (const [scope, pre] of [
@@ -118,10 +148,14 @@ for (const [scope, pre] of [
   pictures[scope] = { views: {} };
   // a single region is shown larger at rest, so its pictures keep more of the render
   const frame = scope === "arm" ? 2002 : 1400;
-  const front = await lit(`${pre}mask`);
+  // how much of the muscle shows from a side is compared with the side that shows most of it
+  const masks = {};
+  for (const [view, v] of Object.entries(VIEWS))
+    masks[view] = await lit(`${pre}mask${v}`);
+  const most = Math.max(...Object.values(masks).map((m) => m.area));
   for (const [view, v] of Object.entries(VIEWS)) {
-    const m = await lit(`${pre}mask${v}`);
-    const seen = m.area / front.area;
+    const m = masks[view];
+    const seen = m.area / most;
     const one = {
       rest: await store(`${pre}rest${v}`, `${scope}-${view}-rest`, { frame }),
       lit: await store(`${pre}sel${v}`, `${scope}-${view}-biceps`, { frame }),
@@ -129,7 +163,9 @@ for (const [scope, pre] of [
       mid: m.mid ?? meta[`${pre}sel${v}`].bicepsMid,
       pin: m.pin ?? meta[`${pre}sel${v}`].bicepsMid,
       size: m.size,
-      hidden: seen < 0.04 ? "fully" : seen < 0.4 ? "hardly" : "",
+      hidden: how(seen),
+      // what stands at rest in this view: the body or the region, by its own outline
+      extent: await extent(`${pre}rest${v}`),
     };
     // the part around the muscle again, twice as fine: the camera comes close to it
     if (has(`${pre}detail${v}`))
@@ -152,15 +188,39 @@ pictures.body.reflection = {
 
 // the comparison: the limb alone, once with the right muscle lit and once with the named one
 pictures.limbs = {};
+// each limb is measured in its own picture: what the body hides, the limb alone may show
+const limbMasks = { a: {}, b: {} };
 for (const [view, v] of Object.entries(VIEWS)) {
-  const named = await lit(`limb-b-mask${v}`);
+  limbMasks.a[view] = await lit(`limb-a-mask${v}`);
+  limbMasks.b[view] = await lit(`limb-b-mask${v}`);
+}
+const mostOf = (set) => Math.max(...Object.values(set).map((m) => m.area));
+const limb = (m, most, fallback) => ({
+  mid: m.mid ?? fallback,
+  pin: m.pin ?? fallback,
+  size: m.size,
+  hidden: how(m.area / most),
+});
+for (const [view, v] of Object.entries(VIEWS)) {
   pictures.limbs[view] = {
-    right: await store(`limb-a${v}`, `limb-${view}-biceps`, { frame: 2002 }),
-    named: await store(`limb-b${v}`, `limb-${view}-brachialis`, {
-      frame: 2002,
-    }),
-    namedMid: named.mid ?? meta[`limb-b${v}`].brachMid,
-    namedSize: named.size,
+    right: {
+      ...(await store(`limb-a${v}`, `limb-${view}-biceps`, { frame: 2002 })),
+      ...limb(
+        limbMasks.a[view],
+        mostOf(limbMasks.a),
+        meta[`limb-a${v}`].bicepsMid,
+      ),
+    },
+    named: {
+      ...(await store(`limb-b${v}`, `limb-${view}-brachialis`, {
+        frame: 2002,
+      })),
+      ...limb(
+        limbMasks.b[view],
+        mostOf(limbMasks.b),
+        meta[`limb-b${v}`].brachMid,
+      ),
+    },
   };
 }
 // numbers that hold for every camera: the top of the head and the floor under the feet
@@ -172,6 +232,6 @@ pictures.frame = {
 
 await writeFile(
   join(out, "pictures.js"),
-  `// Written by make-images.mjs from the render data. All numbers are shares of the 2:3 camera frame:\n// box is [left, top, width, height] of a picture, mid and size describe the lit muscle, pin is where its pin stands.\nwindow.STAGE_PICTURES = ${JSON.stringify(pictures, null, 2)};\n`,
+  `// Written by make-images.mjs from the render data. All numbers are shares of the 2:3 camera frame:\n// box is [left, top, width, height] of a picture, extent is the outline of what stands at rest, mid and size\n// describe the lit muscle, pin is where its pin stands, hidden says how much of the muscle shows from that side.\nwindow.STAGE_PICTURES = ${JSON.stringify(pictures, null, 2)};\n`,
 );
 console.log("img/pictures.js");

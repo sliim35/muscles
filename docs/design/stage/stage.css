@@ -1,4 +1,4 @@
-/* The stage: one stone body on a dark stage, one living muscle. Tokens and rules: DESIGN.md beside this file. */
+/* The stage: one stone body on a dark stage, one living muscle. Tokens and rules: docs/DESIGN.md. */
 
 @font-face {
   font-family: "Onest";
@@ -58,6 +58,9 @@
   --faint: #a0978d;
   --hair: rgb(241 235 225 / 0.14);
   --hair-strong: rgb(241 235 225 / 0.36);
+  --line-field: rgb(
+    241 235 225 / 0.46
+  ); /* the only edge of an empty field: 3:1 at least */
   --red: #f0603f;
   --ink: #15110f;
   --pool: 255 208 168;
@@ -93,7 +96,8 @@
   --floor: 0.945;
   --mx: 0.6514; /* middle of the lit muscle */
   --my: 0.3098;
-  --zoom: 3.08; /* the muscle then fills 40% of the free height */
+  --zoom: 3.7; /* the longer side of the muscle is then 44% of the stage height */
+  --zoom-two: 2.3; /* two limbs side by side: each muscle 27% of the stage height */
   --cx: 0.66; /* middle of the muscle it is compared with */
   --cy: 0.335;
 
@@ -402,9 +406,16 @@ kbd {
 .results [role="option"]:hover {
   background: rgb(241 235 225 / 0.08);
 }
+.results [role="option"][aria-selected="true"] {
+  outline: 1px solid var(--hair-strong);
+}
 .results [role="option"] .latin {
   color: var(--quiet);
   font-size: 0.9375rem;
+}
+.results .tag-none {
+  color: var(--faint);
+  font-size: var(--fs-label);
 }
 .results .none {
   cursor: default;
@@ -454,24 +465,26 @@ kbd {
   container-type: size;
   background: var(--stage);
 
-  /* One camera frame is 2:3. --hf is its height on the stage at scale 1: the whole body, which is
-     90.7% of the frame, is then 90% of the free height. stage.js sets the numbers of the picture:
-     --rest-x, --rest-y, --rest-s, --rest-at (the point that is held at rest, its scale, and how far
-     down the free height it lands), --mx, --my, --zoom (the middle of the lit muscle and the scale
-     at which it fills 40% of the free height), --pinx, --piny (where the pin stands on it),
-     --cx, --cy (the middle of the muscle it is compared with). */
+  /* One camera frame is 2:3, and --hf is its height on the stage at scale 1. stage.js sets where
+     things stand and how large they are, by the one rule of docs/DESIGN.md ("Framing"):
+     --fl, --fr: the free area, between the text column and the view controls;
+     --bx, --zx: its middle, where the model at rest and a chosen muscle stand;
+     --ax, --b2x: where the two limbs of a comparison stand;
+     --rest-x, --rest-y, --rest-s: the middle of what stands at rest, and its scale;
+     --mx, --my, --zoom: the middle of the lit muscle, and the scale at which its longer side is
+     44% of the stage height; --zoom-two: the scale of a comparison;
+     --pinx, --piny, --rpx, --rpy, --npx, --npy: where the pins stand.
+     The numbers written here hold until the script has run. */
   --free: calc(100cqh - var(--head));
   --hf: calc(var(--free) * 0.9923);
   --wf: calc(var(--hf) * 0.66667);
-  --bx: 68cqw; /* where the body stands */
-  --zx: 68cqw; /* where the lit muscle comes to rest */
+  --fl: calc(var(--pad) + min(40vw, 620px));
+  --fr: calc(100cqw - var(--pad-r) - 210px);
+  --bx: calc((var(--fl) + var(--fr)) / 2);
+  --zx: var(--bx);
   --zy: calc(var(--head) + var(--free) * 0.5);
-  --ax: 58cqw; /* comparison: the right muscle */
-  --b2x: 76.5cqw; /* comparison: the muscle the learner named */
-  --zoom-two: calc(
-    var(--zoom) *
-    0.74
-  ); /* comparison: each muscle is then 30% of the free height */
+  --ax: calc(var(--fl) + (var(--fr) - var(--fl)) * 0.37);
+  --b2x: calc(var(--fl) + (var(--fr) - var(--fl)) * 0.85);
 }
 
 .stage-picture {
@@ -494,11 +507,6 @@ kbd {
     );
   transition: opacity var(--t-cam) var(--out);
 }
-@media (min-width: 960px) {
-  [data-scope="arm"] .stage {
-    --bx: 65cqw;
-  }
-}
 [data-scope="arm"] .glow {
   background: radial-gradient(
     34cqw 66cqh at var(--bx) 50%,
@@ -515,10 +523,10 @@ kbd {
   );
   opacity: 0;
 }
-:is([data-m="explore"], [data-m="question"], [data-m="feedback"]) .glow-lit {
+:is([data-cam="muscle"], [data-cam="two"]) .glow-lit {
   opacity: 1;
 }
-[data-m="feedback"][data-result="wrong"] .glow-lit {
+[data-compare] .glow-lit {
   background: radial-gradient(
     46cqw 56cqh at calc((var(--ax) + var(--b2x)) / 2) var(--zy),
     rgb(var(--pool) / 0.12),
@@ -617,12 +625,19 @@ kbd {
 .shade {
   position: absolute;
   inset: 0;
+  /* Left of the free area the stage is solid, so text never lies on tissue. The model comes out
+     of the dark over the first 45% of the free width. */
+  --w: calc((var(--fr) - var(--fl)) * 0.45);
   background:
     linear-gradient(
       90deg,
-      var(--stage) 34%,
-      rgb(14 12 11 / 0.82) 44%,
-      transparent 56%
+      var(--stage) var(--fl),
+      rgb(14 12 11 / 0.97) calc(var(--fl) + var(--w) * 0.1),
+      rgb(14 12 11 / 0.86) calc(var(--fl) + var(--w) * 0.25),
+      rgb(14 12 11 / 0.5) calc(var(--fl) + var(--w) * 0.5),
+      rgb(14 12 11 / 0.14) calc(var(--fl) + var(--w) * 0.75),
+      rgb(14 12 11 / 0.03) calc(var(--fl) + var(--w) * 0.9),
+      transparent calc(var(--fl) + var(--w))
     ),
     linear-gradient(
       var(--stage) calc(var(--head) * 0.5),
@@ -633,56 +648,51 @@ kbd {
 }
 
 /* the camera goes to the muscle and the light follows */
-:is([data-m="explore"], [data-m="question"], [data-m="feedback"]) .cam-a {
+:is([data-cam="muscle"], [data-cam="two"]) .cam-a {
   --ox: var(--mx);
   --oy: var(--my);
   --s: var(--zoom);
   --px: var(--zx);
   --py: var(--zy);
 }
-:is([data-m="explore"], [data-m="question"], [data-m="feedback"])
-  :is(.pic-rest, .pic-refl, .floor) {
+:is([data-cam="muscle"], [data-cam="two"]) :is(.pic-rest, .pic-refl, .floor) {
   opacity: 0;
 }
-:is([data-m="explore"], [data-m="question"], [data-m="feedback"])
-  :is(.pic-lit, .pic-detail) {
+:is([data-cam="muscle"], [data-cam="two"]) :is(.pic-lit, .pic-detail) {
   opacity: 1;
 }
-:is([data-m="explore"], [data-m="question"], [data-m="feedback"]) .shade {
+:is([data-cam="muscle"], [data-cam="two"]) .shade {
   opacity: 1;
 }
 
 /* the comparison: the body falls away, the limb stays where it was, and a second limb comes beside it */
-[data-m="feedback"][data-result="wrong"] .cam-a {
+[data-compare] .cam-a {
   --s: var(--zoom-two);
   --px: var(--ax);
 }
-[data-m="feedback"][data-result="wrong"] :is(.pic-lit, .pic-detail) {
+[data-compare] :is(.pic-lit, .pic-detail) {
   opacity: 0;
 }
-[data-m="feedback"][data-result="wrong"] .pic-limb {
+[data-compare] .pic-limb {
   opacity: 1;
 }
-[data-m="feedback"][data-result="wrong"] .cam-b {
+[data-compare] .cam-b {
   opacity: 1;
   --s: var(--zoom-two);
   --px: var(--b2x);
 }
-[data-m="feedback"][data-result="wrong"] .shade {
+/* the first limb stands nearer to the text, so the dark ends sooner */
+[data-compare] .shade {
   background: linear-gradient(
     90deg,
-    var(--stage) 30%,
-    rgb(14 12 11 / 0.7) 38%,
-    transparent 46%
+    var(--stage) calc(var(--fl) - 12vw),
+    rgb(14 12 11 / 0.7) calc(var(--fl) - 5vw),
+    transparent calc(var(--fl) + 2vw)
   );
 }
 
-/* a muscle with no shape: the body steps back and nothing is lit */
-[data-state="noshape"] :is(.pic-lit, .pic-detail) {
-  opacity: 0;
-}
-[data-state="noshape"] .pic-rest {
-  opacity: 1;
+/* a type sample: the model steps back, because the cards point at nothing */
+[data-state="sample"] .pic-rest {
   filter: brightness(0.42);
 }
 [data-state="loading"] .pic-rest,
@@ -752,6 +762,11 @@ kbd {
   line-height: 1.25;
   text-align: start;
   text-wrap: balance;
+  /* a word that is wider than the card is broken, and never runs out of it */
+  overflow-wrap: break-word;
+}
+.pin-label > * {
+  min-width: 0;
 }
 .pin-label b {
   font-size: 0.9375rem;
@@ -781,8 +796,7 @@ kbd {
 }
 .pin-explore,
 .pin-question,
-.pin-region,
-.pin-none {
+.pin-region {
   display: flex;
   align-items: center;
   height: 0;
@@ -790,17 +804,38 @@ kbd {
 }
 /* the pin stands on the upper part of the muscle, so its card stays clear of the view controls */
 .pin-explore,
-.pin-question,
-.pin-none {
+.pin-question {
   left: calc(var(--zx) + var(--wf) * (var(--pinx) - var(--mx)) * var(--zoom));
   top: calc(var(--zy) + var(--hf) * (var(--piny) - var(--my)) * var(--zoom));
 }
 .pin-explore .pin-line,
 .pin-question .pin-line,
-.pin-region .pin-line,
-.pin-none .pin-line {
-  width: clamp(40px, 11cqw, 168px);
+.pin-region .pin-line {
+  width: clamp(40px, 9cqw, 150px);
   height: 1px;
+}
+/* no room on the right of the dot: the card goes to its left */
+.pin-explore[data-side="left"] {
+  flex-direction: row-reverse;
+  translate: calc(-100% + 11px) 0;
+}
+/* its row would run into the view controls: the card rides a little higher on its line */
+.pin-explore .pin-label {
+  translate: var(--shift, 0px) var(--lift, 0px);
+}
+/* no room on either side: the card stands above the muscle, on a line that goes straight up, as
+   the cards of a comparison do (stage.js measures how long the line must be) */
+.pin-explore[data-side="up"] {
+  flex-direction: column-reverse;
+  align-items: center;
+  width: 0;
+  height: auto;
+  margin-left: 0;
+  translate: 0 calc(-100% + 5.5px);
+}
+.pin-explore[data-side="up"] .pin-line {
+  width: 1px;
+  height: var(--up, 28px);
 }
 .pin-q {
   display: grid;
@@ -823,16 +858,12 @@ kbd {
   align-items: center;
   width: 0;
 }
+/* each line ends on its muscle, at the pin that was measured in the picture of that limb */
 .pin-right {
-  left: var(--ax);
-  height: calc(var(--zy) - var(--head) - 22px + 5.5px);
-}
-.pin-yours {
-  /* the second muscle lies a little lower and further out in the same frame */
   left: calc(
-    var(--b2x) +
+    var(--ax) +
     var(--wf) *
-    (var(--cx) - var(--mx)) *
+    (var(--rpx) - var(--mx)) *
     var(--zoom-two)
   );
   height: calc(
@@ -841,9 +872,31 @@ kbd {
     22px +
     5.5px +
     var(--hf) *
-    (var(--cy) - var(--my)) *
+    (var(--rpy) - var(--my)) *
     var(--zoom-two)
   );
+}
+.pin-yours {
+  left: calc(
+    var(--b2x) +
+    var(--wf) *
+    (var(--npx) - var(--mx)) *
+    var(--zoom-two)
+  );
+  height: calc(
+    var(--zy) -
+    var(--head) -
+    22px +
+    5.5px +
+    var(--hf) *
+    (var(--npy) - var(--my)) *
+    var(--zoom-two)
+  );
+}
+/* a muscle that cannot be seen in its limb from this side: the card says so and points at nothing */
+[data-unseen-right="fully"] .pin-right :is(.pin-line, .pin-dot),
+[data-unseen-named="fully"] .pin-yours :is(.pin-line, .pin-ring) {
+  visibility: hidden;
 }
 .pin-right .pin-line,
 .pin-yours .pin-line {
@@ -870,19 +923,55 @@ kbd {
   color: var(--faint);
   font-size: var(--fs-label);
 }
-
-[data-m="explore"]:not([data-state="noshape"]) .pin-explore,
-[data-m="question"] .pin-question,
-[data-m="feedback"]:not([data-result="wrong"]) .pin-explore,
-[data-m="feedback"][data-result="wrong"] :is(.pin-right, .pin-yours),
-[data-scope="arm"][data-m="arrive"]:not([data-state]) .pin-region,
-[data-state="noshape"] .pin-none {
-  opacity: 1;
-  transition: opacity 320ms ease-out 380ms;
+.pin-cap small + small {
+  margin-top: 0;
 }
-/* nothing to point at from this side */
-html[data-hidden-here="fully"] .pin:is(.pin-explore, .pin-question) {
-  opacity: 0;
+/* the words about a hidden muscle wrap inside the card and never make it wider than its names */
+.pin-cap .pin-unseen {
+  width: 0;
+  min-width: 100%;
+}
+/* two cards that would touch move apart (stage.js measures by how much) */
+.pin-cap {
+  translate: var(--shift, 0px) 0;
+}
+/* From 960 px a card is as wide as its text up to 15rem, and never narrower than its longest
+   word: a word in a card is not split. */
+@media (min-width: 960px) {
+  .pin-label {
+    grid-template-columns: fit-content(15rem);
+    max-width: none;
+  }
+}
+
+/* In the app the pin follows the muscle while the camera moves, and fades in 160ms. Here a CSS
+   move cannot carry it, so it appears when the camera has arrived. */
+[data-pin="card"] .pin-explore,
+[data-pin="ask"] .pin-question,
+[data-pin="two"] :is(.pin-right, .pin-yours),
+[data-pin="region"] .pin-region {
+  opacity: 1;
+  transition: opacity 160ms linear 380ms;
+}
+
+/* ---------- a type sample: the cards with the longest names, pointing at nothing ---------- */
+
+.type-sample {
+  position: absolute;
+  left: calc(var(--fl) + 28px);
+  top: calc(var(--head) + 10px);
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+[data-state="sample"] .type-sample {
+  display: flex;
+}
+.type-sample-h {
+  color: var(--quiet);
+  font-size: var(--fs-label);
+  font-weight: 500;
 }
 
 .stage-note {
@@ -917,7 +1006,12 @@ html[data-hidden-here="fully"] .pin:is(.pin-explore, .pin-question) {
   color: var(--quiet);
 }
 .stage-note .oi {
+  display: flex;
   margin-bottom: 12px;
+}
+.stage-note .oi-progress i:nth-child(2) {
+  flex: 1;
+  width: auto;
 }
 .stage-note .btn {
   margin-top: 14px;
@@ -1018,6 +1112,10 @@ html[data-hidden-here="fully"] .pin:is(.pin-explore, .pin-question) {
 .views-note:empty {
   display: none;
 }
+/* with a note the controls are higher, so the dark under them reaches higher too */
+html[data-unseen] .views::before {
+  top: -64px;
+}
 .views-set {
   min-width: 0;
   margin: 0;
@@ -1088,7 +1186,7 @@ html[data-hidden-here="fully"] .pin:is(.pin-explore, .pin-question) {
 
 /* ---------- the text column ---------- */
 
-main {
+.column {
   position: relative;
   z-index: 1;
   display: flex;
@@ -1096,7 +1194,12 @@ main {
   width: min(40vw, 620px);
   min-height: calc(100svh - var(--head));
   margin-left: var(--pad);
-  padding-bottom: clamp(16px, 3.4vh, 34px);
+}
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  outline: none;
 }
 
 .panel {
@@ -1110,7 +1213,8 @@ main {
 [data-m="arrive"][data-state="empty"] [data-panel="empty"],
 [data-m="explore"] [data-panel="explore"],
 [data-m="question"] [data-panel="question"],
-[data-m="feedback"] [data-panel="feedback"] {
+[data-m="feedback"] [data-panel="feedback"],
+[data-m="end"] [data-panel="end"] {
   display: flex;
   opacity: 1;
   transform: none;
@@ -1131,7 +1235,6 @@ main {
   line-height: 0.98;
   letter-spacing: -0.038em;
   text-wrap: balance;
-  overflow-wrap: break-word;
   outline: none;
 }
 .display > span {
@@ -1142,13 +1245,25 @@ main {
   line-height: 1.02;
   letter-spacing: -0.034em;
 }
+/* a name is set smaller the longer it is, and smaller again in feedback, where it shares the
+   column with the verdict and the muscle it was taken for */
+.display.name {
+  font-size: calc(
+    var(--fs-display) *
+    var(--by-length, 1) *
+    var(--in-feedback, 1)
+  );
+}
 .display.name[data-len="m"] {
-  font-size: calc(var(--fs-display) * 0.78);
+  --by-length: 0.78;
 }
 .display.name[data-len="l"] {
-  font-size: calc(var(--fs-display) * 0.6);
+  --by-length: 0.6;
   line-height: 1.04;
   letter-spacing: -0.03em;
+}
+[data-panel="feedback"] .display.name {
+  --in-feedback: 0.78;
 }
 .accent {
   color: var(--red);
@@ -1239,6 +1354,12 @@ main {
   border-color: var(--bone);
   background: rgb(241 235 225 / 0.06);
 }
+/* with its key hint "N", the arrow of "next" is left out: the three buttons then stay in one row */
+@media (min-width: 960px) and (pointer: fine) {
+  #step-next .ico {
+    display: none;
+  }
+}
 /* "previous": a circle, or a short pill when its key hint is shown */
 .btn-round {
   min-width: 56px;
@@ -1306,7 +1427,6 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  font-variant-numeric: tabular-nums;
 }
 
 /* three names: the page language, Latin, the other language */
@@ -1324,7 +1444,20 @@ main {
   font-size: var(--fs-lead);
   letter-spacing: -0.01em;
 }
+/* the older Latin form that Russian courses print */
+.name-also {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 4px;
+  color: var(--quiet);
+}
+.name-also .latin {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
 .tag {
+  flex: none;
   color: var(--faint);
   font-size: var(--fs-label);
   font-weight: 500;
@@ -1332,7 +1465,7 @@ main {
 }
 
 .facts {
-  margin-top: clamp(18px, 3vh, 32px);
+  margin-top: clamp(18px, 2.2vh, 32px);
   border-bottom: 1px solid var(--hair);
 }
 .facts > div {
@@ -1377,8 +1510,26 @@ main {
   font-size: var(--fs-lead);
   line-height: 1.45;
 }
-[data-state="noshape"] .noshape {
+[data-shape="none"] .noshape {
   display: block;
+}
+/* the type sample has no question and no facts */
+.sample-type {
+  display: none;
+  max-width: 40ch;
+  margin-top: 18px;
+  color: var(--quiet);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+[data-state="sample"] .sample-type {
+  display: block;
+}
+[data-state="sample"]
+  [data-panel="explore"]
+  :is(.actions, .facts, .sample-facts, .noshape) {
+  display: none;
 }
 
 /* the answer: one line to write on */
@@ -1398,7 +1549,7 @@ main {
   margin-top: 2px;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--hair-strong);
+  border-bottom: 1px solid var(--line-field);
   border-radius: 0;
   background: none;
   font-size: clamp(1.5rem, 1.1rem + 1vw, 2.125rem);
@@ -1416,7 +1567,16 @@ main {
 .answer .hint {
   margin-top: 10px;
 }
+.answer .answer-need {
+  margin-top: 4px;
+  color: var(--bone);
+}
+.answer-need:empty {
+  display: none;
+}
 
+/* The verdict: a sign, a word, and what the learner wrote. Five kinds, each with its own sign and
+   its own words, so that none depends on colour. */
 .verdict {
   display: flex;
   flex-wrap: wrap;
@@ -1426,18 +1586,43 @@ main {
   font-size: var(--fs-lead);
   line-height: 1.35;
 }
+.verdict-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .verdict .ico {
+  display: none;
   width: 26px;
   height: 26px;
   padding: 4px;
   border: 1.5px solid var(--bone);
   border-radius: 50%;
 }
+[data-result="right"] .ico-right,
+[data-result="nearly"] .ico-nearly,
+[data-result="other"] .ico-other,
+[data-result="unknown"] .ico-unknown,
+[data-result="skip"] .ico-skip {
+  display: block;
+}
+[data-result="right"] .ico-right {
+  background: var(--bone);
+  color: var(--ink);
+}
 .verdict strong {
   font-weight: 500;
 }
-.verdict span {
+/* a long pasted answer wraps inside the column and stops after three lines */
+.verdict-said {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
   color: var(--quiet);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 .verdict q {
   color: var(--bone);
@@ -1446,23 +1631,123 @@ main {
 :lang(en) .verdict q {
   quotes: "“" "”";
 }
-:root:not([data-result="right"]) .ico-right,
-[data-result="right"] .ico-wrong,
-:root:not([data-result="wrong"]) #verdict-said,
-:root:not([data-result="wrong"]) .facts-mix {
+.verdict-more {
+  flex-basis: 100%;
+  max-width: 44ch;
+  margin-top: 4px;
+  color: var(--quiet);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+/* the muscle that was named is shown only when the answer names one */
+:root:not([data-result="other"]) .facts-mix,
+:root:not([data-compare]) .facts-mix .tell {
   display: none;
 }
-[data-result="right"] .ico-right {
-  background: var(--bone);
-  color: var(--ink);
+.facts-mix dd > * {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.mix-note {
+  flex-basis: 100%;
+  color: var(--quiet);
+  font-size: var(--fs-label);
+  line-height: 1.45;
+}
+.mix-note:empty {
+  display: none;
 }
 
+/* ---------- the end of a session ---------- */
+
+.tally {
+  gap: 14px clamp(16px, 2.4vw, 44px);
+}
+.tally dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tally .ico {
+  width: 16px;
+  height: 16px;
+}
+.list-h {
+  margin: clamp(18px, 3vh, 30px) 0 0;
+  color: var(--quiet);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.missed-list {
+  margin: 6px 0 0;
+  border-bottom: 1px solid var(--hair);
+  list-style: none;
+}
+.missed-list a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  gap: 0 14px;
+  min-height: 44px;
+  padding: 8px 0;
+  border-top: 1px solid var(--hair);
+  line-height: 1.3;
+  text-decoration: none;
+}
+.missed-list a:hover span {
+  text-decoration: underline;
+}
+.missed-list .latin {
+  color: var(--quiet);
+  font-size: 1.0625rem;
+}
+/* the coming week: seven days in a row, as plain numbers */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, auto);
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+.week dt {
+  color: var(--quiet);
+  font-size: var(--fs-label);
+  font-weight: 500;
+}
+.week dd {
+  font-size: var(--fs-value);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+/* ---------- the notices: always on the screen, at the foot of the column ---------- */
+
 .foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: grid;
   gap: 2px;
+  margin-top: auto;
+  padding: 16px 0 clamp(14px, 3vh, 30px);
   color: var(--quiet);
   font-size: var(--fs-label);
   line-height: 1.5;
+}
+/* when a screen is longer than the window it scrolls under the notices, which are then solid */
+@media (min-width: 960px) {
+  [data-scrolls] .foot::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    /* wider than the column, and soft at its right end, so that no edge shows in the glow */
+    inset: 0 -96px 0 calc(-1 * var(--pad));
+    background: linear-gradient(transparent, var(--stage) 16px);
+    mask-image: linear-gradient(to right, #000 calc(100% - 96px), transparent);
+  }
 }
 .foot a:hover {
   color: var(--bone);
@@ -1471,53 +1756,55 @@ main {
 /* ---------- 1024 to 1279 px: tablets held sideways and small windows ---------- */
 
 @media (min-width: 960px) and (max-width: 1279.98px) {
-  /* less room between the text and the view controls: a shorter line to the card */
-  :is(.pin-explore, .pin-question, .pin-none) .pin-line {
-    width: clamp(40px, 6cqw, 72px);
-  }
-  /* the two limbs of a comparison stand closer and smaller, clear of the view controls */
-  .stage {
-    --ax: 57cqw;
-    --b2x: 73cqw;
-    --zoom-two: calc(var(--zoom) * 0.55);
-  }
-  /* and their cards move apart: the first to the left of its line, the second to the right */
-  .pin-right .pin-cap {
-    translate: -5% 0;
-  }
-  .pin-yours .pin-cap {
-    translate: calc(50% - 24px) 0;
-  }
+  /* the two limbs of a comparison stand closer (stage.js), so their cards are narrower, but
+     never narrower than the longest word of a name */
   .pin-cap {
-    max-width: 11.5rem;
-  }
-}
-
-/* a tall window, such as a large tablet: the model is scaled by the height, so the two limbs of a
-   comparison would reach into the text. They stand smaller and further right. */
-@media (min-width: 1280px) and (max-aspect-ratio: 3 / 2) {
-  .stage {
-    --ax: 60cqw;
-    --b2x: 76.5cqw;
-    --zoom-two: calc(var(--zoom) * 0.6);
+    grid-template-columns: fit-content(13rem);
   }
 }
 
 /* ---------- short desktop windows ---------- */
 
 @media (min-width: 960px) and (max-height: 820px) {
-  /* the card rides above its line, and a note about a hidden muscle takes the place of the hint */
-  :is(.pin-explore, .pin-none) {
-    align-items: flex-end;
+  .facts > div {
+    padding: 6px 0;
   }
-  :is(.pin-explore, .pin-none) :is(.pin-dot, .pin-ring, .pin-line) {
-    translate: 0 50%;
+  .lead,
+  .pairs,
+  .actions,
+  .facts,
+  .list-h {
+    margin-top: 18px;
   }
-  :is(.pin-explore, .pin-none) .pin-label {
-    margin-bottom: -18px;
-  }
-  html[data-hidden-here] .views-hint {
+  /* a note about a hidden muscle takes the place of the hint */
+  html[data-unseen] .views-hint {
     display: none;
+  }
+  /* feedback holds the most: verdict, three names, the muscle that was named, and the way on */
+  [data-panel="feedback"] .display.name {
+    --in-feedback: 0.7;
+  }
+  .verdict {
+    margin-bottom: 10px;
+  }
+  .again {
+    margin-top: 8px;
+  }
+  .where {
+    margin-bottom: 6px;
+  }
+  [data-panel="feedback"] :is(.facts, .actions) {
+    margin-top: 14px;
+  }
+}
+/* a low window, such as a 1366 x 768 laptop with the bars of its browser: smaller titles, so that
+   a name of three lines leaves the solid button on the first screen */
+@media (min-width: 960px) and (max-height: 700px) {
+  :root {
+    --fs-display: clamp(3.25rem, min(2.2rem + 3.9vw, 9.5vh), 6rem);
+  }
+  [data-panel="feedback"] .display.name {
+    --in-feedback: 0.6;
   }
 }
 
@@ -1525,15 +1812,6 @@ main {
 @media (min-width: 960px) and (max-height: 760px) {
   .views-hint {
     display: none;
-  }
-  .facts > div {
-    padding: 6px 0;
-  }
-  .lead,
-  .pairs,
-  .actions,
-  .facts {
-    margin-top: 18px;
   }
 }
 
@@ -1593,11 +1871,23 @@ main {
     --b2x: 71cqw;
   }
   .shade,
-  .pin-region {
+  .pin-region,
+  .type-sample {
     display: none;
   }
+  .pin-right {
+    left: var(--ax);
+  }
+  .pin-yours {
+    left: calc(
+      var(--b2x) +
+      var(--wf) *
+      (var(--cx) - var(--mx)) *
+      var(--zoom-two)
+    );
+  }
   /* the two limbs stand lower, under their captions */
-  [data-m="feedback"][data-result="wrong"] .stage {
+  [data-compare] .stage {
     --zy: 62cqh;
     --zoom-two: calc(var(--zoom) * 0.66);
   }
@@ -1682,7 +1972,7 @@ main {
     display: none;
   }
 
-  main {
+  .column {
     width: auto;
     min-height: 0;
     margin: 0;
@@ -1726,20 +2016,43 @@ main {
     gap: 0;
   }
   .foot {
+    position: static;
     margin-top: 12px;
+    padding: 0;
+    background: none;
   }
 }
 
 /* touch: larger targets, and no key hints, because there are no keys */
 @media (pointer: coarse) {
+  /* 44 px in both directions, for every control */
   .views :is(button, label),
   .back,
-  .quiet {
+  .quiet,
+  .nav a,
+  .brand,
+  .results [role="option"] {
+    min-width: 44px;
     min-height: 44px;
+  }
+  .quiet {
+    justify-content: center;
   }
   .region,
   .region select {
+    min-width: 44px;
     height: 44px;
+  }
+  /* the links of the notices are rows of their own height */
+  .foot {
+    gap: 0;
+    padding-top: 12px;
+  }
+  .foot a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
   }
   kbd,
   .with-keys {

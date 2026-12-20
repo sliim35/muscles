@@ -10,6 +10,9 @@ colors:
   red: "#f0603f"
   ink: "#15110f"
   key-on-bone: "#4b423b"
+  hair: "rgb(241 235 225 / 0.14)"
+  hair-strong: "rgb(241 235 225 / 0.36)"
+  line-field: "rgb(241 235 225 / 0.46)"
   selection: "#7d2616"
   pool: "#ffd0a8"
   model-muscle: "#45342d"
@@ -74,6 +77,11 @@ rounded:
   item: "10px"
   key: "6px"
   focus: "4px"
+framing:
+  muscle: "0.44 of the stage height"
+  rest: "0.82 of the stage height"
+  compared: "0.27 of the stage height"
+  down: "39px under the middle of the stage"
 spacing:
   head: "78px"
   pad: "clamp(20px, 5.3vw, 112px)"
@@ -105,7 +113,7 @@ components:
     textColor: "{colors.bone}"
     rounded: "{rounded.pill}"
     height: "46px"
-    width: "clamp(300px, 29vw, 430px)"
+    width: "clamp(340px, 29vw, 430px)"
   results:
     backgroundColor: "{colors.stage-lift}"
     rounded: "{rounded.list}"
@@ -115,6 +123,12 @@ components:
     textColor: "{colors.bone}"
     rounded: "{rounded.card}"
     padding: "10px 14px 11px"
+    width: "fit-content(15rem)"
+  pin-line:
+    width: "clamp(40px, 9cqw, 150px)"
+  answer-line:
+    borderColor: "{colors.line-field}"
+    height: "64px"
   view-controls:
     textColor: "{colors.quiet}"
     width: "190px"
@@ -122,11 +136,11 @@ components:
 
 # Design System: Muscles
 
-This file is the one reference for every screen. The working example is `docs/design/stage/` (open `index.html`); the live Atlas screen is `src/components/viewer/`. Where they differ, this file says which is right.
+This file is the one reference for every screen. The working example is `docs/design/stage/` (open `index.html`). The live Atlas screen is `src/components/viewer/` on the branch `issue-7-viewer`, which is not merged into this branch yet: `stage.ts`, `framing.ts`, `tests/atlas.spec.ts` and `public/fonts/` below are files of that branch, read at commit `3e3c17b1`. Where the example and the live screen differ, this file says which is right.
 
-**Approved by the owner:** the design language as it stands on the Atlas screen (stage, light, type, colour, header, title stack, fact rows, buttons), with two corrections that are now rules: view controls align at their start, and the label beside a muscle is a solid card. The owner also chose the logo: “m.” with a lit full stop (`docs/design/logo/`). **Only proposed, not yet seen by the owner:** the Today screen, the question, the answer with two muscles compared, the whole-body resting view, the "Brighter" switch, and the loading, error and empty states.
+**Approved by the owner:** the design language as it stands on the Atlas screen (stage, light, type, colour, header, title stack, fact rows, buttons), with two corrections that are now rules: view controls align at their start, and the label beside a muscle is a solid card. The owner also chose the logo: “m.” with a lit full stop (`docs/design/logo/`). **Only proposed, not yet seen by the owner:** the Today screen, the question, the five kinds of feedback with two muscles compared, the end of a session, the whole-body resting view, the "Brighter" switch, and the loading, error and empty states.
 
-**Sizes.** The owner has postponed phones: they are not dropped, and nobody designs or tests for them now. Supported are windows from 1024 px wide: 1024x768, 1180x820 and 1366x1024 (tablets held sideways: touch, no hover), 1440x900 and 1920x1080. Under 960 px the page falls back to the stage on top and the text under it; this serves a desktop zoomed to 200% and must stay usable.
+**Sizes.** The owner has postponed phones: they are not dropped, and nobody designs or tests for them now. Supported are windows from 1024 px wide. The sizes that are opened and checked: 1024x768, 1180x820 and 1366x1024 (tablets held sideways: touch, no hover), 1024x768, 1280x720 and 1366x650 with a mouse, 1440x900 and 1920x1080. Under 960 px the page falls back to the stage on top and the text under it; this serves a desktop zoomed to 200% and must stay usable.
 
 ## Overview
 
@@ -135,14 +149,14 @@ This file is the one reference for every screen. The working example is `docs/de
 The signature is a hairline that starts in a dot on the muscle and ends at its name: the pin. The same ring, line and dot mark the way back and the place in a session, because a muscle also has a start and an end.
 
 **Key Characteristics:**
-- The model is the picture. At rest it fills most of the free height; a chosen muscle fills 44% of it.
+- The model is the picture. At rest it fills 82% of the stage height; a chosen muscle fills 44% of it ("Framing").
 - Light, not paint: the chosen muscle keeps its shading and the others are dimmed, never coloured over.
 - Words on the stage. Hardly any boxes: hairlines between rows, one solid button, one solid card for the pin.
 - Dark only. A bright room is answered by more light on the stage and stronger secondary text, not by a light theme.
 
 ## Colors
 
-Warm near-black, bone white and one red. All text meets AA; ratios are measured against `stage`, and on rendered screens the lowest found was 5.9:1.
+Warm near-black, bone white and one red. The ratios below are computed against `stage`. On rendered screens every text must reach 4.5:1 against the pixels really behind it; the capture command of the prototype measures this and prints the lowest value it found.
 
 ### Primary
 - **Bone** (`#f1ebe1`, 16.5:1): all main text, the solid button, the pin, the focus ring.
@@ -151,20 +165,20 @@ Warm near-black, bone white and one red. All text meets AA; ratios are measured 
 ### Neutral
 - **Stage** (`#0e0c0b`): the page. **Stage lift** (`#181412`): the only raised surfaces, which are the search results and the pin card.
 - **Quiet** (`#beb5a9`, 9.6:1): secondary text and labels. **Faint** (`#a0978d`, 6.8:1): key hints, tags, the hint line. Nothing paler carries text.
-- **Hair** `rgb(241 235 225 / 0.14)` for dividers and field edges, **hair strong** `rgb(241 235 225 / 0.36)` for the outlined button and the answer line.
+- **Hair** `rgb(241 235 225 / 0.14)` for dividers and the edge of the search field, **hair strong** `rgb(241 235 225 / 0.36)` for the outlined button, which also has its words. **Line field** `rgb(241 235 225 / 0.46)` for the line of the answer field: this line is the only thing that shows where to write, so it must reach 3:1 against the stage, and hair strong does not (2.95:1 computed; line field measures 4.1:1 on the screenshot).
 - **Ink** (`#15110f`, 15.8:1 on bone): text on the solid button; key hints on it use `#4b423b` (8.3:1).
 - **Pool** (`#ffd0a8` at 5 to 13%): the glow behind the model, as radial gradients only.
 
 ### Named Rules
-**The One Red Rule.** Red on the model means "this muscle". It is never the only sign: see "Chosen without colour". A wrong answer is said in words with a cross in a ring, and the muscle that was named by mistake is lit in bone white, never in red.
+**The One Red Rule.** Red on the model means "this muscle". It is never the only sign: see "Chosen without colour". A wrong answer is said in words with a cross in a ring, and the muscle that was named by mistake is lit in bone white, never in red. Each kind of feedback has its own sign and its own words ("Feedback").
 
 ## Typography
 
-**Display and text:** Onest, variable, weights 100 to 900, with Cyrillic, extended Cyrillic and Latin (SIL Open Font License 1.1). **Latin terms only:** Source Serif 4 Italic, variable, Latin subset (SIL OFL 1.1). Both are self-hosted as WOFF2 in `public/fonts/`; the licence texts are in `docs/design/stage/fonts/`. No other family.
+**Display and text:** Onest, variable, weights 100 to 900, with Cyrillic, extended Cyrillic and Latin (SIL Open Font License 1.1). **Latin terms only:** Source Serif 4 Italic, variable, Latin subset (SIL OFL 1.1). Both are self-hosted as WOFF2: in `docs/design/stage/fonts/` for the prototype, with the licence texts, and in `public/fonts/` on the viewer branch. No other family.
 
 ### Hierarchy
-- **Display** (300, 52 to 96 px, 0.98, -0.038em): the name of the open muscle, or the headline of a screen. Names of 25 to 36 characters are set at 78% and longer ones at 60% (line height 1.04, -0.03em). `text-wrap: balance`.
-- **Display 2** (300, 40 to 72 px): a question.
+- **Display** (300, 52 to 96 px, 0.98, -0.038em): the name of the open muscle, or the headline of a screen. Names of 25 to 36 characters are set at 78% and longer ones at 60% (line height 1.04, -0.03em). In feedback the name is set at 78% of that again (70% in a window under 820 px high, 60% under 700 px), because it shares the column with the verdict. In a window under 700 px high the display size is capped at 9.5vh instead of 11.4vh. `text-wrap: balance`.
+- **Display 2** (300, 40 to 72 px): a question, and the headline at the end of a session.
 - **Latin** (Source Serif italic 400, 22 to 30 px; 19 px in a row, 16 px in the pin card): always italic, always marked `lang="la"`, never letter-spaced.
 - **Lead** (400, 17 to 21 px, 1.45), **Value** (400, 20 to 26 px), **Body** (400, 16 px, 1.5).
 - **Control** (500, 15 px): view controls, small buttons. **Button** (500, 16 px, -0.012em).
@@ -172,6 +186,8 @@ Warm near-black, bone white and one red. All text meets AA; ratios are measured 
 
 ### Named Rules
 **The Three Names Rule.** A muscle is always shown as: its name in the page language (display), the Latin name in serif italic, then the other language in quiet text behind a faint tag (EN or RU).
+**The Whole Word Rule.** A word of a title is never split. If the longest word does not fit the column, the whole title is set smaller until it does (`fit()` in `stage.js`; `fitTitle` in the live viewer). The longest single word in the records is «Грудино-ключично-сосцевидная» (28 characters, `ta2-2156`).
+**The Records Rule.** Every name on a screen comes from `src/data/muscles.json`. The prototype reads `names.js`, which `make-names.mjs` writes from the records, and the capture command fails if the two differ. An older Latin form that Russian courses print is shown under the Latin name behind the word «также» / "also".
 **The Floor Rule.** No text under 14 px. Body text stays under 75 characters a line.
 
 ## Layout
@@ -179,12 +195,12 @@ Warm near-black, bone white and one red. All text meets AA; ratios are measured 
 One continuous stage: the canvas is fixed behind everything (`inset: 0`), the header has no bar and no background, and the text column stands on the left over the dark side of the stage.
 
 - **Header:** 78 px high, padding `pad` left and `pad-r` right. Brand, main navigation as plain words (the current one underlined, offset 0.5em), then on the right the search and the language switch.
-- **Text column:** `min(40vw, 620px)` wide, starts at `pad`, vertically centred in the space under the header. If it is taller than the window, the page scrolls and the stage stays.
-- **The model** stands at 68% of the width (65% for a single region). A chosen muscle comes to rest at 68% of the width and 50% of the free height. The left 34% of the stage is shaded with a solid gradient that ends at 56%, so text never lies on lit tissue.
+- **Text column:** `min(40vw, 620px)` wide, starts at `pad`. It holds the screen and, at its foot, the notices. From 900 px of height the five screens fit the window in both languages. In a lower window the page of a muscle, the feedback and the end of a session may be longer, as a rarer state may be anywhere: then the page scrolls, the stage stays, the solid button is still on the first screen, and the notices stay at the foot of the window on a solid ground that fades out to the right.
+- **The free area** is what the column and the view controls leave of the stage: from `pad + min(40vw, 620px)` to `width - pad-r - 190px - 20px`, and never narrower than 240 px. The model is framed in it ("Framing"). The stage is shaded from the left edge, solid over the column and clear at 45% of the free area, so text never lies on lit tissue.
 - **View controls:** fixed at the bottom right, 190 px wide, `pad-r` from the edge.
-- **From 1024 to 1920** nothing is rearranged: type and padding scale by the clamps above, the search narrows to 340 px and uses its short placeholder under 1440 px, and the column gets 40% of the width until it reaches 620 px. A short window (under 820 px high) tightens the row padding to 6 px and the gaps to 18 px.
-- **Tight windows.** The name card never lies over words or controls. The pin stands on the upper part of the muscle (28% of its height from the top), and in a window under 820 px high the card rides above its line. Under 760 px high the hint line is dropped. Under 1280 px wide, and in windows taller than 3:2, the two limbs of a comparison stand smaller and closer, and their cards move apart. A note about the model (loading, failed) stands above the view controls, on their left edge.
-- **Touch** (`pointer: coarse`): every target is at least 44 px, key hints are hidden, and nothing depends on hover.
+- **From 1024 to 1920** nothing is rearranged: type and padding scale by the clamps above, and the column gets 40% of the width until it reaches 620 px. The search is `clamp(340px, 29vw, 430px)` wide; under 1440 px it uses its short placeholder. A window under 820 px high tightens the row padding to 6 px and the gaps to 18 px (14 px in feedback), and drops the hint about turning when a note about a hidden muscle needs its place. Under 760 px high the hint is always dropped.
+- **Where the name card stands.** The rule is the result: the card keeps 12 px from the text column, the view controls, the header, the window edge and any other card, it never lies over words, and it stays joined to its dot by its line. The live screen reaches this for every muscle (right of the dot, else left, else a line shortened to 24 px, else lifted clear of the controls), and its way is the reference for the app. The prototype reaches it in a simpler way for its one muscle: right of the dot; if the view controls are in the way, higher on its line by no more than half its height less 12 px; else left of the dot; and if the column leaves no room there, above the dot on a line that goes straight up, as the cards of a comparison do. The two cards of a comparison stand over their lines. The first keeps 24 px from the text column where the stage has the room, and never less than 12 px; if the two would touch, the second gives way to the right and then the first to the left, until 12 px lie between them.
+- **Touch** (`pointer: coarse`): every target is at least 44 px wide and 44 px high, the links in the notices too; key hints are hidden, and nothing depends on hover.
 
 ## Elevation & Depth
 
@@ -220,18 +236,34 @@ These are the values of the live Atlas screen (`src/components/viewer/stage.ts`)
 | Bone | `#2e2926` | 0.60 | 0.40 |
 | Bones of the trunk, for orientation | `#1f1c1a` | 0.75 | 0.20 |
 
-- **Self-light.** The chosen muscle also gives off its own colour at 0.45 (emissive), so it stays red and bright on its shadow side. Earlier colours without it measured only 1.4 to 2.9:1 against the neighbours, which is why the neighbours and the bones are now darker.
+- **Self-light.** The chosen muscle also gives off its own colour at 0.45 (emissive), so it stays red and bright on its shadow side.
 - **Others step back** when a muscle is chosen: they change to the dimmed material. They stay readable in shape; they are never hidden or made transparent by the choice itself.
-- **Chosen without colour.** Three signs besides red: (1) the muscle is at least 3:1 brighter than the tissue beside it, measured on rendered pixels by mean luminance, also as seen with protanopia and deuteranopia (the design stills measure 3.8:1, 3.2:1 and 4.1:1; the app's test "chosen without colour" in `tests/atlas.spec.ts` measures the live canvas the same way and must pass after any change of light or colour); (2) a pale outline 1.3 px wide, `#ff6b52`, around its silhouette; (3) the pin and its card.
-- **Framing:** a chosen muscle fills 44% of the stage height, a region at rest 82%. From some sides a muscle cannot be seen: then a line beside the view controls says so.
-- **A region at rest** (today: the left shoulder and arm with ribs and spine) stands alone as a specimen: centred at 65% of the width, the glow behind it, no floor and no reflection. The way back from a muscle is called «Весь регион» / "Whole region", and the screen says in words that only this region is ready.
-- **Proposed for the whole body:** it stands on a floor at 94% of the free height with a pool of light under the feet and a faint mirrored reflection (34% opacity, fading out within half the body's width). The camera looks from 24 degrees to the model's left and 3 degrees above, which keeps the face calm.
+- **Chosen without colour.** Three signs besides red: (1) the muscle is at least 3:1 brighter than the tissue beside it, measured on rendered pixels by mean luminance, also as seen with protanopia and deuteranopia (the app's test "chosen without colour" in `tests/atlas.spec.ts` measures the live canvas and must pass after any change of light or colour; the design stills were measured once by hand, and no command repeats that); (2) a pale outline 1.3 px wide, `#ff6b52`, around its silhouette; (3) the pin and its card.
+- **A region at rest** (today: the left shoulder and arm with ribs and spine) stands alone as a specimen with the glow behind it, no floor and no reflection. The way back from a muscle is called «Весь регион» / "Whole region", and the screen says in words that only this region is ready.
+- **Proposed for the whole body:** the same, with a pool of light and a faint reflection under the feet. The camera looks from 24 degrees to the model's left and 3 degrees above, which keeps the face calm.
 - **Proposed refinement of the chosen muscle** (in the stills, not live): a fine bump along the fibres and a self-light of a quarter of its colour, so that the shadow side stays red and the form reads as tissue, not plastic.
+
+## Framing
+
+One rule says where the model stands and how large it is. It is the rule that the live viewer has built (`freeArea` and `layout` in `src/components/viewer/Viewer.tsx`, `fitDistance` in `framing.ts` and `MIN_CLOSE` in `stage.ts`, read on the branch `issue-7-viewer` at commit `3e3c17b1`), and the prototype follows it with the same numbers.
+
+- **The base is the height of the stage,** which is the height of the window: the canvas lies behind the header too. Sizes are not shares of the free height or of the width.
+- **Size.** The longer side of a chosen muscle is 44% of the stage height. The longer side of what stands at rest (a region, or the whole body) is 82%. The size is that of the whole muscle, also where other tissue covers a part of it.
+- **Width cap.** A chosen muscle is never wider than 50% of the free area, and the model at rest never wider than 85%. In a narrow free area the cap decides and the height share is smaller.
+- **Place.** The middle of the subject stands in the middle of the free area, and 39 px under the middle of the stage, which is half the header.
+- **Comparison.** Two limbs stand side by side, each muscle at 27% of the stage height (20% under 1280 px wide, 22% in windows taller than 3:2). Their muscles' middles stand at 37% and 85% of the free area. This is designed here; the live viewer has no comparison yet.
+- **Closest.** In three.js the camera comes no closer than 0.7 m, so a very small muscle is shown smaller than 44%.
+- **Exceptions.** None for the whole body: it is centred as a region is, with no floor line to stand on. Under 960 px wide the stage is a band above the text and the shares are 50% and 90% of that band (the live values); this serves 200% zoom only.
+
+The capture command measures the prototype against this rule at every size. Where the pictures differ from the live screen, and why:
+
+- **Meant, and the live screen should follow:** a muscle that cannot be seen from a side gets no pin and no card, and a line in words (live shows a hollow dot with the card and no words); a muscle that is hardly visible gets a line in words; the notices stay on the screen at every supported size and in every state.
+- **Only a limit of the prototype:** the pictures are 2D moves over stills, so the perspective does not change with the camera, and the whole muscle is measured from the side that shows most of it, where the live viewer fits it again from each side; the materials are the Blender ones; the pin waits for the camera; the name card is placed in a simpler way ("Where the name card stands"); and the whole body is shown, which the app does not have yet.
 
 ## Motion
 
 - **Camera:** the most important motion. In three.js every value eases by frame-rate independent exponential damping (`MathUtils.damp`, lambda 7, frame step capped at 0.1 s): fast at first, settled in about 0.6 s. It can be interrupted at any moment: a drag takes over at once. In CSS the same move is 760 ms with `cubic-bezier(0.16, 1, 0.3, 1)`.
-- **Light and materials:** 420 ms ease-out; in three.js a muscle that is hidden or shown fades by damping, lambda 14. **Interface states:** 180 ms. **A new block of text:** opacity over 420 ms and a rise of 12 px over 520 ms. **The pin:** fades in 160 ms and follows the muscle while the camera moves.
+- **Light and materials:** 420 ms ease-out; in three.js a muscle that is hidden or shown fades by damping, lambda 14. **Interface states:** 180 ms. **A new block of text:** opacity over 420 ms and a rise of 12 px over 520 ms. **The pin:** fades in over 160 ms, linear, and follows the muscle while the camera moves. In the prototype it cannot follow a 2D move, so there it waits 380 ms and appears when the camera has nearly arrived.
 - **Loading:** the dark stage and the glow first, then the canvas fades in over 760 ms once shaders are compiled. Frames are drawn only while something moves.
 - **Reduced motion:** every duration becomes zero and the camera jumps to its goal.
 - Never: idle rotation, intro sequences, smooth-scroll libraries, scroll-driven camera, custom cursors.
@@ -239,32 +271,48 @@ These are the values of the live Atlas screen (`src/components/viewer/stage.ts`)
 ## Components
 
 - **Brand (owner's choice).** The mark is “m.”, as anatomists write it before the Latin name of a muscle: a heavy bone m and a red full stop. Beside it stands the name, 19 px, weight 500. The mark stands on the baseline of the name and is as high as its capitals (0.731 em with its round overshoot); the gap is 0.53 em, about twice a word space, so the two do not read as one line of text. The tab icon is a separate drawing on the 16 px grid. Files, sizes, colours and what not to do: `docs/design/logo/README.md`.
-- **Search:** one field for all muscles, a 46 px pill with a hair edge and a 5% bone fill; a magnifier at the start, the key hint `/` at the end. With more than one region, a region select sits inside the pill behind a hair divider. Focus: bone edge, `stage-lift` fill. **Results:** a `stage-lift` list, 16 px radius, 6 px padding; each result has the name over the Latin name in quiet serif italic; the active one has an 8% bone fill and a hair-strong outline. "Nothing found" is a quiet line in the same list.
+- **Search:** one field for all muscles, a 46 px pill with a hair edge and a 5% bone fill; a magnifier at the start, the key hint `/` at the end. With more than one region, a region select sits inside the pill behind a hair divider. Focus: bone edge, `stage-lift` fill. **Results:** a `stage-lift` list, 16 px radius, 6 px padding; each result has the name over the Latin name in quiet serif italic; the active one has an 8% bone fill and a 1 px hair-strong outline. A muscle without a 3D shape says so in the list. "Nothing found" is a quiet line in the same list. A closed list holds no results: nothing can be chosen from a list that is not shown. Choosing a result opens that muscle and no other. With one region ready there is no region select, the placeholder counts the muscles of that region, and the search stays in it.
 - **Title stack:** the way back or the place in the session (label size, 44 px high), then the three names. The way back is ring, line, words and the key hint `Esc`.
 - **Buttons:** one **solid** button a screen: 56 px pill, bone, ink text, key hint inside. **Line** button: the same pill with a hair-strong edge, edge turns bone on hover. **Round:** 56 px circle for "previous"; with its key hint it becomes a short pill. "Next muscle" and "previous" show the key hints `N` and `P`. **Small:** 44 px, 15 px text, for tools that act on the model ("Hide this muscle", "Only this muscle"); pressed is a bone edge. Pressed in: scale 0.985.
 - **Fact rows:** a definition list. Each row: label column 9.6rem in quiet label type, then the fact in body type; a hairline above each row and under the last. A fact that is not checked yet is marked as a sample in words.
-- **Answer line:** a single line to write on, 64 px high, type 24 to 34 px weight 300, a hair-strong line under it that turns bone and 2 px on focus.
-- **Pin and card (owner's rule).** A bone dot, 11 px with a 2 px stage ring, sits on the muscle. A hairline (1 px, bone at 62%, 40 to 150 px long) joins it to a solid card: `stage-lift`, 1 px edge `rgb(241 235 225 / 0.16)`, radius 12 px, padding 10/14/11 px, at most 15rem wide. In the card: the name in the page language (15 px, 500), and under it the short Latin name, "m. biceps brachii" (serif italic 16 px, quiet). The card flips to the left of the dot when there is no room on the right. In a question the card is replaced by a ring with a question mark, so the answer is not given away.
+- **Answer line:** a single line to write on, 64 px high, type 24 to 34 px weight 300, a `line-field` line under it that turns bone and 2 px on focus. At most 200 characters. An empty answer is not sent: a line under the field says «Напишите название или нажмите «Не помню»».
+- **Feedback.** Five kinds, each with a sign in a ring and words, never colour alone. The asked muscle keeps the title in every kind.
+
+| Kind | Sign | Words | Under it |
+| --- | --- | --- | --- |
+| Correct | tick on a filled bone disc | «Верно.» | nothing more |
+| Nearly correct | wave | «Почти.» and the learner's answer | why it is not enough: the word belongs to several muscles |
+| Another muscle | cross | «Не то.» | the row «Вы назвали» with the three names of that muscle, and both muscles on the stage |
+| Unknown input | question mark | «Такого названия мы не нашли.» and the learner's answer | that it counts as wrong, and the way to report a name the checker should know |
+| Skipped | dash | «Запомним.» | nothing more |
+
+  The learner's answer is quoted where the screen shows nothing else of it (nearly correct, unknown input): in bone inside quiet text, wrapping anywhere inside the column, and stopping after three lines. Two muscles are compared only when the checker names the other muscle and that muscle has a 3D shape; without a shape the row says so and the stage shows the asked muscle alone. The last line says when the muscle returns.
+- **End of a session.** A display-2 headline, the count of answers as four pairs with the signs of feedback, one solid button («Посмотреть ошибки») and a line button («Готово»), and under them «Стоит повторить» with links to the missed muscles in the Atlas and «Ближайшие повторения» as a row of the next seven days. The buttons stand before the lists, so that a long list never pushes them off the first screen. A session that was left early says how many questions were answered and offers «Продолжить занятие» as its solid button. The model stands at rest.
+- **Pin and card (owner's rule).** A bone dot, 11 px with a 2 px stage ring, sits on the muscle. A hairline (1 px, bone at 62%, 40 to 150 px long) joins it to a solid card: `stage-lift`, 1 px edge `rgb(241 235 225 / 0.16)`, radius 12 px, padding 10/14/11 px, as wide as its text up to 15rem (13rem for the cards of a comparison under 1280 px wide), and never narrower than its longest word, so no word in a card is split. In the card: the name in the page language (15 px, 500), and under it the short Latin name, "m. biceps brachii" (serif italic 16 px, quiet); "m." keeps to the word after it. Where the card stands: "Layout". In a question the card is replaced by a ring with a question mark, so the answer is not given away.
+- **Hidden and hardly visible.** Whether a muscle can be seen is decided from the picture on the screen: the lit pixels from this side against the side that shows most. Under 4% it is hidden: no pin and no card point at it, and a line above the view controls says «С этой стороны мышца не видна.» Under 40% it is hardly visible: the pin and card stay, and the line says «С этой стороны мышца почти не видна.» In a comparison each limb is judged by itself, and the words stand in its own card.
 - **View controls (owner's rule).** Groups of controls align at their start. The circles of the four views, the divider, the plain actions under it and the hint share one left edge; the words of the views start on the next edge, 10 px after the circle; the key hints 1 to 4 and R stand in their own column at the right. Rows are 38 px high (44 px on touch). The chosen view has a filled bone circle and bone text. They are native radio buttons: arrows move inside the group.
 - **Hint:** one faint line under the controls that says how to turn the model: «Тяните, чтобы вращать. Колесо или щипок — масштаб.» It makes no claim about what can be seen.
-- **Notices:** always present in quiet label type at the foot of the column: that AI and not a medical professional checked the content, the link to report an error, and the model credit (Z-Anatomy / BodyParts3D, CC BY-SA 4.0, changed). A note on the stage (loading, error, no 3D shape) is body type beside the model, with a line button when there is something to do.
+- **Notices:** in quiet label type at the foot of the column: that AI and not a medical professional checked the content, the link to report an error, and the model credit as a link (Z-Anatomy / BodyParts3D, CC BY-SA 4.0, changed). From 1024 px wide all three are whole on the screen without scrolling, in every state: the foot holds to the bottom of the window. A note on the stage (loading, error) is body type above the view controls, with a line button when there is something to do.
+- **No 3D shape.** The page of such a muscle is as any other, with a sentence that it is learned by text for now. Nothing on the stage is lit and no pin is shown: a pin would point at a muscle that is not there.
 - **Keys:** `/` search, `1` to `4` views, `R` reset, `Esc` back to the region, `N` and `P` for the next and previous muscle, `T` test, `Enter` for the solid button. Every key has a visible control that does the same. The arrow keys are not used for the next muscle, because they already move inside the view buttons and the search list. With touch no key hint is shown.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** let the model be the largest thing: at rest most of the free height, a chosen muscle 44%.
+- **Do** let the model be the largest thing: at rest 82% of the stage height, a chosen muscle 44%.
 - **Do** put words directly on the stage and divide with hairlines.
 - **Do** keep one solid button a screen, and make it the step that teaches: "Test yourself", "Answer", "Next".
 - **Do** align every group of controls at its start, with keys in their own column.
 - **Do** keep the pin card solid, with the page-language name over the short Latin name.
-- **Do** say every state in words as well: chosen, hidden from this side, wrong, loading.
+- **Do** say every state in words as well: chosen, hidden from this side, hardly visible, nearly correct, wrong, unknown, loading.
+- **Do** take every name from the records, and show a long name whole.
 - **Do** keep a visible focus ring: 2 px bone, 3 px offset.
 
 ### Don't:
 - **Don't** frame the screen like an admin panel: no top bar, side bar, cards around text, or tab bars. The earlier designs failed on this.
 - **Don't** paint a muscle flat or hide its shading: the learner must still read its form.
 - **Don't** use red for errors, or let colour be the only sign of anything.
+- **Don't** point a pin at a muscle that cannot be seen, or put a name on a picture of another muscle, even as a sample.
 - **Don't** put glass, blur or translucent panels over the model: tissue moves behind them and text loses contrast.
 - **Don't** hide the main navigation on desktop, hijack scrolling, spin the model by itself, play an intro, or replace the cursor: each one takes time or control from a learner who has twenty minutes.
 - **Don't** set text paler than `faint` or smaller than 14 px.

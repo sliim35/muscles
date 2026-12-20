@@ -1,24 +1,37 @@
 // Checks the stage prototype and takes its pictures.
 // Run from the repository root: node docs/design/stage/capture.mjs [filter]
 // The filter is any part of a picture name, for example "explore" or "--en--tablet". With a filter
-// the keyboard and motion checks are skipped.
+// the self-test, the keyboard walk and the motion check are skipped.
 //
-// Every moment is opened in both languages at eight sizes, from 1024 px wide: desktops, small
-// windows, and tablets held sideways with touch. Phones are postponed and are not opened. The
-// narrow layout is opened once, as a desktop zoomed to 200%. The script fails when:
-// - a page logs an error, asks for a file it cannot get, or scrolls sideways;
-// - axe finds an accessibility violation;
-// - text is smaller than 14px, leaves the screen sideways, or has less than AA contrast against
-//   the pixels that are really behind it (the stage and the body included). Large text must reach
-//   4.5:1 as well, so that no title lies over the model;
-// - with touch a control is smaller than 44px or a key hint is shown;
-// - the main button is below the first screen;
-// - the name card of a muscle or a note on the stage lies over the text or the view controls, or
-//   leaves the screen;
-// - the placeholder of the search field does not fit in it;
-// - the model at rest is under 85% of the free height, or the lit muscle is outside 35 to 45% of it;
-// - the body is not visible when the page is zoomed to 200%;
-// - a keyboard route does not work, or motion is not switched off when the system asks for that.
+// Every screen and state is opened in both languages at eight sizes from 1024 px wide: desktops,
+// small windows, and tablets held sideways with touch. Phones are postponed and are not opened.
+// The five screens are also opened once as a desktop zoomed to 200%, which gets the narrow layout.
+//
+// What this command checks, and so what the spec may claim (docs/specs/4-interface.md, "Checks"):
+//  1. names.js is the same as the records: no name is typed by hand.
+//  2. No page logs an error, asks for a file it cannot get, or scrolls sideways; axe finds nothing.
+//  3. Text is at least 14 px, stays on the screen, and has 4.5:1 against the pixels really behind it,
+//     large text too. The line of the empty answer field has 3:1 against the stage.
+//  4. With touch every control is at least 44 px wide and 44 px high, each tested by itself, and no
+//     key hint is shown.
+//  5. Every name card that should be on the stage is found (their zero-sized positioning parents
+//     do not hide them from the check), stays on the screen, holds its text, and lies over no word,
+//     no control and no other card. The same for a note on the stage. A card is joined to its line.
+//  6. The solid button is on the first screen and above the notices. There is one solid button.
+//  7. From 1024 px the AI notice, the report link and the model credit are whole on the first
+//     screen, at the top of the page and after scrolling to its end, and nothing covers them.
+//  8. The model stands by the one framing rule of docs/DESIGN.md: size and place, measured.
+//  9. "Cannot be seen from this side" agrees with the red pixels on the screenshot, for the body
+//     and for the limb of a comparison; a muscle that cannot be seen has no card pointing at it.
+// 10. The three names stand in their order, and are the names of the records for that muscle.
+// 11. A long pasted answer stays inside its column and stops after three lines.
+// 12. With one region there is no region select, and every muscle named is of that region.
+// 13. The keyboard walk in both languages: skip link, Enter for the solid button, search that
+//     keeps the chosen muscle, the five kinds of feedback, the way to the end of a session.
+// 14. Motion: the camera moves and can be turned back; with reduced motion nothing animates.
+// The self-test first breaks four things on purpose (a card over the controls, one comparison card
+// on the other, a narrow touch target, the notices pushed off the screen) and fails if the checks
+// do not see them.
 import { mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
@@ -26,12 +39,16 @@ import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "@playwright/test";
+import { buildNames } from "./make-names.mjs";
 
 const require = createRequire(import.meta.url);
 const sharp = createRequire(require.resolve("astro/package.json"))("sharp");
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "screenshots");
+const RECORDS = new Map((await buildNames()).map((m) => [m.id, m]));
+const ASKED = "ta2-2464";
+const MIXUP = "ta2-2469";
 
 // The prototype also opens from the disk. Here it is served from this computer only, so that the
 // checks can read its files. The folder above is served, because the page takes its icon from ../logo.
@@ -63,34 +80,66 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const page0 = `http://127.0.0.1:${server.address().port}/stage/index.html`;
-const filter = process.argv[2] ?? "";
+// "--walk" runs the self-test, the keyboard walk and the motion check, and takes no pictures
+const walkOnly = process.argv[2] === "--walk";
+const filter = walkOnly ? "" : (process.argv[2] ?? "");
 
+const W100 = "W".repeat(100);
+const RU100 = "Ж".repeat(100);
+// The five screens.
 const MOMENTS = {
   "1-arrive": "",
   "2-explore": "m=explore",
   "3-question": "m=question",
   "4-feedback": "m=feedback",
+  "5-end": "m=end",
 };
-// the same four moments when only the shoulder and arm are ready, which is what the app has today
-const ARM = {
-  "arm--1-arrive": "scope=arm",
-  "arm--2-explore": "scope=arm&m=explore",
-  "arm--3-question": "scope=arm&m=question",
-  "arm--4-feedback": "scope=arm&m=feedback",
-};
+// Their states. The muscle of each state is named, so that the names can be checked.
 const EXTRA = {
-  "2-explore--long-name": "m=explore&long=1",
-  "4-feedback--long-name": "m=feedback&long=1",
-  "4-feedback--correct": "m=feedback&result=right",
-  "2-explore--view-left": "m=explore&view=left",
   "2-explore--view-back": "m=explore&view=back",
-  "4-feedback--view-left": "m=feedback&view=left",
+  "2-explore--view-left": "m=explore&view=left",
+  "2-explore--view-right": "m=explore&view=right",
   "2-explore--brighter": "m=explore&bright=1",
+  "2-explore--no-3d-shape": "m=explore&id=ta2-2475",
+  "2-explore--no-picture-in-the-prototype": "m=explore&id=ta2-2469",
+  "3-question--view-right": "m=question&view=right",
+  "4-feedback--correct": "m=feedback&result=right",
+  "4-feedback--nearly": "m=feedback&result=nearly",
+  "4-feedback--unknown": "m=feedback&result=unknown",
+  "4-feedback--skipped": "m=feedback&result=skip",
+  "4-feedback--named-has-no-shape": "m=feedback&named=ta2-2475",
+  "4-feedback--long-answer-latin": `m=feedback&result=unknown&said=${W100}`,
+  "4-feedback--long-answer-russian": `m=feedback&result=unknown&said=${encodeURIComponent(RU100)}`,
+  "4-feedback--view-back": "m=feedback&view=back",
+  "4-feedback--view-left": "m=feedback&view=left",
+  "4-feedback--view-right": "m=feedback&view=right",
+  "5-end--early": "m=end&end=early",
+  // the longest names of the records, as a type sample that points at no muscle
+  "sample--longest-russian": "m=explore&state=sample&id=ta2-2525",
+  "sample--longest-latin-english": "m=explore&state=sample&id=ta2-2238",
+  "sample--longest-word": "m=explore&state=sample&id=ta2-2156",
   "state--loading": "state=loading",
   "state--error": "state=error",
-  "state--no-3d-shape": "m=explore&state=noshape&long=1",
   "state--nothing-due": "state=empty",
 };
+// States of the one region that the app has today. Its samples stay in that region.
+const ARM_EXTRA = {
+  "arm--2-explore--view-back": "scope=arm&m=explore&view=back",
+  "arm--2-explore--view-right": "scope=arm&m=explore&view=right",
+  "arm--2-explore--no-3d-shape": "scope=arm&m=explore&id=ta2-2520",
+  "arm--4-feedback--view-back": "scope=arm&m=feedback&view=back",
+  "arm--sample--longest-russian":
+    "scope=arm&m=explore&state=sample&id=ta2-2525",
+  "arm--sample--longest-latin-english":
+    "scope=arm&m=explore&state=sample&id=ta2-2531",
+  "arm--sample--longest-word": "scope=arm&m=explore&state=sample&id=ta2-2468",
+};
+const ARM = Object.fromEntries(
+  Object.entries(MOMENTS).map(([k, q]) => [
+    `arm--${k}`,
+    ["scope=arm", q].filter(Boolean).join("&"),
+  ]),
+);
 const SIZES = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   wide: { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 },
@@ -118,28 +167,43 @@ const SIZES = {
   laptop: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
   // a 1366 x 768 laptop with the bars of its browser
   short: { viewport: { width: 1366, height: 650 }, deviceScaleFactor: 1 },
-  // 1440 x 900 zoomed to 200%
+  // 1440 x 900 zoomed to 200%: the narrow layout, which is a fallback and not a phone design
   zoomed: { viewport: { width: 720, height: 450 }, deviceScaleFactor: 2 },
 };
-const PICTURED = ["desktop", "wide", "tablet"];
 
 // The pictures are kept as JPEG so that the repository stays light. The checks read the PNG.
-const JPEG = { quality: 84, mozjpeg: true, chromaSubsampling: "4:4:4" };
-// Every moment is checked at every size, but only the pictures that the spec and a review need
-// are kept: Russian at 1440 px, the main moments at 1024 px with touch, and a few in English.
+const JPEG = { quality: 80, mozjpeg: true, chromaSubsampling: "4:4:4" };
+// Every state is checked at every size. Kept are the pictures that the spec and a review need: the
+// five screens in both languages at 1440 x 900 and at 1024 x 768 with touch, and their states.
 const KEPT = [
-  /^(?!arm--3)[\w-]+--ru--desktop\.jpg$/,
-  /^[1-4]-[a-z]+--ru--tablet\.jpg$/,
-  /^(arm--2-explore|4-feedback--long-name|2-explore--view-back|state--error)--ru--tablet\.jpg$/,
-  /^(2-explore|4-feedback)--en--(desktop|tablet)\.jpg$/,
-  /^2-explore--ru--wide\.jpg$/,
+  /^[1-5]-[a-z]+--(ru|en)--(desktop|tablet)\.jpg$/,
+  /^5-end--early--(ru|en)--(desktop|tablet)\.jpg$/,
+  /^4-feedback--(correct|nearly|unknown|skipped|named-has-no-shape)--ru--(desktop|tablet)\.jpg$/,
+  /^4-feedback--(correct|nearly|unknown|skipped)--en--desktop\.jpg$/,
+  /^4-feedback--view-(back|left|right)--ru--(desktop|tablet)\.jpg$/,
+  /^4-feedback--long-answer-(latin|russian)--ru--tablet\.jpg$/,
+  /^2-explore--view-back--(ru|en)--(desktop|tablet)\.jpg$/,
+  /^2-explore--view-(left|right)--ru--desktop\.jpg$/,
+  /^3-question--view-right--ru--(desktop|tablet)\.jpg$/,
+  /^2-explore--(brighter|no-picture-in-the-prototype)--ru--desktop\.jpg$/,
+  /^2-explore--no-3d-shape--(ru--(desktop|tablet)|en--desktop)\.jpg$/,
+  /^sample--longest-russian--ru--(desktop|tablet)\.jpg$/,
+  /^sample--longest-latin-english--en--(desktop|tablet)\.jpg$/,
+  /^sample--longest-word--(ru--(desktop|tablet)|en--tablet)\.jpg$/,
+  /^state--(loading|error|nothing-due)--ru--desktop\.jpg$/,
+  /^state--error--ru--tablet\.jpg$/,
+  /^arm--[1-5]-[a-z]+--ru--(desktop|tablet)\.jpg$/,
+  /^arm--(1-arrive|2-explore)--en--tablet\.jpg$/,
+  /^arm--2-explore--view-back--ru--tablet\.jpg$/,
+  /^(2-explore|5-end)--ru--wide\.jpg$/,
 ];
 const keep = (shot, file) => sharp(shot).jpeg(JPEG).toFile(file);
 
 const problems = [];
 const fail = (where, what) => problems.push(`${where}: ${what}`);
-const lowest = { text: 99, where: "" };
-const shares = [];
+const lowest = { text: 99, where: "", line: 99 };
+const shares = { muscle: [], rest: [], two: [] };
+let pages = 0;
 
 const lin = (v) => {
   const c = v / 255;
@@ -147,24 +211,74 @@ const lin = (v) => {
 };
 const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+const isRed = (r, g, b) => r > 120 && r > g * 1.7 && r > b * 1.7;
+
+// How many red pixels the lit muscle has in each still, from the files themselves. A view is
+// compared with the one that shows most.
+async function redOf(file) {
+  const { data } = await sharp(join(here, file))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let n = 0;
+  for (let i = 0; i < data.length; i += 4)
+    if (data[i + 3] > 127 && isRed(data[i], data[i + 1], data[i + 2])) n++;
+  return n;
+}
+const VIEWS = ["front", "back", "left", "right"];
+const RED = {};
+for (const kind of ["body", "arm", "limb"]) {
+  RED[kind] = {};
+  for (const v of VIEWS)
+    RED[kind][v] = await redOf(`img/${kind}-${v}-biceps.webp`);
+  RED[kind].most = Math.max(...VIEWS.map((v) => RED[kind][v]));
+}
+
+/** The part of the stage that is free of text and controls (docs/DESIGN.md, "Framing"). */
+function freeArea(width) {
+  const pad = Math.min(112, Math.max(20, 0.053 * width));
+  const padRight = Math.min(56, Math.max(20, 0.028 * width));
+  const left = pad + Math.min(0.4 * width, 620);
+  const right = Math.max(left + 240, width - padRight - 190 - 20);
+  return { left, right };
+}
 
 // What the page reports about itself, measured in the page.
 function measure() {
   const vw = innerWidth;
   const vh = innerHeight;
-  const seen = (el) => {
-    const s = getComputedStyle(el);
+  const box = (el) => {
     const r = el.getBoundingClientRect();
-    return (
-      s.visibility !== "hidden" &&
-      s.display !== "none" &&
-      Number(s.opacity) > 0.05 &&
-      r.width > 0 &&
-      r.height > 0
-    );
+    return {
+      left: r.left,
+      right: r.right,
+      top: r.top,
+      bottom: r.bottom,
+      w: r.width,
+      h: r.height,
+    };
   };
-  const shown = (el) => {
-    for (let e = el; e; e = e.parentElement) if (!seen(e)) return false;
+  // Seen: it has a size of its own, nothing above it is switched off or transparent, and no
+  // clipping parent cuts it away. A parent of zero size that does not clip hides nothing: the
+  // pins are positioned by such parents.
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return false;
+    if (getComputedStyle(el).visibility !== "visible") return false;
+    for (let e = el; e; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.display === "none" || Number(s.opacity) <= 0.05) return false;
+      if (e !== el && s.overflow !== "visible") {
+        const p = e.getBoundingClientRect();
+        if (
+          r.right <= p.left ||
+          r.left >= p.right ||
+          r.bottom <= p.top ||
+          r.top >= p.bottom
+        )
+          return false;
+      }
+    }
     return true;
   };
   const texts = [];
@@ -173,8 +287,8 @@ function measure() {
     const el = n.parentElement;
     if (
       !n.textContent.trim() ||
-      !shown(el) ||
-      el.closest(".sr, .skip, option, script")
+      el.closest(".sr, .skip, option, script") ||
+      !visible(el)
     )
       continue;
     const range = document.createRange();
@@ -186,13 +300,9 @@ function measure() {
     texts.push({
       text: n.textContent.trim().slice(0, 40),
       size: Number.parseFloat(s.fontSize),
-      weight: Number(s.fontWeight),
       colour,
-      solid: !!el.closest(".btn-solid"),
       key: el.tagName === "KBD",
-      inMain: !!el.closest("main"),
-      inViews: !!el.closest(".views"),
-      inCard: !!el.closest(".pin-label"),
+      onStage: !!el.closest(".stage"),
       top: r.top,
       bottom: r.bottom,
       x: r.left + scrollX,
@@ -204,80 +314,533 @@ function measure() {
     });
   }
   const controls = [...document.querySelectorAll("a, button, input, select")]
-    .filter(shown)
-    .map((el) => {
-      // a radio button is pressed through its label
-      const box = el.closest("label") ?? el;
-      const r = box.getBoundingClientRect();
-      return {
-        name: (
-          box.innerText ||
-          el.innerText ||
-          el.getAttribute("aria-label") ||
-          el.id ||
-          el.tagName
-        )
-          .trim()
-          .slice(0, 30),
-        inline: el.matches(".foot a"),
-        inViews: !!el.closest(".views"),
-        w: r.width,
-        h: r.height,
-        top: r.top + scrollY,
-        left: r.left,
-        right: r.right,
-        bottom: r.bottom + scrollY,
-      };
-    });
-  // the name cards on the stage, and whether the placeholder of the search field fits
-  const cards = [...document.querySelectorAll(".pin-label, .stage-note")]
-    .filter(shown)
+    .filter((el) => !el.closest(".sr, .skip") || el.matches("input.sr"))
+    .map((el) => ({ el, target: el.closest("label") ?? el }))
+    // a radio button is pressed through its label
+    .filter(({ target }) => visible(target))
+    .map(({ el, target }) => ({
+      name: (
+        target.innerText ||
+        el.getAttribute("aria-label") ||
+        el.id ||
+        el.tagName
+      )
+        .trim()
+        .slice(0, 30),
+      onStage: !!el.closest(".stage"),
+      ...box(target),
+    }));
+  // the name cards, the ring of a question and a note on the stage
+  const cards = [
+    ...document.querySelectorAll(".pin-label, .pin-q, .stage-note"),
+  ]
+    .filter(visible)
     .map((el) => {
       const r = el.getBoundingClientRect();
-      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      const inside = [...el.querySelectorAll("*")]
+        .filter(visible)
+        .every((c) => {
+          const k = c.getBoundingClientRect();
+          return (
+            k.left >= r.left - 1 &&
+            k.right <= r.right + 1 &&
+            k.top >= r.top - 1 &&
+            k.bottom <= r.bottom + 1
+          );
+        });
+      return {
+        kind: el.matches(".stage-note")
+          ? "note"
+          : el.matches(".pin-q")
+            ? "ask"
+            : "card",
+        text: el.innerText.trim().replace(/\s+/g, " ").slice(0, 60),
+        holds: inside && el.scrollWidth <= el.clientWidth + 1,
+        words: [...el.querySelectorAll("b, .latin")].map((x) => x.textContent),
+        ...box(el),
+      };
     });
+  // the pin of one muscle: its dot and its card
+  const pin = document.querySelector("#pin-explore");
+  const dot = pin.querySelector(".pin-dot").getBoundingClientRect();
+  const line = pin.querySelector(".pin-line").getBoundingClientRect();
   const q = document.querySelector("#q");
   const qs = getComputedStyle(q);
   const pen = document.createElement("canvas").getContext("2d");
   pen.font = `${qs.fontWeight} ${qs.fontSize} ${qs.fontFamily}`;
-  const placeholder = {
-    text: q.placeholder,
-    need: pen.measureText(q.placeholder).width,
-    room: q.clientWidth,
-  };
-  const cam = document.querySelector(".cam-a").getBoundingClientRect();
-  const stage = document.querySelector(".stage").getBoundingClientRect();
-  const main = [...document.querySelectorAll(".panel .btn-solid")]
-    .filter(shown)[0]
-    ?.getBoundingClientRect();
-  const head = Number.parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue("--head"),
-  );
-  const data = document.documentElement.dataset;
+  const data = { ...document.documentElement.dataset };
   const P = window.STAGE_PICTURES;
-  const view = P[data.scope].views[data.view];
+  const scope = P[data.scope];
+  const view = scope.views[data.view];
+  const solid = [...document.querySelectorAll(".panel .btn-solid")].filter(
+    visible,
+  );
+  const panel = document.querySelector(
+    `[data-panel="${data.m === "arrive" && data.state === "empty" ? "empty" : data.m}"]`,
+  );
+  const shownPanel = [...document.querySelectorAll(".panel")].find(visible);
+  const names = shownPanel?.querySelector(".names");
+  const said = document.querySelector("#verdict-said");
+  const answer = document.querySelector("#answer");
+  const scale = (sel) => {
+    const img = document.querySelector(sel);
+    return img.naturalWidth
+      ? img.getBoundingClientRect().width / img.naturalWidth
+      : 0;
+  };
   return {
-    // heights as shares of the camera frame: what stands at rest, and the lit muscle
-    restShare: view.region ? view.region[3] : P.frame.floor - P.frame.head,
-    litShare: view.hidden ? 0 : view.size[1],
-    scope: data.scope,
     vw,
     vh,
     scrollW: document.documentElement.scrollWidth,
+    scrollH: document.documentElement.scrollHeight,
+    data,
     texts,
     controls,
     cards,
-    placeholder,
-    cam: { x: cam.left, y: cam.top + scrollY, w: cam.width, h: cam.height },
-    stage: {
-      x: stage.left,
-      y: stage.top + scrollY,
-      w: stage.width,
-      h: stage.height,
+    pinDot: { x: dot.left + dot.width / 2, y: dot.top + dot.height / 2 },
+    pinLine: {
+      left: line.left,
+      right: line.right,
+      top: line.top,
+      bottom: line.bottom,
     },
-    free: stage.height - head,
-    mainBottom: main ? main.bottom + scrollY : null,
+    pinSide: pin.dataset.side,
+    placeholder: {
+      text: q.placeholder,
+      need: pen.measureText(q.placeholder).width,
+      room: q.clientWidth,
+    },
+    views: box(document.querySelector("#views")),
+    viewsNote: document.querySelector("#views-note").textContent,
+    column: box(document.querySelector(".column")),
+    foot: [...document.querySelectorAll(".foot span, .foot a")].map((el) => {
+      const r = el.getBoundingClientRect();
+      // a link that wraps is tested in the middle of its first line, which its box may not hold
+      const line = el.getClientRects()[0] ?? r;
+      const top = document.elementFromPoint(
+        (line.left + line.right) / 2,
+        (line.top + line.bottom) / 2,
+      );
+      return {
+        text: el.textContent.trim().slice(0, 30),
+        onTop: !!top && (el === top || el.contains(top)),
+        ...box(el),
+      };
+    }),
+    footTop: document.querySelector(".foot").getBoundingClientRect().top,
+    solid: solid.map((b) => ({ name: b.innerText.trim(), ...box(b) })),
+    regionSelect: visible(document.querySelector("#region-box")),
+    names: names
+      ? {
+          page: names.querySelector("h1").textContent,
+          latin: names.querySelector(".name-latin [lang='la']")?.textContent,
+          also: visible(names.querySelector(".name-also") ?? names)
+            ? (names.querySelector("#also")?.textContent ?? "")
+            : "",
+          other: names.querySelector(".name-other [lang]")?.textContent,
+          otherLang: names.querySelector(".name-other [lang]")?.lang,
+          tops: [".display", ".name-latin", ".name-other"].map(
+            (s) => names.querySelector(s).getBoundingClientRect().top,
+          ),
+          split:
+            names.querySelector("h1").scrollWidth >
+            names.querySelector("h1").clientWidth + 1,
+        }
+      : null,
+    named: visible(document.querySelector(".facts-mix"))
+      ? [".mix-name", ".facts-mix .latin", ".mix-other"].map((s) => {
+          const el = document.querySelector(s);
+          return { text: el.textContent, top: el.getBoundingClientRect().top };
+        })
+      : null,
+    tell: visible(document.querySelector(".facts-mix .tell")),
+    said: visible(said)
+      ? {
+          ...box(said),
+          lines: Math.round(
+            said.getBoundingClientRect().height /
+              Number.parseFloat(getComputedStyle(said).lineHeight),
+          ),
+        }
+      : null,
+    answer: visible(answer) ? box(answer) : null,
+    panelShown: !!panel && visible(panel),
+    unseenCards: ["right", "named"].map((side) => {
+      const el = document.querySelector(`#unseen-${side}`);
+      return visible(el) ? el.textContent : "";
+    }),
+    shownNames: [...document.querySelectorAll("[data-name$='.page']")]
+      .filter(visible)
+      .map((el) => el.textContent),
+    // the camera frames as drawn, and what stands in them
+    frame: {
+      a: box(document.querySelector(".cam-a")),
+      b: box(document.querySelector(".cam-b")),
+      extent: view.extent,
+      mid: view.mid,
+      sizes: Object.values(scope.views).map((x) => x.size),
+      limbSizes: Object.values(P.limbs).map((x) => x.right.size),
+      hidden: view.hidden,
+      limbHidden: [
+        P.limbs[data.view].right.hidden,
+        P.limbs[data.view].named.hidden,
+      ],
+      litScale: scale(".pic-lit"),
+      limbScale: scale(".pic-limb"),
+    },
+    scrollY,
   };
+}
+
+const hits = (c, o) =>
+  c.left < o.right - 1 &&
+  c.right > o.left + 1 &&
+  c.top < o.bottom - 1 &&
+  c.bottom > o.top + 1;
+
+/** Everything that can be judged from the measurements alone. Returns the problems found. */
+function judge(m, { touch, moment, id, named, scope, main }) {
+  const found = [];
+  const say = (what) => found.push(what);
+  const wide = m.vw >= 960;
+  if (!m.panelShown) say(`the screen "${m.data.m}" is not shown`);
+  if (m.scrollW > m.vw + 1) say(`scrolls sideways (${m.scrollW} > ${m.vw})`);
+  // From 900 px of height the five screens fit the window. In a lower window the page of a muscle,
+  // the feedback and the end of a session may be longer: then the page scrolls under the notices,
+  // and the solid button must still be on the first screen (checked below).
+  const mayScroll = m.vh < 900 && !/(arrive|question)$/.test(moment);
+  if (main && m.vw >= 960 && !mayScroll && m.scrollH > m.vh + 1)
+    say(`the screen is ${m.scrollH}px high and the window ${m.vh}`);
+
+  for (const t of m.texts) {
+    if (t.size < 14) say(`text under 14px: "${t.text}" ${t.size}px`);
+    if (t.left < -1 || t.right > m.vw + 1)
+      say(`text leaves the screen: "${t.text}"`);
+    if (touch && t.key) say(`a key hint is shown with touch: "${t.text}"`);
+  }
+  for (const c of m.controls) {
+    if (c.left < -1 || c.right > m.vw + 1)
+      say(`control leaves the screen: "${c.name}"`);
+    // each direction by itself: a target 26 px wide and 44 px high is too small
+    if (touch && c.w < 43.5)
+      say(`control narrower than 44px: "${c.name}" ${Math.round(c.w)}px`);
+    if (touch && c.h < 43.5)
+      say(`control lower than 44px: "${c.name}" ${Math.round(c.h)}px`);
+  }
+  if (m.placeholder.need > m.placeholder.room)
+    say(
+      `the placeholder "${m.placeholder.text}" needs ${Math.round(m.placeholder.need)}px and has ${Math.round(m.placeholder.room)}`,
+    );
+  if (m.solid.length > 1) say(`${m.solid.length} solid buttons on one screen`);
+
+  if (wide) {
+    // how many cards this state must show: a check that finds none would pass everything
+    const pin = m.data.pin ?? "";
+    const want =
+      ({ card: 1, two: 2, region: 1 }[pin] ?? 0) +
+      (m.data.state === "sample" ? 3 : 0);
+    const cards = m.cards.filter((c) => c.kind === "card");
+    if (cards.length !== want)
+      say(`${cards.length} name cards are seen, and ${want} should be`);
+    const asks = m.cards.filter((c) => c.kind === "ask").length;
+    if (asks !== (pin === "ask" ? 1 : 0))
+      say(`the ring of a question is seen ${asks} times`);
+    // a card may lie over the body, but never over words, controls or another card
+    for (const c of m.cards) {
+      const what = c.kind === "note" ? "a note on the stage" : "a name card";
+      if (c.left < 0 || c.right > m.vw || c.top < 0 || c.bottom > m.vh)
+        say(`${what} leaves the screen ("${c.text}")`);
+      if (!c.holds) say(`${what} does not hold its text ("${c.text}")`);
+      for (const t of m.texts)
+        if (!t.onStage && hits(c, t)) say(`${what} lies over "${t.text}"`);
+      for (const o of m.controls)
+        if (!o.onStage && hits(c, o))
+          say(`${what} lies over the control "${o.name}"`);
+    }
+    for (let i = 0; i < m.cards.length; i++)
+      for (let j = i + 1; j < m.cards.length; j++)
+        if (hits(m.cards[i], m.cards[j]))
+          say(
+            `two cards lie over each other ("${m.cards[i].text}", "${m.cards[j].text}")`,
+          );
+    if (pin === "card" && cards[0]) {
+      // the line joins the dot to the card: the card may ride higher, but not leave its line
+      const c = cards[0];
+      const l = m.pinLine;
+      const joined =
+        l.left <= c.right + 2 &&
+        l.right >= c.left - 2 &&
+        l.top <= c.bottom + 2 &&
+        l.bottom >= c.top - 2;
+      const fromDot =
+        Math.abs(m.pinDot.x - (l.left + l.right) / 2) <=
+          (l.right - l.left) / 2 + 7 &&
+        Math.abs(m.pinDot.y - (l.top + l.bottom) / 2) <=
+          (l.bottom - l.top) / 2 + 7;
+      if (!joined || !fromDot) say("the name card has left its line");
+    }
+    for (const b of m.solid) {
+      if (b.bottom > m.vh)
+        say(
+          `the solid button ends at ${Math.round(b.bottom)}, below the first screen`,
+        );
+      if (b.bottom > m.footTop + 1)
+        say("the solid button lies under the notices");
+    }
+    // the three notices: whole, on the first screen, with nothing over them
+    if (m.foot.length !== 3) say(`${m.foot.length} notices instead of 3`);
+    for (const f of m.foot) {
+      if (f.top < 0 || f.bottom > m.vh || f.left < 0 || f.right > m.vw)
+        say(`the notice "${f.text}" is not whole on the first screen`);
+      else if (!f.onTop) say(`the notice "${f.text}" is covered`);
+    }
+  }
+
+  // the three names, in their order, as the records give them
+  const lang = m.data.m && m.names ? m.names.otherLang : null;
+  if (m.names) {
+    const page = lang === "ru" ? "en" : "ru";
+    const record = RECORDS.get(m.data.m === "explore" ? id : ASKED);
+    if (m.names.page !== record[page])
+      say(`the title is "${m.names.page}", the record says "${record[page]}"`);
+    if (m.names.latin !== record.la)
+      say(
+        `the Latin name is "${m.names.latin}", the record says "${record.la}"`,
+      );
+    if (m.names.other !== record[lang])
+      say(
+        `the other name is "${m.names.other}", the record says "${record[lang]}"`,
+      );
+    if (m.names.also !== (record.also ?? []).join("; "))
+      say(`the older Latin form is "${m.names.also}"`);
+    if (
+      !(m.names.tops[0] < m.names.tops[1] && m.names.tops[1] < m.names.tops[2])
+    )
+      say("the three names are not in their order");
+    if (m.names.split) say(`a word of the title "${m.names.page}" is split`);
+    // the card names the same muscle as the title, and never another one
+    const short = record.la
+      .replace(/^Musculus /, "m. ")
+      .replace(/^Musculi /, "mm. ");
+    const firstCard = m.cards.find((c) => c.kind === "card");
+    if (
+      firstCard &&
+      (m.data.pin === "card" ||
+        m.data.pin === "two" ||
+        m.data.state === "sample") &&
+      (firstCard.words[0] !== record[page] ||
+        firstCard.words[1].replace(/\u00a0/g, " ") !== short)
+    )
+      say(
+        `a card says "${firstCard.words.join(" / ")}" beside the title "${m.names.page}"`,
+      );
+  }
+  if (m.data.m === "feedback") {
+    const other = m.data.result === "other";
+    if (!!m.named !== other)
+      say(
+        `"You named" is ${m.named ? "shown" : "missing"} for the result "${m.data.result}"`,
+      );
+    if (m.named) {
+      const page = lang === "ru" ? "en" : "ru";
+      const record = RECORDS.get(named);
+      const want = [record[page], record.la, record[lang]];
+      m.named.forEach((n, i) => {
+        if (n.text !== want[i])
+          say(
+            `the named muscle is shown as "${n.text}", the record says "${want[i]}"`,
+          );
+      });
+    }
+    // two muscles are compared only when the named one is known and has a picture
+    const compares = other && named === MIXUP;
+    if ((m.data.compare === "1") !== compares)
+      say(
+        `the comparison is ${m.data.compare ? "shown" : "missing"} for "${m.data.result}"`,
+      );
+    if (m.tell !== compares)
+      say('"How to tell them apart" does not follow the comparison');
+    const echoes = ["nearly", "unknown"].includes(m.data.result);
+    if (!!m.said !== echoes)
+      say(
+        `the learner's answer is ${m.said ? "shown" : "missing"} for "${m.data.result}"`,
+      );
+    if (m.said) {
+      if (m.said.left < m.column.left - 1 || m.said.right > m.column.right + 1)
+        say("the learner's answer leaves its column");
+      if (m.said.lines > 3)
+        say(`the learner's answer takes ${m.said.lines} lines`);
+    }
+  }
+
+  // words about what cannot be seen
+  if (m.data.cam === "muscle") {
+    const how = m.frame.hidden;
+    if ((m.data.unseen ?? "") !== how)
+      say("the page does not know that the muscle is hidden");
+    if (!!m.viewsNote !== !!how)
+      say(
+        `"cannot be seen" is ${m.viewsNote ? "said" : "not said"} for a muscle that is ${how || "visible"}`,
+      );
+    if (how === "fully" && m.data.pin)
+      say("a pin points at a muscle that cannot be seen");
+  } else if (m.viewsNote)
+    say("the note beside the view controls is said without a muscle");
+  if (m.data.cam === "two")
+    m.frame.limbHidden.forEach((how, i) => {
+      if (!!m.unseenCards[i] !== !!how)
+        say(
+          `the card of limb ${i + 1} ${m.unseenCards[i] ? "says" : "does not say"} that its muscle is hidden (${how || "visible"})`,
+        );
+    });
+
+  // one region: no region select, and no muscle of another region
+  if (scope === "arm") {
+    if (m.regionSelect)
+      say("the region select is shown although one region is ready");
+    for (const name of m.shownNames)
+      if (
+        ![...RECORDS.values()].some(
+          (r) => r.region === "upper-limb" && (r.ru === name || r.en === name),
+        )
+      )
+        say(`"${name}" is not a muscle of the shoulder and arm`);
+  } else if (wide && !m.regionSelect) say("the region select is missing");
+
+  // the framing rule
+  if (wide && m.data.state !== "sample") {
+    const { left, right } = freeArea(m.vw);
+    const free = right - left;
+    const cx = (left + right) / 2;
+    const cy = 39 + m.vh / 2;
+    const a = m.frame.a;
+    const near = (got, want, by, what) => {
+      if (Math.abs(got - want) > by)
+        say(
+          `${what}: ${Math.round(got * 100) / 100}, and the rule gives ${Math.round(want * 100) / 100}`,
+        );
+    };
+    if (m.data.cam === "rest") {
+      const [l, t, w, h] = m.frame.extent;
+      const longer = Math.max(w * a.w, h * a.h);
+      const capped = Math.abs(w * a.w - 0.85 * free) <= 2;
+      if (!capped)
+        near(
+          longer / m.vh,
+          0.82,
+          0.01,
+          "at rest the model's share of the stage height",
+        );
+      else if (longer / m.vh > 0.83) say("at rest the model is too large");
+      near(
+        a.left + (l + w / 2) * a.w,
+        cx,
+        2,
+        "at rest the model's middle, across",
+      );
+      near(
+        a.top + (t + h / 2) * a.h,
+        cy,
+        2,
+        "at rest the model's middle, down",
+      );
+      if (a.left + l * a.w < left - 1 || a.left + (l + w) * a.w > right + 1)
+        say("at rest the model leaves the free area");
+      if (moment.endsWith("1-arrive")) shares.rest.push(longer / m.vh);
+    }
+    if (m.data.cam === "muscle") {
+      const longer = Math.max(
+        ...m.frame.sizes.map((s) => Math.max(s[0] * a.w, s[1] * a.h)),
+      );
+      const wider = Math.max(...m.frame.sizes.map((s) => s[0] * a.w));
+      const capped = Math.abs(wider - 0.5 * free) <= 2;
+      if (!capped)
+        near(
+          longer / m.vh,
+          0.44,
+          0.01,
+          "the chosen muscle's share of the stage height",
+        );
+      else if (longer / m.vh > 0.45) say("the chosen muscle is too large");
+      near(
+        a.left + m.frame.mid[0] * a.w,
+        cx,
+        2,
+        "the chosen muscle's middle, across",
+      );
+      near(
+        a.top + m.frame.mid[1] * a.h,
+        cy,
+        2,
+        "the chosen muscle's middle, down",
+      );
+      shares.muscle.push(longer / m.vh);
+    }
+    if (m.data.cam === "two") {
+      const share = m.vw < 1280 ? 0.2 : m.vw / m.vh < 1.5 ? 0.22 : 0.27;
+      const longer = Math.max(
+        ...m.frame.limbSizes.map((s) => Math.max(s[0] * a.w, s[1] * a.h)),
+      );
+      near(
+        longer / m.vh,
+        share,
+        0.01,
+        "a compared muscle's share of the stage height",
+      );
+      near(
+        a.left + m.frame.mid[0] * a.w,
+        left + free * 0.37,
+        2,
+        "the first limb's place",
+      );
+      near(
+        m.frame.b.left + m.frame.mid[0] * m.frame.b.w,
+        left + free * 0.85,
+        2,
+        "the second limb's place",
+      );
+      near(
+        a.top + m.frame.mid[1] * a.h,
+        cy,
+        2,
+        "the first limb's height on the stage",
+      );
+      shares.two.push(longer / m.vh);
+    }
+  }
+  return found;
+}
+
+/** Waits until the picture stands still: the camera frame is the same for six frames in a row. */
+function settled(page) {
+  return page.evaluate(async () => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    const where = () => {
+      const r = document.querySelector(".cam-a").getBoundingClientRect();
+      return [r.left, r.top, r.width, r.height].map(Math.round).join();
+    };
+    let last = "";
+    for (let same = 0, n = 0; same < 6 && n < 240; n++) {
+      await frame();
+      const now = where();
+      same = now === last ? same + 1 : 0;
+      last = now;
+    }
+  });
+}
+
+/**
+ * Two frames, after a style is added or taken away for a measurement. Without them a screenshot
+ * can still show the frame before: measured here, the dark ground under the view controls was
+ * missing on the screenshot taken straight after ".views" had been hidden and shown again.
+ */
+function twoFrames(page) {
+  return page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  );
 }
 
 async function open(browser, size, query, lang, reduced = true) {
@@ -292,129 +855,144 @@ async function open(browser, size, query, lang, reduced = true) {
     (m) => m.type() === "error" && fail(name, `console: ${m.text()}`),
   );
   page.on("pageerror", (e) => fail(name, `error: ${e.message}`));
-  page.on("requestfailed", (r) =>
-    fail(name, `could not load ${r.url().split("/").slice(-2).join("/")}`),
+  // a request that the walk itself cut off by leaving the page is not a missing file
+  page.on(
+    "requestfailed",
+    (r) =>
+      r.failure()?.errorText !== "net::ERR_ABORTED" &&
+      fail(name, `could not load ${r.url().split("/").slice(-2).join("/")}`),
+  );
+  page.on(
+    "response",
+    (r) =>
+      r.status() >= 400 &&
+      fail(name, `could not load ${r.url().split("/").slice(-2).join("/")}`),
   );
   const q = [query, lang === "en" ? "lang=en" : ""].filter(Boolean).join("&");
   await page.goto(q ? `${page0}?${q}` : page0, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(350);
+  await settled(page);
   return { context, page };
 }
 
-async function check(page, name, size, moment) {
+async function check(page, name, size, moment, query) {
+  pages++;
   const m = await page.evaluate(measure);
   const touch = !!SIZES[size].hasTouch;
-  if (m.scrollW > m.vw + 1)
-    fail(name, `scrolls sideways (${m.scrollW} > ${m.vw})`);
+  const asked = new URLSearchParams(query);
+  const context = {
+    touch,
+    moment,
+    id: asked.get("id") ?? ASKED,
+    named: asked.get("named") ?? MIXUP,
+    scope: asked.get("scope") ?? "body",
+    main: moment in MOMENTS || moment in ARM,
+  };
+  for (const what of judge(m, context)) fail(name, what);
 
-  for (const t of m.texts) {
-    if (t.size < 14) fail(name, `text under 14px: "${t.text}" ${t.size}px`);
-    if (t.left < -1 || t.right > m.vw + 1)
-      fail(name, `text leaves the screen: "${t.text}"`);
-  }
-  for (const c of m.controls) {
-    if (c.left < -1 || c.right > m.vw + 1)
-      fail(name, `control leaves the screen: "${c.name}"`);
-    if (touch && !c.inline && c.h < 43.5 && c.w < 43.5)
-      fail(
-        name,
-        `control under 44px: "${c.name}" ${Math.round(c.w)}x${Math.round(c.h)}`,
-      );
-    if (touch && !c.inline && c.h < 43.5)
-      fail(name, `control lower than 44px: "${c.name}" ${Math.round(c.h)}`);
+  // The notices again at the end of the page: they stay on the screen while a long screen scrolls.
+  if (m.vw >= 960 && m.scrollH > m.vh + 1) {
+    await page.evaluate(() =>
+      scrollTo(0, document.documentElement.scrollHeight),
+    );
+    const end = await page.evaluate(measure);
+    for (const f of end.foot)
+      if (f.top < 0 || f.bottom > end.vh)
+        fail(
+          name,
+          `after scrolling the notice "${f.text}" is not whole on the screen`,
+        );
+    await page.evaluate(() => scrollTo(0, 0));
   }
 
-  // The body and the lit muscle on the screen: the camera frame as drawn, times their share of it.
-  const body = (m.cam.h * m.restShare) / m.free;
-  const muscle = (m.cam.h * m.litShare) / m.free;
-  if (moment.endsWith("1-arrive") && body < 0.85)
-    fail(
-      name,
-      `at rest the model is ${Math.round(body * 100)}% of the free height`,
-    );
-  if (/(2-explore|3-question)$/.test(moment) && m.litShare) {
-    if (muscle < 0.35 || muscle > 0.45)
-      fail(
-        name,
-        `the lit muscle is ${Math.round(muscle * 100)}% of the free height`,
-      );
-    shares.push(muscle);
-  }
-  if (touch)
-    for (const t of m.texts)
-      if (t.key) fail(name, `a key hint is shown with touch: "${t.text}"`);
-  if (m.placeholder.need > m.placeholder.room)
-    fail(
-      name,
-      `the placeholder "${m.placeholder.text}" needs ${Math.round(m.placeholder.need)}px and has ${Math.round(m.placeholder.room)}`,
-    );
-  if (m.vw >= 960) {
-    // a name card may lie over the body, but never over words or controls
-    const hits = (c, o) =>
-      c.left < o.right - 1 &&
-      c.right > o.left + 1 &&
-      c.top < o.bottom - 1 &&
-      c.bottom > o.top + 1;
-    for (const c of m.cards) {
-      if (c.left < 0 || c.right > m.vw)
-        fail(name, "a name card leaves the screen");
-      for (const t of m.texts)
-        if ((t.inMain || t.inViews) && hits(c, t))
-          fail(name, `a name card lies over "${t.text}"`);
-      for (const o of m.controls)
-        if (o.inViews && hits(c, { ...o, top: o.top, bottom: o.bottom }))
-          fail(name, `a name card lies over the control "${o.name}"`);
-    }
-    for (let i = 0; i < m.cards.length; i++)
-      for (let j = i + 1; j < m.cards.length; j++)
-        if (hits(m.cards[i], m.cards[j]))
-          fail(name, "two name cards lie over each other");
-    if (/(1-arrive|2-explore|3-question)$/.test(moment) && m.mainBottom > m.vh)
-      fail(
-        name,
-        `the main button ends at ${Math.round(m.mainBottom)}, below the first screen`,
-      );
+  // Is the lit muscle on the picture? Counted on the screenshot, with everything but the model
+  // hidden, and compared with the still that shows most of it.
+  if (m.vw >= 960 && (m.data.cam === "muscle" || m.data.cam === "two")) {
+    const tag = await page.addStyleTag({
+      content:
+        ".pins,.column,.top,.views,.stage-note,.type-sample,.shade{visibility:hidden!important}",
+    });
+    await twoFrames(page);
+    const { data } = await sharp(await page.screenshot())
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    await tag.evaluate((el) => el.remove());
+    await twoFrames(page);
+    let red = 0;
+    for (let i = 0; i < data.length; i += 3)
+      if (isRed(data[i], data[i + 1], data[i + 2])) red++;
+    const two = m.data.cam === "two";
+    const kind = two ? "limb" : context.scope;
+    const scale = two ? m.frame.limbScale : m.frame.litScale;
+    const seen = red / scale ** 2 / RED[kind].most;
+    const said = two ? m.frame.limbHidden[0] : m.frame.hidden;
+    const words = two ? m.unseenCards[0] : m.viewsNote;
+    const pct = `${Math.round(seen * 100)}% of the muscle is on the screenshot`;
+    if (words && said === "fully" && seen > 0.02)
+      fail(name, `the page says the muscle cannot be seen, and ${pct}`);
+    if (words && said === "hardly" && (seen < 0.01 || seen > 0.6))
+      fail(name, `the page says the muscle can hardly be seen, and ${pct}`);
+    if (!words && seen < 0.25)
+      fail(name, `the page says nothing, and only ${pct}`);
   }
 
   // Contrast against what is really behind the text: paint the text away and read the pixels.
-  await page
-    .addStyleTag({
-      content:
-        "*{transition:none!important;color:transparent!important;caret-color:transparent!important;text-decoration-color:transparent!important} svg,kbd,.pin-line,.oi,.pin-dot,.pin-ring,.pin-q{visibility:hidden!important} *::placeholder{color:transparent!important}",
-    })
-    .then(async (tag) => {
-      const shot = await page.screenshot({ fullPage: true });
-      const { data, info } = await sharp(shot)
-        .removeAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true });
-      const k = info.width / m.vw;
-      for (const t of m.texts) {
-        if (t.colour[3] === 0) continue;
-        const x0 = Math.max(0, Math.floor(t.x * k));
-        const x1 = Math.min(info.width, Math.ceil((t.x + t.w) * k));
-        const y0 = Math.max(0, Math.floor(t.y * k));
-        const y1 = Math.min(info.height, Math.ceil((t.y + t.h) * k));
-        const fg = lum(t.colour);
-        let worst = 99;
-        for (let y = y0; y < y1; y += 2)
-          for (let x = x0; x < x1; x += 2) {
-            const i = (y * info.width + x) * 3;
-            worst = Math.min(
-              worst,
-              ratio(fg, lum([data[i], data[i + 1], data[i + 2]])),
-            );
-          }
-        // large text may have 3:1 by the standard, but here it would mean that a title lies over
-        // the model, so every text must reach 4.5:1
-        if (worst < 4.5)
-          fail(name, `contrast ${worst.toFixed(2)}:1 for "${t.text}"`);
-        if (worst < lowest.text)
-          Object.assign(lowest, { text: worst, where: `${name} "${t.text}"` });
-      }
-      await tag.evaluate((el) => el.remove());
-    });
+  const tag = await page.addStyleTag({
+    content:
+      "*{transition:none!important;color:transparent!important;caret-color:transparent!important;text-decoration-color:transparent!important} svg,kbd,.pin-line,.oi,.pin-dot,.pin-ring,.pin-q{visibility:hidden!important} *::placeholder{color:transparent!important}",
+  });
+  await twoFrames(page);
+  const shot = await page.screenshot({ fullPage: true });
+  const { data, info } = await sharp(shot)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const k = info.width / m.vw;
+  const at = (x, y) => {
+    const i = (Math.round(y) * info.width + Math.round(x)) * 3;
+    return lum([data[i], data[i + 1], data[i + 2]]);
+  };
+  for (const t of m.texts) {
+    if (t.colour[3] === 0) continue;
+    const x0 = Math.max(0, Math.floor(t.x * k));
+    const x1 = Math.min(info.width, Math.ceil((t.x + t.w) * k));
+    const y0 = Math.max(0, Math.floor(t.y * k));
+    const y1 = Math.min(info.height, Math.ceil((t.y + t.h) * k));
+    const fg = lum(t.colour);
+    let worst = 99;
+    for (let y = y0; y < y1; y += 2)
+      for (let x = x0; x < x1; x += 2)
+        worst = Math.min(worst, ratio(fg, at(x, y)));
+    // large text may have 3:1 by the standard, but here it would mean that a title lies over
+    // the model, so every text must reach 4.5:1
+    if (worst < 4.5)
+      fail(name, `contrast ${worst.toFixed(2)}:1 for "${t.text}"`);
+    if (worst < lowest.text)
+      Object.assign(lowest, { text: worst, where: `${name} "${t.text}"` });
+  }
+  // the line of the answer field is the only edge it has: 3:1 against the stage above it
+  if (m.answer) {
+    let worst = 99;
+    const y = (m.answer.bottom + m.scrollY) * k;
+    // the line is 1 px at the lower edge of the field: the row of pixels that holds it is found,
+    // and compared with the stage 8 px above it
+    for (
+      let x = (m.answer.left + 6) * k;
+      x < (m.answer.right - 6) * k;
+      x += 8
+    ) {
+      let best = 1;
+      for (let dy = -3; dy <= 1; dy++)
+        best = Math.max(best, ratio(at(x, y + dy), at(x, y - 8 * k)));
+      worst = Math.min(worst, best);
+    }
+    if (worst < 3)
+      fail(name, `the answer line has ${worst.toFixed(2)}:1 against the stage`);
+    lowest.line = Math.min(lowest.line, worst);
+  }
+  await tag.evaluate((el) => el.remove());
+  await twoFrames(page);
 
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
@@ -427,29 +1005,23 @@ async function check(page, name, size, moment) {
         .slice(0, 3)
         .join(", ")}`,
     );
+  return m;
 }
 
 async function pictures(browser) {
-  if (!filter) {
-    await rm(out, { recursive: true, force: true });
-  }
+  if (!filter) await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
-  for (const [moment, query] of Object.entries({
-    ...MOMENTS,
-    ...ARM,
-    ...EXTRA,
-  })) {
-    const extra = moment in EXTRA;
-    for (const lang of extra ? ["ru"] : ["ru", "en"]) {
+  const all = { ...MOMENTS, ...ARM, ...EXTRA, ...ARM_EXTRA };
+  for (const [moment, query] of Object.entries(all)) {
+    const main = moment in MOMENTS || moment in ARM;
+    for (const lang of ["ru", "en"]) {
       for (const size of Object.keys(SIZES)) {
-        const pictured =
-          PICTURED.includes(size) &&
-          !((extra || moment in ARM) && size === "wide");
         const file = `${moment}--${lang}--${size}.jpg`;
         if (filter && !file.includes(filter)) continue;
-        if (extra && !pictured) continue;
+        // the narrow fallback is opened for the five screens only
+        if (size === "zoomed" && !main) continue;
         const { context, page } = await open(browser, size, query, lang);
-        await check(page, file, size, moment);
+        await check(page, file, size, moment, query);
         if (size === "zoomed") {
           const seen = await page.evaluate(() => {
             const s = document.querySelector(".stage").getBoundingClientRect();
@@ -465,7 +1037,7 @@ async function pictures(browser) {
               `at 200% only ${Math.round(seen.body)}px of the body is visible`,
             );
         }
-        if (pictured && KEPT.some((k) => k.test(file)))
+        if (KEPT.some((k) => k.test(file)))
           await keep(await page.screenshot(), join(out, file));
         await context.close();
       }
@@ -473,32 +1045,115 @@ async function pictures(browser) {
   }
 }
 
-// One learner's way through the four moments, with keys only.
-async function keyboard(browser) {
-  const { context, page } = await open(browser, "desktop", "", "ru");
-  const at = () => page.evaluate(() => document.documentElement.dataset.m);
-  const view = () => page.evaluate(() => document.documentElement.dataset.view);
+// The checks must see what they are for. Four things are broken on purpose.
+async function selfTest(browser) {
+  const broken = async (query, size, css, want) => {
+    const { context, page } = await open(browser, size, query, "ru");
+    await page.addStyleTag({ content: css });
+    const m = await page.evaluate(measure);
+    const found = judge(m, {
+      touch: !!SIZES[size].hasTouch,
+      moment: "self-test",
+      id: ASKED,
+      named: MIXUP,
+      scope: "body",
+    });
+    if (!found.some((f) => want.test(f)))
+      fail(
+        "self-test",
+        `a deliberate fault was not seen: ${want} (found: ${found.join("; ") || "nothing"})`,
+      );
+    await context.close();
+  };
+  await broken(
+    "m=explore",
+    "tablet",
+    "#pin-explore .pin-label{position:fixed!important;right:40px!important;bottom:150px!important;translate:none!important}",
+    /a name card lies over/,
+  );
+  await broken(
+    "m=feedback",
+    "tablet",
+    ".pin-yours{left:calc(var(--ax) + 30px)!important}",
+    /two cards lie over each other/,
+  );
+  await broken(
+    "m=question",
+    "tablet",
+    ".quiet{min-width:0!important;width:26px!important;overflow:hidden}",
+    /control narrower than 44px/,
+  );
+  await broken(
+    "m=explore",
+    "desktop",
+    ".foot{position:relative!important;top:300px}",
+    /the notice .* is not whole/,
+  );
+}
+
+// One learner's way through the screens, with keys only, in one language.
+async function keyboard(browser, lang) {
+  const where = `keyboard ${lang}`;
+  const ru = lang === "ru";
+  const { context, page } = await open(browser, "desktop", "", lang);
+  const data = (k) =>
+    page.evaluate((key) => document.documentElement.dataset[key] ?? "", k);
+  const at = () => data("m");
+  const view = () => data("view");
   const focus = () =>
     page.evaluate(
       () =>
         document.activeElement?.id ||
         document.activeElement?.innerText?.trim().slice(0, 24),
     );
+  const h1 = () =>
+    page.evaluate(
+      () =>
+        [...document.querySelectorAll(".panel h1")].find((h) => h.offsetParent)
+          ?.textContent ?? "",
+    );
   const expect = async (what, got, want) => {
-    if ((await got) !== want)
-      fail("keyboard", `${what}: expected ${want}, got ${await got}`);
+    const value = await got;
+    if (value !== want)
+      fail(where, `${what}: expected "${want}", got "${value}"`);
   };
+  const name = (id) => RECORDS.get(id)[lang];
+  const click = (selector) =>
+    page
+      .locator(selector)
+      .click({ timeout: 2000 })
+      .catch(() => fail(where, `"${selector}" cannot be clicked`));
 
-  await page.keyboard.press("Tab"); // skip link
-  await expect("first Tab stop", focus(), "К содержанию");
+  // the skip link is the first stop, and it works
+  await page.keyboard.press("Tab");
+  await expect(
+    "first Tab stop",
+    focus(),
+    ru ? "К содержанию" : "Skip to content",
+  );
+  await page.keyboard.press("Enter");
+  await expect("the skip link moves the focus", focus(), "main");
+  await expect("the skip link changes no screen", at(), "arrive");
+  await page.keyboard.press("Tab");
+  if (!(await page.evaluate(() => !!document.activeElement.closest("main"))))
+    fail(where, "after the skip link the next stop is not in the content");
+
+  // Enter starts the session when no control has the focus
+  await page.reload();
+  await page.keyboard.press("Enter");
+  await expect("Enter starts the session", at(), "question");
+  await page.goto(page0 + (ru ? "" : "?lang=en"));
+  await page.evaluate(() => document.fonts.ready);
+
   // every control can be reached and shows a focus ring
+  await page.keyboard.press("Tab");
   const stops = [];
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 18; i++) {
     await page.keyboard.press("Tab");
     const s = await page.evaluate(() => {
-      const at = document.activeElement;
-      const el = at.closest("label") ?? at;
-      if (at === document.body) return { name: "", ring: true }; // past the last stop
+      const active = document.activeElement;
+      const el = active.closest("label") ?? active;
+      if (active === document.body) return { name: "", ring: true }; // past the last stop
       const st = getComputedStyle(el);
       const ring =
         st.outlineStyle !== "none" && Number.parseFloat(st.outlineWidth) >= 2;
@@ -512,17 +1167,27 @@ async function keyboard(browser) {
       };
     });
     stops.push(s.name);
-    if (!s.ring) fail("keyboard", `no visible focus on "${s.name}"`);
+    if (!s.ring) fail(where, `no visible focus on "${s.name}"`);
   }
-  for (const need of [
-    "Начать занятие",
-    "Открыть атлас",
-    "Спереди",
-    "Ярче",
-    "Сообщить об ошибке",
-  ])
+  for (const need of ru
+    ? [
+        "Начать занятие",
+        "Открыть атлас",
+        "Спереди",
+        "Ярче",
+        "Сообщить об ошибке",
+        "Авторы модели",
+      ]
+    : [
+        "Start the session",
+        "Open the atlas",
+        "Front",
+        "Brighter",
+        "Report an error",
+        "Credits",
+      ])
     if (!stops.some((s) => s.startsWith(need)))
-      fail("keyboard", `Tab does not reach "${need}" (${stops.join(" | ")})`);
+      fail(where, `Tab does not reach "${need}" (${stops.join(" | ")})`);
 
   await page.keyboard.press("2");
   await expect("key 2", view(), "back");
@@ -532,56 +1197,177 @@ async function keyboard(browser) {
   await expect("Shift and the right arrow turn the model", view(), "left");
   await page.keyboard.press("Shift+ArrowLeft");
   await expect("Shift and the left arrow turn it back", view(), "front");
+
+  // search: a closed list holds nothing, and the muscle chosen is the muscle shown
+  const options = () => page.locator("#q-list [data-id]").count();
   await page.keyboard.press("/");
   await expect("key /", focus(), "q");
-  await page.keyboard.type("плеч");
-  if ((await page.locator("#q-list [data-id]").count()) !== 2)
-    fail("keyboard", "search for «плеч» should find two muscles");
+  await page.keyboard.press("Enter");
+  await expect("Enter in the empty search does nothing", at(), "arrive");
+  await page.keyboard.type(ru ? "плечев" : "brachi");
+  if ((await options()) < 2) fail(where, "the search finds too little");
+  await page.keyboard.press("Escape");
+  if ((await options()) !== 0 || !(await page.locator("#q-list").isHidden()))
+    fail(where, "after Esc the list of results still holds muscles");
+  await expect("Esc in the search changes no screen", at(), "arrive");
+  // back in the field, the list that was closed is not there to choose from
+  await page.keyboard.press("/");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
+  await expect("a closed list gives nothing to choose", at(), "arrive");
+  await page.keyboard.type(ru ? "плечев" : "brachi");
+  if ((await options()) < 2) fail(where, "the search does not open again");
+  // walk to the brachialis muscle, whatever its place in the list
+  const ids = await page
+    .locator("#q-list [data-id]")
+    .evaluateAll((els) => els.map((e) => e.dataset.id));
+  for (let i = 0; i <= ids.indexOf(MIXUP); i++)
+    await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
   await expect("search, Enter", at(), "explore");
+  await expect(
+    "the search opens the muscle that was chosen",
+    h1(),
+    name(MIXUP),
+  );
+  await expect("a muscle without a picture gets no pin", data("pin"), "");
+  await page.keyboard.press("n");
+  const list = [...RECORDS.keys()];
+  await expect(
+    "key N goes to the next muscle",
+    h1(),
+    name(list[list.indexOf(MIXUP) + 1]),
+  );
+  await page.keyboard.press("p");
+  await page.keyboard.press("p");
+  await expect("key P goes back", h1(), name(list[list.indexOf(MIXUP) - 1]));
+  // the same two steps by pointer, for a learner without keys
+  await click("#step-next");
+  await expect("the button Next muscle", h1(), name(MIXUP));
+  await click('[data-step="prev"]');
+  await expect(
+    "the button Previous muscle",
+    h1(),
+    name(list[list.indexOf(MIXUP) - 1]),
+  );
   await page.keyboard.press("3");
   await expect("key 3 in the atlas", view(), "left");
   await page.keyboard.press("Escape");
   await expect("Esc clears the selection", at(), "arrive");
   await expect("Esc brings the front view back", view(), "front");
+
+  // the atlas, the question and the five kinds of feedback
   await page.locator('[data-panel="arrive"] [data-go="explore"]').focus();
   await page.keyboard.press("Enter");
   await expect("Open the atlas", at(), "explore");
+  await expect(
+    "the atlas opens on the muscle with pictures",
+    h1(),
+    name(ASKED),
+  );
   await page.keyboard.press("t");
   await expect("key T", at(), "question");
   await expect("the answer line has the focus", focus(), "answer");
+  await expect(
+    "key T is not typed into the answer",
+    page.locator("#answer").inputValue(),
+    "",
+  );
   await page.keyboard.press("4");
   await expect("key 4 while answering", view(), "right");
   await page.keyboard.press("1");
-  await page.keyboard.type("плечевая мышца");
   await page.keyboard.press("Enter");
-  await expect("Enter answers", at(), "feedback");
-  if (
-    (await page.evaluate(() => document.documentElement.dataset.result)) !==
-    "wrong"
-  )
-    fail("keyboard", "the wrong answer is not marked wrong");
+  await expect("an empty answer is not sent", at(), "question");
+  if (!(await page.locator("#answer-need").innerText()))
+    fail(where, "an empty answer gets no words");
+  const answers = [
+    [ru ? "плечевая мышца" : "Brachialis muscle", "other", "1"],
+    ["Biceps brachii", "right", ""],
+    ["m. biceps brachii", "right", ""],
+    [ru ? "двуглавая" : "biceps", "nearly", ""],
+    ["xyz", "unknown", ""],
+    [ru ? "Дельтовидная мышца" : "Deltoid muscle", "other", ""],
+  ];
+  for (const [typed, result, compare] of answers) {
+    await page.keyboard.type(typed);
+    await page.keyboard.press("Enter");
+    await expect(`"${typed}" is answered`, at(), "feedback");
+    await expect(`the result of "${typed}"`, data("result"), result);
+    await expect(`the comparison after "${typed}"`, data("compare"), compare);
+    await expect("the title stays the asked muscle", h1(), name(ASKED));
+    await page.goto(`${page0}?m=question${ru ? "" : "&lang=en"}`);
+    await page.evaluate(() => document.fonts.ready);
+    await expect("the next question is open", at(), "question");
+    await page.locator("#answer").focus();
+  }
+  await page.locator('[data-answer="skip"]').focus();
   await page.keyboard.press("Enter");
-  await expect("Enter goes on", at(), "question");
-  await page.keyboard.type("Biceps brachii");
+  await expect('"I don\'t remember"', data("result"), "skip");
+
+  // a whole session: from Today to its end, and on to what was missed
+  await page.goto(page0 + (ru ? "" : "?lang=en"));
+  await page.evaluate(() => document.fonts.ready);
   await page.keyboard.press("Enter");
-  if (
-    (await page.evaluate(() => document.documentElement.dataset.result)) !==
-    "right"
-  )
-    fail("keyboard", "the right answer is not accepted");
+  for (let i = 0; i < 2; i++) {
+    await expect("a question of the session", at(), "question");
+    await page.keyboard.type("Biceps brachii");
+    await page.keyboard.press("Enter");
+    await expect("its feedback", at(), "feedback");
+    await page.keyboard.press("Enter");
+  }
+  await expect("after the last answer the session ends", at(), "end");
+  await expect("the end is a finished session", data("end"), "done");
+  await page.keyboard.press("Enter");
+  await expect("Enter at the end opens what was missed", at(), "explore");
+  // ended early: the way back into the session
+  await page.goto(`${page0}?m=question${ru ? "" : "&lang=en"}`);
+  await page.locator('[data-panel="question"] [data-end]').focus();
+  await page.keyboard.press("Enter");
+  await expect("End leads to the end screen", at(), "end");
+  await expect(
+    "and says that the session was left early",
+    data("end"),
+    "early",
+  );
+  await page.keyboard.press("Enter");
+  await expect("Enter goes on with the session", at(), "question");
+
+  // one region: the search stays in it
+  await page.goto(`${page0}?scope=arm${ru ? "" : "&lang=en"}`);
+  await page.keyboard.press("/");
+  await page.keyboard.type(ru ? "губ" : "lip");
+  if ((await options()) !== 0)
+    fail(where, "with one region the search finds a muscle of the face");
   await context.close();
 }
 
 // The move of the camera: it runs, it can be turned back half way, and it is off on request.
 async function motion(browser) {
   const still = await open(browser, "desktop", "", "ru", true);
-  const d = await still.page.evaluate(
-    () => getComputedStyle(document.querySelector(".cam-a")).transitionDuration,
+  const slow = await still.page.evaluate(() =>
+    [...document.querySelectorAll("*")]
+      .filter((el) =>
+        `${getComputedStyle(el).transitionDuration},${getComputedStyle(el).animationDuration}`
+          .split(",")
+          .some((x) => Number.parseFloat(x) > 0.001),
+      )
+      .map((el) => el.className || el.tagName)
+      .slice(0, 5),
   );
-  if (d.split(",").some((x) => Number.parseFloat(x) > 0.001))
-    fail("motion", `reduced motion still animates (${d})`);
+  if (slow.length)
+    fail("motion", `reduced motion still animates: ${slow.join(", ")}`);
+  const height = () =>
+    still.page.evaluate(
+      () => document.querySelector(".cam-a").getBoundingClientRect().height,
+    );
+  await still.page.locator('[data-panel="arrive"] [data-go="explore"]').click();
+  // 150 ms later the camera must be at its goal, with no way in between: the browser needs a few
+  // frames, because the values that the move is built from change one after another
+  await still.page.waitForTimeout(150);
+  const soon = await height();
+  await still.page.waitForTimeout(900);
+  if (Math.abs((await height()) - soon) > 1)
+    fail("motion", "with reduced motion the camera does not jump to its goal");
   await still.context.close();
 
   const { context, page } = await open(browser, "desktop", "", "ru", false);
@@ -589,6 +1375,7 @@ async function motion(browser) {
     page.evaluate(
       () => document.querySelector(".cam-a").getBoundingClientRect().height,
     );
+  await page.waitForTimeout(900); // the first picture has settled
   const rest = await top();
   const frames = [];
   await page.locator('[data-panel="arrive"] [data-go="explore"]').click();
@@ -615,7 +1402,7 @@ async function motion(browser) {
   if (Math.abs((await top()) - rest) > 1)
     fail("motion", "the camera does not come back to the whole body");
 
-  if (!filter) {
+  if (!filter && !walkOnly) {
     const w = 480;
     const strip = await Promise.all(
       frames.map((f) => sharp(f.shot).resize(w).toBuffer()),
@@ -635,29 +1422,52 @@ async function motion(browser) {
   await context.close();
 }
 
+// names.js must hold what make-names.mjs takes from the records today. The data is compared and
+// not the bytes, because the formatter rewrites the file.
+{
+  const page = {};
+  new Function("window", await readFile(join(here, "names.js"), "utf8"))(page);
+  if (
+    JSON.stringify(page.STAGE_NAMES) !== JSON.stringify([...RECORDS.values()])
+  )
+    fail(
+      "names",
+      "names.js differs from the records: run node docs/design/stage/make-names.mjs",
+    );
+}
+
 const browser = await chromium.launch();
-await pictures(browser);
+if (!filter) await selfTest(browser);
+if (!walkOnly) await pictures(browser);
 if (!filter) {
-  await keyboard(browser);
+  await keyboard(browser, "ru");
+  await keyboard(browser, "en");
   await motion(browser);
 }
 await browser.close();
 server.close();
 
+const range = (list) =>
+  list.length
+    ? `${(Math.min(...list) * 100).toFixed(1)} to ${(Math.max(...list) * 100).toFixed(1)}%`
+    : "not opened";
+console.log(`${pages} pages checked`);
 console.log(
   `${(await readdir(out)).length} pictures in docs/design/stage/screenshots`,
 );
 console.log(
   `lowest text contrast measured: ${lowest.text.toFixed(2)}:1 at ${lowest.where}`,
 );
-if (shares.length)
+if (lowest.line < 99)
   console.log(
-    `the lit muscle fills ${Math.round(Math.min(...shares) * 100)} to ${Math.round(Math.max(...shares) * 100)}% of the free height`,
+    `the answer line against the stage: ${lowest.line.toFixed(2)}:1 at least`,
   );
+console.log(
+  `share of the stage height: a chosen muscle ${range(shares.muscle)}, the model at rest ${range(shares.rest)}, a compared muscle ${range(shares.two)}`,
+);
 if (problems.length) {
-  console.error(
-    `\n${problems.length} problems:\n${[...new Set(problems)].join("\n")}`,
-  );
+  const unique = [...new Set(problems)];
+  console.error(`\n${unique.length} problems:\n${unique.join("\n")}`);
   process.exit(1);
 }
 console.log("no problems found");
