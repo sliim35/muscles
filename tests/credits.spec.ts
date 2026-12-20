@@ -85,4 +85,23 @@ for (const lang of ["ru", "en"] as const) {
     );
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  test(`the credits page in ${lang} fits a 320 px screen, with the long commit hash wrapped`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`/${lang}/credits/`);
+    await expect(page.getByRole("main")).toContainText(
+      "4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97",
+    );
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    // every sentence of the sources is its own paragraph, so none runs into the next
+    const text = await page.getByRole("main").innerText();
+    expect(text).not.toMatch(/Z-Anatomy\.Z-Anatomy|4\.0\.3D|4\.0\.3D-/);
+  });
 }

@@ -8,12 +8,12 @@
   "coordinates": {"units":"m","up":"+Y","front":"+Z","left":"+X","origin":"X = 0 on the midline, Y = 0 at the sole of the foot, Z as in the model; nothing is re-centred","fromModel":"(x, y, z) -> (x, z, -y)","sideToleranceM":0.002},
   "limits": {"piece":{"ownerMinMm":0.5,"otherShare":0.3,"cartilageShare":0.5},"reachToleranceMm":2},
   "compression": {"extension":"EXT_meshopt_compression","quantization":"KHR_mesh_quantization","positionBits":14,"normalBits":8,"attributeBits":8,"level":"high","textures":0,"materialPerLayer":true},
-  "budget": {"firstViewBytes":3145728,"attachmentsBytes":2097152,"firstViewActual":952456,"attachmentsActual":201464},
+  "budget": {"firstViewBytes":3145728,"attachmentsBytes":2097152,"firstViewActual":952456,"attachmentsActual":202828},
   "files": [
     {"path":"upper-limb.l.muscles.7d32556c39e3.glb","layer":"muscles","region":"upper-limb","side":"l","bytes":648356,"sha256":"7d32556c39e3d84fd5cb38f62f484b41f6cf18d09a66e1561d600866e63cc84b","nodes":50,"triangles":116632},
     {"path":"upper-limb.l.bones.dbd6e98dfaa6.glb","layer":"bones","region":"upper-limb","side":"l","bytes":192260,"sha256":"dbd6e98dfaa6ff0c23b6a22daf1c4cbf4e7f78468f81253f252e7d5e49a0ac9b","nodes":32,"triangles":24774},
     {"path":"upper-limb.l.context.59ca7e776efe.glb","layer":"context","region":"upper-limb","side":"l","bytes":111840,"sha256":"59ca7e776efe2d61d6ae66d7f2f6f2b74c107536abe11e884f8644bd817b6acb","nodes":27,"triangles":13977},
-    {"path":"upper-limb.l.attachments.32ac36422e76.glb","layer":"attachments","region":"upper-limb","side":"l","bytes":201464,"sha256":"32ac36422e765da1cd1d76ec73465a017d7c83ffcca49cc2b15746b30149b664","nodes":62,"triangles":21996}
+    {"path":"upper-limb.l.attachments.e6035d366c15.glb","layer":"attachments","region":"upper-limb","side":"l","bytes":202828,"sha256":"e6035d366c15fe410e459f923154be604038cf0c6c2040521d8dc9e945d960d7","nodes":62,"triangles":21996}
   ],
   "muscles": [
     {"id":"ta2-2452","ta2Id":2452,"state":"from-model","coverage":"complete","coverageReason":null,"reach":[{"key":"ta2-2452/acromial-part-of-deltoid-muscle","kind":"origin","mode":"all","bones":[{"id":"ta2-1143-l","gapMm":0.003}],"gapMm":0.003,"ok":true},{"key":"ta2-2452/clavicular-part-of-deltoid-muscle","kind":"origin","mode":"all","bones":[{"id":"ta2-1168-l","gapMm":0.011}],"gapMm":0.011,"ok":true},{"key":"ta2-2452/scapular-spinal-part-of-deltoid-muscle","kind":"origin","mode":"all","bones":[{"id":"ta2-1143-l","gapMm":0}],"gapMm":0,"ok":true},{"key":"ta2-2452","kind":"end","mode":"all","bones":[{"id":"ta2-1180-l","gapMm":0.003}],"gapMm":0.003,"ok":true}],"meshes":["ta2-2452-l-acromial-part-of-deltoid-muscle","ta2-2452-l-clavicular-part-of-deltoid-muscle","ta2-2452-l-scapular-spinal-part-of-deltoid-muscle"],"attachments":["ta2-2452-l-acromial-part-of-deltoid-muscle-o","ta2-2452-l-clavicular-part-of-deltoid-muscle-o","ta2-2452-l-e","ta2-2452-l-scapular-spinal-part-of-deltoid-muscle-o"]},

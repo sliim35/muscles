@@ -514,6 +514,7 @@ export const BODYPARTS3D_NOTICE =
 
 export const CREDIT_LINKS = {
   licence: "https://creativecommons.org/licenses/by-sa/4.0/",
+  licenceDeed: "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
   bodyparts3dLicence: "https://creativecommons.org/licenses/by/4.0/deed.en",
   bodyparts3d: "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
   zAnatomy: "https://github.com/Z-Anatomy/Models-of-human-anatomy",
@@ -528,6 +529,7 @@ export function creditProblems(texts) {
       "navCredits",
       "creditsTitle",
       "creditsIntro",
+      "creditsConditions",
       "creditsSourcesTitle",
       "creditsZAnatomy",
       "creditsAuthors",
@@ -543,8 +545,22 @@ export function creditProblems(texts) {
     ])
       if (typeof t[key] !== "string" || t[key].trim() === "")
         bad(`${key} is missing`);
-    if (!Array.isArray(t.creditsChanges) || t.creditsChanges.length < 4)
-      bad("creditsChanges must list what was changed");
+    if (
+      !Array.isArray(t.creditsChanges) ||
+      t.creditsChanges.length < 4 ||
+      !t.creditsChanges.every((x) => typeof x === "string" && x.trim() !== "")
+    )
+      bad("creditsChanges must list what was changed, with no empty entry");
+    // The intro must not give half of the licence conditions: it says the files can be reused under the licence
+    // and leaves the conditions to the licence page.
+    if (!String(t.creditsIntro).includes("CC BY-SA 4.0"))
+      bad("the intro does not name CC BY-SA 4.0");
+    if (
+      /\b(may|can) (copy|change|modify|share)\b|можно (копировать|изменять|передавать)/i.test(
+        String(t.creditsIntro),
+      )
+    )
+      bad("the intro lists some licence conditions and not all of them");
     if (t.creditsNotice !== BODYPARTS3D_NOTICE)
       bad(
         "the BodyParts3D notice is not the wording its licence page asks for",

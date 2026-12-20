@@ -24,6 +24,7 @@ export interface Messages {
   notFound: string;
   creditsTitle: string;
   creditsIntro: string;
+  creditsConditions: string;
   creditsSourcesTitle: string;
   creditsZAnatomy: string;
   creditsAuthors: string;

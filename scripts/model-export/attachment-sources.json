@@ -14,9 +14,7 @@
   "expected": {
     "ta2-2452/acromial-part-of-deltoid-muscle": {
       "origin": {
-        "bones": [
-          "Scapula"
-        ],
+        "bones": ["Scapula"],
         "source": {
           "id": "gray-1918",
           "page": "440",
@@ -26,9 +24,7 @@
     },
     "ta2-2452/clavicular-part-of-deltoid-muscle": {
       "origin": {
-        "bones": [
-          "Clavicle"
-        ],
+        "bones": ["Clavicle"],
         "source": {
           "id": "gray-1918",
           "page": "440",
@@ -38,9 +34,7 @@
     },
     "ta2-2452/scapular-spinal-part-of-deltoid-muscle": {
       "origin": {
-        "bones": [
-          "Scapula"
-        ],
+        "bones": ["Scapula"],
         "source": {
           "id": "gray-1918",
           "page": "440",
@@ -50,9 +44,7 @@
     },
     "ta2-2452": {
       "end": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "440",
@@ -62,9 +54,7 @@
     },
     "ta2-2457": {
       "origin": {
-        "bones": [
-          "Scapula"
-        ],
+        "bones": ["Scapula"],
         "source": {
           "id": "gray-1918",
           "page": "440",
@@ -72,9 +62,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "441",
@@ -84,9 +72,7 @@
     },
     "ta2-2458": {
       "origin": {
-        "bones": [
-          "Scapula"
-        ],
+        "bones": ["Scapula"],
         "source": {
           "id": "gray-1918",
           "page": "441",
@@ -94,9 +80,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "441",
@@ -106,9 +90,7 @@
     },
     "ta2-2459": {
       "origin": {
-        "bones": [
-          "Scapula"
-        ],
+        "bones": ["Scapula"],
         "source": {
           "id": "gray-1918",
           "page": "441",
@@ -116,9 +98,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "441",
@@ -128,9 +108,7 @@
     },
     "ta2-2460": {
       "origin": {
-        "bones": [
-          "Scapula"
-        ],
+        "bones": ["Scapula"],
         "source": {
           "id": "gray-1918",
           "page": "440",
@@ -138,9 +116,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "440",
@@ -150,9 +126,7 @@
     },
     "ta2-2462": {
       "origin": {
-        "bones": [
-          "Scapula"
-        ],
+        "bones": ["Scapula"],
         "source": {
           "id": "gray-1918",
           "page": "442",
@@ -160,9 +134,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "442",
@@ -172,9 +144,7 @@
     },
     "ta2-2464/long-head-of-biceps-brachii": {
       "origin": {
-        "bones": [
-          "Scapula"
-        ],
+        "bones": ["Scapula"],
         "source": {
           "id": "gray-1918",
           "page": "443",
@@ -184,9 +154,7 @@
     },
     "ta2-2464/short-head-of-biceps-brachii": {
       "origin": {
-        "bones": [
-          "Scapula"
-        ],
+        "bones": ["Scapula"],
         "source": {
           "id": "gray-1918",
           "page": "443",
@@ -196,9 +164,7 @@
     },
     "ta2-2464": {
       "end": {
-        "bones": [
-          "Radius"
-        ],
+        "bones": ["Radius"],
         "source": {
           "id": "gray-1918",
           "page": "443",
@@ -208,9 +174,7 @@
     },
     "ta2-2468": {
       "origin": {
-        "bones": [
-          "Scapula"
-        ],
+        "bones": ["Scapula"],
         "source": {
           "id": "gray-1918",
           "page": "443",
@@ -218,9 +182,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "211",
@@ -230,9 +192,7 @@
     },
     "ta2-2469": {
       "origin": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "444",
@@ -240,9 +200,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Ulna"
-        ],
+        "bones": ["Ulna"],
         "source": {
           "id": "gray-1918",
           "page": "444",
@@ -252,9 +210,7 @@
     },
     "ta2-2471/long-head-of-triceps-brachii": {
       "origin": {
-        "bones": [
-          "Scapula"
-        ],
+        "bones": ["Scapula"],
         "source": {
           "id": "gray-1918",
           "page": "444",
@@ -264,9 +220,7 @@
     },
     "ta2-2471/lateral-head-of-triceps-brachii": {
       "origin": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "444",
@@ -276,9 +230,7 @@
     },
     "ta2-2471/medial-head-of-triceps-brachii": {
       "origin": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "444",
@@ -288,9 +240,7 @@
     },
     "ta2-2471": {
       "end": {
-        "bones": [
-          "Ulna"
-        ],
+        "bones": ["Ulna"],
         "source": {
           "id": "gray-1918",
           "page": "445",
@@ -300,10 +250,7 @@
     },
     "ta2-2478": {
       "origin": {
-        "bones": [
-          "Humerus",
-          "Ulna"
-        ],
+        "bones": ["Humerus", "Ulna"],
         "source": {
           "id": "gray-1918",
           "page": "446",
@@ -311,9 +258,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Radius"
-        ],
+        "bones": ["Radius"],
         "source": {
           "id": "gray-1918",
           "page": "446",
@@ -323,9 +268,7 @@
     },
     "ta2-2483/ulnar-head-of-flexor-carpi-ulnaris": {
       "origin": {
-        "bones": [
-          "Ulna"
-        ],
+        "bones": ["Ulna"],
         "source": {
           "id": "gray-1918",
           "page": "448",
@@ -335,11 +278,7 @@
     },
     "ta2-2483": {
       "end": {
-        "bones": [
-          "Pisiform bone",
-          "Hamate bone",
-          "Metacarpal bone"
-        ],
+        "bones": ["Pisiform bone", "Hamate bone", "Metacarpal bone"],
         "source": {
           "id": "gray-1918",
           "page": "448",
@@ -349,11 +288,7 @@
     },
     "ta2-2486": {
       "origin": {
-        "bones": [
-          "Humerus",
-          "Ulna",
-          "Radius"
-        ],
+        "bones": ["Humerus", "Ulna", "Radius"],
         "source": {
           "id": "gray-1918",
           "page": "448",
@@ -361,9 +296,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Middle phalanx of hand"
-        ],
+        "bones": ["Middle phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "448",
@@ -373,9 +306,7 @@
     },
     "ta2-2491": {
       "end": {
-        "bones": [
-          "Distal phalanx of hand"
-        ],
+        "bones": ["Distal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "449",
@@ -383,9 +314,7 @@
         }
       },
       "origin": {
-        "bones": [
-          "Ulna"
-        ],
+        "bones": ["Ulna"],
         "source": {
           "id": "gray-1918",
           "page": "448",
@@ -395,9 +324,7 @@
     },
     "ta2-2492": {
       "origin": {
-        "bones": [
-          "Radius"
-        ],
+        "bones": ["Radius"],
         "source": {
           "id": "gray-1918",
           "page": "449",
@@ -405,9 +332,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Distal phalanx of hand"
-        ],
+        "bones": ["Distal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "449",
@@ -417,9 +342,7 @@
     },
     "ta2-2493": {
       "origin": {
-        "bones": [
-          "Ulna"
-        ],
+        "bones": ["Ulna"],
         "source": {
           "id": "gray-1918",
           "page": "449",
@@ -427,9 +350,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Radius"
-        ],
+        "bones": ["Radius"],
         "source": {
           "id": "gray-1918",
           "page": "450",
@@ -439,9 +360,7 @@
     },
     "ta2-2496": {
       "origin": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "451",
@@ -449,9 +368,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Radius"
-        ],
+        "bones": ["Radius"],
         "source": {
           "id": "gray-1918",
           "page": "451",
@@ -461,9 +378,7 @@
     },
     "ta2-2497": {
       "origin": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "452",
@@ -471,9 +386,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Metacarpal bone"
-        ],
+        "bones": ["Metacarpal bone"],
         "source": {
           "id": "gray-1918",
           "page": "452",
@@ -483,9 +396,7 @@
     },
     "ta2-2499": {
       "origin": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "452",
@@ -493,9 +404,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Third metacarpal bone"
-        ],
+        "bones": ["Third metacarpal bone"],
         "source": {
           "id": "gray-1918",
           "page": "452",
@@ -505,10 +414,7 @@
     },
     "ta2-2500": {
       "end": {
-        "bones": [
-          "Middle phalanx of hand",
-          "Distal phalanx of hand"
-        ],
+        "bones": ["Middle phalanx of hand", "Distal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "452",
@@ -523,9 +429,7 @@
         ]
       },
       "origin": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "452",
@@ -535,10 +439,7 @@
     },
     "ta2-2507": {
       "origin": {
-        "bones": [
-          "Humerus",
-          "Ulna"
-        ],
+        "bones": ["Humerus", "Ulna"],
         "source": {
           "id": "gray-1918",
           "page": "454",
@@ -546,9 +447,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Metacarpal bone"
-        ],
+        "bones": ["Metacarpal bone"],
         "source": {
           "id": "gray-1918",
           "page": "454",
@@ -558,9 +457,7 @@
     },
     "ta2-2510": {
       "origin": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "454",
@@ -568,9 +465,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Ulna"
-        ],
+        "bones": ["Ulna"],
         "source": {
           "id": "gray-1918",
           "page": "454",
@@ -580,10 +475,7 @@
     },
     "ta2-2512": {
       "origin": {
-        "bones": [
-          "Ulna",
-          "Humerus"
-        ],
+        "bones": ["Ulna", "Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "454",
@@ -591,9 +483,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Radius"
-        ],
+        "bones": ["Radius"],
         "source": {
           "id": "gray-1918",
           "page": "454",
@@ -603,9 +493,7 @@
     },
     "ta2-2515": {
       "origin": {
-        "bones": [
-          "Ulna"
-        ],
+        "bones": ["Ulna"],
         "source": {
           "id": "gray-1918",
           "page": "456",
@@ -627,9 +515,7 @@
     },
     "ta2-2516": {
       "origin": {
-        "bones": [
-          "Ulna"
-        ],
+        "bones": ["Ulna"],
         "source": {
           "id": "gray-1918",
           "page": "455",
@@ -637,9 +523,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Distal phalanx of hand"
-        ],
+        "bones": ["Distal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "455",
@@ -649,10 +533,7 @@
     },
     "ta2-2517": {
       "origin": {
-        "bones": [
-          "Ulna",
-          "Radius"
-        ],
+        "bones": ["Ulna", "Radius"],
         "source": {
           "id": "gray-1918",
           "page": "455",
@@ -660,9 +541,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Metacarpal bone"
-        ],
+        "bones": ["Metacarpal bone"],
         "source": {
           "id": "gray-1918",
           "page": "455",
@@ -672,9 +551,7 @@
     },
     "ta2-2518": {
       "origin": {
-        "bones": [
-          "Radius"
-        ],
+        "bones": ["Radius"],
         "source": {
           "id": "gray-1918",
           "page": "455",
@@ -682,9 +559,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Proximal phalanx of hand"
-        ],
+        "bones": ["Proximal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "455",
@@ -694,9 +569,7 @@
     },
     "ta2-2522/deep-head-of-flexor-pollicis-brevis": {
       "origin": {
-        "bones": [
-          "Metacarpal bone"
-        ],
+        "bones": ["Metacarpal bone"],
         "source": {
           "id": "gray-1918",
           "page": "461",
@@ -704,9 +577,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Proximal phalanx of hand"
-        ],
+        "bones": ["Proximal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "461",
@@ -716,11 +587,7 @@
     },
     "ta2-2526": {
       "origin": {
-        "bones": [
-          "Capitate bone",
-          "Metacarpal bone",
-          "Third metacarpal bone"
-        ],
+        "bones": ["Capitate bone", "Metacarpal bone", "Third metacarpal bone"],
         "source": {
           "id": "gray-1918",
           "page": "462",
@@ -728,9 +595,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Proximal phalanx of hand"
-        ],
+        "bones": ["Proximal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "462",
@@ -740,9 +605,7 @@
     },
     "ta2-2529": {
       "origin": {
-        "bones": [
-          "Pisiform bone"
-        ],
+        "bones": ["Pisiform bone"],
         "source": {
           "id": "gray-1918",
           "page": "463",
@@ -750,9 +613,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Proximal phalanx of hand"
-        ],
+        "bones": ["Proximal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "463",
@@ -762,9 +623,7 @@
     },
     "ta2-2530": {
       "origin": {
-        "bones": [
-          "Hamate bone"
-        ],
+        "bones": ["Hamate bone"],
         "source": {
           "id": "gray-1918",
           "page": "464",
@@ -772,9 +631,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Proximal phalanx of hand"
-        ],
+        "bones": ["Proximal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "464",
@@ -784,9 +641,7 @@
     },
     "ta2-2531": {
       "origin": {
-        "bones": [
-          "Hamate bone"
-        ],
+        "bones": ["Hamate bone"],
         "source": {
           "id": "gray-1918",
           "page": "464",
@@ -794,9 +649,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Metacarpal bone"
-        ],
+        "bones": ["Metacarpal bone"],
         "source": {
           "id": "gray-1918",
           "page": "464",
@@ -806,10 +659,7 @@
     },
     "ta2-2533": {
       "origin": {
-        "bones": [
-          "Metacarpal bone",
-          "Third metacarpal bone"
-        ],
+        "bones": ["Metacarpal bone", "Third metacarpal bone"],
         "source": {
           "id": "gray-1918",
           "page": "464",
@@ -817,9 +667,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Proximal phalanx of hand"
-        ],
+        "bones": ["Proximal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "464",
@@ -829,9 +677,7 @@
     },
     "ta2-2481": {
       "origin": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "446",
@@ -839,9 +685,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Metacarpal bone"
-        ],
+        "bones": ["Metacarpal bone"],
         "source": {
           "id": "gray-1918",
           "page": "446",
@@ -851,9 +695,7 @@
     },
     "ta2-2482": {
       "origin": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "446",
@@ -863,9 +705,7 @@
     },
     "ta2-2506": {
       "end": {
-        "bones": [
-          "Proximal phalanx of hand"
-        ],
+        "bones": ["Proximal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "454",
@@ -875,10 +715,7 @@
     },
     "ta2-2521": {
       "origin": {
-        "bones": [
-          "Scaphoid bone",
-          "Trapezium bone"
-        ],
+        "bones": ["Scaphoid bone", "Trapezium bone"],
         "source": {
           "id": "gray-1918",
           "page": "461",
@@ -886,9 +723,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Proximal phalanx of hand"
-        ],
+        "bones": ["Proximal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "461",
@@ -898,9 +733,7 @@
     },
     "ta2-2522/superficial-head-of-flexor-pollicis-brevis": {
       "origin": {
-        "bones": [
-          "Trapezium bone"
-        ],
+        "bones": ["Trapezium bone"],
         "source": {
           "id": "gray-1918",
           "page": "461",
@@ -910,9 +743,7 @@
     },
     "ta2-2522": {
       "end": {
-        "bones": [
-          "Proximal phalanx of hand"
-        ],
+        "bones": ["Proximal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "461",
@@ -922,9 +753,7 @@
     },
     "ta2-2525": {
       "origin": {
-        "bones": [
-          "Trapezium bone"
-        ],
+        "bones": ["Trapezium bone"],
         "source": {
           "id": "gray-1918",
           "page": "461",
@@ -932,9 +761,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Metacarpal bone"
-        ],
+        "bones": ["Metacarpal bone"],
         "source": {
           "id": "gray-1918",
           "page": "461",
@@ -944,9 +771,7 @@
     },
     "ta2-2534": {
       "origin": {
-        "bones": [
-          "Metacarpal bone"
-        ],
+        "bones": ["Metacarpal bone"],
         "source": {
           "id": "gray-1918",
           "page": "465",
@@ -954,9 +779,7 @@
         }
       },
       "end": {
-        "bones": [
-          "Proximal phalanx of hand"
-        ],
+        "bones": ["Proximal phalanx of hand"],
         "source": {
           "id": "gray-1918",
           "page": "465",
@@ -966,9 +789,7 @@
     },
     "ta2-2483/humeral-head-of-flexor-carpi-ulnaris": {
       "origin": {
-        "bones": [
-          "Humerus"
-        ],
+        "bones": ["Humerus"],
         "source": {
           "id": "gray-1918",
           "page": "448",
@@ -978,16 +799,6 @@
     }
   },
   "exceptions": [
-    {
-      "id": "ta2-2483-l-ulnar-head-of-flexor-carpi-ulnaris-o",
-      "maxBoneMeanMm": 2.0,
-      "reason": "aponeurosis",
-      "source": {
-        "id": "gray-1918",
-        "page": "448",
-        "quote": "by an aponeurosis, common to it and the Extensor carpi ulnaris and Flexor digitorum profundus"
-      }
-    },
     {
       "id": "ta2-2516-l-o",
       "maxBoneMeanMm": 1.25,
@@ -1007,290 +818,207 @@
         "page": "455",
         "quote": "membrane, and from the middle third of the dorsal surface of the body of the radius"
       }
-    },
-    {
-      "id": "ta2-2518-l-o",
-      "maxBoneMeanMm": 3.75,
-      "reason": "interosseous-membrane",
-      "source": {
-        "id": "gray-1918",
-        "page": "455",
-        "quote": "below that muscle, and from the interosseous membrane"
-      }
     }
   ],
   "reachToleranceMm": 2.0,
   "reach": {
     "ta2-2452/acromial-part-of-deltoid-muscle": {
       "origin": {
-        "bones": [
-          "ta2-1143-l"
-        ],
+        "bones": ["ta2-1143-l"],
         "mode": "all"
       }
     },
     "ta2-2452/clavicular-part-of-deltoid-muscle": {
       "origin": {
-        "bones": [
-          "ta2-1168-l"
-        ],
+        "bones": ["ta2-1168-l"],
         "mode": "all"
       }
     },
     "ta2-2452/scapular-spinal-part-of-deltoid-muscle": {
       "origin": {
-        "bones": [
-          "ta2-1143-l"
-        ],
+        "bones": ["ta2-1143-l"],
         "mode": "all"
       }
     },
     "ta2-2452": {
       "end": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2457": {
       "origin": {
-        "bones": [
-          "ta2-1143-l"
-        ],
+        "bones": ["ta2-1143-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2458": {
       "origin": {
-        "bones": [
-          "ta2-1143-l"
-        ],
+        "bones": ["ta2-1143-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2459": {
       "origin": {
-        "bones": [
-          "ta2-1143-l"
-        ],
+        "bones": ["ta2-1143-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2460": {
       "origin": {
-        "bones": [
-          "ta2-1143-l"
-        ],
+        "bones": ["ta2-1143-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2462": {
       "origin": {
-        "bones": [
-          "ta2-1143-l"
-        ],
+        "bones": ["ta2-1143-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2464/long-head-of-biceps-brachii": {
       "origin": {
-        "bones": [
-          "ta2-1143-l"
-        ],
+        "bones": ["ta2-1143-l"],
         "mode": "all"
       }
     },
     "ta2-2464/short-head-of-biceps-brachii": {
       "origin": {
-        "bones": [
-          "ta2-1143-l"
-        ],
+        "bones": ["ta2-1143-l"],
         "mode": "all"
       }
     },
     "ta2-2464": {
       "end": {
-        "bones": [
-          "ta2-1210-l"
-        ],
+        "bones": ["ta2-1210-l"],
         "mode": "all"
       }
     },
     "ta2-2468": {
       "origin": {
-        "bones": [
-          "ta2-1143-l"
-        ],
+        "bones": ["ta2-1143-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2469": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1230-l"
-        ],
+        "bones": ["ta2-1230-l"],
         "mode": "all"
       }
     },
     "ta2-2471/long-head-of-triceps-brachii": {
       "origin": {
-        "bones": [
-          "ta2-1143-l"
-        ],
+        "bones": ["ta2-1143-l"],
         "mode": "all"
       }
     },
     "ta2-2471/lateral-head-of-triceps-brachii": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2471/medial-head-of-triceps-brachii": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2471": {
       "end": {
-        "bones": [
-          "ta2-1230-l"
-        ],
+        "bones": ["ta2-1230-l"],
         "mode": "all"
       }
     },
     "ta2-2478/superficial-head-of-pronator-teres": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2478/deep-head-of-pronator-teres": {
       "origin": {
-        "bones": [
-          "ta2-1230-l"
-        ],
+        "bones": ["ta2-1230-l"],
         "mode": "all"
       }
     },
     "ta2-2478": {
       "end": {
-        "bones": [
-          "ta2-1210-l"
-        ],
+        "bones": ["ta2-1210-l"],
         "mode": "all"
       }
     },
     "ta2-2481": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1265-l-second-metacarpal-bone"
-        ],
+        "bones": ["ta2-1265-l-second-metacarpal-bone"],
         "mode": "all"
       }
     },
     "ta2-2482": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2483/humeral-head-of-flexor-carpi-ulnaris": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2483/ulnar-head-of-flexor-carpi-ulnaris": {
       "origin": {
-        "bones": [
-          "ta2-1230-l"
-        ],
+        "bones": ["ta2-1230-l"],
         "mode": "all"
       }
     },
     "ta2-2483": {
       "end": {
-        "bones": [
-          "ta2-1254-l"
-        ],
+        "bones": ["ta2-1254-l"],
         "mode": "all"
       }
     },
     "ta2-2486/humero-ulnar-head-of-flexor-digitorum-superficialis": {
       "origin": {
-        "bones": [
-          "ta2-1180-l",
-          "ta2-1230-l"
-        ],
+        "bones": ["ta2-1180-l", "ta2-1230-l"],
         "mode": "any"
       }
     },
     "ta2-2486/radial-head-of-flexor-digitorum-superficialis": {
       "origin": {
-        "bones": [
-          "ta2-1210-l"
-        ],
+        "bones": ["ta2-1210-l"],
         "mode": "all"
       }
     },
@@ -1307,9 +1035,7 @@
     },
     "ta2-2491": {
       "origin": {
-        "bones": [
-          "ta2-1230-l"
-        ],
+        "bones": ["ta2-1230-l"],
         "mode": "all"
       },
       "end": {
@@ -1324,79 +1050,57 @@
     },
     "ta2-2492": {
       "origin": {
-        "bones": [
-          "ta2-1210-l"
-        ],
+        "bones": ["ta2-1210-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1279-l-distal-phalanx-of-first-finger-of-hand"
-        ],
+        "bones": ["ta2-1279-l-distal-phalanx-of-first-finger-of-hand"],
         "mode": "all"
       }
     },
     "ta2-2493": {
       "origin": {
-        "bones": [
-          "ta2-1230-l"
-        ],
+        "bones": ["ta2-1230-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1210-l"
-        ],
+        "bones": ["ta2-1210-l"],
         "mode": "all"
       }
     },
     "ta2-2496": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1210-l"
-        ],
+        "bones": ["ta2-1210-l"],
         "mode": "all"
       }
     },
     "ta2-2497": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1265-l-second-metacarpal-bone"
-        ],
+        "bones": ["ta2-1265-l-second-metacarpal-bone"],
         "mode": "all"
       }
     },
     "ta2-2499": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1269-l"
-        ],
+        "bones": ["ta2-1269-l"],
         "mode": "all"
       }
     },
     "ta2-2500": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       },
       "end": {
@@ -1415,70 +1119,51 @@
     },
     "ta2-2506": {
       "end": {
-        "bones": [
-          "ta2-1277-l-proximal-phalanx-of-fifth-finger-of-hand"
-        ],
+        "bones": ["ta2-1277-l-proximal-phalanx-of-fifth-finger-of-hand"],
         "mode": "all"
       }
     },
     "ta2-2507/humeral-head-of-extensor-carpi-ulnaris": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       }
     },
     "ta2-2507/ulnar-head-of-extensor-carpi-ulnaris": {
       "origin": {
-        "bones": [
-          "ta2-1230-l"
-        ],
+        "bones": ["ta2-1230-l"],
         "mode": "all"
       }
     },
     "ta2-2507": {
       "end": {
-        "bones": [
-          "ta2-1265-l-fifth-metacarpal-bone"
-        ],
+        "bones": ["ta2-1265-l-fifth-metacarpal-bone"],
         "mode": "all"
       }
     },
     "ta2-2510": {
       "origin": {
-        "bones": [
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1180-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1230-l"
-        ],
+        "bones": ["ta2-1230-l"],
         "mode": "all"
       }
     },
     "ta2-2512": {
       "origin": {
-        "bones": [
-          "ta2-1230-l",
-          "ta2-1180-l"
-        ],
+        "bones": ["ta2-1230-l", "ta2-1180-l"],
         "mode": "any"
       },
       "end": {
-        "bones": [
-          "ta2-1210-l"
-        ],
+        "bones": ["ta2-1210-l"],
         "mode": "all"
       }
     },
     "ta2-2515": {
       "origin": {
-        "bones": [
-          "ta2-1230-l"
-        ],
+        "bones": ["ta2-1230-l"],
         "mode": "all"
       },
       "end": {
@@ -1491,89 +1176,63 @@
     },
     "ta2-2516": {
       "origin": {
-        "bones": [
-          "ta2-1230-l"
-        ],
+        "bones": ["ta2-1230-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1279-l-distal-phalanx-of-first-finger-of-hand"
-        ],
+        "bones": ["ta2-1279-l-distal-phalanx-of-first-finger-of-hand"],
         "mode": "all"
       }
     },
     "ta2-2517": {
       "origin": {
-        "bones": [
-          "ta2-1230-l",
-          "ta2-1210-l"
-        ],
+        "bones": ["ta2-1230-l", "ta2-1210-l"],
         "mode": "any"
       },
       "end": {
-        "bones": [
-          "ta2-1265-l-first-metacarpal-bone"
-        ],
+        "bones": ["ta2-1265-l-first-metacarpal-bone"],
         "mode": "all"
       }
     },
     "ta2-2518": {
       "origin": {
-        "bones": [
-          "ta2-1210-l"
-        ],
+        "bones": ["ta2-1210-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"
-        ],
+        "bones": ["ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"],
         "mode": "all"
       }
     },
     "ta2-2521": {
       "origin": {
-        "bones": [
-          "ta2-1250-l",
-          "ta2-1255-l"
-        ],
+        "bones": ["ta2-1250-l", "ta2-1255-l"],
         "mode": "any"
       },
       "end": {
-        "bones": [
-          "ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"
-        ],
+        "bones": ["ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"],
         "mode": "all"
       }
     },
     "ta2-2522/superficial-head-of-flexor-pollicis-brevis": {
       "origin": {
-        "bones": [
-          "ta2-1255-l"
-        ],
+        "bones": ["ta2-1255-l"],
         "mode": "all"
       }
     },
     "ta2-2522": {
       "end": {
-        "bones": [
-          "ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"
-        ],
+        "bones": ["ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"],
         "mode": "all"
       }
     },
     "ta2-2525": {
       "origin": {
-        "bones": [
-          "ta2-1255-l"
-        ],
+        "bones": ["ta2-1255-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1265-l-first-metacarpal-bone"
-        ],
+        "bones": ["ta2-1265-l-first-metacarpal-bone"],
         "mode": "all"
       }
     },
@@ -1589,59 +1248,43 @@
     },
     "ta2-2526/transverse-head-of-adductor-pollicis": {
       "origin": {
-        "bones": [
-          "ta2-1269-l"
-        ],
+        "bones": ["ta2-1269-l"],
         "mode": "all"
       }
     },
     "ta2-2526": {
       "end": {
-        "bones": [
-          "ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"
-        ],
+        "bones": ["ta2-1277-l-proximal-phalanx-of-first-finger-of-hand"],
         "mode": "all"
       }
     },
     "ta2-2529": {
       "origin": {
-        "bones": [
-          "ta2-1254-l"
-        ],
+        "bones": ["ta2-1254-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1277-l-proximal-phalanx-of-fifth-finger-of-hand"
-        ],
+        "bones": ["ta2-1277-l-proximal-phalanx-of-fifth-finger-of-hand"],
         "mode": "all"
       }
     },
     "ta2-2530": {
       "origin": {
-        "bones": [
-          "ta2-1259-l"
-        ],
+        "bones": ["ta2-1259-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1277-l-proximal-phalanx-of-fifth-finger-of-hand"
-        ],
+        "bones": ["ta2-1277-l-proximal-phalanx-of-fifth-finger-of-hand"],
         "mode": "all"
       }
     },
     "ta2-2531": {
       "origin": {
-        "bones": [
-          "ta2-1259-l"
-        ],
+        "bones": ["ta2-1259-l"],
         "mode": "all"
       },
       "end": {
-        "bones": [
-          "ta2-1265-l-fifth-metacarpal-bone"
-        ],
+        "bones": ["ta2-1265-l-fifth-metacarpal-bone"],
         "mode": "all"
       }
     },

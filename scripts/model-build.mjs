@@ -75,6 +75,7 @@ import {
   windForDeterminant,
 } from "./lib/model-geometry.mjs";
 import { COMPRESSION, readGlb, writeGlb } from "./lib/model-gltf.mjs";
+import { specNumbers, withNumbers } from "./lib/model-spec.mjs";
 import { PINS } from "./model-report.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -639,7 +640,7 @@ export async function build({ log = () => {}, sourceSink } = {}) {
         side: e.side,
         ta2Id: e.ta2Id,
         ...(e.muscleId ? { muscleId: e.muscleId } : {}),
-        ...(e.kind ? { kind: e.kind } : {}),
+        ...(e.kind ? { kind: e.kind, review: "unreviewed" } : {}),
         state: e.mirror ? "reconstructed" : "from-model",
         originalName: e.name,
       },
@@ -966,6 +967,18 @@ export function writeOutput({ manifest, fileBytes }, dir = OUT) {
   writeFileSync(join(dir, "manifest.json"), stringifyManifest(manifest));
 }
 
+// The generated numbers of the spec (scripts/lib/model-spec.mjs).
+function updateSpec({ manifest, fileBytes }) {
+  const path = join(root, "docs/specs/6-arm-export.md");
+  const spec = readFileSync(path, "utf8");
+  const block = specNumbers(
+    manifest,
+    (p) => fileBytes.get(p),
+    stringifyManifest(manifest),
+  );
+  writeFileSync(path, withNumbers(spec, block));
+}
+
 async function main() {
   const check = process.argv.includes("--check");
   const made = await build({ log: (m) => console.log(m) });
@@ -987,6 +1000,7 @@ async function main() {
     return;
   }
   writeOutput(made);
+  updateSpec(made);
   console.log(
     `wrote ${made.manifest.files.length} files and the manifest to public/models/`,
   );

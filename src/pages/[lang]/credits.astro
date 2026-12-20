@@ -13,14 +13,14 @@ const kb = (bytes: number) => Math.round(bytes / 1024);
 ---
 <Base lang={lang} title={t.creditsTitle} description={t.creditsIntro} path="credits/">
   <h1>{t.creditsTitle}</h1>
-  <p>{t.creditsIntro}</p>
+  <p>{t.creditsIntro} <a href={CREDIT_LINKS.licenceDeed}>{t.creditsConditions}</a>.</p>
 
   <h2>{t.creditsSourcesTitle}</h2>
   <ul>
     <li>
-      <a href={CREDIT_LINKS.zAnatomy}>Z-Anatomy</a>.
-      {t.creditsZAnatomy}
-      {t.creditsAuthors}
+      <p><a href={CREDIT_LINKS.zAnatomy}>Z-Anatomy</a></p>
+      <p>{t.creditsZAnatomy}</p>
+      <p>{t.creditsAuthors}</p>
     </li>
     <li>
       {t.creditsBodyParts}
@@ -52,3 +52,8 @@ const kb = (bytes: number) => Math.round(bytes / 1024);
     <li><a href="/models/manifest.json" download>{t.creditsManifest}</a></li>
   </ul>
 </Base>
+
+<style>
+  /* a 40-character commit hash has no break of its own */
+  h1, p, li, blockquote { overflow-wrap: anywhere; }
+</style>

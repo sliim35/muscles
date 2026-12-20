@@ -125,7 +125,23 @@ const reachBoneTerms = (ids, manifest) =>
 // ctx: { muscles, officialRanges, chapter, allowlist, anatomy, credits }
 //   muscles: the muscle records. officialRanges: the rows of the official TA2 Part 2. chapter: the TA2 muscle
 //   chapter. allowlist and anatomy: scripts/model-export/*.json. credits: { en, ru } messages.
-export async function checkModels(
+export async function checkModels(manifest, io, context, options = {}) {
+  // The shape comes first and in one place. The rest runs on what can be read; a manifest that cannot be read
+  // that far is reported as such.
+  const shape = [
+    ...manifestShapeProblems(manifest),
+    ...anatomyShapeProblems(context.anatomy),
+  ];
+  let rest;
+  try {
+    rest = await checkModelsBody(manifest, io, context, options);
+  } catch (e) {
+    rest = [`the manifest cannot be checked further: ${e.message}`];
+  }
+  return [...new Set([...shape, ...rest])];
+}
+
+async function checkModelsBody(
   manifest,
   io,
   { muscles, officialRanges, allowlist, anatomy, credits },
@@ -135,12 +151,6 @@ export async function checkModels(
   const bad = (msg) => problems.push(msg);
 
   // ---- the manifest itself
-  for (const p of [
-    ...manifestShapeProblems(manifest),
-    ...anatomyShapeProblems(anatomy),
-  ])
-    bad(p);
-  if (problems.length) return problems;
   for (const p of nameOverrideProblems(allowlist)) bad(p);
   if (manifest.schema !== 1) bad("the manifest schema is not 1");
   for (const key of [
@@ -453,7 +463,8 @@ export async function checkModels(
       got &&
       (got.reason !== w.reason ||
         got.muscleId !== w.muscleId ||
-        got.layer !== w.layer)
+        got.layer !== w.layer ||
+        (w.layer === "muscles" && got.ta2Id !== w.ta2Row))
     )
       bad(`${w.name}: the manifest says something else than the allowlist`);
   }
@@ -737,6 +748,7 @@ export async function checkModels(
         ["ta2Id", m.ta2Id],
         ["muscleId", m.muscleId],
         ["kind", m.kind],
+        ["review", m.review],
       ])
         if (want !== undefined && x[key] !== want)
           bad(
