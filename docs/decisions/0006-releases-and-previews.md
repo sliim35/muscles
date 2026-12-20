@@ -31,9 +31,13 @@
 
 - **Pull requests from forks.** None of the pages above says whether a fork's push or pull request gets a build, a Preview or a comment. We have not tested it. Until it is known, assume a fork does not get a Preview and review its code by reading it. This repository is public, so the question is real.
 - **What a failed build does to the live version depends on which command failed.** The configuration page lists the build command and the deploy command as two steps ([configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)). No opened page says what happens to the live version in each case, so the rest comes from the installed Wrangler 4.176.0 (`node_modules/wrangler/wrangler-dist/cli.js`), which we read:
-  - **The build command fails** (`pnpm run build`: our tests of the build, Astro, types). Nothing is deployed and the live version stays.
+  - **The build command fails** (`pnpm run build`: the check of the muscle data, then the Astro build; types are checked only in `pnpm verify`). Nothing is deployed and the live version stays.
   - **The deploy command fails.** It may fail before or after the new version goes live. Wrangler uploads the version and creates a deployment with 100% of the traffic (around lines 71661 to 71665), and only afterwards sets the `workers.dev` address and the other triggers (around lines 71844 and 62036 to 62052). A failure in that later part leaves the new version live while the build is marked failed. So a failed deploy command does not prove that the old version is still live. Open Deployments, read which version is active and what share of the traffic it has, and only then decide on a rollback.
-- **Whether Previews are behind the Access sign-in.** The owner has put the whole site behind Access. Cloudflare says Access can protect Previews "for one Worker" or "on an account" ([Previews](https://developers.cloudflare.com/workers/previews/)), but we did not check how the owner's rule is scoped. Until then a Preview link may need the same sign-in as the site.
+- **Whether a push starts a build.** On 2026-12-20 the settings in Cloudflare were read and are right: production on `main`, automatic builds and previews on. No push had started a build yet, and no Cloudflare check appeared on GitHub. The first preview comment on a pull request settles this.
+
+## Settled from the owner's settings
+
+- **Previews are behind the same sign-in as the site.** The Access rule was read on 2026-12-20. It protects this Worker with the scope "production and preview deployments for one Worker" ([Access for Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/)). The launch (issue 29) has to change it.
 
 ## Consequences
 

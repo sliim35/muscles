@@ -1,12 +1,18 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { expect, test } from "@playwright/test";
 
 // What the browser is told about caching decides whether a returning learner downloads the 3D files again.
 // A 3D file may be cached for a year only if its name carries a hash of its content, because then it never
 // changes under one name. The tests below check the rule in `public/_headers`, the names and hashes of the
 // real files, and the answers of `wrangler dev`, which applies `_headers` the way the deployed site does.
-// Test data lives in memory only, so it can never reach `dist` or a release.
+// Test data lives in memory or in Playwright's own output folder, so it can never reach `dist` or a release.
 const immutable = "public, max-age=31556952, immutable";
 const revalidates = /(^|,\s*)(max-age=0|no-cache)(\s*,|$)/;
 
@@ -31,12 +37,15 @@ function parseHeaders(text: string): Rule[] {
   return rules;
 }
 
-/** All Cache-Control values the rules give to one path. `*` matches any text. */
+/** All Cache-Control values the rules give to one path. `*` matches any text, `:name` matches one path part. */
 function cacheControlFor(rules: Rule[], path: string): string[] {
   return rules
     .filter((rule) =>
       new RegExp(
-        `^${rule.pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`,
+        `^${rule.pattern
+          .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+          .replace(/\*/g, ".*")
+          .replace(/:[A-Za-z]\w*/g, "[^/]+")}$`,
       ).test(path),
     )
     .flatMap((rule) => rule.cacheControl);
@@ -83,7 +92,7 @@ function checkModelFiles(files: { name: string; bytes: Buffer }[]): string[] {
 
 function glbFilesIn(directory: string): { name: string; bytes: Buffer }[] {
   if (!existsSync(directory)) return [];
-  return readdirSync(directory)
+  return readdirSync(directory, { recursive: true, encoding: "utf8" })
     .filter((name) => name.endsWith(".glb"))
     .map((name) => ({ name, bytes: readFileSync(`${directory}/${name}`) }));
 }
@@ -117,6 +126,9 @@ test("a changed rule is caught", () => {
 
   const manifestAsWell = `${headersFile}\n/models/manifest.json\n  Cache-Control: public, max-age=31556952\n`;
   expect(checkRules(manifestAsWell, [sampleName]).length).toBeGreaterThan(0);
+
+  const placeholder = `${headersFile}\n/models/:name.json\n  Cache-Control: public, max-age=31556952\n`;
+  expect(checkRules(placeholder, [sampleName]).length).toBeGreaterThan(0);
 });
 
 test("a model file without a correct hash is caught", () => {
@@ -128,6 +140,15 @@ test("a model file without a correct hash is caught", () => {
   expect(
     checkModelFiles([{ name: sampleName, bytes: Buffer.from("changed") }]),
   ).toHaveLength(1);
+});
+
+test("a model file in a subfolder is found", () => {
+  const directory = test.info().outputPath("models");
+  mkdirSync(`${directory}/arms`, { recursive: true });
+  writeFileSync(`${directory}/arms/arm.glb`, sample);
+  const files = glbFilesIn(directory);
+  expect(files.map((file) => file.name)).toEqual(["arms/arm.glb"]);
+  expect(checkModelFiles(files)).toHaveLength(1);
 });
 
 test("every 3D file in the project has a hash that matches its content", () => {
