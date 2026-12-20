@@ -717,6 +717,11 @@ test.describe("views", () => {
     await press(page, "Digit2");
     expect(off(await camera(page), Math.PI)).toBeLessThan(0.02);
 
+    // Where "next muscle" ends when nothing interrupts it (reduced motion goes there at once).
+    await press(page, "KeyN");
+    await settle(page);
+    const destination = (await camera(page)).position as number[];
+
     const slow = await page.context().newPage();
     await slow.goto("/en/");
     await slow.waitForFunction(() =>
@@ -726,13 +731,28 @@ test.describe("views", () => {
     );
     await slow.keyboard.press("KeyN");
     expect(await api(slow, (v) => v.moving())).toBe(true);
-    // The learner takes the camera: the move stops where it is.
+    // A press alone does not take the camera: the move goes on. A real drag takes it, and it stops where it is.
     const box = await slow.locator("canvas").boundingBox();
     if (!box) throw new Error("no canvas");
     await slow.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.85);
     await slow.mouse.down();
+    await slow.mouse.move(
+      box.x + box.width * 0.5 + 40,
+      box.y + box.height * 0.85,
+      {
+        steps: 4,
+      },
+    );
     await slow.mouse.up();
     await expect.poll(() => api(slow, (v) => v.moving())).toBe(false);
+    const stopped = (await camera(slow)).position as number[];
+    const apart = Math.hypot(
+      ...stopped.map((v, i) => v - (destination[i] ?? 0)),
+    );
+    expect(
+      apart,
+      "the interrupted camera stays away from the destination",
+    ).toBeGreaterThan(0.02);
     await slow.close();
   });
 });

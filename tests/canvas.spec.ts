@@ -86,12 +86,15 @@ async function orbit(page: Page) {
 
 async function ready(page: Page) {
   await expect(page.locator("canvas")).toHaveCount(1);
-  await page.waitForFunction(
-    () =>
-      ((
-        window as unknown as { __viewer?: { frames(): number } }
-      ).__viewer?.frames() ?? 0) > 0,
-  );
+  // Ready means the model is loaded, not only that some frame was drawn.
+  await page.waitForFunction(() => {
+    const v = (
+      window as unknown as {
+        __viewer?: { frames(): number; loaded(): boolean };
+      }
+    ).__viewer;
+    return !!v && v.loaded() && v.frames() > 0;
+  });
 }
 
 /**

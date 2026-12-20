@@ -390,6 +390,7 @@ export class Stage {
       ),
     );
     if (this.over) throw new Error("stage discarded");
+    this.contextCache = null;
     wanted.forEach(({ f }, k) => {
       const layer = f.layer as Layer;
       const gltf = gltfs[k];
@@ -1075,6 +1076,14 @@ export class Stage {
   private pinSig = "";
   private pinTimer: ReturnType<typeof setTimeout> | null = null;
   private fadeSet = new Set<Mesh>();
+  private fadeTodo = new Set<Mesh>();
+  private contextCache: Mesh[] | null = null;
+  private contextMeshes(): Mesh[] {
+    this.contextCache ??= this.allMeshes.filter(
+      (m) => m.userData.layer === "context",
+    );
+    return this.contextCache;
+  }
   private fadeSig = "";
   private fadeFor: string | null = null;
   private fadeAt = 0;
@@ -1096,7 +1105,10 @@ export class Stage {
     }
     const compute = !!points && stale && due;
     const blocking = compute ? new Set<Mesh>() : this.fadeSet;
-    if (!points) blocking.clear();
+    if (!points && blocking.size > 0) {
+      blocking.clear();
+      this.fadeTodo = new Set(this.contextMeshes());
+    }
     if (compute) {
       this.fadeSig = sig;
       this.fadeFor = id;
@@ -1116,9 +1128,8 @@ export class Stage {
           ),
         );
       }
-      const context = this.allMeshes.filter(
-        (m) => m.userData.layer === "context",
-      );
+      const context = this.contextMeshes();
+      this.fadeTodo = new Set(context);
       for (const target of samples) {
         const dir = target.clone().sub(this.camera.position);
         const far = dir.length();
@@ -1130,8 +1141,8 @@ export class Stage {
     }
     if (compute) this.fadeSet = blocking;
     let more = false;
-    for (const mesh of this.allMeshes) {
-      if (mesh.userData.layer !== "context") continue;
+    // Only the meshes that still move are visited; with nothing to fade this loop has nothing to do.
+    for (const mesh of this.fadeTodo) {
       const material = mesh.material as MeshStandardMaterial;
       const goal = blocking.has(mesh) ? 0.1 : 1;
       const next = damp(material.opacity, goal, 14, dt);
@@ -1140,6 +1151,7 @@ export class Stage {
         material.opacity = value;
         more = more || value !== goal;
       }
+      if (value === goal) this.fadeTodo.delete(mesh);
     }
     return more;
   }

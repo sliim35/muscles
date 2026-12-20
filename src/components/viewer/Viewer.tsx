@@ -396,6 +396,10 @@ export default function Viewer(props: ViewerProps) {
     } else if (u.view && u.view !== "front") stage.look(u.view, true);
   }, [load.state]);
 
+  // An announcement in the old language is not kept when the language changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on a change of language only
+  useEffect(() => setAnnounce({ text: "", n: 0 }), [lang]);
+
   const say = useCallback(
     (s: string) => setAnnounce((a) => ({ text: s, n: a.n + 1 })),
     [],
@@ -918,10 +922,13 @@ export default function Viewer(props: ViewerProps) {
                     <em className="latin" lang="la">
                       {m.names.la}
                     </em>
-                    <span className="other" lang={other}>
-                      {m.names[other]}
+                    <span className="other">
+                      <span lang={other}>{m.names[other]}</span>
                       {m.state === "missing" && (
-                        <span className="tag-none"> · {t.noShapeTag}</span>
+                        <span className="tag-none" lang={lang}>
+                          {" "}
+                          · {t.noShapeTag}
+                        </span>
                       )}
                     </span>
                   </li>
