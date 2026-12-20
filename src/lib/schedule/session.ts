@@ -9,6 +9,7 @@ import { checkDay } from "./day.ts";
 import { recallChance } from "./fsrs.ts";
 import { checkItemId } from "./ids.ts";
 import {
+  correctionQueue,
   dailyFor,
   doneOn,
   effectiveDay,
@@ -129,7 +130,10 @@ function forecast(
 
 /**
  * Items for the error correction phase: items of the catalogue missed today and not yet
- * corrected, in the order of the first miss, within the attempts left in the day's cap. Items
+ * corrected, within the attempts left in the day's cap. At first the list is in the order of the first miss,
+ * started at a place that follows from the day number and varies over time (see
+ * `correctionQueue`), so that no item is left out every day. After the first attempt it is the
+ * stored queue. Items
  * that no catalogue lists take no place. Items beyond the cap are not lost: a miss is already due
  * tomorrow.
  */
@@ -144,7 +148,7 @@ export function correctionItems(
   const current = new Set(checkCatalogue(catalogue));
   const day = effectiveDay(state, today);
   const daily = dailyFor(state, day);
-  return daily.missed
+  return correctionQueue(daily)
     .filter((x) => current.has(x))
     .slice(0, Math.max(0, limits.correctionCap - daily.corrections));
 }

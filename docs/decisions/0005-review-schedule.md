@@ -28,7 +28,7 @@
 
 ### Size
 
-Measured with esbuild on the scheduler entry (our code and the library, minified, browser, tree-shaken): 41.8 kB, **13.6 kB gzip** (12.3 kB brotli). Most of it is the library. Nothing in the site imports the scheduler yet, so the build does not contain it. Measure again with the site's own bundler when the first screen imports it. 
+Measured with esbuild 0.28.2 on the scheduler entry (our code and the library, minified, browser, tree-shaken), on the last commit of issue 37: 41,976 bytes (42.0 kB), **13,695 bytes gzip (13.7 kB)** and 12,411 bytes brotli (12.4 kB). On `main` before issue 37 it was 41,757, 13,616 and 12,326. Most of it is the library. Nothing in the site imports the scheduler yet, so the build does not contain it. Measure again with the site's own bundler when the first screen imports it. 
 
 ### What the evidence says and does not say
 
@@ -50,8 +50,8 @@ Measured with esbuild on the scheduler entry (our code and the library, minified
 
 Rules we add on top of the library:
 
-- **A failed item is due tomorrow,** whatever its old interval, because we use no learning steps. That holds also beyond the 12 correction attempts, because it does not depend on them. Due is not shown: tomorrow's session offers it only if older items leave room (see "Order"). The library also lowers the item's stability, by an amount that depends on its history: after 5 right answers, a miss and a right answer gave a next interval of 9 days, after 500 right answers 24 days (our run). After repeated misses the stability stays at the model's minimum of 0.001 days, and 8 misses in a row gave 0.0087.
-- **`right` and `nearly` always grow the interval by at least a day below the 180-day ceiling,** and `nearly` never by more than `right`. Library rounding could otherwise leave a one- or two-day item where it was. A test starts at 1 day and checks growth at every step.
+- **After a mistake the interval is forced to one day,** whatever the item had reached. We set it ourselves (`interval = 1` for `wrong` and `unknown`), because we use no learning steps. The item is therefore due tomorrow, also beyond the 12 correction attempts, because that does not depend on them. Due is not shown: tomorrow's session offers it only if older items leave room (see "Order"). The library lowers the item's stability, by an amount that depends on its history, and that decides the interval after the next right answer. Every answer is given on its due day. After 5 right answers (interval 180), a miss and a right answer, the next interval is 8 days, not 9. After 500 right answers it is 24 days. After repeated misses the stability stays low: 8 misses in a row gave 0.0087 days, and the interval stays one day. These numbers are from a run of `pnpm test:unit` (the test "the worked examples of decision 0005", which fails if any of them changes).
+- **`right` and `nearly` always grow the interval by at least a day below the 180-day ceiling,** and `nearly` is never longer than `right`: we cap it at the `right` interval, so an answer with a slip cannot earn a longer wait than a clean one. In the example above, `nearly` instead of the last `right` gives 7 days against 8. Library rounding could otherwise leave a one- or two-day item where it was. A test starts at 1 day and checks growth at every step.
 - Stability and difficulty are kept inside the installed model's own bounds (`FSRS6_MODEL_BOUNDS`: stability 0.001 to 36,500, difficulty 1 to 10), and an import is refused outside them, because the model throws on a stability below its minimum.
 
 ## Retention
@@ -62,7 +62,7 @@ The target is **90%**: the library default, and inside the 70% to 97% the ABC pa
 
 ### Same session
 
-A missed item returns once in the error correction phase of decision 0001: at most 12 attempts a day (2 minutes at 10 seconds), in the order of the first miss. A right or nearly right answer takes the item off the list. A miss puts it at the back. Items that no catalogue lists any more are never offered and take no place in the 12. The item is already due tomorrow, so the phase changes no date.
+A missed item returns in the error correction phase of decision 0001: at most 12 attempts a day (2 minutes at 10 seconds). The list is the day's missed items in the order of the first miss, but the place where it starts follows from the day number, spread evenly over the days, so it varies over time (two days in a row can share a start). Without that, a learner who keeps failing met the same first 12 items every day: in the run of 180 days with every answer wrong, 18 items were missed on the first day and 36 on each day after it, and on those days 12 of them had all the attempts (180 each) and 24 had none. With the rotating start each of the 36 had 59 to 62 (`correctionQueue` in `review.ts`, and the test "when every answer is wrong for 180 days"). Once the first attempt of the day is made, the stored list is the queue. A right or nearly right answer takes the item off the list. A miss puts it at the back of the queue, and it is offered again while attempts remain, so with few items one item can use several of the 12. Items that no catalogue lists any more are never offered and take no place in the 12. The item is already due tomorrow, so the phase changes no date.
 
 ### The day's limits hold for the day
 
@@ -94,7 +94,7 @@ A test uses the second review's counter-example (144 one-day items and one 180-d
 
 - The caller passes the time and the offset from UTC. A day begins at 04:00 local time. The state keeps whole day numbers only. Moving between time zones moves the day by a day or two at most: at one moment, offsets -720 and +840 are two schedule days apart.
 - An invalid time, offset, day, grade or item ID throws `RangeError` and changes nothing, at every entry point. Item IDs follow `docs/specs/3-muscle-data.md`: `ta2-NNNN` or `added-<words>`, then `/`, then a fact ID (`origin-1`) or `name-la`, `name-ru`, `name-en`. Days are 0 to 1,000,000, counters are capped at 1,000,000 and stop there. Limits passed by a caller are checked too: whole numbers from 0 to 1,000, and a pause threshold not above the review cap.
-- `parseState` refuses unknown fields, numbers outside what the installed model accepts (stability 0.001 to 36,500, difficulty 1 to 10, read from the model's own bounds), dates that do not agree (`due` must be `last + interval`, `first` not after `last`), a recorded day that is not the day of the latest review, a missed item that is not in the state, was not failed today or does not have a one-day interval, and correction attempts with no failed item. Every state it accepts can be reviewed with every grade on every later day and parsed again (a property test, with the edges). It accepts items that no catalogue lists any more. It guards against damage, not against a learner who edits the file with care: they can lower the correction count, move a `first` day back, or write a consistent item.
+- `parseState` refuses unknown fields, numbers outside what the installed model accepts (stability 0.001 to 36,500, difficulty 1 to 10, read from the model's own bounds), dates that do not agree (`due` must be `last + interval`, `first` not after `last`), a recorded day that is not the day of the latest review, a missed item that is not in the state, was not failed today or does not have a one-day interval, and correction attempts when no item shows a mistake made today (an item reviewed today with a failed counter and either a one-day interval or its first answer today: an old mistake that was answered right today does not count). Every state it accepts can be reviewed with every grade on every later day and parsed again (a property test, with the edges). It accepts items that no catalogue lists any more. It guards against damage, not against a learner who edits the file with care: they can lower the correction count, move a `first` day back, or write a consistent item.
 - If the clock goes back, the day is taken as the latest day recorded, so no interval is negative. A clock set far ahead and then used makes the app behave as if that day came, until the real date catches up. Issue 15 may offer a way to repair dates.
 - Longest interval: 180 days. It is our choice, with no source. The 180-day simulation ends before the first on-time 180-day interval can expire, so it says nothing about that ceiling.
 
@@ -153,14 +153,15 @@ How to read it:
 - **The peak never passes the day's cap,** whatever the break and however often the app is reopened. The month away leaves a pile of 185 to 447 items and it clears in 6 to 12 days.
 - **Pace depends on accuracy more than on the cap.** At 8 minutes a learner who answers 70% right meets 252 of 1,440 items in 180 days (about 42 muscles), at 80% 558 (about 93), at 90% 1,152 (about 192). Errors make items return soon, which uses the day's reviews. At 12 minutes the 90% learner meets all 1,440, at 15 minutes also. At 70% and 80% the longer reviews give 360 and 720 at 12 minutes, 396 and 828 at 15.
 - **A learner who misses everything stays at the 36 items of two days** and the app does not add more: new items stay paused. That is the intended protection, and also a sign the screens must say why.
+- **"Days to clear" and "days to new" say "not recovered"** when the run ends before the learner has recovered from a break, never 0. 0 means there was no break. No row of the table is "not recovered"; the test cuts the month away short to see it.
 - The simulated learner is not forgetting: it is correct with a fixed chance. Real learners who forget will show a different curve.
 
 ## Consequences the owner should know
 
 - **Full coverage in six months needs high accuracy or longer reviews.** The session length is a product decision. We did not change the session plan.
 - **Failed items are due tomorrow, all of them.** After a bad day they join the pile, and the older items go first, so a miss may be offered a day or more later. The cap holds.
-- **`nearly` costs a little.** It changes the item's difficulty in the model and gives a shorter interval than `right`. Issue 12 should keep it for correct recall with a slip, never for a real error.
-- **Page weight:** the scheduler entry measures 41.8 kB minified, 13.6 kB gzip (12.3 kB brotli) with esbuild, library included. Nothing imports it yet. Measure again with the site's bundler when a screen does.
+- **`nearly` costs a little.** It changes the item's difficulty in the model and gives an interval equal to or shorter than `right`: after one right answer and a miss, both gave 2 days. Issue 12 should keep it for correct recall with a slip, never for a real error.
+- **Page weight:** the scheduler entry measures 42.0 kB minified, 13.7 kB gzip (12.4 kB brotli) with esbuild, library included (see "Size"). Nothing imports it yet. Measure again with the site's bundler when a screen does.
 - **Licences to show:** MIT for `ts-fsrs` and BSD-3-Clause for `srs-kit` must appear on the credits page when the code ships.
 
 ## What would change this

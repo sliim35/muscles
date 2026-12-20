@@ -74,6 +74,23 @@ export function dailyFor(state: ScheduleState, day: number): DailyState {
     : { day, corrections: 0, missed: [] };
 }
 
+/**
+ * The order in which the missed items of `daily` are corrected. Before the first attempt of the
+ * day the list is the missed items in the order of the first miss, started at a place that
+ * follows from the day number and is spread evenly over time (two days can share a start), so
+ * that when more items are missed than there are attempts, every item gets its turn. Without it
+ * the same first items would take every attempt, every day. After the first attempt the stored
+ * list is the queue: a right answer takes an item off it, a miss puts it at the back.
+ */
+export function correctionQueue(daily: DailyState): string[] {
+  const n = daily.missed.length;
+  if (daily.corrections > 0 || n < 2) return daily.missed;
+  const start = Math.floor(
+    ((Math.imul(daily.day, 0x9e3779b1) >>> 0) / 4294967296) * n,
+  );
+  return [...daily.missed.slice(start), ...daily.missed.slice(0, start)];
+}
+
 /** The clock never goes back: a day before the last recorded one counts as the last one. */
 export function effectiveDay(state: ScheduleState, today: number): number {
   return Math.max(today, state.daily.day);
@@ -189,7 +206,7 @@ export function correct(
   const day = effectiveDay(state, today);
   const daily = dailyFor(state, day);
   if (!daily.missed.includes(itemId)) return state;
-  const rest = daily.missed.filter((x) => x !== itemId);
+  const rest = correctionQueue(daily).filter((x) => x !== itemId);
   return {
     ...state,
     daily: {
@@ -344,9 +361,17 @@ export function parseState(data: unknown): ScheduleState {
     MAX_COUNT,
     "daily.corrections",
   );
+  // A mistake today leaves an item reviewed today with a failed counter, and either a one-day
+  // interval (a miss is due tomorrow) or a first answer today. An item with an older mistake that
+  // was answered right today shows neither.
   if (
     corrections > 0 &&
-    !Object.values(items).some((v) => v.last === day && v.wrong + v.unknown > 0)
+    !Object.values(items).some(
+      (v) =>
+        v.last === day &&
+        v.wrong + v.unknown > 0 &&
+        (v.interval === 1 || v.first === day),
+    )
   )
     throw new Error(
       "Correction attempts are recorded but no item was failed today",
