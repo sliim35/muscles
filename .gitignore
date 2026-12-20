@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+test-results/
+playwright-report/
+.env
+.env.*
+!.env.example
+.DS_Store
+# Third-party model sources: never commit before their licence is recorded
+vendor-models/
+# Results of checking roles
+.agent-runs/

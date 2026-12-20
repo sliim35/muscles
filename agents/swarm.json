@@ -1,0 +1,65 @@
+{
+  "roles": {
+    "coordinator": {
+      "kind": "lead",
+      "claude": ["claude-opus-5-5", "medium"],
+      "codex": ["gpt-6.3-astra", "medium"]
+    },
+    "captain": {
+      "kind": "worker",
+      "claude": ["claude-sonnet-5-5", "medium"],
+      "codex": ["gpt-6.2-sol", "medium"]
+    },
+    "designer": {
+      "kind": "worker",
+      "claude": ["claude-fable-5-2", "high"],
+      "skills": ["impeccable"]
+    },
+    "tool-builder": {
+      "kind": "worker",
+      "claude": ["claude-sonnet-5-5", "medium"],
+      "codex": ["gpt-6.2-sol", "medium"]
+    },
+    "librarian": {
+      "kind": "scout",
+      "claude": ["claude-sonnet-5-5", "medium"],
+      "codex": ["gpt-6-luna", "high"]
+    },
+    "grave-digger": {
+      "kind": "scout",
+      "claude": ["claude-sonnet-5-5", "medium"],
+      "codex": ["gpt-6-luna", "high"]
+    },
+    "peer-reviewer": {
+      "kind": "check",
+      "claude": ["claude-opus-5-5", "medium"],
+      "codex": ["gpt-6.3-astra", "high"]
+    },
+    "red-team": {
+      "kind": "check",
+      "claude": ["claude-opus-5-5", "high"],
+      "codex": ["gpt-6.3-astra", "high"]
+    },
+    "auditor": {
+      "kind": "check",
+      "claude": ["claude-opus-5-5", "medium"],
+      "codex": ["gpt-6.3-astra", "high"]
+    },
+    "safety-reader": {
+      "kind": "check",
+      "claude": ["claude-opus-5-5", "medium"],
+      "codex": ["gpt-6.2-sol", "high"]
+    },
+    "re-measurer": {
+      "kind": "check",
+      "claude": ["claude-sonnet-5-5", "medium"],
+      "codex": ["gpt-6.2-sol", "medium"]
+    },
+    "mock-grader": {
+      "kind": "check",
+      "blind": true,
+      "claude": ["claude-opus-5-5", "medium"],
+      "codex": ["gpt-6.3-astra", "medium"]
+    }
+  }
+}

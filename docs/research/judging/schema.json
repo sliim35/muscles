@@ -1,0 +1,136 @@
+{
+  "type": "object",
+  "properties": {
+    "scores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "efficiency": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "exam_transfer": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "coverage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "accessibility": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "adherence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "language_fit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "cost": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "accuracy_risk": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "efficiency",
+          "exam_transfer",
+          "coverage",
+          "accessibility",
+          "adherence",
+          "language_fit",
+          "cost",
+          "accuracy_risk",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "best_single": {
+      "type": "string"
+    },
+    "best_single_reason": {
+      "type": "string"
+    },
+    "combination_beats_single": {
+      "type": "boolean"
+    },
+    "combination_core": {
+      "type": "string"
+    },
+    "combination_borrow": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "what"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "leave_out_of_v1": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "strongest_counterargument": {
+      "type": "string"
+    },
+    "would_change_mind": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    }
+  },
+  "required": [
+    "scores",
+    "best_single",
+    "best_single_reason",
+    "combination_beats_single",
+    "combination_core",
+    "combination_borrow",
+    "leave_out_of_v1",
+    "strongest_counterargument",
+    "would_change_mind",
+    "confidence"
+  ],
+  "additionalProperties": false
+}

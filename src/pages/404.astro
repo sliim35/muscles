@@ -1,0 +1,20 @@
+---
+import { locales, messages } from "../locales";
+
+const { siteName } = messages.en;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`404 · ${siteName}`}</title>
+  </head>
+  <body>
+    <main>
+      <h1>404</h1>
+      {locales.map((l) => <p lang={l}>{messages[l].notFound}</p>)}
+      <p><a href="/">{siteName}</a></p>
+    </main>
+  </body>
+</html>

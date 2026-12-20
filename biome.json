@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.astro",
+      "!**/*.md",
+      "!docs/research/judging",
+      "!.agents/skills",
+      "!.claude/skills"
+    ]
+  },
+  "formatter": { "indentStyle": "space" }
+}

@@ -1,0 +1,17 @@
+name: Anatomy error / Ошибка в анатомии
+description: Report a wrong name, fact or 3D shape. Сообщить о неверном названии, факте или 3D-форме.
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Page or muscle / Страница или мышца
+    validations: { required: true }
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong / Что неверно
+    validations: { required: true }
+  - type: textarea
+    id: source
+    attributes:
+      label: Source, if you have one / Источник, если есть
