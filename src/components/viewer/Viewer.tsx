@@ -79,6 +79,7 @@ function Scene(props: SceneProps) {
   const latest = useRef(props);
   latest.current = props;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: The scene is built once per context; size, layout and attempt are applied through their own effects.
   useEffect(() => {
     const canvas = gl.domElement;
     const s = new Stage({
@@ -193,7 +194,6 @@ function Scene(props: SceneProps) {
       stage.current = null;
     };
     // The stage is built once per renderer; a retry builds it again.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   }, [gl, camera, scene, invalidate, props.attempt]);
 
   useEffect(() => {
@@ -307,6 +307,7 @@ export default function Viewer(props: ViewerProps) {
   }, [desktop, width]);
 
   // ---- what the stage shows follows these three ----
+  // biome-ignore lint/correctness/useExhaustiveDependencies: The stage state follows what the learner chose; the load state is read only to wait for the model.
   useEffect(() => {
     stageRef.current?.setState(shaped, hidden as Set<string>, isolate);
   }, [shaped, hidden, isolate, load.state]);
@@ -351,13 +352,13 @@ export default function Viewer(props: ViewerProps) {
     say(t.announceRegion);
   }, [say, t]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: viewName reads t and the view only; the view is passed in.
   const goView = useCallback(
     (v: ViewName) => {
       setView(v);
       stageRef.current?.look(v);
       say(fill(t.announceView, { view: viewName(v).toLowerCase() }));
     },
-    // biome-ignore lint/correctness/useExhaustiveDependencies: viewName reads t only
     [say, t],
   );
 
@@ -371,6 +372,7 @@ export default function Viewer(props: ViewerProps) {
     [muscles, current, select],
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: nameOf reads the page language only.
   const toggleHide = useCallback(() => {
     if (!shaped || !entry) return;
     const wasHidden = hidden.has(shaped);
@@ -385,7 +387,6 @@ export default function Viewer(props: ViewerProps) {
         name: nameOf(entry),
       }),
     );
-    // biome-ignore lint/correctness/useExhaustiveDependencies: nameOf reads lang only
   }, [shaped, entry, hidden, say, t, lang]);
 
   const toggleIsolate = useCallback(() => {
@@ -491,6 +492,7 @@ export default function Viewer(props: ViewerProps) {
     focusHeading.current = true;
     select(m.id);
   };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: The heading takes focus when a muscle is chosen, not when the list of muscles changes.
   useEffect(() => {
     if (!focusHeading.current) return;
     focusHeading.current = false;
@@ -613,6 +615,7 @@ export default function Viewer(props: ViewerProps) {
           </a>
         </nav>
         <div className="tools">
+          {/* biome-ignore lint/a11y/useSemanticElements: a form with the search role is listed as search */}
           <form
             className="search"
             role="search"
@@ -645,6 +648,7 @@ export default function Viewer(props: ViewerProps) {
               onBlur={() => setTimeout(() => setOpen(false), 120)}
               onKeyDown={onSearchKey}
             />
+            {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a keycap hint, not focusable */}
             <kbd className="key" aria-hidden="true">
               /
             </kbd>
@@ -655,6 +659,7 @@ export default function Viewer(props: ViewerProps) {
               <ul
                 className="results"
                 id="muscle-list"
+                // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the results are a listbox of the combobox pattern
                 role="listbox"
                 aria-label={t.searchListLabel}
               >
@@ -665,9 +670,11 @@ export default function Viewer(props: ViewerProps) {
                 )}
                 {results.map((m, i) => (
                   // biome-ignore lint/a11y/useKeyWithClickEvents: the combobox input handles the keys
+                  // biome-ignore lint/a11y/useFocusableInteractive: options are reached with the arrow keys through aria-activedescendant, not with Tab
                   <li
                     key={m.id}
                     id={`opt-${i}`}
+                    // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: an option of the combobox listbox
                     role="option"
                     aria-selected={i === active}
                     onMouseDown={(e) => e.preventDefault()}
@@ -688,6 +695,7 @@ export default function Viewer(props: ViewerProps) {
               </ul>
             )}
           </form>
+          {/* biome-ignore lint/a11y/useSemanticElements: two links, not form controls */}
           <div className="lang" role="group" aria-label={t.langLabel}>
             <a
               href={links.ru}
@@ -780,6 +788,7 @@ export default function Viewer(props: ViewerProps) {
       <aside className="views" ref={viewsEl} aria-label={t.viewLabel}>
         <div className="views-set" role="radiogroup" aria-label={t.viewLabel}>
           {VIEWS.map((v, i) => (
+            // biome-ignore lint/a11y/useSemanticElements: the design's row holds more than a native radio can
             <button
               key={v}
               type="button"

@@ -325,8 +325,9 @@ export class Stage {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     const dpr = this.opts.renderer.getPixelRatio();
-    this.outline.uniforms.viewport!.value.set(w * dpr, h * dpr);
-    this.outline.uniforms.width!.value = 1.3 * dpr;
+    this.outline.uniforms.viewport?.value.set(w * dpr, h * dpr);
+    if (this.outline.uniforms.width)
+      this.outline.uniforms.width.value = 1.3 * dpr;
     if (this.loaded)
       this.frame(this.subject, { instant: true, keepAngles: true });
     this.opts.invalidate();

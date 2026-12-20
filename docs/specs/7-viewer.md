@@ -1,0 +1,55 @@
+# The Atlas screen: explore the shoulder and arm in 3D (issue 7)
+
+The first live 3D screen, in Russian and English. It loads the files of issue 6 (muscles, bones, trunk bones) and lets a learner choose a muscle by clicking, tapping or searching, and look at it from four sides. The look follows `docs/DESIGN.md` and the Designer's stage prototype; this file records only what the code decides.
+
+The acceptance lines of the issue and their checks:
+
+1. 50 scripted clicks on known points select the expected muscle 50 times. `pnpm test:e2e -g "select"`.
+2. Picking a muscle from the searchable list by keyboard highlights it and announces its name. `-g "keyboard"`.
+3. Front, back, side and reset views work without free rotation. `-g "views"`.
+4. The phone limits of research 03, section 7.4. **Postponed by the owner, not dropped.** Supported sizes for this issue are from 1024 px wide up: 1024x768, 1180x820 and 1366x1024 (tablets held sideways: touch, no hover), 1440x900 and 1920x1080. Under 960 px the layout falls back to the stage on top and the text below; it serves a desktop zoomed to 200% and is not tuned. No new phone tests are written; the phone tests of language, canvas and files keep running.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `src/components/viewer/Viewer.tsx` | The React island: header, search, stage, view controls, text panel. Decides selection, hidden set, isolate and view. Persists across page changes (`transition:persist`) |
+| `src/components/viewer/stage.ts` | Plain three.js: loads the manifest's files, light rig, camera moves, picking, outline, fading of what stands in front |
+| `src/components/viewer/framing.ts` | Camera distance and angle helpers (unit tested) |
+| `src/components/viewer/data.ts` | Search, next/previous, short Latin name, the rule that only `reviewed` areas may be drawn (unit tested) |
+| `src/components/viewer/atlas.css` | The look, adapted from the Designer's `stage.css` |
+| `src/layouts/atlas-data.ts` | Builds the muscle list at build time from `muscles.json` and the manifest. No ID is typed by hand |
+| `public/fonts/` | Onest and Source Serif 4 italic, from the Designer's prototype, with the OFL texts |
+
+## Decisions
+
+- **Manifest only.** Every mesh, muscle, file name and coverage comes from `public/models/manifest.json`. The attachment layer is not loaded or drawn; an area that is not `reviewed` is never shown (`reviewedAreas`).
+- **Light.** One rig of four lights (hemisphere, key, warm rim, fill) turns with the camera, so the model is lit the same from every side. AgX tone mapping, a room of four light panels as reflections (no image file), one shadow-casting key light. Values are in `DESIGN.md`.
+- **Camera.** `OrbitControls` with damping, frames on demand. A chosen muscle, a view or Reset moves the camera by exponential damping (`MathUtils.damp`, step capped at 0.1 s); any touch of the controls cancels the move. `prefers-reduced-motion` jumps at once. The four views are the azimuths front 0, left +90, back 180, right -90 degrees.
+- **Chosen without colour.** The chosen muscle has the brightest, reddest material plus a little self-light, the others a dark neutral, and a thin coral outline (a back-face hull pushed along normals in screen space). Measured on rendered canvas pixels, the chosen muscle is at least 3:1 brighter by mean luminance than the tissue beside it, also with protanopia and deuteranopia simulated (Machado, Oliveira and Fernandes 2009). The test `chosen without colour` measures it for 14 muscles. The first values of the dim and bone colours failed (1.4 to 2.9:1) and were darkened; `DESIGN.md` should take the colours from `stage.ts`.
+- **A muscle that is hidden from the current side.** When a muscle is chosen, the stage counts, from the loaded geometry, how much of it each of the four views shows (64 sample points, a ray from each view along the surface normal; once per muscle). The current view is kept if it shows at least 90% of the best one. Otherwise the best view is chosen and the radio follows. If no view shows a muscle (score under 8%), what stands in front of it from the best side is drawn faint. Ribs and vertebrae in front of the chosen muscle fade to 10% by themselves.
+- **The pin** lies on a vertex the learner can really see: of up to 500 vertices, those whose first hit is the muscle, with a margin of 8, 4, 2 and 0 px; the one nearest to the middle of the visible ones. If none is visible, the pin is an open ring (`data-behind`). A faded rib is not picked.
+- **Framing.** A chosen muscle fills 44% of the stage height, never closer than 0.7 m, and stands in the free area to the right of the text column (`setViewOffset`). The canvas is masked so the model fades out before the column begins.
+- **Picking.** A click or tap counts when it moves less than 6 px and lasts under 600 ms. Only visible meshes are tested (the raycaster ignores `visible`, so a list is built).
+- **Keys** use `e.code`, so they work on the Russian layout: `/` search, `1`-`4` views, `R` reset, `Esc` whole region, `N`/`P` next/previous, `H` hide, `I` only this muscle. None of them is the only way: every one has a button.
+- **Search** is an ARIA combobox. It matches word starts of the Russian, English and Latin names. After choosing, focus moves to the heading and a polite live region announces the name.
+- **Coverage.** A muscle with `coverage` `partial` shows one calm line with the manifest's reason code (`part-withheld`, `parts-missing-in-model`, `stops-short-of-insertion`) in both languages; a code the locale does not know shows a neutral line. A `missing` muscle says it has no 3D shape yet. No anatomy fact is written here: origin, insertion, action, innervation and blood supply say "appear after they are checked against sources".
+- **Notices** always shown: checked by AI and not by a medical professional, a report-an-error link, and the model credit linked to the credits page.
+- **Loading.** Dark stage first, canvas fades in once shaders are compiled (`compileAsync`). Pixel ratio capped at 2.
+
+## Tests
+
+Playwright tests come first. `tests/atlas.spec.ts` (desktop only) holds the three acceptance checks and the rest: the 50 clicks use the test's own three.js and the app's camera matrices, so the app's picking is not what is checked; the pin lies on its muscle for every muscle with a shape; text contrast over the live canvas stays at 4.5:1 from 1024 to 1920 px wide; targets are 44 px; touch on a tablet held sideways (tap, one finger turns, two zoom); partial lines; axe on a chosen muscle. `tests/icons.spec.ts` checks the icon links of every page. `scripts/tests/viewer.test.mjs` tests search, stepping, framing and the reviewed-area rule.
+
+**Honest limit of the 50 clicks.** About 22 muscles can be hit by a plain click from the four views, because deep muscles lie under others. The test gathers 50 points on at least 20 distinct muscles. The rest are chosen by list, hide or isolate.
+
+## Differences from the Designer's prototype
+
+No poster image; no region select (one region); no "Test yourself" (a later issue); only the navigation the app has (Atlas, About); the Latin name in the label is shortened to "m." or "mm." for the card; the card uses the `stage-lift` colour; the fonts are copied from the prototype.
+
+## Gaps
+
+- The versions and download sources of the two fonts were not recorded in the prototype; the OFL texts are with them.
+- The model is not checked by an anatomist, and the screen says so.
+- The report-an-error link points to the repository's issue form; the owner decides where reports should go.
+- The owner's phone check (acceptance line 4) is postponed.
