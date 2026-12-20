@@ -1,5 +1,5 @@
 // Written by make-images.mjs from the render data. All numbers are shares of the 2:3 camera frame:
-// box is [left, top, width, height] of a picture, mid and size describe the lit muscle.
+// box is [left, top, width, height] of a picture, mid and size describe the lit muscle, pin is where its pin stands.
 window.STAGE_PICTURES = {
   body: {
     views: {
@@ -13,6 +13,7 @@ window.STAGE_PICTURES = {
           box: [0, 0, 1, 1],
         },
         mid: [0.6516, 0.3099],
+        pin: [0.6474, 0.2811],
         size: [0.0544, 0.1309],
         hidden: "",
         detail: {
@@ -30,6 +31,7 @@ window.STAGE_PICTURES = {
           box: [0, 0, 1, 1],
         },
         mid: [0.3649, 0.3014],
+        pin: [0.3656, 0.2897],
         size: [0.0125, 0.0533],
         hidden: "hardly",
       },
@@ -43,6 +45,7 @@ window.STAGE_PICTURES = {
           box: [0, 0, 1, 1],
         },
         mid: [0.5644, 0.3062],
+        pin: [0.5624, 0.2807],
         size: [0.038, 0.1162],
         hidden: "",
         detail: {
@@ -60,6 +63,7 @@ window.STAGE_PICTURES = {
           box: [0, 0, 1, 1],
         },
         mid: [0.5504, 0.2963],
+        pin: [0.5504, 0.2963],
         size: [0, 0],
         hidden: "fully",
       },
@@ -81,6 +85,7 @@ window.STAGE_PICTURES = {
           box: [0.426, 0.157, 0.34, 0.441],
         },
         mid: [0.6519, 0.3064],
+        pin: [0.6462, 0.2762],
         size: [0.0544, 0.1376],
         hidden: "",
         detail: {
@@ -99,6 +104,7 @@ window.STAGE_PICTURES = {
           box: [0.242, 0.154, 0.33, 0.428],
         },
         mid: [0.3683, 0.2976],
+        pin: [0.3701, 0.2842],
         size: [0.019, 0.0613],
         hidden: "hardly",
         region: [0.242, 0.154, 0.33, 0.428],
@@ -113,6 +119,7 @@ window.STAGE_PICTURES = {
           box: [0.382, 0.156, 0.275, 0.447],
         },
         mid: [0.5647, 0.3061],
+        pin: [0.5627, 0.2806],
         size: [0.0379, 0.1162],
         hidden: "",
         detail: {
@@ -131,6 +138,7 @@ window.STAGE_PICTURES = {
           box: [0.402, 0.156, 0.256, 0.424],
         },
         mid: [0.5452, 0.2926],
+        pin: [0.551, 0.2613],
         size: [0.0329, 0.1426],
         hidden: "hardly",
         region: [0.402, 0.156, 0.256, 0.424],

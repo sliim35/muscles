@@ -80,8 +80,25 @@ async function lit(pass) {
   const [l, t, w, h] = box(pass);
   // pixels as a share of the whole frame, so that views can be compared
   const area = (n / (info.width * info.height)) * w * h;
-  if (n === 0) return { mid: null, size: [0, 0], area: 0 };
+  if (n === 0) return { mid: null, pin: null, size: [0, 0], area: 0 };
+  // where the pin stands: on the muscle, 28% of the way down, in the middle of its widest part
+  // there. This is above the middle, so the name card stays clear of the view controls.
+  const py = Math.round(y0 + (y1 - y0) * 0.28);
+  let run = [x0, x0];
+  let start = -1;
+  for (let x = 0; x <= info.width; x++) {
+    const on = x < info.width && data[py * info.width + x] > 128;
+    if (on && start < 0) start = x;
+    if (!on && start >= 0) {
+      if (x - start > run[1] - run[0]) run = [start, x];
+      start = -1;
+    }
+  }
   return {
+    pin: [
+      l + ((run[0] + run[1]) / 2 / info.width) * w,
+      t + (py / info.height) * h,
+    ].map(r4),
     mid: [
       l + ((x0 + x1) / 2 / info.width) * w,
       t + ((y0 + y1) / 2 / info.height) * h,
@@ -110,6 +127,7 @@ for (const [scope, pre] of [
       lit: await store(`${pre}sel${v}`, `${scope}-${view}-biceps`, { frame }),
       // a muscle that does not show keeps the place where it lies
       mid: m.mid ?? meta[`${pre}sel${v}`].bicepsMid,
+      pin: m.pin ?? meta[`${pre}sel${v}`].bicepsMid,
       size: m.size,
       hidden: seen < 0.04 ? "fully" : seen < 0.4 ? "hardly" : "",
     };
@@ -154,6 +172,6 @@ pictures.frame = {
 
 await writeFile(
   join(out, "pictures.js"),
-  `// Written by make-images.mjs from the render data. All numbers are shares of the 2:3 camera frame:\n// box is [left, top, width, height] of a picture, mid and size describe the lit muscle.\nwindow.STAGE_PICTURES = ${JSON.stringify(pictures, null, 2)};\n`,
+  `// Written by make-images.mjs from the render data. All numbers are shares of the 2:3 camera frame:\n// box is [left, top, width, height] of a picture, mid and size describe the lit muscle, pin is where its pin stands.\nwindow.STAGE_PICTURES = ${JSON.stringify(pictures, null, 2)};\n`,
 );
 console.log("img/pictures.js");

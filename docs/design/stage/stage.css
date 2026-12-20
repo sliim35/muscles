@@ -299,7 +299,7 @@ kbd {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: clamp(300px, 29vw, 430px);
+  width: clamp(340px, 29vw, 430px);
   height: 46px;
   padding: 0 6px 0 16px;
   border: 1px solid var(--hair);
@@ -458,7 +458,8 @@ kbd {
      90.7% of the frame, is then 90% of the free height. stage.js sets the numbers of the picture:
      --rest-x, --rest-y, --rest-s, --rest-at (the point that is held at rest, its scale, and how far
      down the free height it lands), --mx, --my, --zoom (the middle of the lit muscle and the scale
-     at which it fills 40% of the free height), --cx, --cy (the middle of the muscle it is compared with). */
+     at which it fills 40% of the free height), --pinx, --piny (where the pin stands on it),
+     --cx, --cy (the middle of the muscle it is compared with). */
   --free: calc(100cqh - var(--head));
   --hf: calc(var(--free) * 0.9923);
   --wf: calc(var(--hf) * 0.66667);
@@ -736,10 +737,29 @@ kbd {
   background: var(--bone);
   opacity: 0.62;
 }
+/* The label is a card: solid, so that the names stay readable over any tissue (owner's rule). */
 .pin-label {
-  font-size: 1.125rem;
-  line-height: 1.2;
-  white-space: nowrap;
+  display: grid;
+  flex: none;
+  gap: 2px;
+  width: max-content;
+  max-width: min(15rem, 44cqw);
+  padding: 10px 14px 11px;
+  border: 1px solid rgb(241 235 225 / 0.16);
+  border-radius: 12px;
+  background: var(--stage-lift);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+  line-height: 1.25;
+  text-align: start;
+  text-wrap: balance;
+}
+.pin-label b {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.pin-label .latin {
+  color: var(--quiet);
+  font-size: 1rem;
 }
 
 /* the region at rest, when only one region of the body is ready */
@@ -768,11 +788,12 @@ kbd {
   height: 0;
   margin-left: -5.5px;
 }
+/* the pin stands on the upper part of the muscle, so its card stays clear of the view controls */
 .pin-explore,
 .pin-question,
 .pin-none {
-  left: var(--zx);
-  top: var(--zy);
+  left: calc(var(--zx) + var(--wf) * (var(--pinx) - var(--mx)) * var(--zoom));
+  top: calc(var(--zy) + var(--hf) * (var(--piny) - var(--my)) * var(--zoom));
 }
 .pin-explore .pin-line,
 .pin-question .pin-line,
@@ -780,11 +801,6 @@ kbd {
 .pin-none .pin-line {
   width: clamp(40px, 11cqw, 168px);
   height: 1px;
-}
-.pin-explore .pin-label,
-.pin-region .pin-label,
-.pin-none .pin-label {
-  margin-left: 12px;
 }
 .pin-q {
   display: grid;
@@ -833,32 +849,26 @@ kbd {
 .pin-yours .pin-line {
   flex: 1;
   width: 1px;
-  margin-top: 10px;
 }
-.pin-cap {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  width: max-content;
-  max-width: 40cqw;
+/* the two cards of a comparison say whose answer each muscle is, in words and with a sign */
+.pin-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+  color: var(--quiet);
   font-size: var(--fs-label);
   font-weight: 500;
-  line-height: 1.3;
-  text-align: center;
 }
-.pin-cap .ico {
-  width: 18px;
-  height: 18px;
-  margin-bottom: 2px;
-}
-.pin-cap .latin {
-  font-size: 1.125rem;
-  white-space: nowrap;
+.pin-kind .ico {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 .pin-cap small {
+  margin-top: 2px;
+  color: var(--faint);
   font-size: var(--fs-label);
-  font-weight: 400;
-  color: var(--quiet);
 }
 
 [data-m="explore"]:not([data-state="noshape"]) .pin-explore,
@@ -886,6 +896,18 @@ html[data-hidden-here="fully"] .pin:is(.pin-explore, .pin-question) {
 }
 .stage-note:empty {
   display: none;
+}
+/* beside the text: the note stands above the view controls, on their left edge */
+@media (min-width: 960px) {
+  .stage-note {
+    left: auto;
+    top: auto;
+    right: var(--pad-r);
+    bottom: calc(clamp(20px, 4.4vh, 44px) + var(--views-h, 330px) + 30px);
+    width: 190px;
+    max-width: none;
+    font-size: 0.9375rem;
+  }
 }
 .stage-note b {
   display: block;
@@ -977,7 +999,8 @@ html[data-hidden-here="fully"] .pin:is(.pin-explore, .pin-question) {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -100px -110px;
+  /* less at the top, where the name card of the muscle may stand */
+  inset: -28px -110px -100px;
   background: radial-gradient(closest-side, var(--stage) 78%, transparent);
   pointer-events: none;
 }
@@ -1444,9 +1467,64 @@ main {
   color: var(--bone);
 }
 
+/* ---------- 1024 to 1279 px: tablets held sideways and small windows ---------- */
+
+@media (min-width: 960px) and (max-width: 1279.98px) {
+  /* less room between the text and the view controls: a shorter line to the card */
+  :is(.pin-explore, .pin-question, .pin-none) .pin-line {
+    width: clamp(40px, 6cqw, 72px);
+  }
+  /* the two limbs of a comparison stand closer and smaller, clear of the view controls */
+  .stage {
+    --ax: 57cqw;
+    --b2x: 73cqw;
+    --zoom-two: calc(var(--zoom) * 0.55);
+  }
+  /* and their cards move apart: the first to the left of its line, the second to the right */
+  .pin-right .pin-cap {
+    translate: -5% 0;
+  }
+  .pin-yours .pin-cap {
+    translate: calc(50% - 24px) 0;
+  }
+  .pin-cap {
+    max-width: 11.5rem;
+  }
+}
+
+/* a tall window, such as a large tablet: the model is scaled by the height, so the two limbs of a
+   comparison would reach into the text. They stand smaller and further right. */
+@media (min-width: 1280px) and (max-aspect-ratio: 3 / 2) {
+  .stage {
+    --ax: 60cqw;
+    --b2x: 76.5cqw;
+    --zoom-two: calc(var(--zoom) * 0.6);
+  }
+}
+
 /* ---------- short desktop windows ---------- */
 
 @media (min-width: 960px) and (max-height: 820px) {
+  /* the card rides above its line, and a note about a hidden muscle takes the place of the hint */
+  :is(.pin-explore, .pin-none) {
+    align-items: flex-end;
+  }
+  :is(.pin-explore, .pin-none) :is(.pin-dot, .pin-ring, .pin-line) {
+    translate: 0 50%;
+  }
+  :is(.pin-explore, .pin-none) .pin-label {
+    margin-bottom: -18px;
+  }
+  html[data-hidden-here] .views-hint {
+    display: none;
+  }
+}
+
+/* a very short window, such as a small laptop with its browser bars: no room for the hint */
+@media (min-width: 960px) and (max-height: 760px) {
+  .views-hint {
+    display: none;
+  }
   .facts > div {
     padding: 6px 0;
   }
@@ -1651,11 +1729,20 @@ main {
   }
 }
 
+/* touch: larger targets, and no key hints, because there are no keys */
 @media (pointer: coarse) {
   .views :is(button, label),
   .back,
   .quiet {
     min-height: 44px;
+  }
+  .region,
+  .region select {
+    height: 44px;
+  }
+  kbd,
+  .with-keys {
+    display: none;
   }
 }
 

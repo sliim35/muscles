@@ -1,15 +1,21 @@
 // Checks the stage prototype and takes its pictures.
 // Run from the repository root: node docs/design/stage/capture.mjs [filter]
-// The filter is any part of a picture name, for example "explore" or "--en--phone". With a filter
+// The filter is any part of a picture name, for example "explore" or "--en--tablet". With a filter
 // the keyboard and motion checks are skipped.
 //
-// Every moment is opened in both languages at four sizes. The script fails when:
+// Every moment is opened in both languages at eight sizes, from 1024 px wide: desktops, small
+// windows, and tablets held sideways with touch. Phones are postponed and are not opened. The
+// narrow layout is opened once, as a desktop zoomed to 200%. The script fails when:
 // - a page logs an error, asks for a file it cannot get, or scrolls sideways;
 // - axe finds an accessibility violation;
 // - text is smaller than 14px, leaves the screen sideways, or has less than AA contrast against
-//   the pixels that are really behind it (the stage and the body included);
-// - on a phone a control is smaller than 44px, or the main button is below the first screen;
-// - a control lies over the body on a phone;
+//   the pixels that are really behind it (the stage and the body included). Large text must reach
+//   4.5:1 as well, so that no title lies over the model;
+// - with touch a control is smaller than 44px or a key hint is shown;
+// - the main button is below the first screen;
+// - the name card of a muscle or a note on the stage lies over the text or the view controls, or
+//   leaves the screen;
+// - the placeholder of the search field does not fit in it;
 // - the model at rest is under 85% of the free height, or the lit muscle is outside 35 to 45% of it;
 // - the body is not visible when the page is zoomed to 200%;
 // - a keyboard route does not work, or motion is not switched off when the system asks for that.
@@ -88,23 +94,34 @@ const EXTRA = {
 const SIZES = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   wide: { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 },
-  phone: {
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
-    isMobile: true,
-    hasTouch: true,
-  },
-  laptop: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
-  "small-phone": {
-    viewport: { width: 360, height: 640 },
+  // tablets held sideways: touch, no hover, no keys. The first is the smallest size supported.
+  tablet: {
+    viewport: { width: 1024, height: 768 },
     deviceScaleFactor: 1,
     isMobile: true,
     hasTouch: true,
   },
+  "tablet-mid": {
+    viewport: { width: 1180, height: 820 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+  },
+  "tablet-large": {
+    viewport: { width: 1366, height: 1024 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+  },
+  // the same smallest size as a window with a mouse and keys
+  small: { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 },
+  laptop: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
+  // a 1366 x 768 laptop with the bars of its browser
+  short: { viewport: { width: 1366, height: 650 }, deviceScaleFactor: 1 },
   // 1440 x 900 zoomed to 200%
   zoomed: { viewport: { width: 720, height: 450 }, deviceScaleFactor: 2 },
 };
-const PICTURED = ["desktop", "wide", "phone"];
+const PICTURED = ["desktop", "wide", "tablet"];
 
 // The pictures are kept as JPEG so that the repository stays light. The checks read the PNG.
 const JPEG = { quality: 90, mozjpeg: true, chromaSubsampling: "4:4:4" };
@@ -163,6 +180,12 @@ function measure() {
       weight: Number(s.fontWeight),
       colour,
       solid: !!el.closest(".btn-solid"),
+      key: el.tagName === "KBD",
+      inMain: !!el.closest("main"),
+      inViews: !!el.closest(".views"),
+      inCard: !!el.closest(".pin-label"),
+      top: r.top,
+      bottom: r.bottom,
       x: r.left + scrollX,
       y: r.top + scrollY,
       w: r.width,
@@ -197,6 +220,22 @@ function measure() {
         bottom: r.bottom + scrollY,
       };
     });
+  // the name cards on the stage, and whether the placeholder of the search field fits
+  const cards = [...document.querySelectorAll(".pin-label, .stage-note")]
+    .filter(shown)
+    .map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    });
+  const q = document.querySelector("#q");
+  const qs = getComputedStyle(q);
+  const pen = document.createElement("canvas").getContext("2d");
+  pen.font = `${qs.fontWeight} ${qs.fontSize} ${qs.fontFamily}`;
+  const placeholder = {
+    text: q.placeholder,
+    need: pen.measureText(q.placeholder).width,
+    room: q.clientWidth,
+  };
   const cam = document.querySelector(".cam-a").getBoundingClientRect();
   const stage = document.querySelector(".stage").getBoundingClientRect();
   const main = [...document.querySelectorAll(".panel .btn-solid")]
@@ -218,6 +257,8 @@ function measure() {
     scrollW: document.documentElement.scrollWidth,
     texts,
     controls,
+    cards,
+    placeholder,
     cam: { x: cam.left, y: cam.top + scrollY, w: cam.width, h: cam.height },
     stage: {
       x: stage.left,
@@ -254,7 +295,7 @@ async function open(browser, size, query, lang, reduced = true) {
 
 async function check(page, name, size, moment) {
   const m = await page.evaluate(measure);
-  const phone = SIZES[size].isMobile;
+  const touch = !!SIZES[size].hasTouch;
   if (m.scrollW > m.vw + 1)
     fail(name, `scrolls sideways (${m.scrollW} > ${m.vw})`);
 
@@ -266,12 +307,12 @@ async function check(page, name, size, moment) {
   for (const c of m.controls) {
     if (c.left < -1 || c.right > m.vw + 1)
       fail(name, `control leaves the screen: "${c.name}"`);
-    if (phone && !c.inline && c.h < 43.5 && c.w < 43.5)
+    if (touch && !c.inline && c.h < 43.5 && c.w < 43.5)
       fail(
         name,
         `control under 44px: "${c.name}" ${Math.round(c.w)}x${Math.round(c.h)}`,
       );
-    if (phone && !c.inline && c.h < 43.5)
+    if (touch && !c.inline && c.h < 43.5)
       fail(name, `control lower than 44px: "${c.name}" ${Math.round(c.h)}`);
   }
 
@@ -291,24 +332,36 @@ async function check(page, name, size, moment) {
       );
     shares.push(muscle);
   }
-  if (phone) {
-    // the body stands in the middle 44% of the frame; no control may lie over it
-    const bx0 = m.cam.x + m.cam.w * 0.28;
-    const bx1 = m.cam.x + m.cam.w * 0.72;
-    for (const c of m.controls) {
-      const over =
-        c.top < m.stage.y + m.stage.h &&
-        c.bottom > m.stage.y &&
-        c.right > bx0 &&
-        c.left < bx1;
-      if (moment.endsWith("1-arrive") && m.scope === "body" && over)
-        fail(name, `"${c.name}" lies over the body`);
+  if (touch)
+    for (const t of m.texts)
+      if (t.key) fail(name, `a key hint is shown with touch: "${t.text}"`);
+  if (m.placeholder.need > m.placeholder.room)
+    fail(
+      name,
+      `the placeholder "${m.placeholder.text}" needs ${Math.round(m.placeholder.need)}px and has ${Math.round(m.placeholder.room)}`,
+    );
+  if (m.vw >= 960) {
+    // a name card may lie over the body, but never over words or controls
+    const hits = (c, o) =>
+      c.left < o.right - 1 &&
+      c.right > o.left + 1 &&
+      c.top < o.bottom - 1 &&
+      c.bottom > o.top + 1;
+    for (const c of m.cards) {
+      if (c.left < 0 || c.right > m.vw)
+        fail(name, "a name card leaves the screen");
+      for (const t of m.texts)
+        if ((t.inMain || t.inViews) && hits(c, t))
+          fail(name, `a name card lies over "${t.text}"`);
+      for (const o of m.controls)
+        if (o.inViews && hits(c, { ...o, top: o.top, bottom: o.bottom }))
+          fail(name, `a name card lies over the control "${o.name}"`);
     }
-    if (
-      /(1-arrive|2-explore|3-question)$/.test(moment) &&
-      size === "phone" &&
-      m.mainBottom > m.vh
-    )
+    for (let i = 0; i < m.cards.length; i++)
+      for (let j = i + 1; j < m.cards.length; j++)
+        if (hits(m.cards[i], m.cards[j]))
+          fail(name, "two name cards lie over each other");
+    if (/(1-arrive|2-explore|3-question)$/.test(moment) && m.mainBottom > m.vh)
       fail(
         name,
         `the main button ends at ${Math.round(m.mainBottom)}, below the first screen`,
@@ -344,8 +397,9 @@ async function check(page, name, size, moment) {
               ratio(fg, lum([data[i], data[i + 1], data[i + 2]])),
             );
           }
-        const large = t.size >= 24 || (t.size >= 18.66 && t.weight >= 700);
-        if (worst < (large ? 3 : 4.5))
+        // large text may have 3:1 by the standard, but here it would mean that a title lies over
+        // the model, so every text must reach 4.5:1
+        if (worst < 4.5)
           fail(name, `contrast ${worst.toFixed(2)}:1 for "${t.text}"`);
         if (worst < lowest.text)
           Object.assign(lowest, { text: worst, where: `${name} "${t.text}"` });
@@ -404,7 +458,7 @@ async function pictures(browser) {
         }
         if (pictured) {
           const shot = await page.screenshot({
-            fullPage: SIZES[size].isMobile,
+            fullPage: false,
           });
           await keep(shot, join(out, file));
           // the picture that was shown first keeps its name and stays a PNG

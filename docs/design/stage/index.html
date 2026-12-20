@@ -88,37 +88,46 @@
 
       <div class="pins" aria-hidden="true">
         <div class="pin pin-explore">
-          <i class="pin-dot"></i><i class="pin-line"></i><i class="pin-ring"></i>
-          <span class="pin-label"><em class="latin">m. biceps brachii</em></span>
+          <i class="pin-dot"></i><i class="pin-line"></i>
+          <span class="pin-label">
+            <b data-name="biceps.page">Двуглавая мышца плеча</b>
+            <em class="latin" lang="la">m. biceps brachii</em>
+          </span>
         </div>
         <div class="pin pin-question">
           <i class="pin-dot"></i><i class="pin-line"></i>
           <span class="pin-q">?</span>
         </div>
         <div class="pin pin-right">
-          <span class="pin-cap">
-            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.6 3.6 7.4-8" /></svg>
-            <span data-t="capRight">Правильный ответ</span>
-            <em class="latin">m. biceps brachii</em>
+          <span class="pin-label pin-cap">
+            <span class="pin-kind">
+              <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.6 3.6 7.4-8" /></svg>
+              <span data-t="capRight">Правильный ответ</span>
+            </span>
+            <b data-name="biceps.page">Двуглавая мышца плеча</b>
+            <em class="latin" lang="la">m. biceps brachii</em>
           </span>
           <i class="pin-line"></i><i class="pin-dot"></i>
         </div>
         <div class="pin pin-yours">
-          <span class="pin-cap">
-            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9" /></svg>
-            <span data-t="capYours">Ваш ответ</span>
-            <em class="latin">m. brachialis</em>
+          <span class="pin-label pin-cap">
+            <span class="pin-kind">
+              <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9" /></svg>
+              <span data-t="capYours">Ваш ответ</span>
+            </span>
+            <b data-name="brach.page">Плечевая мышца</b>
+            <em class="latin" lang="la">m. brachialis</em>
             <small data-t="capHidden">двуглавая убрана</small>
           </span>
           <i class="pin-line"></i><i class="pin-ring"></i>
         </div>
         <div class="pin pin-region">
           <i class="pin-ring"></i><i class="pin-line"></i>
-          <span class="pin-label" data-t="regionPin">Левое плечо и рука</span>
+          <span class="pin-label"><b data-t="regionPin">Левое плечо и рука</b></span>
         </div>
         <div class="pin pin-none">
           <i class="pin-ring pin-ring-open"></i><i class="pin-line"></i>
-          <span class="pin-label" data-t="noShapePin">Нет 3D-формы</span>
+          <span class="pin-label"><b data-t="noShapePin">Нет 3D-формы</b></span>
         </div>
       </div>
 
@@ -224,7 +233,7 @@
         <form class="answer" id="answer-form">
           <label for="answer" data-t="answerLabel">Ваш ответ</label>
           <input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="answer-hint" />
-          <p id="answer-hint" class="hint" data-t="answerHint">На русском, латыни или английском</p>
+          <p id="answer-hint" class="hint"><span data-t="answerHint">На русском, латыни или английском.</span> <span class="with-keys" data-t="answerHintKeys">Клавиши 1–4 покажут мышцу с другой стороны.</span></p>
           <div class="actions">
             <button type="submit" class="btn btn-solid"><span data-t="answer">Ответить</span><kbd>Enter</kbd></button>
             <button type="button" class="btn btn-line" data-answer="skip"><span data-t="dontKnow">Не помню</span></button>

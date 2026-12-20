@@ -33,13 +33,13 @@
       viewRight: "Справа",
       bright: "Ярче",
       reset: "Сбросить вид",
-      viewsHint: "Потяните модель, чтобы повернуть.",
+      viewsHint: "Тяните, чтобы вращать. Колесо или щипок — масштаб.",
       regionPin: "Левое плечо и рука",
       scopeNote:
-        "Пока готова одна область: левое плечо и рука, 40 мышц. Остальное тело добавим позже.",
-      "wholeBody@arm": "Вся область",
+        "Пока готовы только плечо и рука. Остальное тело добавим позже.",
+      "wholeBody@arm": "Весь регион",
       "stageBody@arm":
-        "Левое плечо и рука: мышцы и кости. Пока готова только эта область. Вид: {view}.",
+        "Левое плечо и рука: мышцы и кости. Пока готов только этот регион. Вид: {view}.",
       "stageLit@arm": "Левое плечо и рука. Вид: {view}. Подсвечена {name}.",
       "stageAsk@arm":
         "Левое плечо и рука. Вид: {view}. Подсвечена мышца, которую нужно назвать.",
@@ -84,8 +84,8 @@
       endSession: "Закончить",
       questionH1: "Назовите подсвеченную мышцу",
       answerLabel: "Ваш ответ",
-      answerHint:
-        "На русском, латыни или английском. Клавиши 1–4 покажут мышцу с другой стороны.",
+      answerHint: "На русском, латыни или английском.",
+      answerHintKeys: "Клавиши 1–4 покажут мышцу с другой стороны.",
       answer: "Ответить",
       dontKnow: "Не помню",
       capRight: "Правильный ответ",
@@ -146,10 +146,10 @@
       viewRight: "Right",
       bright: "Brighter",
       reset: "Reset view",
-      viewsHint: "Drag the model to turn it.",
+      viewsHint: "Drag to turn. Wheel or pinch to zoom.",
       regionPin: "Left shoulder and arm",
       scopeNote:
-        "One region is ready so far: the left shoulder and arm, 40 muscles. The rest of the body comes later.",
+        "Only the shoulder and arm are ready so far. The rest of the body comes later.",
       "wholeBody@arm": "Whole region",
       "stageBody@arm":
         "The left shoulder and arm: muscles and bones. Only this region is ready so far. View: {view}.",
@@ -198,8 +198,8 @@
       endSession: "End",
       questionH1: "Name the highlighted muscle",
       answerLabel: "Your answer",
-      answerHint:
-        "In Russian, Latin or English. Keys 1–4 show the muscle from another side.",
+      answerHint: "In Russian, Latin or English.",
+      answerHintKeys: "Keys 1–4 show the muscle from another side.",
       answer: "Answer",
       dontKnow: "I don't remember",
       capRight: "Correct answer",
@@ -311,7 +311,8 @@
     for (const el of $$("[data-t]")) el.textContent = t(el.dataset.t);
     for (const el of $$("[data-t-aria]"))
       el.setAttribute("aria-label", t(el.dataset.tAria));
-    const narrow = matchMedia("(max-width: 959.98px)").matches;
+    // under 1440 px the search field is short, and so is its placeholder
+    const narrow = matchMedia("(max-width: 1439.98px)").matches;
     $("#q").placeholder = t(narrow ? "searchPhShort" : "searchPh");
     for (const b of $$(".lang button"))
       b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang));
@@ -330,6 +331,7 @@
     }
     $(".pin-explore .latin").textContent = lit().pin;
     $(".pin-right .latin").textContent = lit().pin;
+    $(".pin-yours .latin").textContent = NAMES.brach.pin;
 
     // the verdict
     const word = {
@@ -425,6 +427,8 @@
     const vars = {
       "--mx": v.mid[0],
       "--my": v.mid[1],
+      "--pinx": v.pin[0],
+      "--piny": v.pin[1],
       "--zoom": FILL / (FRAME * size[1]),
       "--cx": two.namedMid[0],
       "--cy": two.namedMid[1],
@@ -712,6 +716,13 @@
   });
   q.addEventListener("blur", () => setTimeout(closeList, 120));
 
-  matchMedia("(max-width: 959.98px)").addEventListener("change", text);
+  matchMedia("(max-width: 1439.98px)").addEventListener("change", text);
+  // a note about the model stands above the view controls, whatever their height
+  new ResizeObserver(([entry]) =>
+    root.style.setProperty(
+      "--views-h",
+      `${Math.round(entry.borderBoxSize[0].blockSize)}px`,
+    ),
+  ).observe($("#views"));
   paint();
 })();
