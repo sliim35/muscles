@@ -1,15 +1,18 @@
 # Review schedule (issue 11)
 
-The app decides what to ask next. One rule of our own, in pure functions: the caller passes the time and the saved state and gets a new state back. Nothing here reads a clock, a disk or a random number. Reasons for the choices are in [decision 0005](../decisions/0005-review-schedule.md).
+The app decides what to ask next. Intervals come from FSRS-6 with its default parameters (`ts-fsrs` 6.0.1). Everything around it is our code, in pure functions: the caller passes the time and the saved state and gets a new state back. Nothing here reads a clock, a disk or a random number. Reasons for the choices, the numbers and the simulation are in [decision 0005](../decisions/0005-review-schedule.md).
 
 ## Where it lives
 
 | File | Content |
 | --- | --- |
-| `src/lib/schedule/constants.ts` | Every number the schedule uses, in one place, with its calculation |
-| `src/lib/schedule/day.ts` | `dayNumber`: turns a time and a time zone offset into a whole day |
-| `src/lib/schedule/review.ts` | `emptyState`, `review`, `correct`, `parseState`: the rule for one item |
-| `src/lib/schedule/session.ts` | `buildSession`, `correctionItems`, `forecast`: what to ask today |
+| `src/lib/schedule/constants.ts` | Every number the schedule uses, and `limitsForReviewMinutes` |
+| `src/lib/schedule/ids.ts` | Item ID format and its check |
+| `src/lib/schedule/day.ts` | `dayNumber`: a time and a time zone offset become a whole day |
+| `src/lib/schedule/fsrs.ts` | The only file that imports `ts-fsrs` |
+| `src/lib/schedule/review.ts` | State types, `emptyState`, `review`, `correct`, `parseState` |
+| `src/lib/schedule/session.ts` | `buildSession`, `correctionItems` |
+| `src/lib/schedule/index.ts` | The public functions |
 | `src/lib/schedule/simulate.ts` | A seeded learner for 180 days, used by a test and by `node src/lib/schedule/simulate.ts` |
 | `src/lib/schedule/schedule.test.ts` | Unit tests, run by `pnpm test:unit` |
 
@@ -19,93 +22,92 @@ Issue 15 saves, exports and imports the state. Issue 12 judges answers and passe
 
 One item is one question. Its ID is `<muscle ID>/<question ID>`:
 
-- a fact: `ta2-2042/origin-1`, using the fact ID from [muscle data](3-muscle-data.md);
+- a fact: `ta2-2042/origin-1`, with the muscle ID and fact ID of [muscle data](3-muscle-data.md) (`ta2-NNNN` or `added-<words>`, and letters, a dash, digits);
 - a name question: `ta2-2042/name-la`, `name-ru` or `name-en`. They cannot clash with a fact ID, which always ends in digits.
 
-Adding a fact or a name question adds an item and changes no existing one. About 240 muscles with 6 facts each is about 1,440 items. The caller passes the list of items that exist (the catalogue, in teaching order). An item in the saved state but not in the catalogue is kept and not asked.
+Every entry point checks the ID and throws `RangeError` for any other text. Adding a fact or a name question adds an item and changes no existing one. The caller passes the list of items that exist (the catalogue, in teaching order). An item in the saved state but not in the catalogue is kept, valid, and not asked.
 
 ## Days
 
-- A day begins at 04:00 local time, so a late evening session belongs to the day before the night.
-- `dayNumber(timeMs, utcOffsetMinutes)` is `floor((timeMs + (utcOffsetMinutes - 240) * 60000) / 86400000)`. The caller passes the offset of the device at that moment (`-new Date().getTimezoneOffset()`).
-- The state keeps whole day numbers only, never times or zones.
-- A time that is not a finite number, or an offset outside -840..840, throws `RangeError` and changes nothing.
-- If the clock goes back, the day of a review is raised to the day of the item's last review, so no interval is negative and nothing is lost. A session built for an earlier day shows fewer due items.
+- A day begins at 04:00 local time.
+- `dayNumber(timeMs, utcOffsetMinutes)` is `floor((timeMs + (utcOffsetMinutes - 240) * 60000) / 86400000)`. The caller passes the offset of the device at that moment (`-new Date().getTimezoneOffset()`). Two offsets at the same moment can give days two apart.
+- The state keeps whole day numbers only. Accepted days are 0 to 1,000,000.
+- A time that is not a finite number, an offset outside -840..840, or a day outside the range throws `RangeError` and changes nothing.
+- If the clock goes back, the day used is the latest recorded one, so no interval is negative and nothing is lost.
 
 ## Grades
 
-| Grade | Meaning | Effect |
-| --- | --- | --- |
-| `right` | Correct | Interval grows |
-| `nearly` | Right idea, a detail or spelling is off | Interval grows slowly, nothing is lost |
-| `wrong` | Answered and wrong | Interval shrinks, the item is a lapse |
-| `unknown` | The learner pressed "I don't know" | Interval restarts at one day, the item is a lapse |
+| Grade | Meaning | To FSRS | Effect |
+| --- | --- | --- | --- |
+| `right` | Correct | Good | Interval grows by at least a day, below 180 |
+| `nearly` | Right idea, a detail or spelling is off | Hard | Interval grows, never more than `right` |
+| `wrong` | Answered and wrong | Again | Due tomorrow |
+| `unknown` | The learner pressed "I don't know" | Again | Due tomorrow, exactly as `wrong` |
 
-How an answer becomes a grade is issue 12.
+`wrong` and `unknown` differ only in two counters. How an answer becomes a grade is issue 12.
 
 ## State
 
-Plain JSON:
+Plain JSON, version 1 (nothing was saved before it):
 
 ```json
-{ "version": 1, "items": { "ta2-2042/origin-1": { "interval": 3, "due": 20438, "last": 20435, "lapses": 0 } } }
+{
+  "version": 1,
+  "items": {
+    "ta2-2042/origin-1": { "stability": 2.3065, "difficulty": 2.118, "interval": 2, "due": 20809, "last": 20807, "wrong": 0, "unknown": 0 }
+  },
+  "daily": { "day": 20807, "reviews": 0, "introduced": 1, "corrections": 0, "missed": [] }
+}
 ```
 
-`interval` is in days, `due` and `last` are day numbers. `parseState` accepts only this shape and rejects anything else with an error, so a damaged import never reaches the scheduler. A later version number gets a migration, never a silent read.
+`stability` and `difficulty` are the library's memory of the item. `interval` is in days, 1 to 180, `due` is always `last + interval`. `daily` records what was done on the schedule day `day`: reviews of seen items, new items met, correction attempts, and the items missed and not yet corrected, in the order of the first miss. It resets when the day changes. `parseState` accepts only this shape (no other field at either level, dates that agree, `missed` items that exist and were reviewed on `day`) and rejects anything else, so a damaged import never reaches the scheduler. A later version number gets a migration, never a silent read.
 
 ## The rule for one item
 
-`review(state, itemId, grade, today)` returns a new state. `base` is the longer of the interval and the days actually passed since `last`, at most twice the interval: a late right answer counts as more than an on-time one, and a very late one does not jump.
+`review(state, itemId, grade, today)` returns a new state and changes nothing else but the record of the day. The library is given the days since the last review. A first answer is a new item.
 
-| Case | New interval |
-| --- | --- |
-| First answer, `right` | `FIRST_RIGHT_DAYS` |
-| First answer, anything else | 1 |
-| `right` | `base` below 2: `AFTER_SHORT_DAYS`; otherwise `round(base * GROWTH)`, at least `base + 1` |
-| `nearly` | `max(interval, round(base * NEARLY_GROWTH))` |
-| `wrong` | `max(1, floor(interval * LAPSE_KEEP))`, one lapse added |
-| `unknown` | 1, one lapse added |
+- `right` and `nearly`: the library's interval, at least one day more than before and at most 180. `nearly` is also never longer than `right`.
+- `wrong` and `unknown`: interval 1 whatever it was, the library lowers its stability, one counter goes up.
+- Stability is capped at 36,500, counters at 1,000,000.
 
-Every interval is at most `MAX_INTERVAL_DAYS`. `due` is `today + interval`. An item answered wrong or unknown is also returned to the session for error correction.
-
-`correct(state, itemId, grade, today)` records an answer in the error correction phase: `right` and `nearly` change nothing, `wrong` and `unknown` make the item due tomorrow with interval 1. The item was already counted as a lapse, so no second lapse is added.
+`correct(state, itemId, grade, today)` records one attempt in the error correction phase for an item missed today. A right or nearly right answer takes it off the list, a miss puts it at the back. No date changes. An item not missed today is left alone.
 
 ## Today's session
 
-`buildSession({ state, catalogue, today })` returns:
+`buildSession({ state, catalogue, today, limits? })` returns:
 
 | Field | Content |
 | --- | --- |
-| `due` | Due items to review, at most `REVIEW_CAP` |
-| `backlog` | Due items that did not fit today. They stay due and are not changed |
-| `newItems` | Unseen items, in catalogue order, at most `NEW_CAP`. Empty while new material is paused |
-| `newPaused` | `true` while the number of due items is above `NEW_PAUSE_ABOVE` |
-| `forecast` | Items due on each of the next `FORECAST_DAYS` days |
+| `due` | Due items to review now, at most the reviews left in today's cap (`reviewCap` minus reviews already done today) |
+| `backlog` | Due items not in `due`. They stay due and are not changed |
+| `newItems` | Unseen items, in catalogue order, at most the new items left today. Empty while new material is paused |
+| `newPaused` | `true` while `due items + reviews done today` is above `newPauseAbove` |
+| `correction` | `correctionItems` for today |
+| `forecast` | Items due on each of the next 7 days. Overdue items count on the first day |
 
-Order of `due`: the most overdue relative to its interval first, that is `(today - due) / interval`, then the earlier due day, then the item ID. A short-interval item that is a month late comes before a long-interval one that is a week late. Nothing is dropped: an item not shown today is still due tomorrow.
+Order of `due`: `fairSlots` places for the oldest due days (then ID), then the items least likely to be remembered now by the forgetting curve (then due day, then ID). An item has at most `floor(place / fairSlots) + 1` days to wait while the learner finishes each day's reviews. Nothing is dropped: an item not shown today is still due tomorrow.
 
-`correctionItems(answers)` takes the grades answered so far in the session, in order, and returns the distinct items whose latest grade is `wrong` or `unknown`, at most `CORRECTION_CAP`. Items over the cap are not lost: they are already due tomorrow.
-
-`forecast` counts items by due day for the next days, counting overdue items on the first day.
-
-## After a break
-
-Nothing is reset and nothing is deleted. Overdue items return at most `REVIEW_CAP` a day, most forgotten first, and new muscles stay paused until at most `NEW_PAUSE_ABOVE` items are due. A late right answer grows from the days actually passed (at most twice the interval). The numbers and the simulation are in decision 0005.
+`correctionItems(state, today, limits?)` returns the missed items not yet corrected, in the order of the first miss, within `correctionCap` attempts a day.
 
 ## The numbers
 
-Defined only in `constants.ts`, calculated in decision 0005: `REVIEW_CAP` 48, `NEW_CAP` 18, `CORRECTION_CAP` 12, `NEW_PAUSE_ABOVE` 24, `FORECAST_DAYS` 7, `MAX_INTERVAL_DAYS` 180, `FIRST_RIGHT_DAYS` 2, `AFTER_SHORT_DAYS` 3, `GROWTH` 2.2, `NEARLY_GROWTH` 1.2, `LAPSE_KEEP` 0.4, `LATE_LIMIT` 2.
+Defined only in `constants.ts`, calculated in decision 0005: reviews 48, new 18, corrections 12, pause above 24, fair slots 12, forecast 7 days, longest interval 180, retention 0.9. `limitsForReviewMinutes(12)` and `(15)` give the limits for 12 and 15 minutes of reviews, used by the simulation.
 
-## Simulation
+## After a break
 
-`node src/lib/schedule/simulate.ts` prints the table of decision 0005: 1,440 items, 180 days, seed 7, a learner who answers right with a fixed chance (70% or 90%), every day, a week away or a month away.
+Nothing is reset and nothing is deleted. Overdue items return at most one day's cap a day, and new muscles stay paused until the pile is small.
 
 ## Tests
 
-`schedule.test.ts`, written before the code:
+`schedule.test.ts`, written before the code, with expected numbers written out:
 
-- intervals grow after `right` and `nearly`, shrink after `wrong`, restart after `unknown`, and never pass the maximum;
-- a bad example per rule: invalid time, invalid offset, invalid grade, unknown item ID, damaged state, clock going back;
-- a week away and a month away: the day's load stays at the cap, no item is lost, new items are paused until the pile is small;
-- by hand, over seeded random states: an item never appears twice in a session, `due` plus `backlog` equals the number of due items, review never changes another item, and the state survives `JSON.stringify` and `parseState`;
-- the 180-day simulation stays under the cap on every day.
+- exact interval series for right and nearly answers, strict growth and strict shrinkage away from the limits, and the 180 ceiling;
+- `wrong` and `unknown` give the same schedule; the thirteenth miss is due tomorrow;
+- the budgets pinned (48, 18, 12, 24, 12, and the 12 and 15 minute limits);
+- reopening three times, a half-finished session, new items across reopenings, a stable pause, correction attempts across reopenings, a JSON round trip, the day boundary and the clock going back;
+- the review's starvation counter-example, and a property over random states for all misses, mixed and all right;
+- a bad example per rule: invalid time, offset, grade, day and item IDs at every entry point, the largest accepted values, damaged, inconsistent and unknown-field state, retired items accepted;
+- by hand: no item twice in a session, due plus backlog equals the number due, no item lost, the state survives `JSON.stringify` and `parseState`;
+- the 180-day simulation stays at or under 48 reviews a day in every pattern, and no item waits more than 13 days overdue under daily study.
+
+Mutations tried and caught: wrong no longer shrinking above 40 days, the pause set to 299, the daily budget not taken off, the new-item budget not taken off, no fair share, `nearly` not guaranteed to grow, `unknown` scheduled differently, the clock clamp removed, correction order by latest answer.
