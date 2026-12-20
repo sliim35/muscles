@@ -111,10 +111,10 @@ test.describe("loading", () => {
     await waitForHook(page);
     await expect(page.getByText("Loading the 3D model")).toBeVisible();
     await page.getByRole("radio", { name: /^Back/ }).click();
-    await page.getByRole("combobox").fill("Infraspinatus");
+    await page.getByRole("combobox").fill("Biceps brachii");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Infraspinatus muscle",
+      "Biceps brachii muscle",
     );
     release();
     await loaded(page);
@@ -125,7 +125,7 @@ test.describe("loading", () => {
       })
       .toBeLessThan(-0.1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Infraspinatus muscle",
+      "Biceps brachii muscle",
     );
     await expect(page.getByRole("radio", { name: /^Back/ })).toHaveAttribute(
       "aria-checked",
@@ -157,5 +157,30 @@ test.describe("loading", () => {
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await page.keyboard.press("KeyN");
       await expect(h1).toHaveText(next);
+    });
+
+  for (const [name, reply] of [
+    [
+      "is empty",
+      {
+        status: 200,
+        body: JSON.stringify({ files: [], meshes: [], muscles: [] }),
+      },
+    ],
+    ["answers 404", { status: 404, body: "not found" }],
+    ["is not JSON", { status: 200, body: "<html>" }],
+  ] as const)
+    test(`a manifest that ${name} is a failure with the retry button, and no pin or progress`, async ({
+      page,
+    }) => {
+      await page.route("**/models/manifest.json", (route) =>
+        route.fulfill({ ...reply, contentType: "application/json" }),
+      );
+      await page.goto("/en/");
+      await expect(
+        page.getByRole("button", { name: "Try again" }),
+      ).toBeVisible();
+      await expect(page.getByText("Loading the 3D model")).toHaveCount(0);
+      await expect(page.locator(".pin")).toHaveAttribute("data-on", "0");
     });
 });
