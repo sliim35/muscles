@@ -246,8 +246,53 @@ async function underPoints(
   );
 }
 
+/** The four standard views, their cameras, and what lies under a grid of points of each (read in a test document). */
+async function scan(page: Page, doc: Page, box: { x: number; y: number }) {
+  const perView: { key: string; cam: Cam; probes: Probe[] }[] = [];
+  for (const v of views) {
+    await press(page, "Escape");
+    await press(page, v.key);
+    await settle(page);
+    const cam = await camera(page);
+    const grid: { x: number; y: number }[] = [];
+    const step = isTouch() ? 4 : 9;
+    for (let y = 6; y < cam.height; y += step)
+      for (let x = 6; x < cam.width; x += step) grid.push({ x, y });
+    // Only points that reach the canvas: no text, button or list lies over them.
+    const reach = await page.evaluate(
+      ({ grid, left, top }) => {
+        const c = document.querySelector("canvas");
+        return grid.map(
+          (p) => document.elementFromPoint(left + p.x, top + p.y) === c,
+        );
+      },
+      { grid, left: box.x, top: box.y },
+    );
+    const free = grid.filter((_, i) => reach[i]);
+    const first = await underPoints(doc, cam, free);
+    // A point counts only if four neighbours 4 px away are under the same thing: edges are left out.
+    const gap = isTouch() ? 2 : 4;
+    const around = await underPoints(
+      doc,
+      cam,
+      first.flatMap((p) => [
+        { x: p.x - gap, y: p.y },
+        { x: p.x + gap, y: p.y },
+        { x: p.x, y: p.y - gap },
+        { x: p.x, y: p.y + gap },
+      ]),
+    );
+    const stable = first.filter((p, i) =>
+      around.slice(i * 4, i * 4 + 4).every((q) => q.what === p.what),
+    );
+    perView.push({ key: v.key, cam, probes: stable });
+  }
+
+  return perView;
+}
+
 test.describe("select", () => {
-  test("a scripted learner clicks 50 known points and gets the expected muscle 50 times", async ({
+  test("a scripted learner clicks 50 different points and gets the expected muscle 50 times", async ({
     page,
     context,
   }) => {
@@ -257,51 +302,12 @@ test.describe("select", () => {
     await open(page, lang, true);
     const box = await page.locator("canvas").boundingBox();
     if (!box) throw new Error("no canvas");
-
-    // 1. The four standard views and their cameras, from the app, and what is under a grid of points of each.
-    const perView: { key: string; cam: Cam; probes: Probe[] }[] = [];
     const doc = await context.newPage();
     await openTestDocument(doc);
-    for (const v of views) {
-      await press(page, "Escape");
-      await press(page, v.key);
-      await settle(page);
-      const cam = await camera(page);
-      const grid: { x: number; y: number }[] = [];
-      const step = isTouch() ? 4 : 9;
-      for (let y = 6; y < cam.height; y += step)
-        for (let x = 6; x < cam.width; x += step) grid.push({ x, y });
-      // Only points that reach the canvas: no text, button or list lies over them.
-      const reach = await page.evaluate(
-        ({ grid, left, top }) => {
-          const c = document.querySelector("canvas");
-          return grid.map(
-            (p) => document.elementFromPoint(left + p.x, top + p.y) === c,
-          );
-        },
-        { grid, left: box.x, top: box.y },
-      );
-      const free = grid.filter((_, i) => reach[i]);
-      const first = await underPoints(doc, cam, free);
-      // A point counts only if four neighbours 4 px away are under the same thing: edges are left out.
-      const gap = isTouch() ? 2 : 4;
-      const around = await underPoints(
-        doc,
-        cam,
-        first.flatMap((p) => [
-          { x: p.x - gap, y: p.y },
-          { x: p.x + gap, y: p.y },
-          { x: p.x, y: p.y - gap },
-          { x: p.x, y: p.y + gap },
-        ]),
-      );
-      const stable = first.filter((p, i) =>
-        around.slice(i * 4, i * 4 + 4).every((q) => q.what === p.what),
-      );
-      perView.push({ key: v.key, cam, probes: stable });
-    }
+    const perView = await scan(page, doc, box);
 
-    // 2. Fifty points: first one for each muscle that any view shows, then more of the same, then bone and space.
+    // Fifty different points, all on muscle: first one for each muscle that any view shows, then more points of the
+    // same muscles, spread over the views. No point is used twice, and none is bone or space.
     const isMuscle = (p: Probe) => p.what !== "bone" && p.what !== "none";
     const chosen: { key: string; probe: Probe }[] = [];
     const used = new Set<string>();
@@ -312,67 +318,73 @@ test.describe("select", () => {
         used.add(p.what);
       }
     const different = used.size;
-    const take = (what: string, count: number) => {
+    for (const stride of [23, 7, 1])
       for (const v of perView)
         for (const p of v.probes
-          .filter((q) => q.what === what)
-          .filter((_, i) => i % 50 === 0)) {
-          if (count-- <= 0) return;
-          chosen.push({ key: v.key, probe: p });
+          .filter(isMuscle)
+          .filter((_, i) => i % stride === 0)) {
+          if (chosen.length >= 50) break;
+          if (!chosen.some((c) => c.probe === p))
+            chosen.push({ key: v.key, probe: p });
         }
-    };
-    take("bone", 3);
-    take("none", 3);
-    // Keep 44 of the muscle points, then top up with others from the views.
-    chosen.splice(
-      0,
-      chosen.length,
-      ...chosen.filter((c) => isMuscle(c.probe)).slice(0, 44),
-      ...chosen.filter((c) => !isMuscle(c.probe)),
-    );
-    for (const v of perView)
-      for (const p of v.probes
-        .filter(isMuscle)
-        .filter((_, i) => i % 23 === 0)) {
-        if (chosen.length >= 50) break;
-        if (!chosen.some((c) => c.probe === p))
-          chosen.push({ key: v.key, probe: p });
-      }
-    for (const v of perView)
-      for (const p of v.probes.filter(isMuscle)) {
-        if (chosen.length >= 50) break;
-        if (!chosen.some((c) => c.probe === p))
-          chosen.push({ key: v.key, probe: p });
-      }
     expect(chosen.length).toBe(50);
+    const places = new Set(
+      chosen.map((c) => `${c.key}:${c.probe.x}:${c.probe.y}`),
+    );
+    expect(places.size).toBe(50);
+    expect(chosen.every((c) => isMuscle(c.probe))).toBe(true);
     // Deep muscles lie under others in all four plain views, so not all 40 can be clicked without hiding something.
-    expect(different).toBeGreaterThanOrEqual(isTouch() ? 12 : 20);
+    expect(different).toBeGreaterThanOrEqual(20);
     test.info().annotations.push({
       type: "points",
       description: `50 points, ${different} different muscles in the views`,
     });
 
-    // 3. Click each one from its own view, starting again from the whole region each time.
     let right = 0;
     for (const { key, probe } of chosen) {
       await press(page, "Escape");
       await press(page, key);
       await settle(page);
       await expect(heading(page)).toHaveText(words[lang].region);
-      const x = box.x + probe.x;
-      const y = box.y + probe.y;
-      if (isTouch()) await page.touchscreen.tap(x, y);
-      else await page.mouse.click(x, y);
-      if (isMuscle(probe)) {
-        await expect(heading(page)).toHaveText(nameOf(probe.what, lang));
-      } else {
-        // Bone and empty space choose nothing. A wrong answer gets time to show up.
-        await page.waitForTimeout(150);
-        await expect(heading(page)).toHaveText(words[lang].region);
-      }
+      await page.mouse.click(box.x + probe.x, box.y + probe.y);
+      await expect(heading(page)).toHaveText(nameOf(probe.what, lang));
       right++;
     }
     expect(right).toBe(50);
+    await doc.close();
+  });
+
+  test("a click on bone or on empty space chooses nothing", async ({
+    page,
+    context,
+  }) => {
+    test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
+    test.setTimeout(120_000);
+    const lang: Lang = "en";
+    await open(page, lang, true);
+    const box = await page.locator("canvas").boundingBox();
+    if (!box) throw new Error("no canvas");
+    const doc = await context.newPage();
+    await openTestDocument(doc);
+    const perView = await scan(page, doc, box);
+    for (const what of ["bone", "none"]) {
+      const points: { key: string; probe: Probe }[] = [];
+      for (const v of perView)
+        for (const p of v.probes
+          .filter((q) => q.what === what)
+          .filter((_, i) => i % 40 === 0)
+          .slice(0, 3))
+          points.push({ key: v.key, probe: p });
+      expect(points.length, what).toBeGreaterThanOrEqual(3);
+      for (const { key, probe } of points) {
+        await press(page, "Escape");
+        await press(page, key);
+        await settle(page);
+        await page.mouse.click(box.x + probe.x, box.y + probe.y);
+        await page.waitForTimeout(150);
+        await expect(heading(page)).toHaveText(words[lang].region);
+      }
+    }
     await doc.close();
   });
 });
@@ -404,11 +416,12 @@ test.describe("keyboard", () => {
       );
       await expect(heading(page)).toBeFocused();
       await settle(page);
-      // Some muscles lie under others in this view. Showing only this one makes the highlight plain.
-      await press(page, "KeyI");
-      await settle(page);
-      const alone = await redPixels(page, await picture(page));
-      expect(alone - before).toBeGreaterThan(1000);
+      // The highlight is there with no help from isolation: the chosen muscle is red on the picture of the model.
+      const lit = await redPixels(page, await picture(page));
+      expect(lit - before).toBeGreaterThan(100);
+      // The announcement lives in a polite status region.
+      await expect(announced(page)).toHaveAttribute("role", "status");
+      await expect(announced(page)).toHaveAttribute("aria-live", "polite");
       expect(await visible(page)).toContain(second);
     });
   }
@@ -548,6 +561,62 @@ test.describe("keyboard", () => {
     await page.keyboard.type(nameOf(one, "en"));
     await press(page, "Enter");
     await expect.poll(async () => (await visible(page)).length).toBe(all);
+  });
+});
+
+test.describe("keyboard rules", () => {
+  test("keyboard: + and - zoom by key code and by button, within the limits; hiding and isolating always leave something to see", async ({
+    page,
+  }) => {
+    test.skip(isTouch(), "uses the keyboard");
+    await open(page, "en", true);
+    const distance = async () => {
+      const c = await camera(page);
+      return Math.hypot(
+        ...c.position.map((v: number, i: number) => v - c.target[i]),
+      );
+    };
+    const d0 = await distance();
+    await press(page, "Equal");
+    await settle(page);
+    const d1 = await distance();
+    expect(d1).toBeLessThan(d0 * 0.9);
+    await press(page, "NumpadSubtract");
+    await settle(page);
+    await press(page, "Minus");
+    await settle(page);
+    expect(await distance()).toBeGreaterThan(d1);
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    await settle(page);
+    const box = await page
+      .getByRole("button", { name: "Zoom out" })
+      .boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    for (let i = 0; i < 40; i++) await press(page, "Equal");
+    await settle(page);
+    expect(await distance()).toBeGreaterThanOrEqual(0.12 - 1e-6);
+    for (let i = 0; i < 60; i++) await press(page, "Minus");
+    await settle(page);
+    expect(await distance()).toBeLessThanOrEqual(4 + 1e-6);
+
+    // H on an isolated muscle leaves isolation and hides it: other muscles are on the stage.
+    const all = (await visible(page)).length;
+    await press(page, "KeyN");
+    await press(page, "KeyI");
+    await expect.poll(async () => (await visible(page)).length).toBe(1);
+    await press(page, "KeyH");
+    await expect.poll(async () => (await visible(page)).length).toBe(all - 1);
+    await expect(
+      page.getByRole("button", { name: "Bring everything back" }),
+    ).toBeVisible();
+    // Escape goes to the whole region; hidden muscles stay hidden, and a later choice does not isolate again.
+    await press(page, "KeyN");
+    await press(page, "KeyI");
+    await press(page, "Escape");
+    await expect(heading(page)).toHaveText(words.en.region);
+    await expect.poll(async () => (await visible(page)).length).toBe(all - 1);
+    await press(page, "KeyN");
+    await expect.poll(async () => (await visible(page)).length).toBe(all - 1);
   });
 });
 
