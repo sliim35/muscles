@@ -14,12 +14,12 @@ colors:
   pool: "#ffd0a8"
   model-muscle: "#45342d"
   model-tendon: "#7c7168"
-  model-dim: "#2b2623"
-  model-dim-tendon: "#3f3834"
-  model-bone: "#58514a"
+  model-dim: "#181412"
+  model-dim-tendon: "#262020"
+  model-bone: "#2e2926"
   model-context: "#1f1c1a"
-  model-chosen: "#c22d18"
-  model-chosen-tendon: "#f4e6d0"
+  model-chosen: "#e2472c"
+  model-chosen-tendon: "#f8ecd8"
   model-outline: "#ff6b52"
 typography:
   display:
@@ -182,7 +182,8 @@ One continuous stage: the canvas is fixed behind everything (`inset: 0`), the he
 - **Text column:** `min(40vw, 620px)` wide, starts at `pad`, vertically centred in the space under the header. If it is taller than the window, the page scrolls and the stage stays.
 - **The model** stands at 68% of the width (65% for a single region). A chosen muscle comes to rest at 68% of the width and 50% of the free height. The left 34% of the stage is shaded with a solid gradient that ends at 56%, so text never lies on lit tissue.
 - **View controls:** fixed at the bottom right, 190 px wide, `pad-r` from the edge.
-- **From 1024 to 1920** nothing is rearranged: type and padding scale by the clamps above, the search narrows to 300 px and uses its short placeholder, and the column gets 40% of the width until it reaches 620 px. A short window (under 820 px high) tightens the row padding to 6 px and the gaps to 18 px.
+- **From 1024 to 1920** nothing is rearranged: type and padding scale by the clamps above, the search narrows to 340 px and uses its short placeholder under 1440 px, and the column gets 40% of the width until it reaches 620 px. A short window (under 820 px high) tightens the row padding to 6 px and the gaps to 18 px.
+- **Tight windows.** The name card never lies over words or controls. The pin stands on the upper part of the muscle (28% of its height from the top), and in a window under 820 px high the card rides above its line. Under 760 px high the hint line is dropped. Under 1280 px wide, and in windows taller than 3:2, the two limbs of a comparison stand smaller and closer, and their cards move apart. A note about the model (loading, failed) stands above the view controls, on their left edge.
 - **Touch** (`pointer: coarse`): every target is at least 44 px, key hints are hidden, and nothing depends on hover.
 
 ## Elevation & Depth
@@ -204,7 +205,7 @@ These are the values of the live Atlas screen (`src/components/viewer/stage.ts`)
 | Light | Colour | Strength | Position in the rig | Notes |
 | --- | --- | --- | --- | --- |
 | Sky and ground | `#f4eee6` / `#2b1f18` | 0.22 | hemisphere | no flat grey shadows |
-| Key | `#fff3e6` | 3.4 | (-0.9, 1.1, 1.6) | the only shadow: 2048 px map, soft |
+| Key | `#fff3e6` | 2.5 | (-0.9, 1.1, 1.6) | the only shadow: 2048 px map, soft |
 | Rim | `#ff9a45` | 4.2 | (1.3, 0.7, -1.6) | the warm edge that parts the model from the stage |
 | Fill | `#e9eef5` | 0.55 | (0.9, 0.1, 1.3) | cool and weak |
 
@@ -214,13 +215,14 @@ These are the values of the live Atlas screen (`src/components/viewer/stage.ts`)
 | Part | Colour, tendon | Roughness | Reflection strength |
 | --- | --- | --- | --- |
 | Muscle at rest | `#45342d`, `#7c7168` | 0.62 | 0.45 |
-| Muscle that steps back | `#2b2623`, `#3f3834` | 0.70 | 0.30 |
-| Chosen muscle | `#c22d18`, `#f4e6d0` | 0.42 | 0.70 |
-| Bone | `#58514a` | 0.60 | 0.40 |
+| Muscle that steps back | `#181412`, `#262020` | 0.70 | 0.30 |
+| Chosen muscle | `#e2472c`, `#f8ecd8` | 0.42 | 0.70 |
+| Bone | `#2e2926` | 0.60 | 0.40 |
 | Bones of the trunk, for orientation | `#1f1c1a` | 0.75 | 0.20 |
 
+- **Self-light.** The chosen muscle also gives off its own colour at 0.45 (emissive), so it stays red and bright on its shadow side. Earlier colours without it measured only 1.4 to 2.9:1 against the neighbours, which is why the neighbours and the bones are now darker.
 - **Others step back** when a muscle is chosen: they change to the dimmed material. They stay readable in shape; they are never hidden or made transparent by the choice itself.
-- **Chosen without colour.** Three signs besides red: (1) the muscle is at least 3:1 brighter than the tissue beside it, measured on rendered pixels by mean luminance, also as seen with protanopia and deuteranopia (the design stills measure 3.8:1, 3.2:1 and 4.1:1; measure the canvas the same way after any change of light or colour); (2) a pale outline 1.3 px wide, `#ff6b52`, around its silhouette; (3) the pin and its card.
+- **Chosen without colour.** Three signs besides red: (1) the muscle is at least 3:1 brighter than the tissue beside it, measured on rendered pixels by mean luminance, also as seen with protanopia and deuteranopia (the design stills measure 3.8:1, 3.2:1 and 4.1:1; the app's test "chosen without colour" in `tests/atlas.spec.ts` measures the live canvas the same way and must pass after any change of light or colour); (2) a pale outline 1.3 px wide, `#ff6b52`, around its silhouette; (3) the pin and its card.
 - **Framing:** a chosen muscle fills 44% of the stage height, a region at rest 82%. From some sides a muscle cannot be seen: then a line beside the view controls says so.
 - **A region at rest** (today: the left shoulder and arm with ribs and spine) stands alone as a specimen: centred at 65% of the width, the glow behind it, no floor and no reflection. The way back from a muscle is called «Весь регион» / "Whole region", and the screen says in words that only this region is ready.
 - **Proposed for the whole body:** it stands on a floor at 94% of the free height with a pool of light under the feet and a faint mirrored reflection (34% opacity, fading out within half the body's width). The camera looks from 24 degrees to the model's left and 3 degrees above, which keeps the face calm.
@@ -239,14 +241,14 @@ These are the values of the live Atlas screen (`src/components/viewer/stage.ts`)
 - **Brand (owner's choice).** The mark is “m.”, as anatomists write it before the Latin name of a muscle: a heavy bone m and a red full stop. Beside it stands the name, 19 px, weight 500. The mark stands on the baseline of the name and is as high as its capitals (0.731 em with its round overshoot); the gap is 0.53 em, about twice a word space, so the two do not read as one line of text. The tab icon is a separate drawing on the 16 px grid. Files, sizes, colours and what not to do: `docs/design/logo/README.md`.
 - **Search:** one field for all muscles, a 46 px pill with a hair edge and a 5% bone fill; a magnifier at the start, the key hint `/` at the end. With more than one region, a region select sits inside the pill behind a hair divider. Focus: bone edge, `stage-lift` fill. **Results:** a `stage-lift` list, 16 px radius, 6 px padding; each result has the name over the Latin name in quiet serif italic; the active one has an 8% bone fill and a hair-strong outline. "Nothing found" is a quiet line in the same list.
 - **Title stack:** the way back or the place in the session (label size, 44 px high), then the three names. The way back is ring, line, words and the key hint `Esc`.
-- **Buttons:** one **solid** button a screen: 56 px pill, bone, ink text, key hint inside. **Line** button: the same pill with a hair-strong edge, edge turns bone on hover. **Round:** 56 px circle for "previous". **Small:** 44 px, 15 px text, for tools that act on the model ("Hide this muscle", "Only this muscle"); pressed is a bone edge. Pressed in: scale 0.985.
+- **Buttons:** one **solid** button a screen: 56 px pill, bone, ink text, key hint inside. **Line** button: the same pill with a hair-strong edge, edge turns bone on hover. **Round:** 56 px circle for "previous"; with its key hint it becomes a short pill. "Next muscle" and "previous" show the key hints `N` and `P`. **Small:** 44 px, 15 px text, for tools that act on the model ("Hide this muscle", "Only this muscle"); pressed is a bone edge. Pressed in: scale 0.985.
 - **Fact rows:** a definition list. Each row: label column 9.6rem in quiet label type, then the fact in body type; a hairline above each row and under the last. A fact that is not checked yet is marked as a sample in words.
 - **Answer line:** a single line to write on, 64 px high, type 24 to 34 px weight 300, a hair-strong line under it that turns bone and 2 px on focus.
 - **Pin and card (owner's rule).** A bone dot, 11 px with a 2 px stage ring, sits on the muscle. A hairline (1 px, bone at 62%, 40 to 150 px long) joins it to a solid card: `stage-lift`, 1 px edge `rgb(241 235 225 / 0.16)`, radius 12 px, padding 10/14/11 px, at most 15rem wide. In the card: the name in the page language (15 px, 500), and under it the short Latin name, "m. biceps brachii" (serif italic 16 px, quiet). The card flips to the left of the dot when there is no room on the right. In a question the card is replaced by a ring with a question mark, so the answer is not given away.
 - **View controls (owner's rule).** Groups of controls align at their start. The circles of the four views, the divider, the plain actions under it and the hint share one left edge; the words of the views start on the next edge, 10 px after the circle; the key hints 1 to 4 and R stand in their own column at the right. Rows are 38 px high (44 px on touch). The chosen view has a filled bone circle and bone text. They are native radio buttons: arrows move inside the group.
 - **Hint:** one faint line under the controls that says how to turn the model: «Тяните, чтобы вращать. Колесо или щипок — масштаб.» It makes no claim about what can be seen.
 - **Notices:** always present in quiet label type at the foot of the column: that AI and not a medical professional checked the content, the link to report an error, and the model credit (Z-Anatomy / BodyParts3D, CC BY-SA 4.0, changed). A note on the stage (loading, error, no 3D shape) is body type beside the model, with a line button when there is something to do.
-- **Keys:** `/` search, `1` to `4` views, `R` reset, `Esc` back to the region, arrows for the next and previous muscle, `T` test, `Enter` for the solid button. Every key has a visible control that does the same.
+- **Keys:** `/` search, `1` to `4` views, `R` reset, `Esc` back to the region, `N` and `P` for the next and previous muscle, `T` test, `Enter` for the solid button. Every key has a visible control that does the same. The arrow keys are not used for the next muscle, because they already move inside the view buttons and the search list. With touch no key hint is shown.
 
 ## Do's and Don'ts
 
