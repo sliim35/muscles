@@ -2399,10 +2399,10 @@
     "region": "larynx",
     "names": {
       "la": {
-        "text": "Musculus cricoarytendoideus lateralis",
+        "text": "Musculus cricoarytenoideus lateralis",
         "source": {
-          "source": "ta2-z-anatomy",
-          "locator": "2198"
+          "source": "kolesnikov-ta-ru",
+          "locator": "A06.2.08.006, PDF page 77"
         }
       },
       "en": {
@@ -2419,8 +2419,7 @@
         },
         "ta98": "A06.2.08.006",
         "printedLatin": "M. cricoarytenoideus lateralis",
-        "page": 77,
-        "note": "TA2 Latin has the misspelling \"cricoarytendoideus\""
+        "page": 77
       }
     },
     "facts": []
@@ -4457,16 +4456,16 @@
     "region": "pelvic-floor-perineum",
     "names": {
       "la": {
-        "text": "Sphincter ext. urethrae masculinae (muscular system)",
+        "text": "Sphincter externus urethrae masculinae",
         "source": {
-          "source": "ta2-z-anatomy",
+          "source": "fipat-ta2",
           "locator": "2421"
         }
       },
       "en": {
-        "text": "Male external urethral sphincter (part of muscular system)",
+        "text": "Male external urethral sphincter",
         "source": {
-          "source": "ta2-z-anatomy",
+          "source": "fipat-ta2",
           "locator": "2421"
         }
       },
@@ -4590,7 +4589,7 @@
     },
     "names": {
       "la": {
-        "text": "M. puborectalis",
+        "text": "Musculus puborectalis",
         "source": {
           "source": "kolesnikov-ta-ru",
           "locator": "A04.5.04.007, PDF p. 51"
@@ -4920,7 +4919,7 @@
           "locator": "PDF page 33, table of the muscles of the arm, under Musculus triceps brachii"
         },
         "ta98": "A04.6.02.019",
-        "printedLatin": "M. triceps brachii",
+        "printedLatin": "Musculus triceps brachii",
         "note": "The Russian TA98 list prints only \"Трехглавая мышца\" for this term (PDF page 52, A04.6.02.019); the textbook adds \"плеча\", which tells it from the triceps surae."
       }
     },
@@ -5087,9 +5086,9 @@
     "region": "upper-limb",
     "names": {
       "la": {
-        "text": "Flexor superficialis digitorum superficialis",
+        "text": "Flexor superficialis digitorum",
         "source": {
-          "source": "ta2-z-anatomy",
+          "source": "fipat-ta2",
           "locator": "2486"
         }
       },
@@ -7359,9 +7358,9 @@
     "region": "lower-limb",
     "names": {
       "la": {
-        "text": "Flexor digiti minimi pedis pedis",
+        "text": "Flexor digiti minimi pedis",
         "source": {
-          "source": "ta2-z-anatomy",
+          "source": "fipat-ta2",
           "locator": "2682"
         }
       },

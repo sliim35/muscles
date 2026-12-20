@@ -88,7 +88,15 @@ const approved = [
   { id: "ta2-2003", region: "back" },
 ];
 const run = (muscles, over = {}) =>
-  checkMuscles({ muscles, sources, ta2, expected: exp, approved, ...over });
+  checkMuscles({
+    muscles,
+    sources,
+    ta2,
+    expected: exp,
+    approved,
+    corrections: [],
+    ...over,
+  });
 const fails = (muscles, pattern, over) => {
   const problems = run(muscles, over);
   assert.ok(problems.length > 0, "expected the check to fail");
@@ -96,6 +104,82 @@ const fails = (muscles, pattern, over) => {
 };
 
 test("a good list passes", () => assert.deepEqual(run(good()), []));
+
+for (const [lang, mark] of [
+  ["ru", "\u0483"],
+  ["ru", "\u0482"],
+  ["en", "\u2160"],
+  ["la", "\u2160"],
+]) {
+  test(`a ${lang} name of only U+${mark.charCodeAt(0).toString(16)} fails`, () => {
+    const m = good();
+    m[0].names[lang].text = mark;
+    fails(m, new RegExp(`names.${lang}.text`));
+  });
+}
+
+test("a fact may cite only a TA2 row that exists", () => {
+  const m = good();
+  const cite = (locator) => {
+    m[0].facts = [
+      {
+        id: "origin-1",
+        kind: "origin",
+        ru: "\u0430",
+        en: "a",
+        sources: [ref("ta2-z-anatomy", locator)],
+      },
+    ];
+  };
+  cite("2004");
+  assert.deepEqual(run(m), []);
+  for (const locator of ["9999", "null", undefined]) {
+    cite(locator);
+    fails(m, /no TA2 row/);
+  }
+});
+
+test("a corrected TA2 name must be used, with its own source", () => {
+  const source = ref("kolesnikov-ta-ru", "page 4");
+  const corrections = [
+    {
+      ta2Id: 2001,
+      lang: "la",
+      text: "Musculus alpha",
+      source,
+      reason: "misprint",
+    },
+  ];
+  const m = good();
+  fails(m, /Latin name/, { corrections });
+  m[0].names.la = {
+    text: "Musculus alpha",
+    source: ref("ta2-z-anatomy", "2001"),
+  };
+  fails(m, /must cite/, { corrections });
+  m[0].names.la = { text: "Musculus alpha", source };
+  assert.deepEqual(run(m, { corrections }), []);
+  fails(m, /Latin name/);
+  fails(m, /unknown TA2 ID 9999/, {
+    corrections: [...corrections, { ...corrections[0], ta2Id: 9999 }],
+  });
+  fails(m, /unknown source nowhere/, {
+    corrections: [{ ...corrections[0], source: ref("nowhere", "p. 1") }],
+  });
+});
+
+test("no name repeats a word or carries a table's own label", () => {
+  for (const r of loadAll().muscles)
+    for (const lang of ["la", "en", "ru"]) {
+      // Brackets round a whole name are TA2's sign for a muscle that not everyone has.
+      const text = r.names[lang].text.replace(/^\((.*)\)$/, "$1");
+      assert.doesNotMatch(
+        text,
+        /(?<!\p{L})(\p{L}+) \1(?!\p{L})|system|[()]|\./iu,
+        `${r.id} ${text}`,
+      );
+    }
+});
 
 for (const lang of ["ru", "en", "la"]) {
   test(`missing ${lang} name fails`, () => {
@@ -191,10 +275,10 @@ test("an id that does not match the TA2 ID fails", () => {
 test("a name that differs from TA2 fails", () => {
   const m = good();
   m[0].names.la.text = "Musculus x";
-  fails(m, /Latin name differs from TA2/);
+  fails(m, /Latin name "Musculus x" must be "Musculus a"/);
   const n = good();
   n[0].names.en.text = "X";
-  fails(n, /English name differs from TA2/);
+  fails(n, /English name ".*" must be "/);
 });
 test("a missing TA2 ID needs a reason", () => {
   const m = good();
@@ -421,10 +505,10 @@ test("a source date must be a real calendar date", () => {
 test("a TA2 name must cite the record's own TA2 row", () => {
   const m = good();
   m[0].names.en.source.locator = "9999";
-  fails(m, /TA2 locator 9999 must be 2001/);
+  fails(m, /names.en must cite ta2-z-anatomy 2001/);
   const n = good();
   delete n[0].names.la.source.locator;
-  fails(n, /TA2 locator/);
+  fails(n, /must cite ta2-z-anatomy/);
 });
 
 test("names checked against the page images stay as printed", () => {

@@ -33,6 +33,7 @@ const main = join(base, "main");
 mkdirSync(main);
 git(main, "init", "-q", "-b", "main");
 git(main, "commit", "-q", "--allow-empty", "-m", "init");
+put(main);
 const wt = join(main, ".worktrees", "branch-a");
 git(main, "worktree", "add", "-q", "-b", "a", wt);
 
@@ -40,7 +41,6 @@ test("an explicit path wins", () => {
   assert.equal(findTa2Csv(main, "/some/where.csv"), "/some/where.csv");
 });
 test("a normal checkout finds the file in its own vendor-models", () => {
-  put(main);
   assert.equal(findTa2Csv(main), join(main, REL));
 });
 test("a worktree finds the file in the main checkout", () => {

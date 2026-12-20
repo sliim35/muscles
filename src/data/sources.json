@@ -8,6 +8,14 @@
     "note": "Commit 4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97. Locator is the TA2 ID. See src/data/ta2-muscle-chapter.json."
   },
   {
+    "id": "fipat-ta2",
+    "title": "FIPAT. Terminologia Anatomica, 2nd edition, Part 2 (approved by the IFAA General Assembly, 2020)",
+    "url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf",
+    "accessed": "2026-12-20",
+    "licence": "CC BY-ND 4.0",
+    "note": "Locator is the TA2 ID. Only single terms are cited. File SHA-256 d30ce0d578b266ce4c47a6ff911e007a0cc440d65e9acaeb0680ec3eafa2231b."
+  },
+  {
     "id": "kolesnikov-ta-ru",
     "title": "Международная анатомическая терминология / Terminologia Anatomica, Latin, Russian and English terms with TA98 codes (file \"Kolesnikov - Terminologia Anatomica 1.pdf\", the systemic part)",
     "url": "https://rsmu.ru/fileadmin/templates/DOC/Faculties/PF/Dept_latin_language/",

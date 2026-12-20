@@ -24,12 +24,12 @@ export const FACT_KINDS = ["origin", "insertion", "nerve", "artery", "action"];
 
 const text = z.string().trim().min(1);
 
-/** A name must hold a letter of its own script; invisible characters alone do not count. */
+/** A name must hold a letter of its own script; marks, symbols and numerals do not count. */
 const named = (script) =>
   z
     .string()
     .trim()
-    .refine((t) => new RegExp(`\\p{Script=${script}}`, "u").test(t), {
+    .refine((t) => new RegExp(`(?=\\p{L})\\p{Script=${script}}`, "u").test(t), {
       message: `needs a ${script} letter`,
     });
 
@@ -154,11 +154,20 @@ export const unresolvedSchema = z
   })
   .strict();
 
+/** A sourced correction of one name in the TA2 table, which stays as it was imported. */
+export const correctionSchema = z.strictObject({
+  ta2Id: z.number().int().positive(),
+  lang: z.enum(["la", "en"]),
+  text: named("Latin"),
+  source: sourceRef.extend({ locator: text }),
+  reason: text,
+});
+
 /**
  * Check the whole list. Returns a list of problems; an empty list means it passes.
  * @param {{muscles: unknown[], sources: unknown[], ta2: {id: number, en: string, la: string}[],
  *          expected: {total: number, regions: Record<string, number>},
- *          approved: {id: string, region: string}[],
+ *          approved: {id: string, region: string}[], corrections: unknown[],
  *          unresolved?: unknown[], requireComplete?: boolean}} input
  *   `approved` is the reviewed reference list of muscles and their regions. `unresolved` lists
  *   muscles still waiting for a sourced name; they count towards the totals, but any entry in it
@@ -170,6 +179,7 @@ export function checkMuscles({
   ta2,
   expected,
   approved,
+  corrections,
   unresolved = [],
   requireComplete = true,
 }) {
@@ -189,6 +199,23 @@ export function checkMuscles({
   }
 
   const ta2ById = new Map(ta2.map((r) => [r.id, r]));
+  const corrected = new Map();
+  for (const [i, raw] of corrections.entries()) {
+    const label = `correction[${i}]`;
+    const r = correctionSchema.safeParse(raw);
+    if (!r.success) {
+      add(label, flatten(r.error));
+      continue;
+    }
+    const c = r.data;
+    const key = `${c.ta2Id} ${c.lang}`;
+    if (corrected.has(key)) add(label, `duplicate correction ${key}`);
+    if (!ta2ById.has(c.ta2Id)) add(label, `unknown TA2 ID ${c.ta2Id}`);
+    if (!sourceIds.has(c.source.source))
+      add(label, `unknown source ${c.source.source}`);
+    corrected.set(key, c);
+  }
+
   const seenIds = new Set();
   const seenTa2 = new Set();
   const regionCount = Object.fromEntries(REGIONS.map((r) => [r, 0]));
@@ -212,35 +239,41 @@ export function checkMuscles({
       ...(m.addedBecause ? [m.addedBecause.source] : []),
       ...m.facts.flatMap((f) => f.sources),
     ];
-    for (const ref of refs)
+    for (const ref of refs) {
       if (!sourceIds.has(ref.source))
         add(label, `unknown source ${ref.source}`);
-    for (const lang of ["la", "en"]) {
-      const ref = m.names[lang].source;
-      if (ref.source === TA2_SOURCE && ref.locator !== String(m.ta2Id))
-        add(
-          label,
-          `names.${lang} TA2 locator ${ref.locator} must be ${m.ta2Id}`,
-        );
+      if (
+        ref.source === TA2_SOURCE &&
+        !ta2.some((t) => String(t.id) === ref.locator)
+      )
+        add(label, `no TA2 row ${ref.locator}`);
     }
-
     if (m.ta2Id !== null) {
       if (seenTa2.has(m.ta2Id)) add(label, `duplicate TA2 ID ${m.ta2Id}`);
       seenTa2.add(m.ta2Id);
       const row = ta2ById.get(m.ta2Id);
       if (!row) add(label, `unknown TA2 ID ${m.ta2Id}`);
-      else {
-        if (m.names.en.text !== row.en)
-          add(
-            label,
-            `English name differs from TA2: "${m.names.en.text}" vs "${row.en}"`,
-          );
-        if (m.names.la.text !== row.la)
-          add(
-            label,
-            `Latin name differs from TA2: "${m.names.la.text}" vs "${row.la}"`,
-          );
-      }
+      else
+        for (const [lang, language] of [
+          ["la", "Latin"],
+          ["en", "English"],
+        ]) {
+          const { text, source } = m.names[lang];
+          const want = corrected.get(`${m.ta2Id} ${lang}`) ?? {
+            text: row[lang],
+            source: { source: TA2_SOURCE, locator: String(m.ta2Id) },
+          };
+          if (text !== want.text)
+            add(label, `${language} name "${text}" must be "${want.text}"`);
+          if (
+            source.source !== want.source.source ||
+            source.locator !== want.source.locator
+          )
+            add(
+              label,
+              `names.${lang} must cite ${want.source.source} ${want.source.locator}`,
+            );
+        }
     }
   }
 
