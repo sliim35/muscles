@@ -1,0 +1,54 @@
+---
+import manifest from "../../../public/models/manifest.json";
+import { CREDIT_LINKS } from "../../../scripts/lib/model-export.mjs";
+import Base from "../../layouts/Base.astro";
+import { locales, messages } from "../../locales";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+const { lang } = Astro.props;
+const t = messages[lang];
+const kb = (bytes: number) => Math.round(bytes / 1024);
+---
+<Base lang={lang} title={t.creditsTitle} description={t.creditsIntro} path="credits/">
+  <h1>{t.creditsTitle}</h1>
+  <p>{t.creditsIntro}</p>
+
+  <h2>{t.creditsSourcesTitle}</h2>
+  <ul>
+    <li>
+      <a href={CREDIT_LINKS.zAnatomy}>Z-Anatomy</a>.
+      {t.creditsZAnatomy}
+      {t.creditsAuthors}
+    </li>
+    <li>
+      {t.creditsBodyParts}
+      <blockquote data-testid="bodyparts3d-notice">
+        <a href={CREDIT_LINKS.bodyparts3d}>{t.creditsNotice}</a>
+      </blockquote>
+      <a href={CREDIT_LINKS.bodyparts3dLicence}>CC BY 4.0</a>
+    </li>
+  </ul>
+
+  <h2>{t.creditsLicenceTitle}</h2>
+  <p>
+    <a href={CREDIT_LINKS.licence}>{t.creditsLicence}</a>
+  </p>
+
+  <h2>{t.creditsChangesTitle}</h2>
+  <ul>
+    {t.creditsChanges.map((line) => <li>{line}</li>)}
+  </ul>
+  <p>{t.creditsNotUsed}</p>
+  <p>{t.creditsAnatomy}</p>
+
+  <h2>{t.creditsDownloadsTitle}</h2>
+  <p>{t.creditsDownloadsIntro}</p>
+  <ul data-testid="model-downloads">
+    {manifest.files.map((f) => (
+      <li><a href={`/models/${f.path}`} download>{f.path}</a> ({kb(f.bytes)} {t.creditsSizeUnit})</li>
+    ))}
+    <li><a href="/models/manifest.json" download>{t.creditsManifest}</a></li>
+  </ul>
+</Base>
