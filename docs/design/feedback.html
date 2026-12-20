@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-states="right wrong partly">
+<html lang="ru" data-states="right wrong partly skipped unknown noshape-right noshape-wrong noshape-skipped noshape-unknown nomodel-right nomodel-wrong nomodel-skipped nomodel-unknown">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,27 +28,29 @@
         </p>
       </div>
       <div class="shell__end">
-        <a class="btn btn--on-shell" href="session-end.html"><span class="icon icon--close" aria-hidden="true"></span><span class="btn__label"><span class="ru">Закончить занятие</span><span class="en">End session</span></span></a>
         <nav class="lang" aria-labelledby="lang-label">
           <span id="lang-label" class="sr-only"><span class="ru">Язык</span><span class="en">Language</span></span>
           <a href="?lang=ru" data-set-lang="ru" lang="ru" hreflang="ru">Русский</a>
           <a href="?lang=en" data-set-lang="en" lang="en" hreflang="en">English</a>
         </nav>
+        <a class="btn btn--on-shell" href="session-end.html"><span class="icon icon--close" aria-hidden="true"></span><span class="btn__label"><span class="ru">Закончить занятие</span><span class="en">End session</span></span></a>
       </div>
     </header>
 
     <main class="session" id="main">
-      <section class="stage" aria-labelledby="stage-title">
+      <section class="stage" aria-labelledby="stage-title" data-cls="noshape-right noshape-wrong noshape-skipped noshape-unknown nomodel-right nomodel-wrong nomodel-skipped nomodel-unknown=stage--card">
         <h2 class="sr-only" id="stage-title"><span class="ru">3D-модель</span><span class="en">3D model</span></h2>
+        <p class="sr-only" data-s="right partly skipped unknown"><span class="ru">На модели выделена двуглавая мышца плеча.</span><span class="en">The model highlights the biceps brachii muscle.</span></p>
+        <p class="sr-only" data-s="wrong" hidden><span class="ru">На модели отмечены две мышцы. A: двуглавая мышца плеча, правильный ответ. B: плечевая мышца, ваш ответ.</span><span class="en">The model marks two muscles. A: the biceps brachii muscle, the correct answer. B: the brachialis muscle, your answer.</span></p>
 
-        <div class="stage__top">
+        <div class="stage__top" data-s="right wrong partly skipped unknown">
           <div class="stage__view">
               <span class="stage__view-label" id="view-label"><span class="ru">Стандартный вид</span><span class="en">Standard view</span></span>
               <div class="seg" role="radiogroup" aria-labelledby="view-label"><label class="seg__item"><input class="seg__input" type="radio" name="view" checked /><span><span class="ru">Спереди</span><span class="en">Front</span></span></label><label class="seg__item"><input class="seg__input" type="radio" name="view" /><span><span class="ru">Сзади</span><span class="en">Back</span></span></label><label class="seg__item"><input class="seg__input" type="radio" name="view" /><span><span class="ru">Слева</span><span class="en">Left</span></span></label><label class="seg__item"><input class="seg__input" type="radio" name="view" /><span><span class="ru">Справа</span><span class="en">Right</span></span></label></div>
             </div>
         </div>
 
-        <div class="figure figure--focus" style="--figure-ratio: 180 / 240">
+        <div class="figure figure--focus" style="--figure-ratio: 180 / 240" data-s="right wrong partly skipped unknown">
             <svg viewBox="170 110 180 240" aria-hidden="true" focusable="false">
               <defs>
                 <pattern id="hatch-wrong" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -88,8 +90,8 @@
                 <rect class="m" x="112.6" y="430.5" width="14.9" height="123.1" rx="7.5" transform="rotate(3.1 120.1 492.1)"/>
                 <rect class="m" x="130.5" y="598.4" width="16.3" height="109.6" rx="8.2" transform="rotate(1.4 138.7 653.2)"/>
                 <rect class="m" x="112.2" y="598" width="16.3" height="109.6" rx="8.2" transform="rotate(1.4 120.3 652.8)"/>
-                <rect class="m is-right" id="m-upper-r1" data-cls="right=is-right; wrong partly=is-highlight" x="288.9" y="173.9" width="16.8" height="121.5" rx="8.4" transform="rotate(-8.1 297.3 234.7)"/>
-                <rect class="m is-dim" id="m-upper-r2" data-cls="wrong=is-wrong; right partly=is-dim" x="270.3" y="176.6" width="16.8" height="121.5" rx="8.4" transform="rotate(-8.1 278.7 237.3)"/>
+                <rect class="m is-right" id="m-upper-r1" data-cls="right=is-right; wrong partly skipped unknown=is-highlight" x="288.9" y="173.9" width="16.8" height="121.5" rx="8.4" transform="rotate(-8.1 297.3 234.7)"/>
+                <rect class="m is-dim" id="m-upper-r2" data-cls="wrong=is-wrong; right partly skipped unknown=is-dim" x="270.3" y="176.6" width="16.8" height="121.5" rx="8.4" transform="rotate(-8.1 278.7 237.3)"/>
                 <rect class="m" x="308.9" y="334.8" width="12.6" height="106.6" rx="6.3" transform="rotate(-7.2 315.2 388.1)"/>
                 <rect class="m" x="294.5" y="336.6" width="12.6" height="106.6" rx="6.3" transform="rotate(-7.2 300.8 389.9)"/>
                 <rect class="m" x="232.4" y="430.5" width="14.9" height="123.1" rx="7.5" transform="rotate(-3.1 239.9 492.1)"/>
@@ -121,23 +123,44 @@
             </svg>
           <div class="pin pin--right-state pin--reveal" style="--x: 69.6%; --y: 45.8%" data-s="right">
             <span class="pin__dot"></span><span class="pin__lead"></span>
-            <span class="pin__label"><span class="pin__mark"><span class="icon  icon--check" aria-hidden="true"></span></span><span class="pin__text"><span><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii</span></span><span class="latin" lang="la">Musculus biceps brachii</span></span></span>
+            <span class="pin__label"><span class="pin__mark"><span class="icon  icon--check" aria-hidden="true"></span></span><span class="pin__text"><span><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></span><span class="latin" lang="la">Musculus biceps brachii</span></span></span>
           </div>
           <div class="pin pin--reveal" style="--x: 69.6%; --y: 45.8%" data-s="wrong" hidden>
             <span class="pin__dot"></span><span class="pin__lead"></span>
-            <span class="pin__label"><span class="pin__mark">A</span><span class="pin__text"><span><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii</span></span><span class="latin" lang="la">Musculus biceps brachii</span></span></span>
+            <span class="pin__label"><span class="pin__mark">A</span><span class="pin__text"><span><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></span><span class="latin" lang="la">Musculus biceps brachii</span></span></span>
           </div>
-          <div class="pin pin--wrong-state pin--left pin--reveal" style="--x: 62.0%; --y: 61.7%" data-s="wrong" hidden>
+          <div class="pin pin--wrong-state pin--reveal" style="--x: 62.0%; --y: 61.7%" data-side="left" data-s="wrong" hidden>
             <span class="pin__dot"></span><span class="pin__lead"></span>
-            <span class="pin__label"><span class="pin__mark">B</span><span class="pin__text"><span><span class="ru">Плечевая мышца</span><span class="en">Brachialis</span></span><span class="latin" lang="la">Musculus brachialis</span></span></span>
+            <span class="pin__label"><span class="pin__mark">B</span><span class="pin__text"><span><span class="ru">Плечевая мышца</span><span class="en">Brachialis muscle</span></span><span class="latin" lang="la">Musculus brachialis</span></span></span>
           </div>
           <div class="pin pin--reveal" style="--x: 69.6%; --y: 45.8%" data-s="partly" hidden>
             <span class="pin__dot"></span><span class="pin__lead"></span>
-            <span class="pin__label"><span class="pin__mark"><span class="icon icon--sm icon--half" aria-hidden="true"></span></span><span class="pin__text"><span><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii</span></span><span class="latin" lang="la">Musculus biceps brachii</span></span></span>
+            <span class="pin__label"><span class="pin__mark"><span class="icon icon--sm icon--half" aria-hidden="true"></span></span><span class="pin__text"><span><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></span><span class="latin" lang="la">Musculus biceps brachii</span></span></span>
+          </div>
+          <div class="pin pin--plain pin--reveal" style="--x: 69.6%; --y: 45.8%" data-s="skipped unknown" hidden>
+            <span class="pin__dot"></span><span class="pin__lead"></span>
+            <span class="pin__label"><span class="pin__text"><span><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></span><span class="latin" lang="la">Musculus biceps brachii</span></span></span>
           </div>
         </div>
 
-        <div class="stage__bottom">
+        <div class="stage-card stage-card--gap" data-s="noshape-right noshape-wrong noshape-skipped noshape-unknown" hidden>
+          <p class="stage-card__title"><span class="icon  icon--shape-none" aria-hidden="true"></span><span><span class="ru">У этой мышцы пока нет <span class="nowrap">3D-формы</span></span><span class="en">This muscle has no 3D shape yet</span></span></p>
+          <p><span class="ru">Поэтому ответ разобран текстом. Показать мышцу на модели можно будет, когда у неё появится форма.</span><span class="en">So the answer is explained in text. The model can show this muscle once it has a shape.</span></p>
+          <a class="link-row" href="viewer.html?state=gaps"><span class="ru">Все мышцы без формы: 18</span><span class="en">All muscles without a shape: 18</span><span class="icon icon--sm icon--arrow" aria-hidden="true"></span></a>
+        </div>
+
+        <div class="stage-card stage-card--over" data-s="nomodel-right nomodel-wrong nomodel-skipped nomodel-unknown" hidden>
+          <p class="stage-card__title"><span class="icon  icon--alert" aria-hidden="true"></span><span><span class="ru">3D-модель не загрузилась</span><span class="en">The 3D model did not load</span></span></p>
+          <p><span class="ru">Поэтому ответ разобран текстом. Когда модель загрузится, она покажет правильную мышцу, а после ошибки и ту, с которой вы её спутали.</span><span class="en">So the answer is explained in text. Once the model loads, it shows the correct muscle and, after a miss, the one you confused it with.</span></p>
+          <div class="stage-card__actions">
+            <a class="btn" href="feedback.html?state=wrong" data-s="nomodel-wrong" hidden><span class="ru">Повторить загрузку</span><span class="en">Try again</span></a>
+            <a class="btn" href="feedback.html?state=right" data-s="nomodel-right" hidden><span class="ru">Повторить загрузку</span><span class="en">Try again</span></a>
+            <a class="btn" href="feedback.html?state=skipped" data-s="nomodel-skipped" hidden><span class="ru">Повторить загрузку</span><span class="en">Try again</span></a>
+            <a class="btn" href="feedback.html?state=unknown" data-s="nomodel-unknown" hidden><span class="ru">Повторить загрузку</span><span class="en">Try again</span></a>
+          </div>
+        </div>
+
+        <div class="stage__bottom" data-s="right wrong partly skipped unknown">
           <div class="toolbar" role="toolbar" aria-labelledby="tools-label">
               <span class="sr-only" id="tools-label"><span class="ru">Управление моделью</span><span class="en">Model controls</span></span>
               <button class="btn btn--icon" type="button" aria-labelledby="tools-l"><span class="icon icon--turn-left" aria-hidden="true"></span><span class="sr-only" id="tools-l"><span class="ru">Повернуть влево</span><span class="en">Turn left</span></span></button>
@@ -149,46 +172,61 @@
               <button class="btn" type="button"><span class="icon icon--reset" aria-hidden="true"></span><span class="ru">Сбросить вид</span><span class="en">Reset view</span></button>
             </div>
         </div>
-        <p class="proto-tag"><span class="ru">Условная фигура вместо 3D-модели. Формы не анатомические.</span><span class="en">A stand-in figure in place of the 3D model. The shapes are not anatomical.</span></p>
+        <p class="proto-tag" data-s="right wrong partly skipped unknown"><span class="ru">Условная фигура вместо 3D-модели. Формы не анатомические.</span><span class="en">A stand-in figure in place of the 3D model. The shapes are not anatomical.</span></p>
       </section>
 
       <section class="task" aria-labelledby="task-title">
        <div class="task__body">
         <h1 class="sr-only" id="task-title"><span class="ru">Результат ответа</span><span class="en">Result of your answer</span></h1>
 
-        <!-- right -->
-        <div class="verdict verdict--right" role="status" data-s="right">
+        <div class="verdict verdict--right" role="status" data-s="right noshape-right nomodel-right">
           <span class="verdict__sign"><span class="icon icon--lg icon--check" aria-hidden="true"></span></span>
           <p class="verdict__word"><span class="ru">Верно</span><span class="en">Correct</span></p>
         </div>
-        <p class="said" data-s="right"><span class="soft"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span><span class="said__answer"><span class="ru">бицепс</span><span class="en">biceps</span></span><span class="soft"><span class="ru">Принят как синоним.</span><span class="en">Accepted as a synonym.</span></span></p>
-
-        <!-- wrong -->
-        <div class="verdict verdict--wrong" role="status" data-s="wrong" hidden>
+        <div class="verdict verdict--wrong" role="status" data-s="wrong unknown noshape-wrong noshape-unknown nomodel-wrong nomodel-unknown" hidden>
           <span class="verdict__sign"><span class="icon icon--lg icon--cross" aria-hidden="true"></span></span>
           <p class="verdict__word"><span class="ru">Неверно</span><span class="en">Not correct</span></p>
         </div>
-        <p class="said" data-s="wrong" hidden><span class="soft"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span><span class="said__answer"><span class="ru">плечевая мышца</span><span class="en">brachialis</span></span></p>
-
-        <!-- partly -->
         <div class="verdict verdict--partly" role="status" data-s="partly" hidden>
           <span class="verdict__sign"><span class="icon icon--lg icon--half" aria-hidden="true"></span></span>
           <p class="verdict__word"><span class="ru">Почти верно</span><span class="en">Nearly correct</span></p>
         </div>
-        <p class="said" data-s="partly" hidden><span class="soft"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span><span class="said__answer"><span class="ru">двуглавая мышца</span><span class="en">biceps muscle</span></span><span><span class="ru">Не хватает уточнения. Так начинаются названия разных мышц: двуглавая мышца плеча и двуглавая мышца бедра.</span><span class="en">One word is missing. Two different muscles share this start: biceps brachii and biceps femoris.</span></span></p>
+        <div class="verdict verdict--none" role="status" data-s="skipped noshape-skipped nomodel-skipped" hidden>
+          <span class="verdict__sign"><span class="icon icon--lg icon--minus" aria-hidden="true"></span></span>
+          <p class="verdict__word"><span class="ru">Без ответа</span><span class="en">No answer</span></p>
+        </div>
+
+        <p class="said" data-s="right"><span class="soft"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span><span class="said__answer" data-answer><span class="ru">бицепс</span><span class="en">biceps</span></span><span><span class="ru">Принят как синоним.</span><span class="en">Accepted as a synonym.</span>&nbsp;<a class="src" href="muscle.html#sources"><span class="sr-only"><span class="ru">Источник</span><span class="en">Source</span> </span>[1]</a></span></p>
+        <p class="said" data-s="noshape-right" hidden><span class="soft"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span><span class="said__answer" data-answer lang="la">Musculus styloglossus</span></p>
+        <p class="said" data-s="nomodel-right" hidden><span class="soft"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span><span class="said__answer" data-answer lang="la">Musculus biceps brachii</span></p>
+        <p class="said" data-s="wrong" hidden><span class="soft"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span><span class="said__answer" data-answer><span class="ru">плечевая мышца</span><span class="en">brachialis</span></span></p>
+        <p class="said" data-s="noshape-wrong" hidden><span class="soft"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span><span class="said__answer" data-answer lang="la">Musculus hyoglossus</span></p>
+        <p class="said" data-s="nomodel-wrong" hidden><span class="soft"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span><span class="said__answer" data-answer lang="la">Musculus brachialis</span></p>
+        <p class="said" data-s="partly" hidden><span class="soft"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span><span class="said__answer" data-answer><span class="ru">двуглавая мышца</span><span class="en">biceps muscle</span></span><span><span class="ru">Не хватает уточнения. Так начинаются названия двух мышц из списка: двуглавая мышца плеча и двуглавая мышца бедра.</span><span class="en">One word is missing. Two muscles in the list share this start: the biceps brachii muscle and the biceps femoris muscle.</span>&nbsp;<a class="src" href="muscle.html#sources"><span class="sr-only"><span class="ru">Источник</span><span class="en">Source</span> </span>[2]</a></span></p>
+        <p class="said" data-s="unknown nomodel-unknown" hidden><span class="soft"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span><span class="said__answer" data-answer><span class="ru">сгибатель руки</span><span class="en">arm flexor</span></span><span><span class="ru">Мы не узнали в этом ответе название мышцы, поэтому сравнивать не с чем.</span><span class="en">We did not recognise a muscle name in this answer, so there is nothing to compare it with.</span></span></p>
+        <p class="said" data-s="noshape-unknown" hidden><span class="soft"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span><span class="said__answer" data-answer><span class="ru">мышца языка</span><span class="en">tongue muscle</span></span><span><span class="ru">Мы не узнали в этом ответе название мышцы, поэтому сравнивать не с чем.</span><span class="en">We did not recognise a muscle name in this answer, so there is nothing to compare it with.</span></span></p>
+        <p class="said" data-s="skipped noshape-skipped nomodel-skipped" hidden><span><span class="ru">Вы выбрали «Не знаю». Посмотрите ответ: вопрос ещё вернётся.</span><span class="en">You chose “I don’t know”. Look at the answer: this question will come back.</span></span></p>
 
         <div class="section">
-          <h2 class="compare__title"><span data-s="right"><span class="ru">Три названия</span><span class="en">The three names</span></span><span data-s="wrong partly" hidden><span class="ru">Правильный ответ</span><span class="en">The correct answer</span></span></h2>
-          <dl class="name-table">
+          <h2 class="compare__title"><span data-s="right noshape-right nomodel-right"><span class="ru">Три названия</span><span class="en">The three names</span></span><span data-s="wrong partly skipped unknown noshape-wrong noshape-skipped noshape-unknown nomodel-wrong nomodel-skipped nomodel-unknown" hidden><span class="ru">Правильный ответ</span><span class="en">The correct answer</span></span></h2>
+          <dl class="name-table" data-s="right wrong partly skipped unknown nomodel-right nomodel-wrong nomodel-skipped nomodel-unknown">
+          <dt class="ru name-table__first">Русский</dt><dd class="ru name-table__first">Двуглавая мышца плеча</dd>
+          <dt class="en name-table__first">English</dt><dd class="en name-table__first">Biceps brachii muscle</dd>
           <dt><span class="ru">Латынь</span><span class="en">Latin</span></dt><dd class="latin" lang="la">Musculus biceps brachii</dd>
-          <dt class="ru">Русский</dt><dd class="ru">Двуглавая мышца плеча</dd>
-          <dt class="en">English</dt><dd class="en">Biceps brachii</dd>
-          <dt class="ru" lang="en">English</dt><dd class="ru" lang="en">Biceps brachii</dd>
+          <dt class="ru" lang="en">English</dt><dd class="ru" lang="en">Biceps brachii muscle</dd>
           <dt class="en" lang="ru">Русский</dt><dd class="en" lang="ru">Двуглавая мышца плеча</dd>
+        </dl>
+          <dl class="name-table" data-s="noshape-right noshape-wrong noshape-skipped noshape-unknown" hidden>
+          <dt class="ru name-table__first">Русский</dt><dd class="ru name-table__first">Шилоязычная мышца</dd>
+          <dt class="en name-table__first">English</dt><dd class="en name-table__first">Styloglossus muscle</dd>
+          <dt><span class="ru">Латынь</span><span class="en">Latin</span></dt><dd class="latin" lang="la">Musculus styloglossus</dd>
+          <dt class="ru" lang="en">English</dt><dd class="ru" lang="en">Styloglossus muscle</dd>
+          <dt class="en" lang="ru">Русский</dt><dd class="en" lang="ru">Шилоязычная мышца</dd>
         </dl>
           <details>
             <summary><span class="ru">Разбор названия</span><span class="en">The name explained</span></summary>
-            <p class="note"><span class="ru">Мышца начинается двумя головками, отсюда её название.</span><span class="en">The muscle arises by two heads, which gave it its name.</span>&nbsp;<a class="src" href="muscle.html#sources">[1]</a></p>
+            <p class="note" data-s="right wrong partly skipped unknown nomodel-right nomodel-wrong nomodel-skipped nomodel-unknown"><span class="ru">У мышцы две головки: длинная и короткая.</span><span class="en">The Latin name means “two-headed muscle of the arm”.</span>&nbsp;<a class="src" href="muscle.html#sources"><span class="sr-only"><span class="ru">Источник</span><span class="en">Source</span> </span>[1]</a></p>
+            <p class="note" data-s="noshape-right noshape-wrong noshape-skipped noshape-unknown" hidden><span class="ru">Текст-заполнитель: из каких частей состоит название и что они значат.</span><span class="en">Placeholder text: the parts of the name and what they mean.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></p>
           </details>
         </div>
 
@@ -196,28 +234,76 @@
           <h2 class="compare__title"><span class="ru">Сравните на модели</span><span class="en">Compare on the model</span></h2>
           <div class="compare__row">
             <span class="compare__mark">A</span>
-            <span class="compare__name"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii</span></span>
+            <span class="compare__name"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></span>
+            <span class="compare__latin latin" lang="la">Musculus biceps brachii</span>
             <span class="compare__role"><span class="ru">Правильный ответ: сплошная фиолетовая заливка</span><span class="en">The correct answer: solid violet fill</span></span>
           </div>
           <div class="compare__row" style="--pin: var(--c-wrong-text)">
             <span class="compare__mark">B</span>
-            <span class="compare__name"><span class="ru">Плечевая мышца</span><span class="en">Brachialis</span></span>
+            <span class="compare__name"><span class="ru">Плечевая мышца</span><span class="en">Brachialis muscle</span></span>
+            <span class="compare__latin latin" lang="la">Musculus brachialis</span>
             <span class="compare__role"><span class="ru">Ваш ответ: косая штриховка</span><span class="en">Your answer: diagonal hatching</span></span>
           </div>
           <p class="note"><span class="ru">Текст-заполнитель: одна-две фразы с источником о том, как отличить эти мышцы.</span><span class="en">Placeholder text: one or two sourced sentences on how to tell these muscles apart.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></p>
         </div>
 
-        <p class="note note--next" data-s="right"><span class="icon  icon--clock" aria-hidden="true"></span><span><span class="ru">Следующее повторение через 6 дней.</span><span class="en">Next review in 6 days.</span></span></p>
-        <p class="note note--next" data-s="wrong" hidden><span class="icon  icon--clock" aria-hidden="true"></span><span><span class="ru">Вопрос вернётся в конце занятия, на этапе «Ошибки».</span><span class="en">This question comes back at the end of the session, in “Errors”.</span></span></p>
-        <p class="note note--next" data-s="partly" hidden><span class="icon  icon--clock" aria-hidden="true"></span><span><span class="ru">Следующее повторение завтра.</span><span class="en">Next review tomorrow.</span></span></p>
+        <div class="compare" data-s="noshape-wrong" hidden>
+          <h2 class="compare__title"><span class="ru">Правильный ответ и ваш ответ</span><span class="en">The correct answer and yours</span></h2>
+          <div class="compare__row">
+            <span class="compare__mark">A</span>
+            <span class="compare__name"><span class="ru">Шилоязычная мышца</span><span class="en">Styloglossus muscle</span></span>
+            <span class="compare__latin latin" lang="la">Musculus styloglossus</span>
+            <span class="compare__role"><span class="ru">Правильный ответ</span><span class="en">The correct answer</span></span>
+          </div>
+          <div class="compare__row" style="--pin: var(--c-wrong-text)">
+            <span class="compare__mark">B</span>
+            <span class="compare__name"><span class="ru">Подъязычно-язычная мышца</span><span class="en">Hyoglossus muscle</span></span>
+            <span class="compare__latin latin" lang="la">Musculus hyoglossus</span>
+            <span class="compare__role"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span>
+          </div>
+          <p class="note"><span class="ru">Текст-заполнитель: одна-две фразы с источником о том, как отличить эти мышцы.</span><span class="en">Placeholder text: one or two sourced sentences on how to tell these muscles apart.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></p>
+          <p class="note note--next"><span class="icon  icon--shape-none" aria-hidden="true"></span><span><span class="ru">Сравнить их на модели пока нельзя: у правильной мышцы нет 3D-формы.</span><span class="en">You cannot compare them on the model yet: the correct muscle has no 3D shape.</span></span></p>
+        </div>
+
+        <div class="compare" data-s="nomodel-wrong" hidden>
+          <h2 class="compare__title"><span class="ru">Правильный ответ и ваш ответ</span><span class="en">The correct answer and yours</span></h2>
+          <div class="compare__row">
+            <span class="compare__mark">A</span>
+            <span class="compare__name"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></span>
+            <span class="compare__latin latin" lang="la">Musculus biceps brachii</span>
+            <span class="compare__role"><span class="ru">Правильный ответ</span><span class="en">The correct answer</span></span>
+          </div>
+          <div class="compare__row" style="--pin: var(--c-wrong-text)">
+            <span class="compare__mark">B</span>
+            <span class="compare__name"><span class="ru">Плечевая мышца</span><span class="en">Brachialis muscle</span></span>
+            <span class="compare__latin latin" lang="la">Musculus brachialis</span>
+            <span class="compare__role"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></span>
+          </div>
+          <p class="note"><span class="ru">Текст-заполнитель: одна-две фразы с источником о том, как отличить эти мышцы.</span><span class="en">Placeholder text: one or two sourced sentences on how to tell these muscles apart.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></p>
+          <p class="note note--next"><span class="icon  icon--alert" aria-hidden="true"></span><span><span class="ru">Сравнение на модели откроется, когда она загрузится.</span><span class="en">The comparison on the model opens once the model has loaded.</span></span></p>
+        </div>
+
+        <p class="note note--next" data-s="right noshape-right nomodel-right"><span class="icon  icon--clock" aria-hidden="true"></span><span><span class="ru">Следующее повторение через 6 дней.</span><span class="en">Next review in 6 days.</span> <span class="proto-mark"><span class="ru">пример данных</span><span class="en">sample data</span></span></span></p>
+        <p class="note note--next" data-s="wrong skipped unknown noshape-wrong noshape-skipped noshape-unknown nomodel-wrong nomodel-skipped nomodel-unknown" hidden><span class="icon  icon--clock" aria-hidden="true"></span><span><span class="ru">Вопрос вернётся в конце занятия, на этапе «Ошибки».</span><span class="en">This question comes back at the end of the session, in “Errors”.</span></span></p>
+        <p class="note note--next" data-s="partly" hidden><span class="icon  icon--clock" aria-hidden="true"></span><span><span class="ru">Следующее повторение завтра.</span><span class="en">Next review tomorrow.</span> <span class="proto-mark"><span class="ru">пример данных</span><span class="en">sample data</span></span></span></p>
 
         <div class="task__foot">
-          <a class="link-row" href="#report" data-s="right"><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
-          <a class="link-row" href="#report" data-s="wrong partly" hidden><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Ответ был верным? Сообщить об ошибке</span><span class="en">Was your answer right? Report an error</span></a>
+          <a class="link-row" href="muscle.html#report" data-s="right skipped nomodel-right nomodel-skipped"><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
+          <a class="link-row" href="muscle.html?state=noshape#report" data-s="noshape-right noshape-skipped" hidden><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
+          <a class="link-row" href="muscle.html#report" data-s="wrong partly unknown nomodel-wrong nomodel-unknown" hidden><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Ответ был верным? Сообщить об ошибке</span><span class="en">Was your answer right? Report an error</span></a>
+          <a class="link-row" href="muscle.html?state=noshape#report" data-s="noshape-wrong noshape-unknown" hidden><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Ответ был верным? Сообщить об ошибке</span><span class="en">Was your answer right? Report an error</span></a>
         </div>
        </div>
-        <div class="task__dock">
-          <a class="btn btn--primary btn--large" href="question.html"><span class="ru">Дальше</span><span class="en">Next</span><kbd class="kbd">Enter</kbd></a>
+        <div class="task__dock" data-s="right wrong partly skipped unknown">
+          <a class="btn btn--primary btn--large" href="question.html" data-enter data-focus><span class="ru">Дальше</span><span class="en">Next</span><kbd class="kbd">Enter</kbd></a>
+          <a class="btn btn--large" href="muscle.html"><span class="ru">Страница мышцы</span><span class="en">Muscle page</span></a>
+        </div>
+        <div class="task__dock" data-s="noshape-right noshape-wrong noshape-skipped noshape-unknown" hidden>
+          <a class="btn btn--primary btn--large" href="question.html?state=noshape" data-enter data-focus><span class="ru">Дальше</span><span class="en">Next</span><kbd class="kbd">Enter</kbd></a>
+          <a class="btn btn--large" href="muscle.html?state=noshape"><span class="ru">Страница мышцы</span><span class="en">Muscle page</span></a>
+        </div>
+        <div class="task__dock" data-s="nomodel-right nomodel-wrong nomodel-skipped nomodel-unknown" hidden>
+          <a class="btn btn--primary btn--large" href="question.html?state=nomodel" data-enter data-focus><span class="ru">Дальше</span><span class="en">Next</span><kbd class="kbd">Enter</kbd></a>
           <a class="btn btn--large" href="muscle.html"><span class="ru">Страница мышцы</span><span class="en">Muscle page</span></a>
         </div>
 
@@ -230,16 +316,18 @@
         <span><span class="ru">ИИ проверяет материалы по указанным источникам. Медицинский специалист их не проверяет.</span><span class="en">Content is checked by AI against the cited sources, not by a medical professional.</span></span>
       </p>
       <p class="notice__links">
-        <a href="#report"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
-        <a href="#credits"><span class="ru">Источники и лицензии</span><span class="en">Sources and licences</span></a>
+        <a href="muscle.html#report"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
+        <a href="index.html#credits"><span class="ru">Источники и лицензии</span><span class="en">Sources and licences</span></a>
       </p>
     </footer>
     <aside class="proto" aria-labelledby="proto-label">
       <span class="proto__what" id="proto-label"><span class="ru">Прототип дизайна: фигура и данные условные</span><span class="en">Design prototype: the figure and the data are stand-ins</span></span>
       <span class="proto__group"><a data-set-lang="ru" href="?lang=ru">RU</a><a data-set-lang="en" href="?lang=en">EN</a></span>
-      <span class="proto__group"><span><span class="ru">Состояние:</span><span class="en">State:</span></span><a data-set-state="right" href="?state=right">right</a><a data-set-state="wrong" href="?state=wrong">wrong</a><a data-set-state="partly" href="?state=partly">partly</a></span>
+      <span class="proto__group"><span><span class="ru">Состояние:</span><span class="en">State:</span></span><a data-set-state="right" href="?state=right">right</a><a data-set-state="wrong" href="?state=wrong">wrong</a><a data-set-state="partly" href="?state=partly">partly</a><a data-set-state="skipped" href="?state=skipped">skipped</a><a data-set-state="unknown" href="?state=unknown">unknown</a><a data-set-state="noshape-right" href="?state=noshape-right">noshape-right</a><a data-set-state="noshape-wrong" href="?state=noshape-wrong">noshape-wrong</a><a data-set-state="noshape-skipped" href="?state=noshape-skipped">noshape-skipped</a><a data-set-state="noshape-unknown" href="?state=noshape-unknown">noshape-unknown</a><a data-set-state="nomodel-right" href="?state=nomodel-right">nomodel-right</a><a data-set-state="nomodel-wrong" href="?state=nomodel-wrong">nomodel-wrong</a><a data-set-state="nomodel-skipped" href="?state=nomodel-skipped">nomodel-skipped</a><a data-set-state="nomodel-unknown" href="?state=nomodel-unknown">nomodel-unknown</a></span>
       <a href="index.html"><span class="ru">Все экраны</span><span class="en">All screens</span></a>
     </aside>
     <script src="js/proto.js"></script>
+    <script src="js/pins.js"></script>
+    <script src="js/keys.js"></script>
   </body>
 </html>

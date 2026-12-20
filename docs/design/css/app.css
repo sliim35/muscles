@@ -712,6 +712,11 @@ html[lang="en"] .ru {
   border-color: var(--c-text);
 }
 
+/* A code with no icon in front of it. */
+.badge--code {
+  padding-inline: 10px;
+}
+
 .link-row {
   display: inline-flex;
   align-items: center;
@@ -830,8 +835,7 @@ details > summary:hover {
   font-weight: var(--weight-regular);
 }
 
-.name-table dt:first-of-type,
-.name-table dd:first-of-type {
+.name-table .name-table__first {
   border-top: 0;
 }
 
@@ -885,7 +889,9 @@ details > summary:hover {
 }
 
 /* A source marker: a small numbered link after the fact. */
+/* It sits inside a sentence, so it is the one target below 44px: padding brings it to 24px. */
 .src {
+  padding: 5px 4px;
   font-size: var(--text-caption);
   font-weight: var(--weight-strong);
   white-space: nowrap;
@@ -1184,6 +1190,25 @@ details > summary:hover {
   left: auto;
 }
 
+/*
+ * Placement. js/pins.js picks the side with room for the whole label, then a shorter leader,
+ * and only then leaves the mark alone. The names are always in the panel as well.
+ */
+.pin--short,
+.pin--mark {
+  --lead: 1.25rem;
+}
+
+.pin--mark .pin__label {
+  padding: 5px;
+}
+
+.pin--mark .pin__text,
+.pin--mark.pin--plain .pin__lead,
+.pin--mark.pin--plain .pin__label {
+  display: none;
+}
+
 .pin--right-state {
   --pin: var(--c-right);
 }
@@ -1394,7 +1419,25 @@ details > summary:hover {
   border-bottom: 1px solid var(--c-line);
 }
 
+.list-head__row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.list-head__filters {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Phones only: the list is a screen of its own, and this closes it. */
+.list-head__close,
+.detail__pick {
+  display: none;
+}
+
 .list-head__title {
+  flex: 1;
   display: flex;
   gap: var(--space-2);
   align-items: baseline;
@@ -1537,11 +1580,12 @@ details > summary:hover {
 }
 
 .task__dock .btn--primary {
-  flex: 1 1 12rem;
+  flex: 2 1 12rem;
 }
 
+/* The second action keeps its words on one line and takes what is left. */
 .task__dock .btn:not(.btn--primary) {
-  flex: 1 1 9rem;
+  flex: 1 0 auto;
 }
 
 .task__foot {
@@ -1635,6 +1679,13 @@ details > summary:hover {
   --verdict-tint: var(--c-partly-tint);
 }
 
+/* "I don't know" is not a wrong answer: no verdict colour, a dash and the words "No answer". */
+.verdict--none {
+  --verdict: var(--c-text-soft);
+  --verdict-text: var(--c-text);
+  --verdict-tint: var(--c-inset);
+}
+
 /* After a miss: the answer and the muscle it was confused with, side by side, lettered. */
 .compare {
   display: grid;
@@ -1658,7 +1709,7 @@ details > summary:hover {
 
 .compare__mark {
   display: grid;
-  grid-row: 1 / span 2;
+  grid-row: 1 / span 3;
   place-items: center;
   width: 1.875rem;
   height: 1.875rem;
@@ -1674,10 +1725,16 @@ details > summary:hover {
   line-height: 1.3;
 }
 
+.compare__latin,
 .compare__role {
+  grid-column: 2;
   color: var(--c-text-soft);
   font-size: var(--text-caption);
   line-height: var(--leading-ui);
+}
+
+.compare .note--next {
+  color: var(--c-text);
 }
 
 /* ---------- Document pages: the muscle page and the session end ---------- */
@@ -1720,7 +1777,8 @@ details > summary:hover {
 .muscle {
   display: grid;
   grid-template-columns: minmax(20rem, 30rem) minmax(0, var(--measure));
-  gap: var(--space-7);
+  grid-template-rows: auto auto 1fr;
+  gap: var(--space-6) var(--space-7);
   justify-content: center;
   align-items: start;
   padding: var(--space-4) var(--space-6) var(--space-8);
@@ -1730,10 +1788,13 @@ details > summary:hover {
   grid-column: 1 / -1;
 }
 
+/* In the source the names come first, then the figure, then the text: the order on a phone. */
 .muscle__figure {
   position: sticky;
   top: var(--space-4);
   display: grid;
+  grid-row: 2 / span 2;
+  grid-column: 1;
   gap: var(--space-3);
 }
 
@@ -1744,19 +1805,23 @@ details > summary:hover {
   background: var(--c-panel);
 }
 
-.muscle__article {
-  display: grid;
-  gap: var(--space-6);
-}
-
 .muscle__head {
   display: grid;
+  grid-row: 2;
+  grid-column: 2;
   gap: var(--space-4);
 }
 
 .muscle__body {
   display: grid;
+  grid-row: 3;
+  grid-column: 2;
   gap: var(--space-7);
+}
+
+.meta__wide {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
 }
 
 .meta {
@@ -1833,8 +1898,18 @@ ol.sources {
   border-top: 1px solid var(--c-line);
 }
 
-.plain-list a {
+.plain-list a,
+.plain-list__name {
   font-weight: var(--weight-strong);
+}
+
+/* A fact about the device and the one action that goes with it. */
+.keep {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  align-items: center;
+  justify-content: space-between;
 }
 
 .plain-list .soft {
@@ -2040,6 +2115,21 @@ ol.sources {
   text-align: end;
 }
 
+/* Below 1280px the five phases no longer fit in one line with the Russian labels: the bar keeps the current one, as "1/5 · Review". */
+@media (max-width: 79.99rem) {
+  .steps li {
+    display: none;
+  }
+
+  .steps li[aria-current] {
+    display: flex;
+  }
+
+  .steps__short {
+    display: inline;
+  }
+}
+
 /* ---------- Medium screens: the detail panel moves under the stage ---------- */
 
 @media (max-width: 68.74rem) {
@@ -2071,7 +2161,7 @@ ol.sources {
 
   .muscle {
     grid-template-columns: minmax(16rem, 22rem) minmax(0, var(--measure));
-    gap: var(--space-5);
+    column-gap: var(--space-5);
     padding-inline: var(--space-5);
   }
 }
@@ -2205,10 +2295,7 @@ ol.sources {
     padding: 5px;
   }
 
-  .pin__text {
-    display: none;
-  }
-
+  .pin__text,
   .pin--plain .pin__lead,
   .pin--plain .pin__label {
     display: none;
@@ -2218,17 +2305,24 @@ ol.sources {
     padding: var(--space-4);
   }
 
+  /* A stage with a message and no model is as tall as the message, not half the screen. */
+  .stage--card {
+    height: auto;
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .stage--card .stage-card {
+    position: static;
+    width: 100%;
+    transform: none;
+  }
+
   .viewer {
     display: flex;
     flex-direction: column;
   }
 
-  .viewer > .stage {
-    order: 1;
-  }
-
   .detail {
-    order: 2;
     max-height: none;
     padding: var(--space-4);
     overflow: visible;
@@ -2240,10 +2334,49 @@ ol.sources {
     display: none;
   }
 
+  /*
+   * The list is a screen of its own on a phone. It opens from the stage or the card and closes
+   * back to them, so the reading order is always the order on the screen.
+   */
   .viewer__list {
-    order: 3;
-    border-top: 1px solid var(--c-line-strong);
+    display: none;
     border-inline-end: 0;
+  }
+
+  .viewer__list:target {
+    display: flex;
+    min-height: calc(100dvh - 8rem);
+  }
+
+  .viewer:has(.viewer__list:target) > :not(.viewer__list, h1) {
+    display: none;
+  }
+
+  .list-head__close,
+  .detail__pick {
+    display: inline-flex;
+  }
+
+  /* Every row reads the same way: the name, and the Latin term under it. */
+  .plain-list li {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    padding: 0 0 var(--space-3);
+  }
+
+  .plain-list li > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .plain-list__name {
+    padding-top: var(--space-3);
+  }
+
+  .plain-list a {
+    display: inline-flex;
+    align-items: flex-end;
+    min-height: var(--size-control);
+    padding-bottom: var(--space-1);
   }
 
   .viewer__scroll {
@@ -2279,7 +2412,6 @@ ol.sources {
   }
 
   .shell--session .btn--on-shell {
-    order: 2;
     width: var(--size-control);
     margin-inline-start: var(--space-1);
     padding: 0;
@@ -2292,18 +2424,6 @@ ol.sources {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-
-  .steps li {
-    display: none;
-  }
-
-  .steps li[aria-current] {
-    display: flex;
-  }
-
-  .steps__short {
-    display: inline;
   }
 
   .session-bar__count .meter {
@@ -2335,9 +2455,8 @@ ol.sources {
     border-top-color: var(--c-line-strong);
   }
 
-  .task__dock .btn--primary,
-  .task__dock .btn:not(.btn--primary) {
-    flex: 1 1 8rem;
+  .task__dock .btn--primary {
+    flex: 2 1 8rem;
   }
 
   .verdict__word {
@@ -2354,7 +2473,6 @@ ol.sources {
 
   .muscle__figure {
     position: static;
-    order: 2;
   }
 
   .muscle__figure .stage {
@@ -2372,18 +2490,6 @@ ol.sources {
 
   .forecast__date {
     display: block;
-  }
-
-  .muscle__article {
-    display: contents;
-  }
-
-  .muscle__head {
-    order: 1;
-  }
-
-  .muscle__body {
-    order: 3;
   }
 
   .names--page .names__main {

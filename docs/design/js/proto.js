@@ -33,18 +33,36 @@ for (const el of document.querySelectorAll("[data-val]")) {
   }
 }
 
+// data-answer: the learner's own text, when the question page sent one. It is shown as typed.
+const typed = (params.get("a") || "").trim();
+if (typed) {
+  for (const el of document.querySelectorAll("[data-answer]")) {
+    el.textContent = typed;
+    el.removeAttribute("lang");
+  }
+}
+
 const query = (next) => {
   const q = new URLSearchParams({ lang, ...(state ? { state } : {}), ...next });
   return `?${q}`;
 };
 
-// Links between prototype pages keep the language.
-for (const a of document.querySelectorAll(
-  'a[href$=".html"], a[href*=".html?"]',
-)) {
-  const url = new URL(a.getAttribute("href"), location.href);
+// Every link to a prototype page keeps the language, with its own state and fragment.
+// Links inside the page (#list, #sources) need nothing: the address keeps its query.
+for (const a of document.querySelectorAll("a[href]")) {
+  const href = a.getAttribute("href");
+  if (href.startsWith("#") || href.startsWith("?")) continue;
+  const url = new URL(href, location.href);
+  if (url.origin !== location.origin || !url.pathname.endsWith(".html"))
+    continue;
   url.searchParams.set("lang", lang);
   a.href = url.href;
+}
+
+for (const field of document.querySelectorAll(
+  'input[type="hidden"][name="lang"]',
+)) {
+  field.value = lang;
 }
 
 for (const a of document.querySelectorAll("[data-set-lang]")) {

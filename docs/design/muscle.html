@@ -30,14 +30,55 @@
       <nav class="muscle__crumbs" aria-labelledby="crumbs-label">
         <span class="sr-only" id="crumbs-label"><span class="ru">Вы здесь</span><span class="en">You are here</span></span>
         <ol class="crumbs">
-          <li><a href="viewer.html"><span class="ru">Атлас</span><span class="en">Atlas</span></a></li>
+          <li><a href="viewer.html" data-s="ready long"><span class="ru">Атлас</span><span class="en">Atlas</span></a><a href="viewer.html?state=noshape" data-s="noshape" hidden><span class="ru">Атлас</span><span class="en">Atlas</span></a></li>
           <li data-s="ready"><a href="viewer.html"><span class="ru">Верхняя конечность</span><span class="en">Upper limb</span></a></li>
-          <li data-s="noshape long" hidden><a href="viewer.html?state=noshape"><span class="ru">Голова</span><span class="en">Head</span></a></li>
-          <li aria-current="page" data-s="ready"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii</span></li>
-          <li aria-current="page" data-s="noshape" hidden><span class="ru">Шилоязычная мышца</span><span class="en">Styloglossus</span></li>
-          <li aria-current="page" data-s="long" hidden><span class="ru">Мышца, поднимающая верхнюю губу и крыло носа</span><span class="en">Levator labii superioris alaeque nasi</span></li>
+          <li data-s="noshape" hidden><a href="viewer.html?state=noshape"><span class="ru">Голова</span><span class="en">Head</span></a></li>
+          <li data-s="long" hidden><a href="viewer.html"><span class="ru">Спина</span><span class="en">Back</span></a></li>
+          <li aria-current="page" data-s="ready"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></li>
+          <li aria-current="page" data-s="noshape" hidden><span class="ru">Шилоязычная мышца</span><span class="en">Styloglossus muscle</span></li>
+          <li aria-current="page" data-s="long" hidden><span class="ru">Латеральные задние межпоперечные мышцы шеи</span><span class="en">Lateral posterior intertransversarii colli muscles</span></li>
         </ol>
       </nav>
+
+      <header class="muscle__head">
+        <div class="names names--page" data-s="ready">
+          <h1 class="names__main"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></h1>
+          <p class="names__latin latin" lang="la">Musculus biceps brachii</p>
+          <p class="names__other"><span class="ru" lang="en">Biceps brachii muscle</span><span class="en" lang="ru">Двуглавая мышца плеча</span></p>
+        </div>
+        <div class="names names--page" data-s="noshape" hidden>
+          <h1 class="names__main"><span class="ru">Шилоязычная мышца</span><span class="en">Styloglossus muscle</span></h1>
+          <p class="names__latin latin" lang="la">Musculus styloglossus</p>
+          <p class="names__other"><span class="ru" lang="en">Styloglossus muscle</span><span class="en" lang="ru">Шилоязычная мышца</span></p>
+        </div>
+        <div class="names names--page" data-s="long" hidden>
+          <h1 class="names__main"><span class="ru">Латеральные задние межпоперечные мышцы шеи</span><span class="en">Lateral posterior intertransversarii colli muscles</span></h1>
+          <p class="names__latin latin" lang="la">Musculi intertransversarii posteriores laterales colli</p>
+          <p class="names__other"><span class="ru" lang="en">Lateral posterior intertransversarii colli muscles</span><span class="en" lang="ru">Латеральные задние межпоперечные мышцы шеи</span></p>
+        </div>
+
+        <p class="meta" data-s="ready">
+          <span class="badge"><span class="icon icon--sm icon--shape" aria-hidden="true"></span><span class="ru">3D-форма из модели</span><span class="en">3D shape from a model</span></span>
+          <span class="badge badge--code">TA2 2464</span>
+          <span class="soft"><span class="ru">Также: бицепс</span><span class="en">Also: biceps</span>&nbsp;<a class="src" href="#sources"><span class="sr-only"><span class="ru">Источник</span><span class="en">Source</span> </span>[1]</a></span>
+        </p>
+        <p class="meta" data-s="noshape" hidden>
+          <span class="badge badge--gap"><span class="icon icon--sm icon--shape-none" aria-hidden="true"></span><span class="ru">Нет 3D-формы</span><span class="en">No 3D shape</span></span>
+          <span class="badge badge--code">TA2 2121</span>
+        </p>
+        <p class="meta" data-s="long" hidden>
+          <span class="badge"><span class="icon icon--sm icon--shape" aria-hidden="true"></span><span class="ru">3D-форма из модели</span><span class="en">3D shape from a model</span></span>
+          <span class="badge badge--code">TA2 2238</span>
+          <span class="soft meta__wide"><span class="ru">Также, в прежней номенклатуре:</span><span class="en">Also, in the older nomenclature:</span> <span class="latin" lang="la">Mm. intertransversarii posteriores laterales cervicis</span>&nbsp;<a class="src" href="#sources"><span class="sr-only"><span class="ru">Источник</span><span class="en">Source</span> </span>[3]</a></span>
+        </p>
+
+        <div class="study-strip">
+          <p data-s="ready long"><span class="icon  icon--clock" aria-hidden="true"></span><span><span class="ru">В ваших повторениях. Ближайший факт вернётся через 3 дня.</span><span class="en">In your reviews. The nearest fact comes back in 3 days.</span> <span class="proto-mark"><span class="ru">пример данных</span><span class="en">sample data</span></span></span></p>
+          <p data-s="noshape" hidden><span class="icon  icon--clock" aria-hidden="true"></span><span><span class="ru">В ваших повторениях. Вопросы об этой мышце текстовые.</span><span class="en">In your reviews. Questions on this muscle are in text.</span> <span class="proto-mark"><span class="ru">пример данных</span><span class="en">sample data</span></span></span></p>
+          <a class="btn btn--primary" href="question.html" data-s="ready long"><span class="ru">Проверить себя</span><span class="en">Test yourself</span></a>
+          <a class="btn btn--primary" href="question.html?state=noshape" data-s="noshape" hidden><span class="ru">Проверить себя</span><span class="en">Test yourself</span></a>
+        </div>
+      </header>
 
       <div class="muscle__figure">
         <section class="stage" aria-labelledby="stage-title" data-s="ready long">
@@ -143,115 +184,83 @@
         <div class="stage-card stage-card--gap stage-card--inline" data-s="noshape" hidden>
           <p class="stage-card__title"><span class="icon  icon--shape-none" aria-hidden="true"></span><span><span class="ru">У этой мышцы пока нет <span class="nowrap">3D-формы</span></span><span class="en">This muscle has no 3D shape yet</span></span></p>
           <p><span class="ru">Мы не показываем догадку как точное место. Описание и текстовые вопросы работают как у остальных мышц.</span><span class="en">We do not show a guess as an exact place. The description and the text questions work as for any other muscle.</span></p>
-          <a class="link-row" href="viewer.html?state=noshape"><span class="ru">Все мышцы без формы: 18</span><span class="en">All muscles without a shape: 18</span><span class="icon icon--sm icon--arrow" aria-hidden="true"></span></a>
+          <a class="link-row" href="viewer.html?state=gaps"><span class="ru">Все мышцы без формы: 18</span><span class="en">All muscles without a shape: 18</span><span class="icon icon--sm icon--arrow" aria-hidden="true"></span></a>
         </div>
 
         <a class="btn" href="viewer.html" data-s="ready long"><span class="ru">Открыть в атласе</span><span class="en">Open in the atlas</span><span class="icon  icon--arrow" aria-hidden="true"></span></a>
+        <a class="btn" href="viewer.html?state=noshape" data-s="noshape" hidden><span class="ru">Открыть в атласе</span><span class="en">Open in the atlas</span><span class="icon  icon--arrow" aria-hidden="true"></span></a>
       </div>
 
-      <article class="muscle__article">
-        <header class="muscle__head">
-          <div class="names names--page" data-s="ready">
-            <h1 class="names__main"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii</span></h1>
-            <p class="names__latin latin" lang="la">Musculus biceps brachii</p>
-            <p class="names__other"><span class="ru" lang="en">Biceps brachii</span><span class="en" lang="ru">Двуглавая мышца плеча</span></p>
-          </div>
-          <div class="names names--page" data-s="noshape" hidden>
-            <h1 class="names__main"><span class="ru">Шилоязычная мышца</span><span class="en">Styloglossus</span></h1>
-            <p class="names__latin latin" lang="la">Musculus styloglossus</p>
-            <p class="names__other"><span class="ru" lang="en">Styloglossus</span><span class="en" lang="ru">Шилоязычная мышца</span></p>
-          </div>
-          <div class="names names--page" data-s="long" hidden>
-            <h1 class="names__main"><span class="ru">Мышца, поднимающая верхнюю губу и крыло носа</span><span class="en">Levator labii superioris alaeque nasi</span></h1>
-            <p class="names__latin latin" lang="la">Musculus levator labii superioris alaeque nasi</p>
-            <p class="names__other"><span class="ru" lang="en">Levator labii superioris alaeque nasi</span><span class="en" lang="ru">Мышца, поднимающая верхнюю губу и крыло носа</span></p>
-          </div>
-
-          <p class="meta" data-s="ready">
-            <span class="badge"><span class="icon icon--sm icon--shape" aria-hidden="true"></span><span class="ru">3D-форма из модели</span><span class="en">3D shape from a model</span></span>
-            <span class="badge" style="padding-inline: 10px">TA2 2464</span>
-            <span class="soft"><span class="ru">Также: бицепс</span><span class="en">Also: biceps</span></span>
-          </p>
-          <p class="meta" data-s="noshape" hidden>
-            <span class="badge badge--gap"><span class="icon icon--sm icon--shape-none" aria-hidden="true"></span><span class="ru">Нет 3D-формы</span><span class="en">No 3D shape</span></span>
-            <span class="badge" style="padding-inline: 10px">TA2 2121</span>
-          </p>
-          <p class="meta" data-s="long" hidden>
-            <span class="badge"><span class="icon icon--sm icon--shape" aria-hidden="true"></span><span class="ru">3D-форма из модели</span><span class="en">3D shape from a model</span></span>
-          </p>
-
-          <div class="study-strip">
-            <p><span class="icon  icon--clock" aria-hidden="true"></span><span><span class="ru">В ваших повторениях. Следующее через 3 дня.</span><span class="en">In your reviews. The next one is in 3 days.</span> <span class="proto-mark"><span class="ru">пример данных</span><span class="en">sample data</span></span></span></p>
-            <a class="btn btn--primary" href="question.html"><span class="ru">Проверить себя</span><span class="en">Test yourself</span></a>
-          </div>
-        </header>
-
-        <div class="muscle__body muscle__article-body">
-          <section class="section" aria-labelledby="anatomy-title">
-            <h2 class="section__title" id="anatomy-title"><span class="ru">Анатомия</span><span class="en">Anatomy</span></h2>
-            <dl class="facts" data-s="ready">
-              <dt><span class="ru">Начало</span><span class="en">Origin</span></dt>
-              <dd><span class="ru">Длинная головка: надсуставной бугорок лопатки. Короткая головка: клювовидный отросток лопатки.</span><span class="en">Short head: apex of the coracoid process. Long head: supraglenoid tuberosity, at the upper margin of the glenoid cavity.</span>&nbsp;<a class="src" href="#sources">[<span class="ru">2</span><span class="en">1</span>]</a></dd>
-              <dt><span class="ru">Прикрепление</span><span class="en">Insertion</span></dt>
-              <dd><span class="ru">Бугристость лучевой кости. Плоский пучок от сухожилия вплетается в фасцию предплечья.</span><span class="en">Rough posterior part of the tuberosity of the radius. A broad aponeurosis, the lacertus fibrosus, passes to the deep fascia of the forearm.</span>&nbsp;<a class="src" href="#sources">[<span class="ru">2</span><span class="en">1</span>]</a></dd>
-              <dt><span class="ru">Иннервация</span><span class="en">Nerve supply</span></dt>
-              <dd><span class="ru">Мышечно-кожный нерв, от пятого и шестого шейных нервов.</span><span class="en">Musculocutaneous nerve, from the fifth and sixth cervical nerves.</span>&nbsp;<a class="src" href="#sources">[1]</a></dd>
-              <dt><span class="ru">Кровоснабжение</span><span class="en">Blood supply</span></dt>
-              <dd><span class="fact-gap"><span class="icon  icon--info" aria-hidden="true"></span><span><span class="ru">Проверенного источника пока нет, поэтому факт не опубликован.</span><span class="en">There is no checked source yet, so this fact is not published.</span></span></span></dd>
-              <dt><span class="ru">Функция</span><span class="en">Action</span></dt>
-              <dd><span class="ru">Сгибает предплечье в локтевом суставе, супинирует предплечье, сгибает плечо в плечевом суставе.</span><span class="en">Flexes the elbow and, to a lesser extent, the shoulder. A powerful supinator.</span>&nbsp;<a class="src" href="#sources">[<span class="ru">2</span><span class="en">1</span>]</a></dd>
-            </dl>
-            <dl class="facts" data-s="noshape long" hidden>
+      <div class="muscle__body">
+        <section class="section" aria-labelledby="anatomy-title">
+          <h2 class="section__title" id="anatomy-title"><span class="ru">Анатомия</span><span class="en">Anatomy</span></h2>
+          <dl class="facts" data-s="ready">
             <dt><span class="ru">Начало</span><span class="en">Origin</span></dt>
-            <dd><span class="ru">Текст-заполнитель: одна-две строки о месте начала мышцы, с номером источника в конце.</span><span class="en">Placeholder text: one or two lines on where the muscle starts, with a source number at the end.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></dd>
+            <dd><span class="ru">Длинная головка: надсуставной бугорок лопатки. Короткая головка: клювовидный отросток лопатки.</span><span class="en">Short head: coracoid process of the scapula. Long head: supraglenoid tubercle.</span>&nbsp;<a class="src" href="#sources"><span class="sr-only"><span class="ru">Источник</span><span class="en">Source</span> </span>[1]</a></dd>
             <dt><span class="ru">Прикрепление</span><span class="en">Insertion</span></dt>
-            <dd><span class="ru">Текст-заполнитель: одна строка о месте прикрепления.</span><span class="en">Placeholder text: one line on where the muscle attaches.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></dd>
+            <dd><span class="ru">Бугристость лучевой кости. Плоский пучок от сухожилия вплетается в фасцию предплечья.</span><span class="en">Radial tuberosity, and through the bicipital aponeurosis the deep fascia on the medial part of the forearm.</span>&nbsp;<a class="src" href="#sources"><span class="sr-only"><span class="ru">Источник</span><span class="en">Source</span> </span>[1]</a></dd>
             <dt><span class="ru">Иннервация</span><span class="en">Nerve supply</span></dt>
-            <dd><span class="ru">Текст-заполнитель: название нерва.</span><span class="en">Placeholder text: the name of the nerve.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></dd>
+            <dd><span class="ru">Мышечно-кожный нерв, C5–C7.</span><span class="en">Musculocutaneous nerve, C5–C7.</span>&nbsp;<a class="src" href="#sources"><span class="sr-only"><span class="ru">Источник</span><span class="en">Source</span> </span>[1]</a></dd>
             <dt><span class="ru">Кровоснабжение</span><span class="en">Blood supply</span></dt>
-            <dd><span class="ru">Текст-заполнитель: название артерии.</span><span class="en">Placeholder text: the name of the artery.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></dd>
+            <dd><span class="fact-gap"><span class="icon  icon--info" aria-hidden="true"></span><span><span class="ru">Проверенного источника пока нет, поэтому факт не опубликован.</span><span class="en">There is no checked source yet, so this fact is not published.</span></span></span></dd>
             <dt><span class="ru">Функция</span><span class="en">Action</span></dt>
-            <dd><span class="ru">Текст-заполнитель: одна-две строки о движениях, которые выполняет мышца.</span><span class="en">Placeholder text: one or two lines on the movements the muscle produces.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></dd>
+            <dd><span class="ru">Сгибает плечо в плечевом суставе, сгибает предплечье в локтевом суставе, супинирует предплечье.</span><span class="en">Flexes the elbow, flexes and abducts the shoulder, and supinates the forearm at the radioulnar joint.</span>&nbsp;<a class="src" href="#sources"><span class="sr-only"><span class="ru">Источник</span><span class="en">Source</span> </span>[1]</a></dd>
           </dl>
-          </section>
+          <dl class="facts" data-s="noshape long" hidden>
+          <dt><span class="ru">Начало</span><span class="en">Origin</span></dt>
+          <dd><span class="ru">Текст-заполнитель: одна-две строки о месте начала мышцы, с номером источника в конце.</span><span class="en">Placeholder text: one or two lines on where the muscle starts, with a source number at the end.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></dd>
+          <dt><span class="ru">Прикрепление</span><span class="en">Insertion</span></dt>
+          <dd><span class="ru">Текст-заполнитель: одна строка о месте прикрепления.</span><span class="en">Placeholder text: one line on where the muscle attaches.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></dd>
+          <dt><span class="ru">Иннервация</span><span class="en">Nerve supply</span></dt>
+          <dd><span class="ru">Текст-заполнитель: название нерва.</span><span class="en">Placeholder text: the name of the nerve.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></dd>
+          <dt><span class="ru">Кровоснабжение</span><span class="en">Blood supply</span></dt>
+          <dd><span class="ru">Текст-заполнитель: название артерии.</span><span class="en">Placeholder text: the name of the artery.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></dd>
+          <dt><span class="ru">Функция</span><span class="en">Action</span></dt>
+          <dd><span class="ru">Текст-заполнитель: одна-две строки о движениях, которые выполняет мышца.</span><span class="en">Placeholder text: one or two lines on the movements the muscle produces.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></dd>
+        </dl>
+        </section>
 
-          <section class="section" aria-labelledby="clinic-title">
-            <h2 class="section__title" id="clinic-title"><span class="ru">Клинические заметки</span><span class="en">Clinical notes</span></h2>
-            <p><span class="ru">Текст-заполнитель: клиническая заметка в два-три предложения, каждое с номером источника. Заметка объясняет, почему эта мышца важна в практике.</span><span class="en">Placeholder text: a clinical note of two or three sentences, each with a source number. It explains why this muscle matters in practice.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></p>
-          </section>
+        <section class="section" aria-labelledby="clinic-title">
+          <h2 class="section__title" id="clinic-title"><span class="ru">Клинические заметки</span><span class="en">Clinical notes</span></h2>
+          <p><span class="ru">Текст-заполнитель: клиническая заметка в два-три предложения, каждое с номером источника. Заметка объясняет, почему эта мышца важна в практике.</span><span class="en">Placeholder text: a clinical note of two or three sentences, each with a source number. It explains why this muscle matters in practice.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></p>
+        </section>
 
-          <section class="section" aria-labelledby="name-title">
-            <h2 class="section__title" id="name-title"><span class="ru">Название</span><span class="en">The name</span></h2>
-            <p data-s="ready"><span class="ru">Мышца начинается двумя головками, отсюда её название.</span><span class="en">The muscle arises by two heads, which gave it its name.</span>&nbsp;<a class="src" href="#sources">[1]</a></p>
-            <p data-s="noshape long" hidden><span class="ru">Текст-заполнитель: из каких частей состоит название и что они значат.</span><span class="en">Placeholder text: the parts of the name and what they mean.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></p>
-          </section>
+        <section class="section" aria-labelledby="name-title">
+          <h2 class="section__title" id="name-title"><span class="ru">Название</span><span class="en">The name</span></h2>
+          <p data-s="ready"><span class="ru">У мышцы две головки: длинная и короткая.</span><span class="en">The Latin name means “two-headed muscle of the arm”.</span>&nbsp;<a class="src" href="#sources"><span class="sr-only"><span class="ru">Источник</span><span class="en">Source</span> </span>[1]</a></p>
+          <p data-s="noshape long" hidden><span class="ru">Текст-заполнитель: из каких частей состоит название и что они значат.</span><span class="en">Placeholder text: the parts of the name and what they mean.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></p>
+        </section>
 
-          <section class="section" aria-labelledby="mix-title" data-s="ready">
-            <h2 class="section__title" id="mix-title"><span class="ru">Вы путали её с</span><span class="en">You have confused it with</span> <span class="proto-mark"><span class="ru">пример данных</span><span class="en">sample data</span></span></h2>
-            <ul class="plain-list">
-              <li><a href="muscle.html"><span class="ru">Плечевая мышца</span><span class="en">Brachialis</span></a><span class="latin soft" lang="la">Musculus brachialis</span><span class="soft"><span class="ru">2 раза</span><span class="en">twice</span></span></li>
-              <li><a href="muscle.html"><span class="ru">Клювовидно-плечевая мышца</span><span class="en">Coracobrachialis</span></a><span class="latin soft" lang="la">Musculus coracobrachialis</span><span class="soft"><span class="ru">1 раз</span><span class="en">once</span></span></li>
-            </ul>
-          </section>
+        <section class="section" aria-labelledby="mix-title" data-s="ready">
+          <h2 class="section__title" id="mix-title"><span class="ru">Вы путали её с</span><span class="en">You have confused it with</span> <span class="proto-mark"><span class="ru">пример данных</span><span class="en">sample data</span></span></h2>
+          <ul class="plain-list">
+            <li><span class="plain-list__name"><span class="ru">Плечевая мышца</span><span class="en">Brachialis muscle</span></span><span class="latin soft" lang="la">Musculus brachialis</span><span class="soft"><span class="ru">2 раза</span><span class="en">twice</span></span></li>
+            <li><span class="plain-list__name"><span class="ru">Клювовидно-плечевая мышца</span><span class="en">Coracobrachialis muscle</span></span><span class="latin soft" lang="la">Musculus coracobrachialis</span><span class="soft"><span class="ru">1 раз</span><span class="en">once</span></span></li>
+          </ul>
+          <p class="soft note"><span class="ru">В продукте каждое название ведёт на страницу мышцы. В прототипе этих страниц нет.</span><span class="en">In the product each name opens that muscle’s page. The prototype does not have those pages.</span></p>
+        </section>
 
-          <section class="section" aria-labelledby="sources-title" id="sources">
-            <h2 class="section__title" id="sources-title"><span class="ru">Источники</span><span class="en">Sources</span></h2>
-            <ol class="sources" data-s="ready" aria-labelledby="sources-title">
-              <li>theodora.com, Human Anatomy, IV. Myology, 7d. «The Muscles and Fasciæ of the Arm». <span class="ru">Открыто 20.12.2026. Издание на странице не указано.</span><span class="en">Opened on 20 December 2026. The page does not state the edition.</span></li>
-              <li><span class="ru">Русская Википедия, «Двуглавая мышца плеча», версия 154915343 от 09.09.2026. CC BY-SA 4.0.</span><span class="en">Russian Wikipedia, «Двуглавая мышца плеча», revision 154915343 of 9 September 2026. CC BY-SA 4.0.</span></li>
-              <li><span class="ru">Wikidata, Q201363 и Q1758126: названия мышцы и нерва. CC0.</span><span class="en">Wikidata, Q201363 and Q1758126: names of the muscle and the nerve. CC0.</span></li>
-              <li><span class="ru">Z-Anatomy, TA2.csv, версия 4a317a3: номер TA2, латинское и английское названия.</span><span class="en">Z-Anatomy, TA2.csv at commit 4a317a3: the TA2 number and the Latin and English names.</span></li>
-            </ol>
-            <p class="soft" data-s="noshape long" hidden><span class="ru">Текст-заполнитель: нумерованный список источников.</span><span class="en">Placeholder text: a numbered list of sources.</span></p>
-          </section>
+        <section class="section" aria-labelledby="sources-title" id="sources">
+          <h2 class="section__title" id="sources-title"><span class="ru">Источники</span><span class="en">Sources</span></h2>
+          <ol class="sources" data-s="ready" aria-labelledby="sources-title">
+            <li><span class="ru">Русская Википедия, «Двуглавая мышца плеча», версия 154915343 от 09.09.2026. CC BY-SA 4.0.</span><span class="en">English Wikipedia, “Biceps”, revision 1383126595 of 1 November 2026. CC BY-SA 4.0.</span></li>
+            <li><span class="ru">Terminologia Anatomica 2 в таблице TA2.csv проекта Z-Anatomy, версия 4a317a3: номер TA2, латинское и английское названия. CC BY-SA 4.0.</span><span class="en">Terminologia Anatomica 2 as the table TA2.csv of Z-Anatomy, commit 4a317a3: the TA2 number and the Latin and English names. CC BY-SA 4.0.</span></li>
+            <li><span class="ru">«Международная анатомическая терминология» (Terminologia Anatomica) под ред. Колесникова, файл кафедры латинского языка РНИМУ им. Н. И. Пирогова: русское название, с. 52 файла, код TA98 A04.6.02.013. Процитированы только отдельные термины.</span><span class="en">International Anatomical Terminology (Terminologia Anatomica), ed. Kolesnikov, a file of the Department of Latin of Pirogov Russian National Research Medical University: the Russian name, PDF page 52, TA98 code A04.6.02.013. Only single terms are cited.</span></li>
+          </ol>
+          <ol class="sources" data-s="long" aria-labelledby="sources-title" hidden>
+            <li><span class="ru">Текст-заполнитель: источник фактов о мышце.</span><span class="en">Placeholder text: the source of the facts on this muscle.</span></li>
+            <li><span class="ru">Terminologia Anatomica 2 в таблице TA2.csv проекта Z-Anatomy, версия 4a317a3: номер TA2, латинское и английское названия. CC BY-SA 4.0.</span><span class="en">Terminologia Anatomica 2 as the table TA2.csv of Z-Anatomy, commit 4a317a3: the TA2 number and the Latin and English names. CC BY-SA 4.0.</span></li>
+            <li><span class="ru">«Международная анатомическая терминология» (Terminologia Anatomica) под ред. Колесникова, файл кафедры латинского языка РНИМУ им. Н. И. Пирогова: русское название и прежнее латинское, с. 46 файла, код TA98 A04.3.01.013. Процитированы только отдельные термины.</span><span class="en">International Anatomical Terminology (Terminologia Anatomica), ed. Kolesnikov, a file of the Department of Latin of Pirogov Russian National Research Medical University: the Russian name and the older Latin name, PDF page 46, TA98 code A04.3.01.013. Only single terms are cited.</span></li>
+          </ol>
+          <p class="soft" data-s="noshape" hidden><span class="ru">Текст-заполнитель: нумерованный список источников.</span><span class="en">Placeholder text: a numbered list of sources.</span></p>
+        </section>
 
-          <section class="card" aria-labelledby="report-title" id="report">
-            <h2 class="card__title" id="report-title"><span class="ru">Нашли ошибку?</span><span class="en">Found an error?</span></h2>
-            <p><span class="ru">ИИ проверяет материалы по указанным источникам. Медицинский специалист их не проверяет.</span><span class="en">Content is checked by AI against the cited sources, not by a medical professional.</span> <span class="ru">Напишите, что неверно: мы сверим факт с источником.</span><span class="en">Tell us what is wrong and we will check the fact against its source.</span></p>
-            <p><a class="btn" href="#report"><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке в этой мышце</span><span class="en">Report an error in this muscle</span></a></p>
-          </section>
-        </div>
-      </article>
+        <section class="card" aria-labelledby="report-title" id="report">
+          <h2 class="card__title" id="report-title"><span class="ru">Нашли ошибку?</span><span class="en">Found an error?</span></h2>
+          <p><span class="ru">ИИ проверяет материалы по указанным источникам. Медицинский специалист их не проверяет.</span><span class="en">Content is checked by AI against the cited sources, not by a medical professional.</span> <span class="ru">Напишите, что неверно: мы сверим факт с источником.</span><span class="en">Tell us what is wrong and we will check the fact against its source.</span></p>
+          <p><button class="btn" type="button"><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке в этой мышце</span><span class="en">Report an error in this muscle</span></button></p>
+        </section>
+      </div>
     </main>
 
     <footer class="notice">
@@ -260,8 +269,8 @@
         <span><span class="ru">ИИ проверяет материалы по указанным источникам. Медицинский специалист их не проверяет.</span><span class="en">Content is checked by AI against the cited sources, not by a medical professional.</span></span>
       </p>
       <p class="notice__links">
-        <a href="#report"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
-        <a href="#credits"><span class="ru">Источники и лицензии</span><span class="en">Sources and licences</span></a>
+        <a href="muscle.html#report"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
+        <a href="index.html#credits"><span class="ru">Источники и лицензии</span><span class="en">Sources and licences</span></a>
       </p>
     </footer>
     <nav class="tabbar" aria-labelledby="tab-label">
@@ -277,5 +286,7 @@
       <a href="index.html"><span class="ru">Все экраны</span><span class="en">All screens</span></a>
     </aside>
     <script src="js/proto.js"></script>
+    <script src="js/pins.js"></script>
+    <script src="js/keys.js"></script>
   </body>
 </html>

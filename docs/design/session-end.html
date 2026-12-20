@@ -37,46 +37,57 @@
       </header>
 
       <div class="end__actions" data-s="done">
-        <a class="btn btn--primary btn--large" href="viewer.html"><span class="ru">Готово</span><span class="en">Done</span><kbd class="kbd">Enter</kbd></a>
+        <a class="btn btn--primary btn--large" href="viewer.html" data-enter><span class="ru">Готово</span><span class="en">Done</span><kbd class="kbd">Enter</kbd></a>
         <a class="btn btn--large" href="question.html"><span class="ru">Ещё 5 минут</span><span class="en">5 more minutes</span></a>
       </div>
       <div class="end__actions" data-s="empty" hidden>
-        <a class="btn btn--primary btn--large" href="question.html"><span class="ru">Выучить новые мышцы</span><span class="en">Learn new muscles</span><kbd class="kbd">Enter</kbd></a>
+        <a class="btn btn--primary btn--large" href="question.html" data-enter><span class="ru">Выучить новые мышцы</span><span class="en">Learn new muscles</span><kbd class="kbd">Enter</kbd></a>
         <a class="btn btn--large" href="viewer.html"><span class="ru">Открыть атлас</span><span class="en">Open the atlas</span></a>
       </div>
 
       <section class="card" aria-labelledby="answers-title" data-s="done">
-        <h2 class="card__title" id="answers-title"><span class="ru">Ответы</span><span class="en">Answers</span></h2>
+        <h2 class="card__title" id="answers-title"><span class="ru">Ответы</span><span class="en">Answers</span> <span class="proto-mark"><span class="ru">пример данных</span><span class="en">sample data</span></span></h2>
         <div class="parts" role="img" aria-labelledby="parts-label">
           <span class="parts__part parts__part--right" style="--n: 17"><span class="icon icon--sm icon--check" aria-hidden="true"></span>17</span>
           <span class="parts__part parts__part--partly" style="--n: 3"><span class="icon icon--sm icon--half" aria-hidden="true"></span>3</span>
           <span class="parts__part parts__part--wrong" style="--n: 4"><span class="icon icon--sm icon--cross" aria-hidden="true"></span>4</span>
         </div>
-        <span class="sr-only" id="parts-label"><span class="ru">Верно 17, почти верно 3, неверно 4.</span><span class="en">Correct 17, nearly correct 3, not correct 4.</span></span>
+        <span class="sr-only" id="parts-label"><span class="ru">Верно 17, почти верно 3, неверно или без ответа 4.</span><span class="en">Correct 17, nearly correct 3, not correct or no answer 4.</span></span>
         <ul class="legend">
           <li><span class="legend__key" style="--part: var(--c-right)"><span class="icon icon--sm icon--check" aria-hidden="true"></span></span><span class="ru">Верно</span><span class="en">Correct</span></li>
           <li><span class="legend__key" style="--part: var(--c-partly); --part-ink: var(--c-text)"><span class="icon icon--sm icon--half" aria-hidden="true"></span></span><span class="ru">Почти верно</span><span class="en">Nearly correct</span></li>
-          <li><span class="legend__key" style="--part: var(--c-wrong-text)"><span class="icon icon--sm icon--cross" aria-hidden="true"></span></span><span class="ru">Неверно</span><span class="en">Not correct</span></li>
+          <li><span class="legend__key" style="--part: var(--c-wrong-text)"><span class="icon icon--sm icon--cross" aria-hidden="true"></span></span><span class="ru">Неверно или без ответа</span><span class="en">Not correct or no answer</span></li>
         </ul>
+        <details>
+          <summary><span class="ru">Показать таблицей</span><span class="en">Show as a table</span></summary>
+          <table class="table">
+            <thead><tr><th scope="col"><span class="ru">Ответ</span><span class="en">Answer</span></th><th scope="col"><span class="ru">Вопросов</span><span class="en">Questions</span></th></tr></thead>
+            <tbody>
+              <tr><td><span class="ru">Верно</span><span class="en">Correct</span></td><td>17</td></tr>
+              <tr><td><span class="ru">Почти верно</span><span class="en">Nearly correct</span></td><td>3</td></tr>
+              <tr><td><span class="ru">Неверно или без ответа</span><span class="en">Not correct or no answer</span></td><td>4</td></tr>
+            </tbody>
+          </table>
+        </details>
       </section>
 
       <section class="card" aria-labelledby="missed-title" data-s="done">
         <div>
-          <h2 class="card__title" id="missed-title"><span class="ru">Вернутся завтра</span><span class="en">Coming back tomorrow</span></h2>
-          <p class="soft"><span class="ru">Четыре мышцы, в которых была ошибка.</span><span class="en">The four muscles you missed.</span></p>
+          <h2 class="card__title" id="missed-title"><span class="ru">Вернутся завтра</span><span class="en">Coming back tomorrow</span> <span class="proto-mark"><span class="ru">пример данных</span><span class="en">sample data</span></span></h2>
+          <p class="soft"><span class="ru">Три мышцы, в которых была ошибка.</span><span class="en">The three muscles you missed.</span></p>
         </div>
         <ul class="plain-list">
-            <li><a href="muscle.html"><span class="ru">Плечевая мышца</span><span class="en">Brachialis</span></a><span class="latin soft" lang="la">Musculus brachialis</span></li>
-            <li><a href="muscle.html"><span class="ru">Клювовидно-плечевая мышца</span><span class="en">Coracobrachialis</span></a><span class="latin soft" lang="la">Musculus coracobrachialis</span></li>
-            <li><a href="muscle.html"><span class="ru">Плечелучевая мышца</span><span class="en">Brachioradialis</span></a><span class="latin soft" lang="la">Musculus brachioradialis</span></li>
-            <li><a href="muscle.html"><span class="ru">Длинный лучевой разгибатель запястья</span><span class="en">Extensor carpi radialis longus</span></a><span class="latin soft" lang="la">Musculus extensor carpi radialis longus</span></li>
+            <li><a href="muscle.html"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></a><span class="latin soft" lang="la">Musculus biceps brachii</span></li>
+            <li><a href="muscle.html?state=noshape"><span class="ru">Шилоязычная мышца</span><span class="en">Styloglossus muscle</span></a><span class="latin soft" lang="la">Musculus styloglossus</span></li>
+            <li><a href="muscle.html?state=long"><span class="ru">Латеральные задние межпоперечные мышцы шеи</span><span class="en">Lateral posterior intertransversarii colli muscles</span></a><span class="latin soft" lang="la">Musculi intertransversarii posteriores laterales colli</span></li>
         </ul>
       </section>
 
       <section class="card" aria-labelledby="forecast-title">
           <div>
             <h2 class="card__title" id="forecast-title"><span class="ru">Повторения на 7 дней</span><span class="en">Reviews in the next 7 days</span> <span class="proto-mark"><span class="ru">пример данных</span><span class="en">sample data</span></span></h2>
-            <p class="soft"><span class="ru">Завтра 28 повторений. Новые мышцы появятся, когда повторений станет меньше.</span><span class="en">28 reviews tomorrow. New muscles come in when there are fewer reviews.</span></p>
+            <p class="soft" data-s="done"><span class="ru">Завтра 28 повторений.</span><span class="en">28 reviews tomorrow.</span></p>
+            <p class="soft" data-s="empty" hidden><span class="ru">Завтра 28 повторений. Сегодня очередь пуста, поэтому можно начать новые мышцы.</span><span class="en">28 reviews tomorrow. Nothing is due today, so you can start new muscles.</span></p>
           </div>
           <div class="forecast" style="--max: 30" aria-hidden="true">
             <div class="forecast__axis"><span style="--t: 0">0</span><span style="--t: 10">10</span><span style="--t: 20">20</span><span style="--t: 30">30</span></div>
@@ -116,7 +127,10 @@
           </details>
         </section>
 
-      <p class="note note--next"><span class="icon  icon--download" aria-hidden="true"></span><span><span class="ru">Прогресс хранится только на этом устройстве.</span><span class="en">Your progress is stored only on this device.</span> <a href="#export"><span class="ru">Сохранить копию</span><span class="en">Save a copy</span></a></span></p>
+      <div class="keep">
+        <p class="note note--next"><span class="icon  icon--info" aria-hidden="true"></span><span><span class="ru">Прогресс хранится только на этом устройстве.</span><span class="en">Your progress is stored only on this device.</span></span></p>
+        <button class="btn" type="button"><span class="icon  icon--download" aria-hidden="true"></span><span class="ru">Сохранить копию</span><span class="en">Save a copy</span></button>
+      </div>
     </main>
 
     <footer class="notice">
@@ -125,8 +139,8 @@
         <span><span class="ru">ИИ проверяет материалы по указанным источникам. Медицинский специалист их не проверяет.</span><span class="en">Content is checked by AI against the cited sources, not by a medical professional.</span></span>
       </p>
       <p class="notice__links">
-        <a href="#report"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
-        <a href="#credits"><span class="ru">Источники и лицензии</span><span class="en">Sources and licences</span></a>
+        <a href="muscle.html#report"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
+        <a href="index.html#credits"><span class="ru">Источники и лицензии</span><span class="en">Sources and licences</span></a>
       </p>
     </footer>
     <nav class="tabbar" aria-labelledby="tab-label">
@@ -142,5 +156,7 @@
       <a href="index.html"><span class="ru">Все экраны</span><span class="en">All screens</span></a>
     </aside>
     <script src="js/proto.js"></script>
+    <script src="js/pins.js"></script>
+    <script src="js/keys.js"></script>
   </body>
 </html>

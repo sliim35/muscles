@@ -144,7 +144,7 @@ Three ideas carry the whole design:
 2. **Violet means "this one".** One violet marks the muscle a screen is about, the main button, links and the focus ring. It is used for nothing else, so a learner never has to ask what a violet thing is.
 3. **Three names, three voices.** The name in the learner's language is set in bold sans. The Latin term is set in serif italic, as Russian and English textbooks print it. The name in the other language is set small and soft.
 
-The interface is in Russian or English. Russian text runs about a third longer, so every layout was drawn with the Russian text first and with the longest muscle name the sources gave (46 characters in Latin, 44 in Russian).
+The interface is in Russian or English. Russian text runs about a third longer, so every layout was drawn with the Russian text first and with the longest muscle names in the project's list: 46 characters in Russian, 50 in English and 54 in Latin.
 
 ### What a learner sees
 
@@ -208,7 +208,9 @@ Each verdict has three values: a fill for shapes, a dark value for text and sign
 
 Green and vermilion were chosen over green and red because that pair stays apart for most colour-blind learners. It is still the weakest pair in the palette, which is why a verdict is never told by colour: see [Muscle states](#muscle-states).
 
-`node docs/design/check-contrast.mjs` checks 42 pairs from the token file and fails if one drops under WCAG AA. Two pairs fail and are forbidden: dark text on the vermilion fill (3.95:1) and light text on the amber fill (1.98:1).
+"No answer" is not a verdict colour. Its band uses the neutral tokens: `--c-inset` for the fill, `--c-text-soft` for the border and the sign, `--c-text` for the words (14.03:1 on the fill).
+
+`node docs/design/check-contrast.mjs` checks 44 pairs from the token file and fails if one drops under WCAG AA. Two pairs fail and are forbidden: dark text on the vermilion fill (3.95:1) and light text on the amber fill (1.98:1).
 
 ## Typography
 
@@ -243,15 +245,27 @@ Line height is 1.2 for headings, 1.35 for interface text and 1.5 for reading tex
 
 ### Rules for names
 
-- Show the name in the page language first, the Latin term under it in serif italic with `lang="la"`, and the name in the other language third.
+- Show the name in the page language first, the Latin term under it in serif italic with `lang="la"`, and the name in the other language third. This order holds everywhere, the table of names in feedback included.
 - In feedback, show all three with a label for each language.
+- The Latin term is the Terminologia Anatomica 2 form. Where the older form that Russian courses print differs by more than "M." for "Musculus", show it as a synonym: on the muscle page as a line "Also, in the older nomenclature:", and in feedback as a fourth row "Also". Do not show it in list rows or on pins.
+- Print a Russian name as its source prints it. Search and answers treat "е" and "ё" as one letter.
 - Never shorten a name with an ellipsis. Names wrap. Headings use `text-wrap: balance`.
 - Mark every Latin term `lang="la"` and every name in the other language with its `lang`, so a screen reader pronounces it correctly.
 - Use tabular numbers for counters, sizes and dates.
 
 ## Layout
 
-Space is on a 4px base: `--space-1` to `--space-8` are 4, 8, 12, 16, 24, 32, 48 and 64px. Use the tokens and no values between them.
+Space is on a 4px base: `--space-1` to `--space-8` are 4, 8, 12, 16, 24, 32, 48 and 64px. Use the tokens for the space between and around components.
+
+Inside a component the 4px step is sometimes too coarse. The style sheet uses three kinds of smaller value, inside one component and never between two:
+
+| Value | Use |
+| --- | --- |
+| 2px | The gap between parts that read as one thing: the options inside the frame of the view control and the toolbar, the parts of the answers bar, the two lines of one name or one answer, the icon and the word of a tab |
+| 6px | The gap between an icon or a sign and its text on one line (badge, link, phase pill, field error, a `details` summary), and between a label and its field |
+| 5px and 10px | The padding of parts with fully round ends, where the round end needs less room than the text end: pin label, badge, phase pill, key hint. 5px also brings a source marker to its 24px target |
+
+Do not add a fourth kind without recording it here.
 
 Two breakpoints, both set by when the content stops fitting:
 
@@ -261,11 +275,17 @@ Two breakpoints, both set by when the content stops fitting:
 | Medium | 720px to 1099px | The atlas keeps the list beside the stage and moves the muscle card under the stage |
 | Phone | under 720px | One column. Navigation moves to a bar at the bottom |
 
+One more width matters for a single component: under 1280px the session bar shows only the current phase, as "1/5 · Review", because the five Russian labels no longer fit in one line.
+
+Reading order is the order on the screen at every width. Where a phone shows parts in another order than a desktop does, the source follows the phone and the desktop layout places the parts with the grid: the muscle page is written as names, figure, text.
+
 ### Atlas
 
 Desktop: the list (272 to 320px), the stage (the rest) and the muscle card (304 to 360px). The page is exactly one screen high. The list and the card scroll inside their own columns, and the stage never scrolls.
 
-Phone: the stage comes first, at 52% of the screen height and at most 432px. The muscle card follows, then the list. A search button on the stage jumps to the list.
+Phone: the stage comes first, at 52% of the screen height and at most 432px, and the muscle card follows. The list is a screen of its own with the search and both filters. The search button on the stage and "Muscle list and search" on the card open it, and its close button returns to the model. While the list is open, the stage and the card are not on the screen and cannot take focus.
+
+The list has two filters under the search: the region and the 3D shape (any, from a model, reconstructed by us, schematic, no 3D shape).
 
 ### Session
 
@@ -273,17 +293,20 @@ Desktop: the stage on the left, the task panel (384 to 480px) on the right. The 
 
 Phone: the stage, then the task. The dock sticks to the bottom of the screen above the thumb.
 
-The top bar turns into a session bar: the five phases of a session, the count of questions and a button that ends the session. On a phone it shows only the current phase, as "1/5 · Review".
+The top bar turns into a session bar: the five phases of a session, the count of questions, the language switch and a button that ends the session, in that order. Under 1280px it shows only the current phase, as "1/5 · Review".
+
+In the dock the main action takes the room that is left, and the second action keeps its words on one line.
 
 ### Muscle page
 
-Desktop: the figure stays in view on the left while the article scrolls on the right. Phone: names, the study strip, the figure, then the article.
+Desktop: the figure stays in view on the left while the names and the text scroll on the right. Phone: names, the study strip, the figure, then the text. The source is written in the phone order.
 
 ### The stage
 
 - The standard view control sits at the top left. The model controls sit at the bottom centre.
 - Controls on the stage are white cards with a border, so they read over any part of the body.
-- The stage holds nothing else except pins and one short message when there is no model to show.
+- The stage holds nothing else except pins and one message when there is no model to show.
+- On a phone a stage that holds only a message (`stage--card`) is as tall as the message.
 
 ## Elevation & Depth
 
@@ -304,7 +327,10 @@ A flat interface keeps the 3D body as the only thing with shading, and it costs 
 | `--radius-lg` | 12px | Panels and cards |
 | `--radius-full` | 999px | Pins, badges, the phase pill |
 
-Every control is at least 44px high (`--size-control`). The answer field and the buttons in the dock are 52px (`--size-control-large`). One exception, on desktop only: the options of the view control and the buttons of the model toolbar are 38px high inside a 44px frame. On a phone they are 44px.
+Every control is at least 44px high (`--size-control`). The answer field and the buttons in the dock are 52px (`--size-control-large`). Two exceptions:
+
+- On desktop only, the options of the view control and the buttons of the model toolbar are 38px high inside a 44px frame. On a phone they are 44px.
+- A source marker such as `[1]` and a link inside a sentence stay in the line of text. A source marker has padding that makes its target 24px by 24px, the WCAG 2.2 minimum. A link that stands on its own line, in a list or a row, is 44px high on a phone.
 
 Icons are simple 1.75px line drawings on a 24px grid, shown at 20px and coloured by the text around them. An icon never stands alone as the only label of an action, except the four model controls and the end-session button on a phone, which have a hidden text name.
 
@@ -317,11 +343,19 @@ All of these are in `docs/design/css/app.css` and on `states.html`.
 A pin has a dot, a leader line and a label.
 
 - The dot is 16px with a 2px white ring and sits on the muscle.
-- The leader is a straight horizontal 2px line, 56px long on desktop and 20px on a phone.
-- The label is a white pill with a 2px dark border. It holds a round mark and, on desktop, the name over the Latin term.
-- The mark carries the meaning: `?` for the muscle being asked, a check for a correct answer, a half-filled circle for a nearly correct one, and letters `A` and `B` when two muscles are compared.
-- On a phone the label holds only the mark, and the names are listed under the stage with the same letters.
-- A pin points right by default and left (`pin--left`) when the muscle is in the right half of the stage or two pins would collide.
+- The leader is a straight horizontal 2px line, 56px long, or 20px where room is short and on a phone.
+- The label is a white pill with a 2px dark border. It holds a round mark and the name over the Latin term. A label is at most 272px wide, and a longer name wraps inside it.
+- The mark carries the meaning: `?` for the muscle being asked, a check for a correct answer, a half-filled circle for a nearly correct one, and letters `A` and `B` when two muscles are compared. A pin that only names the open muscle has no mark.
+- A second pin, B, appears only for a muscle the learner named. "I don't know" and an answer that names no muscle leave the correct muscle with one pin and no letter.
+
+A label never leaves the stage and never covers a control, another label or another pin's dot. The stage clips, so a label that does not fit must move. The label is measured and placed in this order (`pin--left`, `pin--short`, `pin--mark`):
+
+1. The whole label on the side that points away from the middle of the model.
+2. The whole label on the other side.
+3. The same two sides with the 20px leader.
+4. The mark alone, with the 20px leader. A pin without a mark becomes a dot.
+
+A label keeps 8px from the stage edge, the controls and other dots, and 4px from another label. If one pin on a stage comes to step 4, every pin on that stage does, so two answers are never labelled in two ways. On a phone every pin starts at step 4. The names are always in the panel as text, with the same letters, so nothing is lost when a label shrinks.
 
 ### Buttons
 
@@ -365,13 +399,21 @@ A dashed border always means "something is missing here".
 
 A banner with a 2px border, a tint, a round sign and one or two words: "Correct", "Nearly correct" or "Not correct". The sign and the word carry the verdict. The colour repeats it.
 
+"I don't know" gets a fourth band in the neutral colours, with a dash and the words "No answer". It counts as a miss for the schedule, and it is not shown as a wrong answer: the learner gave none.
+
+Under the band, "Your answer" shows the learner's text exactly as typed. Text that names no muscle is followed by one sentence that says so. The screen never shows a muscle name as the learner's answer unless the learner typed it.
+
+### Feedback without the model
+
+When the correct muscle has no 3D shape, or the model did not load, the stage holds one card that says why the answer is explained in text and when the model will show it. The names, the explanation and the actions do not change. After the learner named another muscle, the two muscles are compared as two text rows, A and B, with a line that says when a comparison on the model is possible. On a phone such a stage is as tall as its card.
+
 ### Fact list
 
 A label on the left and the fact on the right, on a phone one above the other. Every fact ends with the number of its source as a link. A fact without a checked source is not shown as text: the row says "There is no checked source yet, so this fact is not published."
 
 ### Charts
 
-- **Answers** on the session end: one bar split into three parts, each with its sign and its number inside, and a legend under it in the same order.
+- **Answers** on the session end: one bar split into three parts, each with its sign and its number inside, and a legend under it in the same order. The third part is "Not correct or no answer". The number in the amber part is in the dark text colour.
 - **Reviews in the next 7 days**: seven thin columns on one axis. Tomorrow is violet with its number above it, the rest are neutral.
 - Both have a table of the same numbers behind "Show as a table".
 
@@ -381,7 +423,7 @@ The notice is the last line of every screen, with the wording in `src/locales/`:
 
 > Content is checked by AI against the cited sources, not by a medical professional.
 
-It is plain text, never a banner that can be closed, and "Report an error" sits beside it. A learner can report an error from four places, each named for what it reports:
+It is plain text, never a banner that can be closed, and "Report an error" sits beside it. A learner can report an error from these places, each named for what it reports:
 
 | Place | Link |
 | --- | --- |
@@ -389,6 +431,7 @@ It is plain text, never a banner that can be closed, and "Report an error" sits 
 | The muscle card in the atlas and the end of a muscle page | Report an error in this muscle |
 | Under a question | Report an error in this question |
 | Under a wrong or nearly correct verdict | Was your answer right? Report an error |
+| Under a correct verdict and under "No answer" | Report an error |
 
 ## Motion
 
@@ -461,7 +504,7 @@ Every action is a visible control that can be reached with Tab and pressed with 
 | `/` | Atlas | Go to the search field |
 | Up, Down | Muscle list | Previous and next muscle |
 | Enter | Muscle list | Open the muscle |
-| Escape | Search field | Clear the search |
+| Escape | Search field | Clear the search. On a phone, with the field empty, close the list |
 | Left, Right, Up, Down | Standard view control | Change the view |
 | Enter | Answer field | Check the answer |
 | Enter | Feedback | Next question |
@@ -469,11 +512,13 @@ Every action is a visible control that can be reached with Tab and pressed with 
 
 The model is never the only way to do something. Every muscle is in the list, every view has a button, turning and zoom have buttons, and no question needs the learner to turn the model.
 
-Focus order follows reading order: the top bar, the list or the stage controls, then the panel. After "Check", focus moves to "Next" and the verdict is read out.
+Focus order follows reading order: the top bar, the list or the stage controls, then the panel. After "Check", focus moves to "Next" and the verdict is read out. Enter with the focus on no control presses the main action of a feedback or session-end screen.
+
+"Check" is the submit button of the answer form, so Enter in the field works without script. `/`, Up, Down and Escape in the atlas need script. `docs/design/js/keys.js` is the reference for them. `docs/design/capture.mjs` walks the routes of this table in a browser, except the whole Tab order of a page and Escape on the phone list.
 
 ### Touch
 
-- On a phone every target is at least 44px, with 2px or more between targets in a group.
+- On a phone every control and every link that stands on its own is at least 44px high, with 2px or more between targets in a group. A source marker inside a sentence is 24px: see [Shapes](#shapes).
 - On a phone the main action is in a dock at the bottom of the screen.
 - Navigation is a bar at the bottom with three places: Atlas, Study, Progress. Each has an icon and a word.
 - Dragging on the stage turns the model. A page scrolls only when the drag starts outside the stage, so the stage never takes up the whole screen.
@@ -497,7 +542,9 @@ Do:
 
 Don't:
 
-- Don't put text on the vermilion or the amber fill.
+- Don't put text on the vermilion fill. On the amber fill use only the dark text colour (8.21:1), never the light one (1.98:1).
+- Don't show a muscle as the learner's answer unless the learner named it.
+- Don't let a label leave the stage. Move it, shorten its leader, or reduce it to its mark.
 - Don't use red or pink for anything but tissue.
 - Don't turn the model for the learner, and don't ask a question that needs turning.
 - Don't draw a muscle that has no shape as if its place were known.

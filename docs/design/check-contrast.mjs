@@ -67,6 +67,8 @@ const pairs = [
   ["panel", "right", TEXT, "number inside the green part of a bar"],
   ["panel", "wrong-text", TEXT, "sign and letter on a wrong pin"],
   ["text", "partly", TEXT, "number inside the amber part of a bar"],
+  ["on-action", "text-soft", TEXT, "dash on the sign of the No answer band"],
+  ["text-soft", "inset", MARK, "border of the No answer band on its fill"],
   ["line-strong", "panel", MARK, "border of a field or button on a panel"],
   ["line-strong", "page", MARK, "border of a control on the stage"],
   ["focus", "panel", MARK, "focus ring on a panel"],

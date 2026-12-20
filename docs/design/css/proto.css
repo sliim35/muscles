@@ -226,7 +226,7 @@
 .pin-demo {
   position: relative;
   min-width: 4.5rem;
-  height: 3.75rem;
+  height: 5.5rem;
 }
 
 .pin-demo .pin {
@@ -235,9 +235,11 @@
   --lead: 1.5rem;
 }
 
-.pin-demo:has(.pin__text) {
-  flex: 0 1 21rem;
-  min-width: 15rem;
+/* The pins sit in even columns, so each one is easy to find from the caption under them. */
+.sheet__row:has(> .pin-demo) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: var(--space-2) var(--space-5);
 }
 
 /* A numbered tag on a shape, for the legend of muscle states. */
@@ -289,6 +291,13 @@
   border-color: var(--c-action);
 }
 
+/* Below the medium breakpoint the legend goes under the figure: its four columns need the width. */
+@media (max-width: 68.74rem) {
+  .sheet__split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 44.99rem) {
   .sheet {
     padding: var(--space-4) var(--space-3) var(--space-7);
@@ -306,13 +315,67 @@
     flex-wrap: wrap;
   }
 
-  .sheet__legend,
-  .sheet__matrix {
+  /* The wrapped toolbar would end its first line with a divider. */
+  .sheet .toolbar__sep:last-of-type {
+    display: none;
+  }
+
+  .sheet__legend {
     display: block;
     overflow-x: auto;
   }
 
-  .sheet .pin__text {
+  /* The table of buttons has five columns. On a phone each row becomes a group, and each cell
+     carries the name of its column. */
+  .sheet__matrix,
+  .sheet__matrix tbody {
+    display: block;
+  }
+
+  .sheet__matrix thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sheet__matrix tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+    align-items: flex-end;
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .sheet__matrix th[scope="row"] {
+    flex: 0 0 100%;
+    padding: 0;
+    border: 0;
+  }
+
+  .sheet__matrix td {
+    display: grid;
+    gap: var(--space-1);
+    padding: 0;
+    border: 0;
+  }
+
+  .sheet__matrix td::before {
+    font-size: var(--text-caption);
+    color: var(--c-text-soft);
+  }
+
+  html[lang="ru"] .sheet__matrix td::before {
+    content: attr(data-ru);
+  }
+
+  html[lang="en"] .sheet__matrix td::before {
+    content: attr(data-en);
+  }
+
+  .sheet .pin:not(.pin--mark) .pin__text {
     display: grid;
   }
 
@@ -320,8 +383,17 @@
     --lead: 1.5rem;
   }
 
-  .sheet .pin__label {
+  .sheet .pin:not(.pin--mark) .pin__label {
     padding: 5px var(--space-3) 5px 5px;
+  }
+
+  .sheet .pin--plain:not(.pin--mark) .pin__lead {
+    display: block;
+  }
+
+  .sheet .pin--plain:not(.pin--mark) .pin__label {
+    display: flex;
+    padding: 6px var(--space-3);
   }
 
   .sheet .pin--tag .pin__label {

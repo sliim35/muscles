@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-states="ready invalid loading error noshape">
+<html lang="ru" data-states="ready invalid loading error noshape nomodel">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,17 +28,17 @@
         </p>
       </div>
       <div class="shell__end">
-        <a class="btn btn--on-shell" href="session-end.html"><span class="icon icon--close" aria-hidden="true"></span><span class="btn__label"><span class="ru">Закончить занятие</span><span class="en">End session</span></span></a>
         <nav class="lang" aria-labelledby="lang-label">
           <span id="lang-label" class="sr-only"><span class="ru">Язык</span><span class="en">Language</span></span>
           <a href="?lang=ru" data-set-lang="ru" lang="ru" hreflang="ru">Русский</a>
           <a href="?lang=en" data-set-lang="en" lang="en" hreflang="en">English</a>
         </nav>
+        <a class="btn btn--on-shell" href="session-end.html"><span class="icon icon--close" aria-hidden="true"></span><span class="btn__label"><span class="ru">Закончить занятие</span><span class="en">End session</span></span></a>
       </div>
     </header>
 
     <main class="session" id="main">
-      <section class="stage" aria-labelledby="stage-title">
+      <section class="stage" aria-labelledby="stage-title" data-cls="noshape nomodel=stage--card">
         <h2 class="sr-only" id="stage-title"><span class="ru">3D-модель</span><span class="en">3D model</span></h2>
         <p class="sr-only" data-s="ready invalid"><span class="ru">Одна мышца на модели выделена и отмечена знаком вопроса.</span><span class="en">One muscle on the model is highlighted and marked with a question mark.</span></p>
 
@@ -137,15 +137,23 @@
           <p class="stage-card__title"><span class="icon  icon--alert" aria-hidden="true"></span><span><span class="ru">Модель для вопроса не загрузилась</span><span class="en">The model for this question did not load</span></span></p>
           <p><span class="ru">Ваши ответы сохранены. Повторите загрузку или продолжайте занятие текстовыми вопросами.</span><span class="en">Your answers are saved. Try again, or go on with text questions.</span></p>
           <div class="stage-card__actions">
-            <button class="btn btn--primary" type="button"><span class="ru">Повторить загрузку</span><span class="en">Try again</span></button>
-            <button class="btn" type="button"><span class="ru">Продолжить текстовыми вопросами</span><span class="en">Go on with text questions</span></button>
+            <a class="btn btn--primary" href="question.html?state=loading"><span class="ru">Повторить загрузку</span><span class="en">Try again</span></a>
+            <a class="btn" href="question.html?state=nomodel"><span class="ru">Продолжить текстовыми вопросами</span><span class="en">Go on with text questions</span></a>
+          </div>
+        </div>
+
+        <div class="stage-card stage-card--over" data-s="nomodel" hidden>
+          <p class="stage-card__title"><span class="icon  icon--alert" aria-hidden="true"></span><span><span class="ru">3D-модель не загрузилась</span><span class="en">The 3D model did not load</span></span></p>
+          <p><span class="ru">Занятие идёт текстовыми вопросами. Когда модель загрузится, вопросы снова будут на ней.</span><span class="en">The session goes on with text questions. Once the model loads, the questions return to it.</span></p>
+          <div class="stage-card__actions">
+            <a class="btn" href="question.html?state=loading"><span class="ru">Повторить загрузку</span><span class="en">Try again</span></a>
           </div>
         </div>
 
         <div class="stage-card stage-card--gap" data-s="noshape" hidden>
           <p class="stage-card__title"><span class="icon  icon--shape-none" aria-hidden="true"></span><span><span class="ru">У этой мышцы пока нет <span class="nowrap">3D-формы</span></span><span class="en">This muscle has no 3D shape yet</span></span></p>
           <p><span class="ru">Поэтому вопрос текстовый. Мышца остаётся в занятиях наравне с остальными.</span><span class="en">So this question is in text. The muscle stays in your sessions like any other.</span></p>
-          <a class="link-row" href="viewer.html?state=noshape"><span class="ru">Все мышцы без формы: 18</span><span class="en">All muscles without a shape: 18</span><span class="icon icon--sm icon--arrow" aria-hidden="true"></span></a>
+          <a class="link-row" href="viewer.html?state=gaps"><span class="ru">Все мышцы без формы: 18</span><span class="en">All muscles without a shape: 18</span><span class="icon icon--sm icon--arrow" aria-hidden="true"></span></a>
         </div>
 
         <div class="stage__bottom" data-s="ready invalid">
@@ -168,39 +176,45 @@
         <div>
           <h1 class="task__title" id="task-title">
             <span data-s="ready invalid loading error"><span class="ru">Назовите выделенную мышцу</span><span class="en">Name the highlighted muscle</span></span>
-            <span data-s="noshape" hidden><span class="ru">Напишите латинское название шилоязычной мышцы</span><span class="en">Write the full Latin name of the styloglossus muscle</span></span>
+            <span data-s="noshape" hidden><span class="ru">Напишите латинское название шилоязычной мышцы</span><span class="en">Write the Latin name of the styloglossus muscle</span></span>
+            <span data-s="nomodel" hidden><span class="ru">Напишите латинское название двуглавой мышцы плеча</span><span class="en">Write the Latin name of the biceps brachii muscle</span></span>
           </h1>
           <p class="task__lead" data-s="ready invalid"><span class="ru">Она закрашена фиолетовым и отмечена знаком «?».</span><span class="en">It is filled with violet and marked with a “?”.</span></p>
           <p class="task__lead" data-s="loading" hidden><span class="ru">Мышца появится на модели, когда та загрузится.</span><span class="en">The muscle will appear on the model once it has loaded.</span></p>
           <p class="task__lead" data-s="error" hidden><span class="ru">Для этого вопроса нужна модель, а она не загрузилась.</span><span class="en">This question needs the model, and the model did not load.</span></p>
         </div>
 
-        <form class="field" action="feedback.html">
+        <form class="field" id="answer-form" action="feedback.html" method="get" novalidate>
+          <input type="hidden" name="lang" value="ru" />
+          <input type="hidden" name="state" value="right" />
           <label class="field__label" for="answer" id="answer-label"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></label>
-          <input class="input input--large" id="answer" name="a" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="answer-hint" data-s="ready noshape" />
-          <input class="input input--large" id="answer-invalid" type="text" autocomplete="off" aria-invalid="true" aria-describedby="answer-error answer-hint" aria-labelledby="answer-label" data-s="invalid" hidden />
+          <input class="input input--large" id="answer" name="a" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="answer-hint" data-s="ready noshape nomodel" />
+          <input class="input input--large" id="answer-invalid" name="a" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-invalid="true" aria-describedby="answer-error answer-hint" aria-labelledby="answer-label" data-s="invalid" hidden />
           <input class="input input--large" id="answer-off" type="text" disabled aria-labelledby="answer-label" data-s="loading error" hidden />
           <p class="field__error" id="answer-error" data-s="invalid" hidden><span class="icon  icon--alert" aria-hidden="true"></span><span><span class="ru">Напишите ответ или нажмите «Не знаю».</span><span class="en">Type an answer or choose “I don’t know”.</span></span></p>
-          <p class="field__hint" id="answer-hint"><span data-s="ready invalid loading error"><span class="ru">На русском, английском или латыни.</span><span class="en">In Russian, English or Latin.</span></span><span data-s="noshape" hidden><span class="ru">Латинское название без сокращений.</span><span class="en">The Latin name, without abbreviations.</span></span></p>
+          <p class="field__hint" id="answer-hint"><span data-s="ready invalid loading error"><span class="ru">На русском, английском или латыни.</span><span class="en">In Russian, English or Latin.</span></span><span data-s="noshape nomodel" hidden><span class="ru">Слово Musculus можно сократить до M.</span><span class="en">You may shorten Musculus to M.</span></span></p>
         </form>
 
         <details data-s="ready invalid">
           <summary><span class="ru">Подсказка: части названия</span><span class="en">Hint: parts of the name</span></summary>
-          <p class="note"><span class="ru">Текст-заполнитель: значение частей названия.</span><span class="en">Placeholder text: what the parts of the name mean.</span></p>
+          <p class="note"><span class="ru">Текст-заполнитель: значение частей названия.</span><span class="en">Placeholder text: what the parts of the name mean.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></p>
         </details>
 
         <div class="task__foot">
-          <a class="link-row" href="#report"><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке в вопросе</span><span class="en">Report an error in this question</span></a>
+          <a class="link-row" href="muscle.html#report" data-s="ready invalid loading error nomodel"><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке в вопросе</span><span class="en">Report an error in this question</span></a>
+          <a class="link-row" href="muscle.html?state=noshape#report" data-s="noshape" hidden><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке в вопросе</span><span class="en">Report an error in this question</span></a>
           <button class="btn btn--quiet" type="button" aria-pressed="false"><span class="icon  icon--clock" aria-hidden="true"></span><span class="ru">Включить таймер</span><span class="en">Turn the timer on</span></button>
         </div>
        </div>
-        <div class="task__dock" data-s="ready invalid noshape">
-          <a class="btn btn--primary btn--large" href="feedback.html"><span class="ru">Проверить</span><span class="en">Check</span><kbd class="kbd">Enter</kbd></a>
-          <a class="btn btn--large" href="feedback.html?state=wrong"><span class="ru">Не знаю</span><span class="en">I don’t know</span></a>
+        <div class="task__dock" data-s="ready invalid noshape nomodel">
+          <button class="btn btn--primary btn--large" type="submit" form="answer-form"><span class="ru">Проверить</span><span class="en">Check</span><kbd class="kbd">Enter</kbd></button>
+          <a class="btn btn--large" href="feedback.html?state=skipped" data-s="ready invalid"><span class="ru">Не знаю</span><span class="en">I don’t know</span></a>
+          <a class="btn btn--large" href="feedback.html?state=noshape-skipped" data-s="noshape" hidden><span class="ru">Не знаю</span><span class="en">I don’t know</span></a>
+          <a class="btn btn--large" href="feedback.html?state=nomodel-skipped" data-s="nomodel" hidden><span class="ru">Не знаю</span><span class="en">I don’t know</span></a>
         </div>
         <div class="task__dock" data-s="loading error" hidden>
           <button class="btn btn--primary btn--large" type="button" disabled><span class="ru">Проверить</span><span class="en">Check</span><kbd class="kbd">Enter</kbd></button>
-          <button class="btn btn--large" type="button"><span class="ru">Пропустить вопрос</span><span class="en">Skip this question</span></button>
+          <a class="btn btn--large" href="question.html?state=noshape"><span class="ru">Пропустить вопрос</span><span class="en">Skip this question</span></a>
         </div>
 
       </section>
@@ -212,16 +226,18 @@
         <span><span class="ru">ИИ проверяет материалы по указанным источникам. Медицинский специалист их не проверяет.</span><span class="en">Content is checked by AI against the cited sources, not by a medical professional.</span></span>
       </p>
       <p class="notice__links">
-        <a href="#report"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
-        <a href="#credits"><span class="ru">Источники и лицензии</span><span class="en">Sources and licences</span></a>
+        <a href="muscle.html#report"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
+        <a href="index.html#credits"><span class="ru">Источники и лицензии</span><span class="en">Sources and licences</span></a>
       </p>
     </footer>
     <aside class="proto" aria-labelledby="proto-label">
       <span class="proto__what" id="proto-label"><span class="ru">Прототип дизайна: фигура и данные условные</span><span class="en">Design prototype: the figure and the data are stand-ins</span></span>
       <span class="proto__group"><a data-set-lang="ru" href="?lang=ru">RU</a><a data-set-lang="en" href="?lang=en">EN</a></span>
-      <span class="proto__group"><span><span class="ru">Состояние:</span><span class="en">State:</span></span><a data-set-state="ready" href="?state=ready">ready</a><a data-set-state="invalid" href="?state=invalid">invalid</a><a data-set-state="loading" href="?state=loading">loading</a><a data-set-state="error" href="?state=error">error</a><a data-set-state="noshape" href="?state=noshape">noshape</a></span>
+      <span class="proto__group"><span><span class="ru">Состояние:</span><span class="en">State:</span></span><a data-set-state="ready" href="?state=ready">ready</a><a data-set-state="invalid" href="?state=invalid">invalid</a><a data-set-state="loading" href="?state=loading">loading</a><a data-set-state="error" href="?state=error">error</a><a data-set-state="noshape" href="?state=noshape">noshape</a><a data-set-state="nomodel" href="?state=nomodel">nomodel</a></span>
       <a href="index.html"><span class="ru">Все экраны</span><span class="en">All screens</span></a>
     </aside>
     <script src="js/proto.js"></script>
+    <script src="js/pins.js"></script>
+    <script src="js/keys.js"></script>
   </body>
 </html>

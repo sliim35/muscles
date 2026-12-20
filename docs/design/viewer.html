@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-states="ready loading empty error noshape">
+<html lang="ru" data-states="ready loading empty error noshape gaps">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,26 +29,36 @@
     <main class="viewer" id="main">
       <h1 class="sr-only"><span class="ru">Атлас мышц</span><span class="en">Muscle atlas</span></h1>
 
-      <section class="viewer__list" aria-labelledby="list-title">
+      <section class="viewer__list" id="list" aria-labelledby="list-title">
         <div class="list-head">
-          <h2 class="list-head__title" id="list-title">
-            <span class="ru">Мышцы</span><span class="en">Muscles</span>
-            <span class="list-head__count" data-s="ready loading error"><span class="ru">42 из 242</span><span class="en">42 of 242</span></span>
-            <span class="list-head__count" data-s="empty" hidden><span class="ru">0 из 242</span><span class="en">0 of 242</span></span>
-            <span class="list-head__count" data-s="noshape" hidden><span class="ru">49 из 242</span><span class="en">49 of 242</span></span>
-          </h2>
+          <div class="list-head__row">
+            <h2 class="list-head__title" id="list-title">
+              <span class="ru">Мышцы</span><span class="en">Muscles</span>
+              <span class="list-head__count" data-s="ready loading error"><span class="ru">42 из 242</span><span class="en">42 of 242</span></span>
+              <span class="list-head__count" data-s="empty" hidden><span class="ru">0 из 242</span><span class="en">0 of 242</span></span>
+              <span class="list-head__count" data-s="noshape" hidden><span class="ru">49 из 242</span><span class="en">49 of 242</span></span>
+              <span class="list-head__count" data-s="gaps" hidden><span class="ru">18 из 242</span><span class="en">18 of 242</span></span>
+            </h2>
+            <a class="btn btn--icon list-head__close" href="#main" aria-labelledby="close-label"><span class="icon  icon--close" aria-hidden="true"></span><span class="sr-only" id="close-label"><span class="ru">Закрыть список</span><span class="en">Close the list</span></span></a>
+          </div>
           <div class="field">
             <label class="field__label" for="search"><span class="ru">Найти мышцу</span><span class="en">Find a muscle</span></label>
             <div class="input-wrap">
               <span class="icon icon--search" aria-hidden="true"></span>
               <input class="input" id="search" type="search" autocomplete="off" spellcheck="false" aria-describedby="search-hint" data-val="empty=бицепсс" data-val-en="empty=bicepss" />
-              <kbd class="kbd" data-s="ready loading error noshape">/</kbd>
+              <kbd class="kbd" data-s="ready loading error noshape gaps">/</kbd>
             </div>
             <p class="field__hint" id="search-hint"><span class="ru">По-русски, по-английски или на латыни</span><span class="en">In Russian, English or Latin</span></p>
           </div>
-          <div class="field">
-            <span class="field__label" id="region-label"><span class="ru">Область</span><span class="en">Region</span></span>
-            <select class="input ru" id="region-ru-0" aria-labelledby="region-label" data-s="ready loading empty error"><option selected>Верхняя конечность · 42</option><option>Нижняя конечность · 52</option><option>Спина · 34</option><option>Голова · 49</option><option>Шея, глотка и гортань · 33</option><option>Грудная клетка и брюшная стенка · 19</option><option>Тазовое дно и промежность · 13</option></select><select class="input en" id="region-en-0" aria-labelledby="region-label" data-s="ready loading empty error"><option selected>Upper limb · 42</option><option>Lower limb · 52</option><option>Back · 34</option><option>Head · 49</option><option>Neck, pharynx and larynx · 33</option><option>Thorax and abdominal wall · 19</option><option>Pelvic floor and perineum · 13</option></select><select class="input ru" id="region-ru-3" aria-labelledby="region-label" data-s="noshape" hidden><option>Верхняя конечность · 42</option><option>Нижняя конечность · 52</option><option>Спина · 34</option><option selected>Голова · 49</option><option>Шея, глотка и гортань · 33</option><option>Грудная клетка и брюшная стенка · 19</option><option>Тазовое дно и промежность · 13</option></select><select class="input en" id="region-en-3" aria-labelledby="region-label" data-s="noshape" hidden><option>Upper limb · 42</option><option>Lower limb · 52</option><option>Back · 34</option><option selected>Head · 49</option><option>Neck, pharynx and larynx · 33</option><option>Thorax and abdominal wall · 19</option><option>Pelvic floor and perineum · 13</option></select>
+          <div class="list-head__filters">
+            <div class="field">
+              <span class="field__label" id="region-label"><span class="ru">Область</span><span class="en">Region</span></span>
+              <select class="input ru" id="region-ru-1" aria-labelledby="region-label" data-s="ready loading empty error"><option>Все области · 242</option><option selected>Верхняя конечность · 42</option><option>Нижняя конечность · 52</option><option>Спина · 34</option><option>Голова · 49</option><option>Шея, глотка и гортань · 33</option><option>Грудная клетка и брюшная стенка · 19</option><option>Тазовое дно и промежность · 13</option></select><select class="input en" id="region-en-1" aria-labelledby="region-label" data-s="ready loading empty error"><option>All regions · 242</option><option selected>Upper limb · 42</option><option>Lower limb · 52</option><option>Back · 34</option><option>Head · 49</option><option>Neck, pharynx and larynx · 33</option><option>Thorax and abdominal wall · 19</option><option>Pelvic floor and perineum · 13</option></select><select class="input ru" id="region-ru-4" aria-labelledby="region-label" data-s="noshape" hidden><option>Все области · 242</option><option>Верхняя конечность · 42</option><option>Нижняя конечность · 52</option><option>Спина · 34</option><option selected>Голова · 49</option><option>Шея, глотка и гортань · 33</option><option>Грудная клетка и брюшная стенка · 19</option><option>Тазовое дно и промежность · 13</option></select><select class="input en" id="region-en-4" aria-labelledby="region-label" data-s="noshape" hidden><option>All regions · 242</option><option>Upper limb · 42</option><option>Lower limb · 52</option><option>Back · 34</option><option selected>Head · 49</option><option>Neck, pharynx and larynx · 33</option><option>Thorax and abdominal wall · 19</option><option>Pelvic floor and perineum · 13</option></select><select class="input ru" id="region-ru-0" aria-labelledby="region-label" data-s="gaps" hidden><option selected>Все области · 242</option><option>Верхняя конечность · 42</option><option>Нижняя конечность · 52</option><option>Спина · 34</option><option>Голова · 49</option><option>Шея, глотка и гортань · 33</option><option>Грудная клетка и брюшная стенка · 19</option><option>Тазовое дно и промежность · 13</option></select><select class="input en" id="region-en-0" aria-labelledby="region-label" data-s="gaps" hidden><option selected>All regions · 242</option><option>Upper limb · 42</option><option>Lower limb · 52</option><option>Back · 34</option><option>Head · 49</option><option>Neck, pharynx and larynx · 33</option><option>Thorax and abdominal wall · 19</option><option>Pelvic floor and perineum · 13</option></select>
+            </div>
+            <div class="field">
+              <span class="field__label" id="shape-label"><span class="ru">3D-форма</span><span class="en">3D shape</span></span>
+              <select class="input ru" id="shape-ru-0" aria-labelledby="shape-label" data-s="ready loading empty error noshape"><option selected>Любая</option><option>Из модели</option><option>Восстановлена нами</option><option>Схематичная</option><option>Нет 3D-формы · 18</option></select><select class="input en" id="shape-en-0" aria-labelledby="shape-label" data-s="ready loading empty error noshape"><option selected>Any</option><option>From a model</option><option>Reconstructed by us</option><option>Schematic</option><option>No 3D shape · 18</option></select><select class="input ru" id="shape-ru-4" aria-labelledby="shape-label" data-s="gaps" hidden><option>Любая</option><option>Из модели</option><option>Восстановлена нами</option><option>Схематичная</option><option selected>Нет 3D-формы · 18</option></select><select class="input en" id="shape-en-4" aria-labelledby="shape-label" data-s="gaps" hidden><option>Any</option><option>From a model</option><option>Reconstructed by us</option><option>Schematic</option><option selected>No 3D shape · 18</option></select>
+            </div>
           </div>
         </div>
 
@@ -56,49 +66,55 @@
           <ul class="mlist" data-s="ready error">
               <li><a class="mrow" href="muscle.html" aria-current="true">
                 <span class="mrow__mark icon icon--pin" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii</span></span>
+                <span class="mrow__name"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus biceps brachii</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Дельтовидная мышца</span><span class="en">Deltoid</span></span>
+                <span class="mrow__name"><span class="ru">Дельтовидная мышца</span><span class="en">Deltoid muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus deltoideus</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
                 <span class="mrow__name"><span class="ru">Длинный лучевой разгибатель запястья</span><span class="en">Extensor carpi radialis longus</span></span>
-                <span class="mrow__latin latin" lang="la">Musculus extensor carpi radialis longus</span>
+                <span class="mrow__latin latin" lang="la">Extensor radialis longus carpi</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Клювовидно-плечевая мышца</span><span class="en">Coracobrachialis</span></span>
+                <span class="mrow__name"><span class="ru">Клювовидно-плечевая мышца</span><span class="en">Coracobrachialis muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus coracobrachialis</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Локтевая мышца</span><span class="en">Anconeus</span></span>
+                <span class="mrow__name"><span class="ru">Локтевая мышца</span><span class="en">Anconeus muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus anconeus</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Плечевая мышца</span><span class="en">Brachialis</span></span>
+                <span class="mrow__name"><span class="ru">Мышца, противопоставляющая большой палец кисти</span><span class="en">Opponens pollicis muscle</span></span>
+                <span class="mrow__latin latin" lang="la">Musculus opponens pollicis</span>
+                
+              </a></li>
+              <li><a class="mrow" href="#list">
+                <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
+                <span class="mrow__name"><span class="ru">Плечевая мышца</span><span class="en">Brachialis muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus brachialis</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Плечелучевая мышца</span><span class="en">Brachioradialis</span></span>
+                <span class="mrow__name"><span class="ru">Плечелучевая мышца</span><span class="en">Brachioradialis muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus brachioradialis</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Трёхглавая мышца плеча</span><span class="en">Triceps brachii</span></span>
+                <span class="mrow__name"><span class="ru">Трехглавая мышца плеча</span><span class="en">Triceps brachii muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus triceps brachii</span>
                 
               </a></li>
@@ -106,68 +122,112 @@
           <ul class="mlist" data-s="loading" hidden>
               <li><a class="mrow" href="muscle.html">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii</span></span>
+                <span class="mrow__name"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus biceps brachii</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Дельтовидная мышца</span><span class="en">Deltoid</span></span>
+                <span class="mrow__name"><span class="ru">Дельтовидная мышца</span><span class="en">Deltoid muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus deltoideus</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
                 <span class="mrow__name"><span class="ru">Длинный лучевой разгибатель запястья</span><span class="en">Extensor carpi radialis longus</span></span>
-                <span class="mrow__latin latin" lang="la">Musculus extensor carpi radialis longus</span>
+                <span class="mrow__latin latin" lang="la">Extensor radialis longus carpi</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Клювовидно-плечевая мышца</span><span class="en">Coracobrachialis</span></span>
+                <span class="mrow__name"><span class="ru">Клювовидно-плечевая мышца</span><span class="en">Coracobrachialis muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus coracobrachialis</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Локтевая мышца</span><span class="en">Anconeus</span></span>
+                <span class="mrow__name"><span class="ru">Локтевая мышца</span><span class="en">Anconeus muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus anconeus</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Плечевая мышца</span><span class="en">Brachialis</span></span>
+                <span class="mrow__name"><span class="ru">Мышца, противопоставляющая большой палец кисти</span><span class="en">Opponens pollicis muscle</span></span>
+                <span class="mrow__latin latin" lang="la">Musculus opponens pollicis</span>
+                
+              </a></li>
+              <li><a class="mrow" href="#list">
+                <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
+                <span class="mrow__name"><span class="ru">Плечевая мышца</span><span class="en">Brachialis muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus brachialis</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Плечелучевая мышца</span><span class="en">Brachioradialis</span></span>
+                <span class="mrow__name"><span class="ru">Плечелучевая мышца</span><span class="en">Brachioradialis muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus brachioradialis</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Трёхглавая мышца плеча</span><span class="en">Triceps brachii</span></span>
+                <span class="mrow__name"><span class="ru">Трехглавая мышца плеча</span><span class="en">Triceps brachii muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus triceps brachii</span>
                 
               </a></li>
           </ul>
           <ul class="mlist" data-s="noshape" hidden>
-              <li><a class="mrow" href="muscle.html">
+              <li><a class="mrow" href="#list">
                 <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Мышца, поднимающая верхнюю губу и крыло носа</span><span class="en">Levator labii superioris alaeque nasi</span></span>
-                <span class="mrow__latin latin" lang="la">Musculus levator labii superioris alaeque nasi</span>
+                <span class="mrow__name"><span class="ru">Мышца, поднимающая верхнюю губу и крыло носа</span><span class="en">Levator nasolabialis</span></span>
+                <span class="mrow__latin latin" lang="la">Levator nasolabialis</span>
                 
               </a></li>
-              <li><a class="mrow" href="muscle.html" aria-current="true">
+              <li><a class="mrow" href="muscle.html?state=noshape" aria-current="true">
                 <span class="mrow__mark icon icon--pin" aria-hidden="true"></span>
-                <span class="mrow__name"><span class="ru">Шилоязычная мышца</span><span class="en">Styloglossus</span></span>
+                <span class="mrow__name"><span class="ru">Шилоязычная мышца</span><span class="en">Styloglossus muscle</span></span>
                 <span class="mrow__latin latin" lang="la">Musculus styloglossus</span>
                 <span class="badge badge--gap"><span class="icon icon--sm icon--shape-none" aria-hidden="true"></span><span class="ru">Нет 3D</span><span class="en">No 3D</span></span>
               </a></li>
           </ul>
-          <p class="list-note" data-s="ready loading error noshape"><span class="ru">В прототипе показана часть списка.</span><span class="en">The prototype shows part of the list.</span></p>
+          <ul class="mlist" data-s="gaps" hidden>
+              <li><a class="mrow" href="muscle.html?state=noshape" aria-current="true">
+                <span class="mrow__mark icon icon--pin" aria-hidden="true"></span>
+                <span class="mrow__name"><span class="ru">Шилоязычная мышца</span><span class="en">Styloglossus muscle</span></span>
+                <span class="mrow__latin latin" lang="la">Musculus styloglossus</span>
+                <span class="badge badge--gap"><span class="icon icon--sm icon--shape-none" aria-hidden="true"></span><span class="ru">Нет 3D</span><span class="en">No 3D</span></span>
+              </a></li>
+              <li><a class="mrow" href="#list">
+                <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
+                <span class="mrow__name"><span class="ru">Мышца, опускающая бровь</span><span class="en">Depressor supercilii</span></span>
+                <span class="mrow__latin latin" lang="la">Depressor supercilii</span>
+                <span class="badge badge--gap"><span class="icon icon--sm icon--shape-none" aria-hidden="true"></span><span class="ru">Нет 3D</span><span class="en">No 3D</span></span>
+              </a></li>
+              <li><a class="mrow" href="#list">
+                <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
+                <span class="mrow__name"><span class="ru">Мышца, напрягающая барабанную перепонку</span><span class="en">Tensor tympani</span></span>
+                <span class="mrow__latin latin" lang="la">Tensor tympani</span>
+                <span class="badge badge--gap"><span class="icon icon--sm icon--shape-none" aria-hidden="true"></span><span class="ru">Нет 3D</span><span class="en">No 3D</span></span>
+              </a></li>
+              <li><a class="mrow" href="#list">
+                <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
+                <span class="mrow__name"><span class="ru">Небно-язычная мышца</span><span class="en">Palatoglossus muscle</span></span>
+                <span class="mrow__latin latin" lang="la">Musculus palatoglossus</span>
+                <span class="badge badge--gap"><span class="icon icon--sm icon--shape-none" aria-hidden="true"></span><span class="ru">Нет 3D</span><span class="en">No 3D</span></span>
+              </a></li>
+              <li><a class="mrow" href="#list">
+                <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
+                <span class="mrow__name"><span class="ru">Стременная мышца</span><span class="en">Stapedius muscle</span></span>
+                <span class="mrow__latin latin" lang="la">Musculus stapedius</span>
+                <span class="badge badge--gap"><span class="icon icon--sm icon--shape-none" aria-hidden="true"></span><span class="ru">Нет 3D</span><span class="en">No 3D</span></span>
+              </a></li>
+              <li><a class="mrow" href="#list">
+                <span class="mrow__mark icon icon--ring" aria-hidden="true"></span>
+                <span class="mrow__name"><span class="ru">Суставная мышца локтя</span><span class="en">Articularis cubiti muscle</span></span>
+                <span class="mrow__latin latin" lang="la">Musculus articularis cubiti</span>
+                <span class="badge badge--gap"><span class="icon icon--sm icon--shape-none" aria-hidden="true"></span><span class="ru">Нет 3D</span><span class="en">No 3D</span></span>
+              </a></li>
+          </ul>
+          <p class="list-note" data-s="ready loading error noshape gaps"><span class="ru">В прототипе показана часть списка, и открываются три мышцы: двуглавая плеча, шилоязычная и латеральные задние межпоперечные шеи.</span><span class="en">The prototype shows part of the list, and three muscles open: biceps brachii, styloglossus and the lateral posterior intertransversarii colli.</span></p>
 
           <div class="empty" data-s="empty" role="status" hidden>
             <p class="empty__title"><span class="ru">По запросу «бицепсс» ничего нет</span><span class="en">Nothing matches “bicepss”</span></p>
@@ -180,17 +240,17 @@
 
       <section class="stage" aria-labelledby="stage-title">
         <h2 class="sr-only" id="stage-title"><span class="ru">3D-модель</span><span class="en">3D model</span></h2>
-        <p class="sr-only" data-s="ready empty"><span class="ru">На модели выделена двуглавая мышца плеча.</span><span class="en">The model highlights biceps brachii.</span></p>
+        <p class="sr-only" data-s="ready empty"><span class="ru">На модели выделена двуглавая мышца плеча.</span><span class="en">The model highlights the biceps brachii muscle.</span></p>
 
         <div class="stage__top">
           <div class="stage__view">
               <span class="stage__view-label" id="view-label"><span class="ru">Стандартный вид</span><span class="en">Standard view</span></span>
               <div class="seg" role="radiogroup" aria-labelledby="view-label"><label class="seg__item"><input class="seg__input" type="radio" name="view" checked /><span><span class="ru">Спереди</span><span class="en">Front</span></span></label><label class="seg__item"><input class="seg__input" type="radio" name="view" /><span><span class="ru">Сзади</span><span class="en">Back</span></span></label><label class="seg__item"><input class="seg__input" type="radio" name="view" /><span><span class="ru">Слева</span><span class="en">Left</span></span></label><label class="seg__item"><input class="seg__input" type="radio" name="view" /><span><span class="ru">Справа</span><span class="en">Right</span></span></label></div>
             </div>
-          <a class="btn btn--icon stage__jump" href="#search" aria-labelledby="jump-label"><span class="icon icon--search" aria-hidden="true"></span><span class="sr-only" id="jump-label"><span class="ru">К поиску мышцы</span><span class="en">Go to muscle search</span></span></a>
+          <a class="btn btn--icon stage__jump" href="#list" aria-labelledby="jump-label"><span class="icon  icon--search" aria-hidden="true"></span><span class="sr-only" id="jump-label"><span class="ru">Список и поиск мышц</span><span class="en">Muscle list and search</span></span></a>
         </div>
 
-        <div class="figure" data-s="ready loading empty noshape" data-cls="loading=figure--skeleton; noshape=figure--dim">
+        <div class="figure" data-s="ready loading empty noshape gaps" data-cls="loading=figure--skeleton; noshape gaps=figure--dim">
             <svg viewBox="0 0 360 760" aria-hidden="true" focusable="false">
               <defs>
                 <pattern id="hatch-wrong" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -263,7 +323,7 @@
             </svg>
           <div class="pin pin--plain" style="--x: 82.6%; --y: 30.9%" data-s="ready empty">
             <span class="pin__dot"></span><span class="pin__lead"></span>
-            <span class="pin__label"><span class="pin__text"><span><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii</span></span><span class="latin" lang="la">Musculus biceps brachii</span></span></span>
+            <span class="pin__label"><span class="pin__text"><span><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></span><span class="latin" lang="la">Musculus biceps brachii</span></span></span>
           </div>
         </div>
 
@@ -275,17 +335,17 @@
         </div>
 
         <div class="stage-card stage-card--over" role="alert" data-s="error" hidden>
-          <p class="stage-card__title"><span class="icon icon--alert" aria-hidden="true"></span><span><span class="ru">3D-модель не загрузилась</span><span class="en">The 3D model did not load</span></span></p>
+          <p class="stage-card__title"><span class="icon  icon--alert" aria-hidden="true"></span><span><span class="ru">3D-модель не загрузилась</span><span class="en">The 3D model did not load</span></span></p>
           <p><span class="ru">Проверьте соединение и попробуйте ещё раз. Список, страницы мышц и текстовые вопросы работают без модели.</span><span class="en">Check your connection and try again. The list, the muscle pages and text questions work without the model.</span></p>
           <div class="stage-card__actions">
-            <button class="btn btn--primary" type="button"><span class="ru">Повторить загрузку</span><span class="en">Try again</span></button>
+            <a class="btn btn--primary" href="viewer.html"><span class="ru">Повторить загрузку</span><span class="en">Try again</span></a>
             <a class="btn" href="muscle.html"><span class="ru">Открыть страницу мышцы</span><span class="en">Open the muscle page</span></a>
           </div>
         </div>
 
-        <p class="stage__flag" data-s="noshape" hidden><span class="icon icon--shape-none" aria-hidden="true"></span><span><span class="ru">Этой мышцы пока нет на модели</span><span class="en">This muscle is not on the model yet</span></span></p>
+        <p class="stage__flag" data-s="noshape gaps" hidden><span class="icon  icon--shape-none" aria-hidden="true"></span><span><span class="ru">Этой мышцы пока нет на модели</span><span class="en">This muscle is not on the model yet</span></span></p>
 
-        <div class="stage__bottom" data-s="ready empty noshape">
+        <div class="stage__bottom" data-s="ready empty noshape gaps">
           <div class="toolbar" role="toolbar" aria-labelledby="tools-label">
               <span class="sr-only" id="tools-label"><span class="ru">Управление моделью</span><span class="en">Model controls</span></span>
               <button class="btn btn--icon" type="button" aria-labelledby="tools-l"><span class="icon icon--turn-left" aria-hidden="true"></span><span class="sr-only" id="tools-l"><span class="ru">Повернуть влево</span><span class="en">Turn left</span></span></button>
@@ -297,52 +357,57 @@
               <button class="btn" type="button"><span class="icon icon--reset" aria-hidden="true"></span><span class="ru">Сбросить вид</span><span class="en">Reset view</span></button>
             </div>
         </div>
-        <p class="proto-tag" data-s="ready empty noshape loading"><span class="ru">Условная фигура вместо 3D-модели. Формы не анатомические.</span><span class="en">A stand-in figure in place of the 3D model. The shapes are not anatomical.</span></p>
+        <p class="proto-tag" data-s="ready empty noshape gaps loading"><span class="ru">Условная фигура вместо 3D-модели. Формы не анатомические.</span><span class="en">A stand-in figure in place of the 3D model. The shapes are not anatomical.</span></p>
       </section>
 
-      <aside class="detail" aria-labelledby="detail-title">
+      <aside class="detail" aria-labelledby="detail-label">
+        <span class="sr-only" id="detail-label"><span class="ru">Карточка мышцы</span><span class="en">Muscle card</span></span>
         <div class="names" data-s="ready empty error">
-          <h2 class="names__main" id="detail-title"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii</span></h2>
+          <h2 class="names__main"><span class="ru">Двуглавая мышца плеча</span><span class="en">Biceps brachii muscle</span></h2>
           <p class="names__latin latin" lang="la">Musculus biceps brachii</p>
-          <p class="names__other"><span class="ru" lang="en">Biceps brachii</span><span class="en" lang="ru">Двуглавая мышца плеча</span></p>
+          <p class="names__other"><span class="ru" lang="en">Biceps brachii muscle</span><span class="en" lang="ru">Двуглавая мышца плеча</span></p>
         </div>
         <p data-s="ready empty error"><span class="badge"><span class="icon icon--sm icon--shape" aria-hidden="true"></span><span class="ru">3D-форма из модели</span><span class="en">3D shape from a model</span></span></p>
         <dl class="facts facts--compact" data-s="ready empty error">
           <dt><span class="ru">Начало</span><span class="en">Origin</span></dt>
-          <dd><span class="ru">Короткая головка: клювовидный отросток лопатки. Длинная головка: надсуставной бугорок лопатки.</span><span class="en">Short head: apex of the coracoid process. Long head: supraglenoid tuberosity.</span>&nbsp;<a class="src" href="muscle.html#sources">[<span class="ru">2</span><span class="en">1</span>]</a></dd>
+          <dd><span class="ru">Длинная головка: надсуставной бугорок лопатки. Короткая головка: клювовидный отросток лопатки.</span><span class="en">Long head: supraglenoid tubercle of the scapula. Short head: coracoid process of the scapula.</span>&nbsp;<a class="src" href="muscle.html#sources"><span class="sr-only"><span class="ru">Источник</span><span class="en">Source</span> </span>[1]</a></dd>
           <dt><span class="ru">Прикрепление</span><span class="en">Insertion</span></dt>
-          <dd><span class="ru">Бугристость лучевой кости.</span><span class="en">Tuberosity of the radius.</span>&nbsp;<a class="src" href="muscle.html#sources">[<span class="ru">2</span><span class="en">1</span>]</a></dd>
-          <dt><span class="ru">Иннервация</span><span class="en">Nerve supply</span></dt>
-          <dd><span class="ru">Мышечно-кожный нерв.</span><span class="en">Musculocutaneous nerve.</span>&nbsp;<a class="src" href="muscle.html#sources">[1]</a></dd>
+          <dd><span class="ru">Бугристость лучевой кости.</span><span class="en">Tuberosity of the radius.</span>&nbsp;<a class="src" href="muscle.html#sources"><span class="sr-only"><span class="ru">Источник</span><span class="en">Source</span> </span>[1]</a></dd>
         </dl>
 
         <div class="empty" data-s="loading" style="padding: 0" hidden>
-          <h2 class="empty__title" id="detail-title-none"><span class="ru">Выберите мышцу</span><span class="en">Choose a muscle</span></h2>
+          <h2 class="empty__title"><span class="ru">Выберите мышцу</span><span class="en">Choose a muscle</span></h2>
           <p><span class="ru">Нажмите на мышцу на модели или выберите её в списке. <span class="kbd-only">С клавиатуры: <kbd class="kbd">/</kbd> открывает поиск, стрелки двигают по списку, <kbd class="kbd">Enter</kbd> открывает мышцу.</span></span><span class="en">Click a muscle on the model or choose it in the list. <span class="kbd-only">With the keyboard: <kbd class="kbd">/</kbd> opens the search, the arrow keys move through the list, <kbd class="kbd">Enter</kbd> opens a muscle.</span></span></p>
         </div>
 
-        <div class="names" data-s="noshape" hidden>
-          <h2 class="names__main"><span class="ru">Шилоязычная мышца</span><span class="en">Styloglossus</span></h2>
+        <div class="names" data-s="noshape gaps" hidden>
+          <h2 class="names__main"><span class="ru">Шилоязычная мышца</span><span class="en">Styloglossus muscle</span></h2>
           <p class="names__latin latin" lang="la">Musculus styloglossus</p>
-          <p class="names__other"><span class="ru" lang="en">Styloglossus</span><span class="en" lang="ru">Шилоязычная мышца</span></p>
+          <p class="names__other"><span class="ru" lang="en">Styloglossus muscle</span><span class="en" lang="ru">Шилоязычная мышца</span></p>
         </div>
-        <div class="stage-card stage-card--gap stage-card--inline" data-s="noshape" hidden>
-          <p class="stage-card__title"><span class="icon icon--shape-none" aria-hidden="true"></span><span><span class="ru">У этой мышцы пока нет <span class="nowrap">3D-формы</span></span><span class="en">This muscle has no 3D shape yet</span></span></p>
+        <div class="stage-card stage-card--gap stage-card--inline" data-s="noshape gaps" hidden>
+          <p class="stage-card__title"><span class="icon  icon--shape-none" aria-hidden="true"></span><span><span class="ru">У этой мышцы пока нет <span class="nowrap">3D-формы</span></span><span class="en">This muscle has no 3D shape yet</span></span></p>
           <p><span class="ru">Мы не показываем догадку как точное место. Мышцу можно учить по описанию и текстовым вопросам.</span><span class="en">We do not show a guess as an exact place. You can still learn this muscle from its description and text questions.</span></p>
-          <a class="link-row" href="#gaps"><span class="ru">Все мышцы без формы: 18</span><span class="en">All muscles without a shape: 18</span><span class="icon icon--sm icon--arrow" aria-hidden="true"></span></a>
+          <a class="link-row" href="viewer.html?state=gaps" data-s="noshape" hidden><span class="ru">Все мышцы без формы: 18</span><span class="en">All muscles without a shape: 18</span><span class="icon icon--sm icon--arrow" aria-hidden="true"></span></a>
         </div>
-        <dl class="facts facts--compact" data-s="noshape" hidden>
+        <dl class="facts facts--compact" data-s="noshape gaps" hidden>
           <dt><span class="ru">Начало</span><span class="en">Origin</span></dt>
           <dd><span class="ru">Текст-заполнитель: одна-две строки о месте начала мышцы.</span><span class="en">Placeholder text: one or two lines on where the muscle starts.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></dd>
           <dt><span class="ru">Прикрепление</span><span class="en">Insertion</span></dt>
           <dd><span class="ru">Текст-заполнитель: одна строка о месте прикрепления.</span><span class="en">Placeholder text: one line on where the muscle attaches.</span> <span class="proto-mark"><span class="ru">не факт</span><span class="en">not a fact</span></span></dd>
         </dl>
 
-        <div class="detail__actions" data-s="ready empty error noshape">
-          <a class="btn btn--primary" href="muscle.html"><span class="ru">Открыть страницу мышцы</span><span class="en">Open the muscle page</span><span class="icon icon--arrow" aria-hidden="true"></span></a>
+        <div class="detail__actions" data-s="ready empty error">
+          <a class="btn btn--primary" href="muscle.html"><span class="ru">Открыть страницу мышцы</span><span class="en">Open the muscle page</span><span class="icon  icon--arrow" aria-hidden="true"></span></a>
           <a class="btn" href="question.html"><span class="ru">Проверить себя</span><span class="en">Test yourself</span></a>
         </div>
-        <a class="link-row" href="#report" data-s="ready empty error noshape"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке в этой мышце</span><span class="en">Report an error in this muscle</span></a>
+        <div class="detail__actions" data-s="noshape gaps" hidden>
+          <a class="btn btn--primary" href="muscle.html?state=noshape"><span class="ru">Открыть страницу мышцы</span><span class="en">Open the muscle page</span><span class="icon  icon--arrow" aria-hidden="true"></span></a>
+          <a class="btn" href="question.html?state=noshape"><span class="ru">Проверить себя</span><span class="en">Test yourself</span></a>
+        </div>
+        <a class="btn detail__pick" href="#list"><span class="icon  icon--list" aria-hidden="true"></span><span class="ru">Список и поиск мышц</span><span class="en">Muscle list and search</span></a>
+        <a class="link-row" href="muscle.html#report" data-s="ready empty error"><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке в этой мышце</span><span class="en">Report an error in this muscle</span></a>
+        <a class="link-row" href="muscle.html?state=noshape#report" data-s="noshape gaps" hidden><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке в этой мышце</span><span class="en">Report an error in this muscle</span></a>
       </aside>
     </main>
 
@@ -352,8 +417,8 @@
         <span><span class="ru">ИИ проверяет материалы по указанным источникам. Медицинский специалист их не проверяет.</span><span class="en">Content is checked by AI against the cited sources, not by a medical professional.</span></span>
       </p>
       <p class="notice__links">
-        <a href="#report"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
-        <a href="#credits"><span class="ru">Источники и лицензии</span><span class="en">Sources and licences</span></a>
+        <a href="muscle.html#report"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
+        <a href="index.html#credits"><span class="ru">Источники и лицензии</span><span class="en">Sources and licences</span></a>
       </p>
     </footer>
     <nav class="tabbar" aria-labelledby="tab-label">
@@ -365,9 +430,11 @@
     <aside class="proto" aria-labelledby="proto-label">
       <span class="proto__what" id="proto-label"><span class="ru">Прототип дизайна: фигура и данные условные</span><span class="en">Design prototype: the figure and the data are stand-ins</span></span>
       <span class="proto__group"><a data-set-lang="ru" href="?lang=ru">RU</a><a data-set-lang="en" href="?lang=en">EN</a></span>
-      <span class="proto__group"><span><span class="ru">Состояние:</span><span class="en">State:</span></span><a data-set-state="ready" href="?state=ready">ready</a><a data-set-state="loading" href="?state=loading">loading</a><a data-set-state="empty" href="?state=empty">empty</a><a data-set-state="error" href="?state=error">error</a><a data-set-state="noshape" href="?state=noshape">noshape</a></span>
+      <span class="proto__group"><span><span class="ru">Состояние:</span><span class="en">State:</span></span><a data-set-state="ready" href="?state=ready">ready</a><a data-set-state="loading" href="?state=loading">loading</a><a data-set-state="empty" href="?state=empty">empty</a><a data-set-state="error" href="?state=error">error</a><a data-set-state="noshape" href="?state=noshape">noshape</a><a data-set-state="gaps" href="?state=gaps">gaps</a></span>
       <a href="index.html"><span class="ru">Все экраны</span><span class="en">All screens</span></a>
     </aside>
     <script src="js/proto.js"></script>
+    <script src="js/pins.js"></script>
+    <script src="js/keys.js"></script>
   </body>
 </html>
