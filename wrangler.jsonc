@@ -2,7 +2,10 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "muscles",
   "compatibility_date": "2026-12-20",
-  // The custom domain is added when the owner approves the first deploy.
+  // The site answers here and on muscles.mdvoy.org. That address is set in the Cloudflare dashboard (docs/specs/8-deploy.md).
+  "workers_dev": true,
+  // Also turns on workers.dev addresses for Worker Previews (`npx wrangler preview`) and for version URLs.
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",

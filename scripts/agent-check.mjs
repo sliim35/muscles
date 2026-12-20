@@ -40,6 +40,8 @@ function describeChange(base) {
   const omitted = [
     "pnpm-lock.yaml",
     "docs/research",
+    "docs/model-report/facts.jsonl",
+    "docs/model-report/report.json",
     ...thirdParty.map((e) => `.agents/skills/${e.name}`),
   ];
   const text = git(
