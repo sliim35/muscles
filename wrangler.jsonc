@@ -2,7 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "muscles",
   "compatibility_date": "2026-12-20",
-  // The site is served on its workers.dev address for now. The custom domain (muscles.mdvoy.org) comes with the launch, issue 29.
+  // The site answers here and on muscles.mdvoy.org. That address is set in the Cloudflare dashboard (docs/specs/8-deploy.md).
   "workers_dev": true,
   // Also turns on workers.dev addresses for Worker Previews (`npx wrangler preview`) and for version URLs.
   "preview_urls": true,

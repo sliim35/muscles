@@ -13,12 +13,13 @@ Every commit on `main` goes live by itself. Every pull request from a branch of 
 | Merge | A person, when `verify` has passed | GitHub |
 | Production build: `pnpm run build`, then `npx wrangler deploy` | Cloudflare, on every commit on `main` | Cloudflare |
 
-Production address: https://muscles.slim-r35.workers.dev. `wrangler.jsonc` states `workers_dev` and `preview_urls` as `true`. The custom domain comes with the launch (issue 29).
+Production address: https://muscles.mdvoy.org, and the same site on https://muscles.slim-r35.workers.dev. `wrangler.jsonc` states `workers_dev` and `preview_urls` as `true`.
 
 ## Settings outside Git
 
 - Cloudflare: repository connected, production branch `main`, build command `pnpm run build`, deploy command `npx wrangler deploy`, "Enable Preview Builds" on with the Preview command `npx wrangler preview`.
-- GitHub: a rule for `main` that requires a pull request and the check `verify`, with the branch up to date before merging.
+- Cloudflare: the custom domain `muscles.mdvoy.org`, added to the Worker on 2026-12-20. It is not in `wrangler.jsonc`, so a release needs no rights on the DNS zone.
+- GitHub: the ruleset "Protect main", on since 2026-12-20, requires a pull request and the check `verify`, with the branch up to date before merging. Nobody can bypass it.
 - Cloudflare Access: the whole site, previews included, is behind a sign-in until the launch.
 - GitHub: the app "Cloudflare Workers and Pages" needs access to this repository. Without it, pushes start no build, even when every setting in Cloudflare is right.
 

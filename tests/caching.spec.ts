@@ -55,6 +55,11 @@ function cacheControlFor(rules: Rule[], path: string): string[] {
 function checkRules(headersText: string, glbNames: string[]): string[] {
   const rules = parseHeaders(headersText);
   const problems: string[] = [];
+  // Cloudflare also knows rules for one host and the removal of a header. These checks read paths only, so
+  // neither may be used here without teaching the checks about it.
+  for (const line of headersText.split("\n"))
+    if (/^https?:/i.test(line) || /^\s+!/.test(line))
+      problems.push(`not covered by these checks: ${line.trim()}`);
   for (const name of glbNames) {
     const got = cacheControlFor(rules, `/models/${name}`);
     if (got.length !== 1 || got[0] !== immutable)
@@ -129,6 +134,12 @@ test("a changed rule is caught", () => {
 
   const placeholder = `${headersFile}\n/models/:name.json\n  Cache-Control: public, max-age=31556952\n`;
   expect(checkRules(placeholder, [sampleName]).length).toBeGreaterThan(0);
+
+  const oneHost = `${headersFile}\nhttps://muscles.mdvoy.org/models/manifest.json\n  Cache-Control: public, max-age=31556952\n`;
+  expect(checkRules(oneHost, [sampleName]).length).toBeGreaterThan(0);
+
+  const removed = `${headersFile}\n/models/arm*\n  ! Cache-Control\n`;
+  expect(checkRules(removed, [sampleName]).length).toBeGreaterThan(0);
 });
 
 test("a model file without a correct hash is caught", () => {
@@ -153,7 +164,13 @@ test("a model file in a subfolder is found", () => {
 
 test("every 3D file in the project has a hash that matches its content", () => {
   // Nothing to look at until the 3D files arrive with issue 6. Then each one is checked, hashed or not.
-  const files = [...glbFilesIn("public/models"), ...glbFilesIn("dist/models")];
+  const source = glbFilesIn("public/models");
+  const built = glbFilesIn("dist/models");
+  expect(
+    built.map((file) => file.name).sort(),
+    "the build holds every 3D file",
+  ).toEqual(source.map((file) => file.name).sort());
+  const files = [...source, ...built];
   expect(checkModelFiles(files)).toEqual([]);
   expect(
     checkRules(

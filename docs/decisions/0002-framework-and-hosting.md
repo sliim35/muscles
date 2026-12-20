@@ -27,4 +27,4 @@ The persistent 3D canvas is the main risk, because Safari has lost it between pa
 ## Notes
 
 - `astro preview` moves to the background when an agent starts it, so the tests use `wrangler dev`, which is also closer to production.
-- The site address `muscles.mdvoy.org` is assumed and is not configured for deployment yet.
+- The site address is `muscles.mdvoy.org`, set up on 2026-12-20 ([spec 8](../specs/8-deploy.md)).
