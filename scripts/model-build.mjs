@@ -25,15 +25,20 @@ import { findPinned } from "./lib/find-ta2.mjs";
 import {
   allowlistObjects,
   areaId,
+  areaKind,
   assertAllowed,
+  attachmentProblem,
+  BONE_MEAN_LIMIT_MM,
   BUDGET,
   boneId,
   checkAllowlist,
+  coverageOf,
   DENY,
   judgeRepair,
   LAYERS,
   LICENCE,
   limitMm,
+  MUSCLE_MIN_LIMIT_MM,
   materialKind,
   muscleMeshId,
   REGION,
@@ -45,6 +50,7 @@ import {
   blenderToGltf,
   bounds,
   buildTree,
+  componentSizes,
   flipAll,
   isClosed,
   longestSide,
@@ -55,6 +61,7 @@ import {
   simplifyByFlag,
   smoothNormals,
   splitByFlag,
+  surfaceDistance,
   weld,
   windForDeterminant,
 } from "./lib/model-geometry.mjs";
@@ -99,7 +106,13 @@ export function loadInputs() {
   const allow = JSON.parse(
     readFileSync(join(root, "scripts/model-export/allowlist.json"), "utf8"),
   );
-  const { muscles, rowIndex } = loadAll();
+  const { muscles, rowIndex, ta2: chapter } = loadAll();
+  const anatomy = JSON.parse(
+    readFileSync(
+      join(root, "scripts/model-export/attachment-sources.json"),
+      "utf8",
+    ),
+  );
   const report = JSON.parse(
     readFileSync(join(root, "docs/model-report/report.json"), "utf8"),
   );
@@ -117,10 +130,11 @@ export function loadInputs() {
     muscles,
     reportMeshes,
     officialRanges: rowIndex.official,
+    chapter,
   });
   if (problems.length)
     throw new Error(`The allowlist is wrong:\n  ${problems.join("\n  ")}`);
-  return { allow, muscles, rowIndex };
+  return { allow, muscles, rowIndex, chapter, anatomy };
 }
 
 async function locateSource() {
@@ -150,7 +164,7 @@ async function locateSource() {
 export function checkBoneRows(allow, ta2) {
   const problems = [];
   for (const b of allow.bones) {
-    const base = b.side === "m" ? b.name : b.name.slice(0, -2);
+    const base = b.ta2Name ?? (b.side === "m" ? b.name : b.name.slice(0, -2));
     const id = ta2.byName.get(base);
     if (!id) {
       problems.push(`${b.name}: "${base}" is not a term of the TA2 table`);
@@ -288,6 +302,7 @@ async function processMesh(rec, entry, layer) {
     closed,
     flipped,
     kept,
+    components: componentSizes(src.tri, src.pos.length / 3).length,
     sourceTriangles: src.tri.length / 3,
     dropped: welded.dropped,
   };
@@ -298,7 +313,7 @@ async function processMesh(rec, entry, layer) {
 // sourceSink(entry, source): called for every mesh with the welded source mesh before simplifying; used to draw
 // source against output.
 export async function build({ log = () => {}, sourceSink } = {}) {
-  const { allow, muscles } = loadInputs();
+  const { allow, muscles, anatomy } = loadInputs();
   const source = await locateSource();
   const ta2 = readTa2Csv(source.csv);
   const rowProblems = checkBoneRows(allow, ta2);
@@ -320,11 +335,20 @@ export async function build({ log = () => {}, sourceSink } = {}) {
   ]
     .sort()
     .map((left) => ({ left, right: `${left.slice(0, -2)}.r` }));
-  const areas = allow.areas.map((a) => ({
-    name: a.name,
-    mirror: a.repair === "mirror-of-misnamed-right",
-    partner: `${a.name.slice(0, -1)}r`,
-  }));
+  const areas = [
+    ...allow.areas.map((a) => ({
+      name: a.name,
+      mirror: a.repair === "mirror-of-misnamed-right",
+      partner: `${a.name.slice(0, -1)}r`,
+    })),
+    ...(allow.withheld ?? [])
+      .filter((w) => w.layer === "attachments")
+      .map((w) => ({
+        name: w.name,
+        mirror: false,
+        partner: `${w.name.slice(0, -1)}r`,
+      })),
+  ];
   const plan = { objects, symmetry: pairs, contactBones: contactNames, areas };
   const tmp = mkdtempSync(join(tmpdir(), "model-export-"));
   let raw;
@@ -358,8 +382,9 @@ export async function build({ log = () => {}, sourceSink } = {}) {
         id: muscleMeshId(m.muscleId, SIDE, o.part),
         side: SIDE,
         muscleId: m.muscleId,
-        ta2Id: musclesById.get(m.muscleId).ta2Id,
-        ta2Exact: o.part === null,
+        ta2Id: o.ta2Row,
+        ta2Exact: true,
+        muscleTa2Id: musclesById.get(m.muscleId).ta2Id,
         part: o.part,
       });
   }
@@ -373,18 +398,37 @@ export async function build({ log = () => {}, sourceSink } = {}) {
       ta2Exact: b.ta2Exact,
       ta2Term: b.ta2Term,
     });
+  const ownerRow = (muscleId, part) =>
+    part
+      ? allow.muscles
+          .find((m) => m.muscleId === muscleId)
+          .objects.find((o) => o.part === part).ta2Row
+      : musclesById.get(muscleId).ta2Id;
   for (const a of allow.areas) {
-    const partSlug = a.part;
+    const kind = areaKind(a);
     entries.push({
       name: a.name,
       layer: "attachments",
-      id: areaId(a.muscleId, SIDE, partSlug, a.kind, a.index),
+      id: areaId(a.muscleId, SIDE, a.part, kind, a.index),
       side: SIDE,
       muscleId: a.muscleId,
-      ta2Id: musclesById.get(a.muscleId).ta2Id,
+      ta2Id: ownerRow(a.muscleId, a.part),
       ta2Exact: false,
-      part: partSlug,
-      kind: a.kind === "o" ? "origin" : "end",
+      muscleTa2Id: musclesById.get(a.muscleId).ta2Id,
+      part: a.part,
+      kind: kind === "o" ? "origin" : "end",
+      nameKind: a.kind === "o" ? "origin" : "end",
+      ...(a.kindOverride
+        ? {
+            correction: {
+              field: "kind",
+              from: a.kind === "o" ? "origin" : "end",
+              to: kind === "o" ? "origin" : "end",
+              reason: a.kindOverride.reason,
+              source: a.kindOverride.source,
+            },
+          }
+        : {}),
       mirror: a.repair === "mirror-of-misnamed-right",
     });
   }
@@ -395,9 +439,44 @@ export async function build({ log = () => {}, sourceSink } = {}) {
     ids.add(e.id);
   }
 
-  // The areas: which bone, which side, and the repairs with their proof.
+  // The areas: which bone, how far from the muscle, whether an opened source agrees, and the repairs with proof.
   const contactOf = new Map(raw.header.contact.map((c) => [c.name, c]));
   const repairs = [];
+  const boneTerm = (objectName) =>
+    allow.bones.find((x) => x.name === objectName).ta2Term;
+  const exceptionOf = (id) => anatomy.exceptions.find((x) => x.id === id);
+  const treeCache = new Map();
+  const treeOf = (name) => {
+    if (!treeCache.has(name)) {
+      const r = byName.get(name);
+      treeCache.set(name, buildTree(r.pos, r.tri));
+    }
+    return treeCache.get(name);
+  };
+  const ownerNames = (muscleId, part) =>
+    [
+      ...allow.muscles
+        .filter((m) => m.muscleId === muscleId)
+        .flatMap((m) => m.objects),
+      ...(allow.withheld ?? []).filter(
+        (w) => w.layer === "muscles" && w.muscleId === muscleId,
+      ),
+    ]
+      .filter((o) => !part || o.part === part)
+      .map((o) => o.name);
+  const measureArea = (name, muscleId, part, mirror) => {
+    const rec = byName.get(name);
+    let pos = rec.pos;
+    if (mirror) {
+      pos = Float32Array.from(pos);
+      for (let i = 0; i < pos.length; i += 3) pos[i] = -pos[i];
+    }
+    return surfaceDistance(
+      pos,
+      rec.tri,
+      ownerNames(muscleId, part).map(treeOf),
+    );
+  };
   for (const e of entries.filter((x) => x.layer === "attachments")) {
     const rec = byName.get(e.name);
     const c = contactOf.get(e.name);
@@ -409,6 +488,30 @@ export async function build({ log = () => {}, sourceSink } = {}) {
       );
     e.bone = c.nearest[0].bone;
     e.boneMeanMm = c.nearest[0].meanMm;
+    const problem = attachmentProblem(
+      { id: e.id, muscleId: e.muscleId, part: e.part, kind: e.kind },
+      boneTerm(e.bone),
+      anatomy,
+    );
+    if (problem)
+      throw new Error(
+        `${problem}. Withhold the area in the allowlist, with its reason, or correct it from a source.`,
+      );
+    const near = measureArea(e.name, e.muscleId, e.part, e.mirror);
+    e.muscleMinMm = near.minMm;
+    e.muscleMeanMm = near.meanMm;
+    if (near.minMm > MUSCLE_MIN_LIMIT_MM)
+      throw new Error(
+        `${e.id}: the nearest point is ${near.minMm.toFixed(1)} mm from its muscle (limit ${MUSCLE_MIN_LIMIT_MM} mm). Withhold it.`,
+      );
+    if (e.boneMeanMm > BONE_MEAN_LIMIT_MM) {
+      const ex = exceptionOf(e.id);
+      if (!ex || e.boneMeanMm > ex.maxBoneMeanMm)
+        throw new Error(
+          `${e.id}: it lies ${e.boneMeanMm} mm from its bone on average (limit ${BONE_MEAN_LIMIT_MM} mm) and has no reviewed exception.`,
+        );
+      e.boneException = ex.reason;
+    }
     if (e.mirror) {
       if (c.partnerExists)
         throw new Error(
@@ -431,6 +534,36 @@ export async function build({ log = () => {}, sourceSink } = {}) {
     }
   }
 
+  // What is withheld, with the numbers that show why.
+  const withheldOut = (allow.withheld ?? []).map((w) => {
+    const rec = byName.get(w.name);
+    if (!rec) throw new Error(`${w.name} was not read`);
+    const base = {
+      name: w.name,
+      layer: w.layer,
+      muscleId: w.muscleId,
+      part: w.part ?? null,
+      reason: w.reason,
+      ...(w.source ? { source: w.source } : {}),
+      ...(w.note ? { note: w.note } : {}),
+    };
+    if (w.layer === "attachments") {
+      const c = contactOf.get(w.name);
+      const near = measureArea(w.name, w.muscleId, w.part ?? null, false);
+      return {
+        ...base,
+        kind: w.kind === "o" ? "origin" : "end",
+        evidence: {
+          bone: c.nearest[0].bone,
+          boneMeanMm: round(c.nearest[0].meanMm, 3),
+          muscleMinMm: round(near.minMm, 3),
+          muscleMeanMm: round(near.meanMm, 3),
+        },
+      };
+    }
+    return { ...base, ta2Id: w.ta2Row, triangles: rec.triangles };
+  });
+
   // Process every mesh.
   const results = new Map();
   let n = 0;
@@ -446,7 +579,7 @@ export async function build({ log = () => {}, sourceSink } = {}) {
   const meshesOut = [];
   const files = [];
   const fileBytes = new Map();
-  const copyright = `Modified from Z-Anatomy (CC BY-SA 4.0) and BodyParts3D (CC BY 4.0). See CREDITS.md next to this file's folder. Source commit ${SOURCE.commit}.`;
+  const copyright = `Modified from Z-Anatomy (CC BY-SA 4.0) and BodyParts3D (CC BY 4.0). Credits and licence: /en/credits/ and /ru/credits/ on the site that serves this file. Source commit ${SOURCE.commit}.`;
   for (const layer of Object.keys(LAYERS).sort(
     (a, b) => LAYERS[a].order - LAYERS[b].order,
   )) {
@@ -512,6 +645,7 @@ export async function build({ log = () => {}, sourceSink } = {}) {
         ta2Exact: e.ta2Exact,
         ...(e.ta2Term ? { ta2Term: e.ta2Term } : {}),
         ...(e.muscleId ? { muscleId: e.muscleId } : {}),
+        ...(e.muscleTa2Id ? { muscleTa2Id: e.muscleTa2Id } : {}),
         ...(e.part !== undefined ? { part: e.part } : {}),
         source: `z-anatomy@${SOURCE.commit.slice(0, 8)}`,
         licence: LICENCE,
@@ -528,6 +662,7 @@ export async function build({ log = () => {}, sourceSink } = {}) {
         closed: r.closed,
         ...(r.kept ? { simplified: false } : {}),
         ...(r.flipped ? { flipped: true } : {}),
+        ...(layer === "muscles" ? { components: r.components } : {}),
         ...(LAYERS[layer].countKey
           ? { [LAYERS[layer].countKey]: flagged }
           : {}),
@@ -536,8 +671,12 @@ export async function build({ log = () => {}, sourceSink } = {}) {
               kind: e.kind,
               bone: byName.has(e.bone) ? boneIdOf(allow, e.bone) : e.bone,
               boneMeanMm: round(e.boneMeanMm, 3),
+              muscleMinMm: round(e.muscleMinMm, 3),
+              muscleMeanMm: round(e.muscleMeanMm, 3),
             }
           : {}),
+        ...(e.boneException ? { boneException: e.boneException } : {}),
+        ...(e.correction ? { correction: e.correction } : {}),
         ...(e.kindConflict ? { kindConflict: e.kindConflict } : {}),
         ...(e.mirror ? { repair: "mirrored-from-right" } : {}),
       };
@@ -585,16 +724,46 @@ export async function build({ log = () => {}, sourceSink } = {}) {
     const attachments = meshesOut
       .filter((x) => x.layer === "attachments" && x.muscleId === m.id)
       .map((x) => x.id);
+    const parts = allow.partsExpected?.find((p) => p.muscleId === m.id);
+    const found = meshesOut
+      .filter((x) => x.layer === "muscles" && x.muscleId === m.id)
+      .reduce((n, x) => n + x.components, 0);
+    const cover = coverageOf({
+      meshes: meshes.length,
+      withheld: (allow.withheld ?? []).filter(
+        (w) => w.layer === "muscles" && w.muscleId === m.id,
+      ).length,
+      expectedParts: parts?.count,
+      foundParts: found,
+      missing: Boolean(miss),
+    });
     return miss
       ? {
           id: m.id,
           ta2Id: m.ta2Id,
           state: "missing",
+          coverage: cover.coverage,
+          coverageReason: cover.reason,
           reason: miss.reason,
           meshes: [],
           attachments: [],
         }
-      : { id: m.id, ta2Id: m.ta2Id, state: "from-model", meshes, attachments };
+      : {
+          id: m.id,
+          ta2Id: m.ta2Id,
+          state: "from-model",
+          coverage: cover.coverage,
+          coverageReason: cover.reason,
+          ...(parts
+            ? {
+                partsExpected: parts.count,
+                partsFound: found,
+                partsSource: parts.source,
+              }
+            : {}),
+          meshes,
+          attachments,
+        };
   });
 
   const seen = (field) =>
@@ -613,6 +782,12 @@ export async function build({ log = () => {}, sourceSink } = {}) {
       meshoptimizer: packageVersion("meshoptimizer"),
     },
     source: { ...SOURCE, file: PINS.blendMember },
+    anatomySources: Object.fromEntries(
+      Object.entries(anatomy.sources).map(([id, x]) => [
+        id,
+        { title: x.title, url: x.url, licence: x.licence, sha256: x.sha256 },
+      ]),
+    ),
     coordinates: {
       units: "m",
       up: "+Y",
@@ -632,6 +807,7 @@ export async function build({ log = () => {}, sourceSink } = {}) {
     },
     files,
     muscles: musclesOut,
+    withheld: withheldOut,
     meshes: meshesOut.sort(
       (a, b) =>
         LAYERS[a.layer].order - LAYERS[b.layer].order ||
@@ -682,12 +858,20 @@ export function stringifyManifest(manifest) {
   return `{\n${lines.join(",\n")}\n}\n`;
 }
 
-export function writeOutput({ manifest, fileBytes }) {
-  mkdirSync(OUT, { recursive: true });
-  for (const [path, bytes] of fileBytes) writeFileSync(join(OUT, path), bytes);
-  for (const f of readdirSync(OUT))
-    if (f.endsWith(".glb") && !fileBytes.has(f)) unlinkSync(join(OUT, f));
-  writeFileSync(join(OUT, "manifest.json"), stringifyManifest(manifest));
+// The files this build owns: <region>.<side>.<layer>.<12 hex>.glb of the region and side it builds. A build removes
+// an older file of that kind and nothing else. It never touches another name, whatever its type.
+export function ownedFile(name) {
+  return new RegExp(
+    `^${REGION}\\.${SIDE}\\.(${Object.keys(LAYERS).join("|")})\\.[0-9a-f]{12}\\.glb$`,
+  ).test(name);
+}
+
+export function writeOutput({ manifest, fileBytes }, dir = OUT) {
+  mkdirSync(dir, { recursive: true });
+  for (const [path, bytes] of fileBytes) writeFileSync(join(dir, path), bytes);
+  for (const f of readdirSync(dir))
+    if (ownedFile(f) && !fileBytes.has(f)) unlinkSync(join(dir, f));
+  writeFileSync(join(dir, "manifest.json"), stringifyManifest(manifest));
 }
 
 async function main() {

@@ -225,13 +225,52 @@ export function judgeRepair({ mirrored, original }) {
 
 // ---- the allowlist ------------------------------------------------------------------------------------------
 
-// Checks the allowlist against itself and against the muscle records. Returns a list of problems.
 export const inRanges = (n, ranges) =>
   ranges.some(([a, b]) => n >= a && n <= b);
 
+// The kind of an area: the one in its name, unless the allowlist overrides it with a source.
+export const areaKind = (a) => a.kindOverride?.kind ?? a.kind;
+
+// The reasons a part can be withheld, and the coverage states of a muscle. They are codes for a viewer, not text.
+export const WITHHELD_REASONS = [
+  "wrong-bone",
+  "detached-from-muscle",
+  "identity-unverified",
+  "head-withheld",
+  "no-single-owner",
+];
+export const COVERAGE = ["complete", "partial", "missing"];
+export const COVERAGE_REASONS = [
+  "no-mesh-in-model",
+  "part-withheld",
+  "parts-missing-in-model",
+];
+
+// The name of an object without its side: "Long head of biceps brachii.l" -> "Long head of biceps brachii".
+export const baseName = (name) => name.replace(/\.[lrm]$/, "");
+
+// Looks a muscle or head up by its English TA2 name: the row, the muscle it belongs to, and the part slug (null
+// for the muscle itself). `chapter` is the rows of the TA2 muscle chapter in order, `muscleRows` the TA2 rows of
+// the muscle records. A head follows its muscle in the chapter, so the muscle is the nearest record above it.
+export function deriveOwner(name, chapter, muscleRows) {
+  const lower = name.toLowerCase();
+  const at = chapter.findIndex(
+    (r) =>
+      r.en.toLowerCase() === lower || r.en.toLowerCase() === `${lower} muscle`,
+  );
+  if (at < 0) return null;
+  const row = chapter[at].id;
+  if (muscleRows.has(row)) return { row, muscleRow: row, part: null };
+  for (let i = at - 1; i >= 0; i--)
+    if (muscleRows.has(chapter[i].id))
+      return { row, muscleRow: chapter[i].id, part: slug(name) };
+  return null;
+}
+
+// Checks the allowlist against itself, the muscle records, the TA2 chapter and the model report. Returns problems.
 export function checkAllowlist(
   allow,
-  { muscles, reportMeshes, officialRanges },
+  { muscles, reportMeshes, officialRanges, chapter },
 ) {
   const problems = [];
   const seen = new Set();
@@ -242,7 +281,15 @@ export function checkAllowlist(
   };
   const region = muscles.filter((m) => m.region === allow.region);
   const byId = new Map(region.map((m) => [m.id, m]));
+  const muscleRows = new Set(region.map((m) => m.ta2Id));
+  const idOfRow = new Map(region.map((m) => [m.ta2Id, m.id]));
   const listed = new Set();
+  const owner = (name, where) => {
+    if (!chapter) return null;
+    const o = deriveOwner(baseName(name), chapter, muscleRows);
+    if (!o) problems.push(`${where}: "${name}" is not a TA2 muscle or head`);
+    return o;
+  };
   for (const m of allow.muscles) {
     if (!byId.has(m.muscleId))
       problems.push(`muscle ${m.muscleId} is not a record of ${allow.region}`);
@@ -251,16 +298,35 @@ export function checkAllowlist(
       take(o.name, m.muscleId);
       if (!o.name.endsWith(`.${allow.side}`))
         problems.push(`${o.name} is not a mesh of side ${allow.side}`);
+      const d = owner(o.name, m.muscleId);
+      if (d) {
+        if (idOfRow.get(d.muscleRow) !== m.muscleId)
+          problems.push(
+            `${o.name} is a part of ${idOfRow.get(d.muscleRow)}, not of ${m.muscleId}`,
+          );
+        if (d.row !== o.ta2Row)
+          problems.push(
+            `${o.name}: TA2 row ${o.ta2Row}, the table has ${d.row}`,
+          );
+        if (d.part !== o.part)
+          problems.push(
+            `${o.name}: part "${o.part}", the name gives "${d.part}"`,
+          );
+      }
       const expected = reportMeshes?.get(m.muscleId);
       if (expected && !expected.includes(o.name))
         problems.push(
           `${o.name} is not a mesh of ${m.muscleId} in the model report`,
         );
     }
+    const kept = m.objects.length;
+    const held = (allow.withheld ?? []).filter(
+      (w) => w.layer === "muscles" && w.muscleId === m.muscleId,
+    ).length;
     const expected = reportMeshes?.get(m.muscleId);
-    if (expected && expected.length !== m.objects.length)
+    if (expected && expected.length !== kept + held)
       problems.push(
-        `${m.muscleId} lists ${m.objects.length} meshes, the model report has ${expected.length}`,
+        `${m.muscleId} lists ${kept + held} meshes (${held} withheld), the model report has ${expected.length}`,
       );
   }
   for (const m of allow.missingMuscles) {
@@ -292,6 +358,23 @@ export function checkAllowlist(
   const partsOf = new Map();
   for (const m of allow.muscles)
     partsOf.set(m.muscleId, new Set(m.objects.map((o) => o.part)));
+  for (const w of allow.withheld ?? []) {
+    take(w.name, "withheld");
+    if (!WITHHELD_REASONS.includes(w.reason))
+      problems.push(
+        `${w.name}: withheld for "${w.reason}", which is no reason`,
+      );
+    if (!["muscles", "attachments"].includes(w.layer))
+      problems.push(`${w.name}: withheld from layer "${w.layer}"`);
+    if (!byId.has(w.muscleId))
+      problems.push(`${w.name}: ${w.muscleId} is not a muscle record`);
+    if (
+      w.reason !== "head-withheld" &&
+      !w.source &&
+      w.reason !== "no-single-owner"
+    )
+      problems.push(`${w.name}: a withheld object needs a source`);
+  }
   for (const a of allow.areas) {
     take(a.name, "areas");
     const p = parseAreaName(a.name);
@@ -299,15 +382,32 @@ export function checkAllowlist(
       problems.push(`${a.name} is not an area of side ${allow.side}`);
     else if (p.kind !== a.kind || p.index !== a.index)
       problems.push(`${a.name} does not match its kind and index`);
+    if (a.kindOverride && !a.kindOverride.source)
+      problems.push(`${a.name}: a changed kind needs a source`);
     if (!partsOf.has(a.muscleId))
       problems.push(`${a.name}: muscle ${a.muscleId} has no mesh`);
     else if (a.part !== null && !partsOf.get(a.muscleId).has(a.part))
       problems.push(`${a.name}: part ${a.part} is not a mesh of ${a.muscleId}`);
+    const d = p ? owner(p.base, a.name) : null;
+    if (d) {
+      if (idOfRow.get(d.muscleRow) !== a.muscleId)
+        problems.push(
+          `${a.name}: its name belongs to ${idOfRow.get(d.muscleRow)}, the allowlist gives ${a.muscleId}`,
+        );
+      if (d.part !== a.part)
+        problems.push(
+          `${a.name}: the name gives part "${d.part}", the allowlist "${a.part}"`,
+        );
+    }
   }
+  for (const p of allow.partsExpected ?? [])
+    if (!byId.has(p.muscleId))
+      problems.push(`parts expected of ${p.muscleId}, which is not a muscle`);
   return problems;
 }
 
-// All object names of an allowlist with the layer each belongs to, sorted by name.
+// All object names of an allowlist with the layer each belongs to, sorted by name. Withheld objects are listed
+// with `withheld: true`: the build reads them and measures them, and never writes them.
 export function allowlistObjects(allow) {
   const rows = [];
   for (const m of allow.muscles)
@@ -315,5 +415,102 @@ export function allowlistObjects(allow) {
   for (const b of allow.bones) rows.push({ name: b.name, layer: b.layer });
   for (const a of allow.areas)
     rows.push({ name: a.name, layer: "attachments" });
+  for (const w of allow.withheld ?? [])
+    rows.push({ name: w.name, layer: w.layer, withheld: true });
   return rows.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+// ---- attachment sources -------------------------------------------------------------------------------------
+
+// Key of the table of expected attachments: the muscle, or the muscle and its part.
+export const ownerKey = (muscleId, part) =>
+  part ? `${muscleId}/${part}` : muscleId;
+
+// An area farther than this from its bone (mean, in mm) needs a reviewed exception. A muscle that attaches to a
+// membrane or an aponeurosis between bones does not touch a bone.
+export const BONE_MEAN_LIMIT_MM = 1.0;
+// The nearest vertex of an area must be this near its muscle or head (mm).
+export const MUSCLE_MIN_LIMIT_MM = 3.0;
+
+// Does the bone of an area agree with the opened source? Returns a problem or null.
+export function attachmentProblem(area, boneTerm, anatomy) {
+  const key = ownerKey(area.muscleId, area.part ?? null);
+  const row = anatomy.expected[key]?.[area.kind];
+  if (!row)
+    return `${area.id}: no source says where the ${area.kind} of ${key} is`;
+  if (!row.bones.includes(boneTerm))
+    return `${area.id}: the ${area.kind} of ${key} lies on "${boneTerm}", the source (${row.source.id} p. ${row.source.page}) says ${row.bones.join(", ")}`;
+  return null;
+}
+
+// The coverage of a muscle: complete, partial (a part is withheld or the model has fewer parts than the muscle)
+// or missing. Returns { coverage, reason }.
+export function coverageOf({
+  meshes,
+  withheld,
+  expectedParts,
+  foundParts,
+  missing,
+}) {
+  if (missing) return { coverage: "missing", reason: "no-mesh-in-model" };
+  if (withheld > 0) return { coverage: "partial", reason: "part-withheld" };
+  if (expectedParts !== undefined && foundParts < expectedParts)
+    return { coverage: "partial", reason: "parts-missing-in-model" };
+  if (meshes === 0) return { coverage: "missing", reason: "no-mesh-in-model" };
+  return { coverage: "complete", reason: null };
+}
+
+// ---- credits ------------------------------------------------------------------------------------------------
+
+// The notice the BodyParts3D licence page asks users to show, word for word
+// (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html, read 2026-12-20).
+export const BODYPARTS3D_NOTICE =
+  "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International";
+
+export const CREDIT_LINKS = {
+  licence: "https://creativecommons.org/licenses/by-sa/4.0/",
+  bodyparts3dLicence: "https://creativecommons.org/licenses/by/4.0/deed.en",
+  bodyparts3d: "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+  zAnatomy: "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+};
+
+// What the credits text of each language must hold. `texts` is { en: messages, ru: messages }. Returns problems.
+export function creditProblems(texts) {
+  const problems = [];
+  for (const [lang, t] of Object.entries(texts)) {
+    const bad = (m) => problems.push(`credits (${lang}): ${m}`);
+    for (const key of [
+      "navCredits",
+      "creditsTitle",
+      "creditsIntro",
+      "creditsSourcesTitle",
+      "creditsZAnatomy",
+      "creditsAuthors",
+      "creditsBodyParts",
+      "creditsNotice",
+      "creditsLicenceTitle",
+      "creditsLicence",
+      "creditsChangesTitle",
+      "creditsDownloadsTitle",
+      "creditsDownloadsIntro",
+      "creditsManifest",
+      "creditsSizeUnit",
+    ])
+      if (typeof t[key] !== "string" || t[key].trim() === "")
+        bad(`${key} is missing`);
+    if (!Array.isArray(t.creditsChanges) || t.creditsChanges.length < 4)
+      bad("creditsChanges must list what was changed");
+    if (t.creditsNotice !== BODYPARTS3D_NOTICE)
+      bad(
+        "the BodyParts3D notice is not the wording its licence page asks for",
+      );
+    for (const name of ["Kousaku Okubo", "Gauthier Kervyn"])
+      if (!String(t.creditsAuthors).includes(name)) bad(`no author ${name}`);
+    if (!String(t.creditsZAnatomy).includes("Z-Anatomy")) bad("no Z-Anatomy");
+    if (!String(t.creditsLicence).includes("CC BY-SA 4.0"))
+      bad("no CC BY-SA 4.0 in the licence text");
+    if (!String(t.creditsBodyParts).includes("BodyParts3D"))
+      bad("no BodyParts3D");
+  }
+  return problems;
 }

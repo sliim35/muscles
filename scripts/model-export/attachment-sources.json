@@ -1,0 +1,670 @@
+{
+  "schema": 1,
+  "about": "Where each exported attachment area should lie, from an opened anatomy text. The build and `pnpm check:models` compare the bone of every area with this table. See docs/specs/6-arm-export.md.",
+  "sources": {
+    "gray-1918": {
+      "title": "Gray, H. Anatomy of the Human Body, 20th edition, edited by W. H. Lewis (Philadelphia and New York: Lea & Febiger, 1918)",
+      "url": "https://archive.org/details/anatomyofhumanbo1918gray",
+      "licence": "Public domain (published 1918)",
+      "file": "anatomyofhumanbo1918gray_djvu.txt",
+      "sha256": "0a12f47784dfa17b349dd39bdfa0ac24a6876e9e74c481f1e217e36e3ade07a6",
+      "note": "page is the printed page found from the running head of the text file; quote is the wording of the file with the line-break hyphens removed. Terms are older than TA2."
+    }
+  },
+  "expected": {
+    "ta2-2452/acromial-part-of-deltoid-muscle": {
+      "origin": {
+        "bones": ["Scapula"],
+        "source": {
+          "id": "gray-1918",
+          "page": "440",
+          "quote": "from the lateral margin and upper surface of the acromion"
+        }
+      }
+    },
+    "ta2-2452/clavicular-part-of-deltoid-muscle": {
+      "origin": {
+        "bones": ["Clavicle"],
+        "source": {
+          "id": "gray-1918",
+          "page": "440",
+          "quote": "upper surface of the lateral third of the clavicle"
+        }
+      }
+    },
+    "ta2-2452/scapular-spinal-part-of-deltoid-muscle": {
+      "origin": {
+        "bones": ["Scapula"],
+        "source": {
+          "id": "gray-1918",
+          "page": "440",
+          "quote": "from the lower lip of the posterior border of the spine of the scapula"
+        }
+      }
+    },
+    "ta2-2452": {
+      "end": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "440",
+          "quote": "inserted into the deltoid prominence on the middle of the lateral side of the body of the humerus"
+        }
+      }
+    },
+    "ta2-2457": {
+      "origin": {
+        "bones": ["Scapula"],
+        "source": {
+          "id": "gray-1918",
+          "page": "440",
+          "quote": "occupies the whole of the supraspinatous fossa"
+        }
+      },
+      "end": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "441",
+          "quote": "inserted into the highest of the three impressions on the greater tubercle of the humerus"
+        }
+      }
+    },
+    "ta2-2458": {
+      "origin": {
+        "bones": ["Scapula"],
+        "source": {
+          "id": "gray-1918",
+          "page": "441",
+          "quote": "occupies the chief part of the infraspinatous fossa"
+        }
+      },
+      "end": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "441",
+          "quote": "is inserted into the middle impression on the greater tubercle of the humerus"
+        }
+      }
+    },
+    "ta2-2459": {
+      "origin": {
+        "bones": ["Scapula"],
+        "source": {
+          "id": "gray-1918",
+          "page": "441",
+          "quote": "arises from the dorsal surface of the axillary border of the scapula"
+        }
+      },
+      "end": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "441",
+          "quote": "inserted into the lowest of the three impressions on the greater tubercle of the humerus"
+        }
+      }
+    },
+    "ta2-2460": {
+      "origin": {
+        "bones": ["Scapula"],
+        "source": {
+          "id": "gray-1918",
+          "page": "440",
+          "quote": "a large triangular muscle which fills the subscapular fossa"
+        }
+      },
+      "end": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "440",
+          "quote": "inserted into the lesser tubercle of the humerus"
+        }
+      }
+    },
+    "ta2-2462": {
+      "origin": {
+        "bones": ["Scapula"],
+        "source": {
+          "id": "gray-1918",
+          "page": "442",
+          "quote": "arises from the oval area on the dorsal surface of the inferior angle of the scapula"
+        }
+      }
+    },
+    "ta2-2464/long-head-of-biceps-brachii": {
+      "origin": {
+        "bones": ["Scapula"],
+        "source": {
+          "id": "gray-1918",
+          "page": "443",
+          "quote": "The long head arises from the supraglenoid tuberosity"
+        }
+      }
+    },
+    "ta2-2464/short-head-of-biceps-brachii": {
+      "origin": {
+        "bones": ["Scapula"],
+        "source": {
+          "id": "gray-1918",
+          "page": "443",
+          "quote": "from the apex of the coracoid process, in common with the Coracobrachialis"
+        }
+      }
+    },
+    "ta2-2464": {
+      "end": {
+        "bones": ["Radius"],
+        "source": {
+          "id": "gray-1918",
+          "page": "443",
+          "quote": "inserted into the rough posterior portion of the tuberosity of the radius"
+        }
+      }
+    },
+    "ta2-2468": {
+      "origin": {
+        "bones": ["Scapula"],
+        "source": {
+          "id": "gray-1918",
+          "page": "443",
+          "quote": "It arises from the apex of the coracoid process"
+        }
+      }
+    },
+    "ta2-2469": {
+      "origin": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "444",
+          "quote": "It arises from the lower half of the front of the humerus"
+        }
+      },
+      "end": {
+        "bones": ["Ulna"],
+        "source": {
+          "id": "gray-1918",
+          "page": "444",
+          "quote": "inserted into the tuberosity of the ulna"
+        }
+      }
+    },
+    "ta2-2471/long-head-of-triceps-brachii": {
+      "origin": {
+        "bones": ["Scapula"],
+        "source": {
+          "id": "gray-1918",
+          "page": "444",
+          "quote": "The long head arises by a flattened tendon from the infraglenoid tuberosity of the scapula"
+        }
+      }
+    },
+    "ta2-2471/lateral-head-of-triceps-brachii": {
+      "origin": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "444",
+          "quote": "The lateral head arises from the posterior surface of the body of the humerus"
+        }
+      }
+    },
+    "ta2-2471/medial-head-of-triceps-brachii": {
+      "origin": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "444",
+          "quote": "The medial head arises from the posterior surface of the body of the humerus"
+        }
+      }
+    },
+    "ta2-2471": {
+      "end": {
+        "bones": ["Ulna"],
+        "source": {
+          "id": "gray-1918",
+          "page": "445",
+          "quote": "inserted, for the most part, into the posterior portion of the upper surface"
+        }
+      }
+    },
+    "ta2-2478": {
+      "origin": {
+        "bones": ["Humerus", "Ulna"],
+        "source": {
+          "id": "gray-1918",
+          "page": "446",
+          "quote": "The humeral head, the larger and more superficial, arises immediately above the medial epicondyle"
+        }
+      },
+      "end": {
+        "bones": ["Radius"],
+        "source": {
+          "id": "gray-1918",
+          "page": "446",
+          "quote": "inserted into a rough impression at the middle of the lateral surface of the body of the radius"
+        }
+      }
+    },
+    "ta2-2483/ulnar-head-of-flexor-carpi-ulnaris": {
+      "origin": {
+        "bones": ["Ulna"],
+        "source": {
+          "id": "gray-1918",
+          "page": "448",
+          "quote": "arises from the medial margin of the olecranon and from the upper two-thirds of the dorsal border of the ulna"
+        }
+      }
+    },
+    "ta2-2483": {
+      "end": {
+        "bones": ["Pisiform bone", "Hamate bone", "Metacarpal bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "448",
+          "quote": "is inserted into the pisiform bone, and is prolonged from this to the hamate and fifth metacarpal bones"
+        }
+      }
+    },
+    "ta2-2486": {
+      "origin": {
+        "bones": ["Humerus", "Ulna", "Radius"],
+        "source": {
+          "id": "gray-1918",
+          "page": "448",
+          "quote": "The radial head arises from the oblique line of the radius"
+        }
+      },
+      "end": {
+        "bones": ["Middle phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "448",
+          "quote": "Finally the tendon divides and is inserted into the sides of the second phalanx about its middle"
+        }
+      }
+    },
+    "ta2-2491": {
+      "end": {
+        "bones": ["Distal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "449",
+          "quote": "are finally inserted into the bases of the last phalanges"
+        }
+      }
+    },
+    "ta2-2492": {
+      "origin": {
+        "bones": ["Radius"],
+        "source": {
+          "id": "gray-1918",
+          "page": "449",
+          "quote": "arises from the grooved volar surface of the body of the radius"
+        }
+      },
+      "end": {
+        "bones": ["Distal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "449",
+          "quote": "is inserted into the base of the distal phalanx of the thumb"
+        }
+      }
+    },
+    "ta2-2493": {
+      "origin": {
+        "bones": ["Ulna"],
+        "source": {
+          "id": "gray-1918",
+          "page": "449",
+          "quote": "It arises from the pronator ridge on the lower part of the volar surface of the body of the ulna"
+        }
+      },
+      "end": {
+        "bones": ["Radius"],
+        "source": {
+          "id": "gray-1918",
+          "page": "450",
+          "quote": "inserted into the lower fourth of the lateral border and the volar surface of the body of the radius"
+        }
+      }
+    },
+    "ta2-2496": {
+      "origin": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "451",
+          "quote": "It arises from the upper two-thirds of the lateral supracondylar ridge of the humerus"
+        }
+      },
+      "end": {
+        "bones": ["Radius"],
+        "source": {
+          "id": "gray-1918",
+          "page": "451",
+          "quote": "inserted into the lateral side of the base of the styloid process of the radius"
+        }
+      }
+    },
+    "ta2-2497": {
+      "origin": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "452",
+          "quote": "It arises from the lower third of the lateral supracondylar ridge of the humerus"
+        }
+      },
+      "end": {
+        "bones": ["Metacarpal bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "452",
+          "quote": "inserted into the dorsal surface of the base of the second metacarpal bone"
+        }
+      }
+    },
+    "ta2-2499": {
+      "origin": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "452",
+          "quote": "It arises from the lateral epicondyle of the humerus, by a tendon common to it"
+        }
+      },
+      "end": {
+        "bones": ["Third metacarpal bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "452",
+          "quote": "inserted into the dorsal surface of the base of the third metacarpal bone on its radial side"
+        }
+      }
+    },
+    "ta2-2500": {
+      "end": {
+        "bones": [
+          "Proximal phalanx of hand",
+          "Middle phalanx of hand",
+          "Distal phalanx of hand"
+        ],
+        "source": {
+          "id": "gray-1918",
+          "page": "452",
+          "quote": "it spreads out into a broad aponeurosis, which covers the dorsal surface of the first phalanx"
+        }
+      }
+    },
+    "ta2-2507": {
+      "origin": {
+        "bones": ["Humerus", "Ulna"],
+        "source": {
+          "id": "gray-1918",
+          "page": "454",
+          "quote": "by an aponeurosis from the dorsal border of the ulna in common with the Flexor carpi ulnaris"
+        }
+      },
+      "end": {
+        "bones": ["Metacarpal bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "454",
+          "quote": "inserted into the prominent tubercle on the ulnar side of the base of the fifth metacarpal bone"
+        }
+      }
+    },
+    "ta2-2510": {
+      "origin": {
+        "bones": ["Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "454",
+          "quote": "It arises by a separate tendon from the back part of the lateral epicondyle of the humerus"
+        }
+      },
+      "end": {
+        "bones": ["Ulna"],
+        "source": {
+          "id": "gray-1918",
+          "page": "454",
+          "quote": "inserted into the side of the olecranon, and upper fourth of the dorsal surface of the body of the ulna"
+        }
+      }
+    },
+    "ta2-2512": {
+      "origin": {
+        "bones": ["Ulna", "Humerus"],
+        "source": {
+          "id": "gray-1918",
+          "page": "454",
+          "quote": "from the ridge on the ulna, which runs obliquely downward from the dorsal end of the radial notch"
+        }
+      },
+      "end": {
+        "bones": ["Radius"],
+        "source": {
+          "id": "gray-1918",
+          "page": "454",
+          "quote": "inserted into the lateral edge of the radial tuberosity and the oblique line of the radius"
+        }
+      }
+    },
+    "ta2-2515": {
+      "origin": {
+        "bones": ["Ulna"],
+        "source": {
+          "id": "gray-1918",
+          "page": "456",
+          "quote": "It arises, from the dorsal surface of the body of the ulna below the origin of the Extensor pollicis longus"
+        }
+      },
+      "end": {
+        "bones": [
+          "Proximal phalanx of hand",
+          "Middle phalanx of hand",
+          "Distal phalanx of hand"
+        ],
+        "source": {
+          "id": "gray-1918",
+          "page": "456",
+          "quote": "joins the ulnar side of the tendon of the Extensor digitorum communis which belongs to the index finger"
+        }
+      }
+    },
+    "ta2-2516": {
+      "origin": {
+        "bones": ["Ulna"],
+        "source": {
+          "id": "gray-1918",
+          "page": "455",
+          "quote": "It arises from the lateral part of the middle third of the dorsal surface of the body of the ulna"
+        }
+      },
+      "end": {
+        "bones": ["Distal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "455",
+          "quote": "is finally inserted into the base of the last phalanx of the thumb"
+        }
+      }
+    },
+    "ta2-2517": {
+      "origin": {
+        "bones": ["Ulna", "Radius"],
+        "source": {
+          "id": "gray-1918",
+          "page": "455",
+          "quote": "It arises from the lateral part of the dorsal surface of the body of the ulna"
+        }
+      },
+      "end": {
+        "bones": ["Metacarpal bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "455",
+          "quote": "is inserted into the radial side of the base of the first metacarpal bone"
+        }
+      }
+    },
+    "ta2-2518": {
+      "origin": {
+        "bones": ["Radius"],
+        "source": {
+          "id": "gray-1918",
+          "page": "455",
+          "quote": "It arises from the dorsal surface of the body of the radius below that muscle"
+        }
+      },
+      "end": {
+        "bones": ["Proximal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "455",
+          "quote": "to be inserted into the base of the first phalanx of the thumb"
+        }
+      }
+    },
+    "ta2-2522/deep-head-of-flexor-pollicis-brevis": {
+      "origin": {
+        "bones": ["Metacarpal bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "461",
+          "quote": "arises from the ulnar side of the first metacarpal bone between the Adductor pollicis (obliquus)"
+        }
+      },
+      "end": {
+        "bones": ["Proximal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "461",
+          "quote": "is inserted into the ulnar side of the base of the first phalanx with the Adductor pollicis (obliquus)"
+        }
+      }
+    },
+    "ta2-2526": {
+      "origin": {
+        "bones": ["Capitate bone", "Metacarpal bone", "Third metacarpal bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "462",
+          "quote": "arises by several slips from the capitate bone, the bases of the second and third metacarpals"
+        }
+      },
+      "end": {
+        "bones": ["Proximal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "462",
+          "quote": "is inserted into the ulnar side of the base of the first phalanx of the thumb"
+        }
+      }
+    },
+    "ta2-2529": {
+      "origin": {
+        "bones": ["Pisiform bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "463",
+          "quote": "It arises from the pisiform bone and from the tendon of the Flexor carpi ulnaris"
+        }
+      },
+      "end": {
+        "bones": ["Proximal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "463",
+          "quote": "one is inserted into the ulnar side of the base of the first phalanx of the little finger"
+        }
+      }
+    },
+    "ta2-2530": {
+      "origin": {
+        "bones": ["Hamate bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "464",
+          "quote": "It arises from the convex surface of the hamulus of the hamate bone"
+        }
+      },
+      "end": {
+        "bones": ["Proximal phalanx of hand"],
+        "source": {
+          "id": "gray-1918",
+          "page": "464",
+          "quote": "inserted into the ulnar side of the base of the first phalanx of the little finger. It is separated"
+        }
+      }
+    },
+    "ta2-2531": {
+      "origin": {
+        "bones": ["Hamate bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "464",
+          "quote": "It arises from the convexity of the hamulus of the hamate bone"
+        }
+      }
+    },
+    "ta2-2533": {
+      "origin": {
+        "bones": ["Metacarpal bone", "Third metacarpal bone"],
+        "source": {
+          "id": "gray-1918",
+          "page": "464",
+          "quote": "each arising by two heads from the adjacent sides of the metacarpal bones"
+        }
+      }
+    }
+  },
+  "exceptions": [
+    {
+      "id": "ta2-2483-l-ulnar-head-of-flexor-carpi-ulnaris-o",
+      "maxBoneMeanMm": 2.0,
+      "reason": "aponeurosis",
+      "source": {
+        "id": "gray-1918",
+        "page": "448",
+        "quote": "by an aponeurosis, common to it and the Extensor carpi ulnaris and Flexor digitorum profundus"
+      }
+    },
+    {
+      "id": "ta2-2516-l-o",
+      "maxBoneMeanMm": 1.25,
+      "reason": "interosseous-membrane",
+      "source": {
+        "id": "gray-1918",
+        "page": "455",
+        "quote": "and from the interosseous membrane. It ends in a tendon, which passes through a separate compartment"
+      }
+    },
+    {
+      "id": "ta2-2517-l-o",
+      "maxBoneMeanMm": 4.5,
+      "reason": "interosseous-membrane",
+      "source": {
+        "id": "gray-1918",
+        "page": "455",
+        "quote": "membrane, and from the middle third of the dorsal surface of the body of the radius"
+      }
+    },
+    {
+      "id": "ta2-2518-l-o",
+      "maxBoneMeanMm": 3.75,
+      "reason": "interosseous-membrane",
+      "source": {
+        "id": "gray-1918",
+        "page": "455",
+        "quote": "below that muscle, and from the interosseous membrane"
+      }
+    }
+  ]
+}

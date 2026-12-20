@@ -8,15 +8,18 @@
       "objects": [
         {
           "name": "Clavicular part of deltoid muscle.l",
-          "part": "clavicular-part-of-deltoid-muscle"
+          "part": "clavicular-part-of-deltoid-muscle",
+          "ta2Row": 2453
         },
         {
           "name": "Acromial part of deltoid muscle.l",
-          "part": "acromial-part-of-deltoid-muscle"
+          "part": "acromial-part-of-deltoid-muscle",
+          "ta2Row": 2454
         },
         {
           "name": "Scapular spinal part of deltoid muscle.l",
-          "part": "scapular-spinal-part-of-deltoid-muscle"
+          "part": "scapular-spinal-part-of-deltoid-muscle",
+          "ta2Row": 2455
         }
       ]
     },
@@ -25,7 +28,8 @@
       "objects": [
         {
           "name": "Supraspinatus muscle.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2457
         }
       ]
     },
@@ -34,7 +38,8 @@
       "objects": [
         {
           "name": "Infraspinatus muscle.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2458
         }
       ]
     },
@@ -43,7 +48,8 @@
       "objects": [
         {
           "name": "Teres minor muscle.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2459
         }
       ]
     },
@@ -52,7 +58,8 @@
       "objects": [
         {
           "name": "Subscapularis muscle.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2460
         }
       ]
     },
@@ -61,7 +68,8 @@
       "objects": [
         {
           "name": "Teres major muscle.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2462
         }
       ]
     },
@@ -70,11 +78,13 @@
       "objects": [
         {
           "name": "Long head of biceps brachii.l",
-          "part": "long-head-of-biceps-brachii"
+          "part": "long-head-of-biceps-brachii",
+          "ta2Row": 2465
         },
         {
           "name": "Short head of biceps brachii.l",
-          "part": "short-head-of-biceps-brachii"
+          "part": "short-head-of-biceps-brachii",
+          "ta2Row": 2466
         }
       ]
     },
@@ -83,7 +93,8 @@
       "objects": [
         {
           "name": "Coracobrachialis muscle.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2468
         }
       ]
     },
@@ -92,7 +103,8 @@
       "objects": [
         {
           "name": "Brachialis muscle.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2469
         }
       ]
     },
@@ -101,15 +113,18 @@
       "objects": [
         {
           "name": "Long head of triceps brachii.l",
-          "part": "long-head-of-triceps-brachii"
+          "part": "long-head-of-triceps-brachii",
+          "ta2Row": 2472
         },
         {
           "name": "Lateral head of triceps brachii.l",
-          "part": "lateral-head-of-triceps-brachii"
+          "part": "lateral-head-of-triceps-brachii",
+          "ta2Row": 2473
         },
         {
           "name": "Medial head of triceps brachii.l",
-          "part": "medial-head-of-triceps-brachii"
+          "part": "medial-head-of-triceps-brachii",
+          "ta2Row": 2474
         }
       ]
     },
@@ -118,11 +133,13 @@
       "objects": [
         {
           "name": "Superficial head of pronator teres.l",
-          "part": "superficial-head-of-pronator-teres"
+          "part": "superficial-head-of-pronator-teres",
+          "ta2Row": 2479
         },
         {
           "name": "Deep head of pronator teres.l",
-          "part": "deep-head-of-pronator-teres"
+          "part": "deep-head-of-pronator-teres",
+          "ta2Row": 2480
         }
       ]
     },
@@ -131,7 +148,8 @@
       "objects": [
         {
           "name": "Flexor carpi radialis.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2481
         }
       ]
     },
@@ -140,7 +158,8 @@
       "objects": [
         {
           "name": "Palmaris longus muscle.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2482
         }
       ]
     },
@@ -149,11 +168,13 @@
       "objects": [
         {
           "name": "Humeral head of flexor carpi ulnaris.l",
-          "part": "humeral-head-of-flexor-carpi-ulnaris"
+          "part": "humeral-head-of-flexor-carpi-ulnaris",
+          "ta2Row": 2484
         },
         {
           "name": "Ulnar head of flexor carpi ulnaris.l",
-          "part": "ulnar-head-of-flexor-carpi-ulnaris"
+          "part": "ulnar-head-of-flexor-carpi-ulnaris",
+          "ta2Row": 2485
         }
       ]
     },
@@ -162,11 +183,13 @@
       "objects": [
         {
           "name": "Humero-ulnar head of flexor digitorum superficialis.l",
-          "part": "humero-ulnar-head-of-flexor-digitorum-superficialis"
+          "part": "humero-ulnar-head-of-flexor-digitorum-superficialis",
+          "ta2Row": 2487
         },
         {
           "name": "Radial head of flexor digitorum superficialis.l",
-          "part": "radial-head-of-flexor-digitorum-superficialis"
+          "part": "radial-head-of-flexor-digitorum-superficialis",
+          "ta2Row": 2488
         }
       ]
     },
@@ -175,7 +198,8 @@
       "objects": [
         {
           "name": "Flexor digitorum profundus.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2491
         }
       ]
     },
@@ -184,7 +208,8 @@
       "objects": [
         {
           "name": "Flexor pollicis longus.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2492
         }
       ]
     },
@@ -193,7 +218,8 @@
       "objects": [
         {
           "name": "Pronator quadratus.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2493
         }
       ]
     },
@@ -202,7 +228,8 @@
       "objects": [
         {
           "name": "Brachioradialis muscle.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2496
         }
       ]
     },
@@ -211,7 +238,8 @@
       "objects": [
         {
           "name": "Extensor carpi radialis longus.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2497
         }
       ]
     },
@@ -220,7 +248,8 @@
       "objects": [
         {
           "name": "Extensor carpi radialis brevis.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2499
         }
       ]
     },
@@ -229,7 +258,8 @@
       "objects": [
         {
           "name": "Extensor digitorum.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2500
         }
       ]
     },
@@ -238,7 +268,8 @@
       "objects": [
         {
           "name": "Extensor digiti minimi.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2506
         }
       ]
     },
@@ -247,11 +278,13 @@
       "objects": [
         {
           "name": "Humeral head of extensor carpi ulnaris.l",
-          "part": "humeral-head-of-extensor-carpi-ulnaris"
+          "part": "humeral-head-of-extensor-carpi-ulnaris",
+          "ta2Row": 2508
         },
         {
           "name": "Ulnar head of extensor carpi ulnaris.l",
-          "part": "ulnar-head-of-extensor-carpi-ulnaris"
+          "part": "ulnar-head-of-extensor-carpi-ulnaris",
+          "ta2Row": 2509
         }
       ]
     },
@@ -260,7 +293,8 @@
       "objects": [
         {
           "name": "Anconeus muscle.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2510
         }
       ]
     },
@@ -269,7 +303,8 @@
       "objects": [
         {
           "name": "Supinator.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2512
         }
       ]
     },
@@ -278,7 +313,8 @@
       "objects": [
         {
           "name": "Extensor indicis.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2515
         }
       ]
     },
@@ -287,7 +323,8 @@
       "objects": [
         {
           "name": "Extensor pollicis longus.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2516
         }
       ]
     },
@@ -296,7 +333,8 @@
       "objects": [
         {
           "name": "Abductor pollicis longus.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2517
         }
       ]
     },
@@ -305,7 +343,8 @@
       "objects": [
         {
           "name": "Extensor pollicis brevis.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2518
         }
       ]
     },
@@ -314,7 +353,8 @@
       "objects": [
         {
           "name": "Abductor pollicis brevis.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2521
         }
       ]
     },
@@ -323,11 +363,8 @@
       "objects": [
         {
           "name": "Superficial head of flexor pollicis brevis.l",
-          "part": "superficial-head-of-flexor-pollicis-brevis"
-        },
-        {
-          "name": "Deep head of flexor pollicis brevis.l",
-          "part": "deep-head-of-flexor-pollicis-brevis"
+          "part": "superficial-head-of-flexor-pollicis-brevis",
+          "ta2Row": 2523
         }
       ]
     },
@@ -336,7 +373,8 @@
       "objects": [
         {
           "name": "Opponens pollicis muscle.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2525
         }
       ]
     },
@@ -345,11 +383,13 @@
       "objects": [
         {
           "name": "Oblique head of adductor pollicis.l",
-          "part": "oblique-head-of-adductor-pollicis"
+          "part": "oblique-head-of-adductor-pollicis",
+          "ta2Row": 2527
         },
         {
           "name": "Transverse head of adductor pollicis.l",
-          "part": "transverse-head-of-adductor-pollicis"
+          "part": "transverse-head-of-adductor-pollicis",
+          "ta2Row": 2528
         }
       ]
     },
@@ -358,7 +398,8 @@
       "objects": [
         {
           "name": "Abductor digiti minimi of hand.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2529
         }
       ]
     },
@@ -367,7 +408,8 @@
       "objects": [
         {
           "name": "Flexor digiti minimi of hand.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2530
         }
       ]
     },
@@ -376,7 +418,8 @@
       "objects": [
         {
           "name": "Opponens digiti minimi muscle of hand.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2531
         }
       ]
     },
@@ -385,7 +428,8 @@
       "objects": [
         {
           "name": "Lumbrical muscles of hand.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2532
         }
       ]
     },
@@ -394,7 +438,8 @@
       "objects": [
         {
           "name": "Dorsal interossei muscles of hand.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2533
         }
       ]
     },
@@ -403,7 +448,8 @@
       "objects": [
         {
           "name": "Palmar interossei muscles.l",
-          "part": null
+          "part": null,
+          "ta2Row": 2534
         }
       ]
     }
@@ -838,9 +884,11 @@
       "layer": "context",
       "side": "m",
       "slug": "vertebra-c7",
-      "ta2Row": 1032,
-      "ta2Exact": false,
-      "ta2Term": "Cervical vertebra"
+      "ta2Row": 1057,
+      "ta2Exact": true,
+      "ta2Term": "Vertebra prominens",
+      "ta2Name": "Vertebra prominens",
+      "ta2Note": "Official TA2 Part 2 row 1057 \"Vertebra prominens\" lists the synonym \"Vertebra C7\" (part2.txt lines 1343-1345)."
     },
     {
       "name": "Vertebra T1",
@@ -999,7 +1047,16 @@
       "muscleId": "ta2-2526",
       "part": null,
       "kind": "e",
-      "index": ""
+      "index": "",
+      "kindOverride": {
+        "kind": "o",
+        "reason": "bone-agrees-with-material",
+        "source": {
+          "id": "gray-1918",
+          "page": "462",
+          "quote": "arises by several slips from the capitate bone, the bases of the second and third metacarpals"
+        }
+      }
     },
     {
       "name": "Anconeus muscle.el",
@@ -1065,20 +1122,6 @@
       "index": ""
     },
     {
-      "name": "Deep head of flexor pollicis brevis.o1l",
-      "muscleId": "ta2-2522",
-      "part": "deep-head-of-flexor-pollicis-brevis",
-      "kind": "o",
-      "index": "1"
-    },
-    {
-      "name": "Deep head of flexor pollicis brevis.ol",
-      "muscleId": "ta2-2522",
-      "part": "deep-head-of-flexor-pollicis-brevis",
-      "kind": "o",
-      "index": ""
-    },
-    {
       "name": "Deltoid muscle.el",
       "muscleId": "ta2-2452",
       "part": null,
@@ -1139,13 +1182,6 @@
       "muscleId": "ta2-2497",
       "part": null,
       "kind": "o",
-      "index": ""
-    },
-    {
-      "name": "Extensor carpi ulnaris.el",
-      "muscleId": "ta2-2507",
-      "part": null,
-      "kind": "e",
       "index": ""
     },
     {
@@ -1352,13 +1388,6 @@
       "index": "1"
     },
     {
-      "name": "Flexor pollicis longus.ol",
-      "muscleId": "ta2-2492",
-      "part": null,
-      "kind": "o",
-      "index": ""
-    },
-    {
       "name": "Infraspinatus muscle.el",
       "muscleId": "ta2-2458",
       "part": null,
@@ -1528,6 +1557,111 @@
       "part": "ulnar-head-of-flexor-carpi-ulnaris",
       "kind": "o",
       "index": ""
+    }
+  ],
+  "withheld": [
+    {
+      "name": "Deep head of flexor pollicis brevis.l",
+      "layer": "muscles",
+      "muscleId": "ta2-2522",
+      "part": "deep-head-of-flexor-pollicis-brevis",
+      "ta2Row": 2524,
+      "reason": "identity-unverified",
+      "source": {
+        "id": "gray-1918",
+        "page": "461",
+        "quote": "arises from the ulnar side of the first metacarpal bone between the Adductor pollicis (obliquus)"
+      },
+      "note": "The model gives the head two origin patches and no insertion patch. One patch (.o1l) lies on the first metacarpal, where Gray places the origin. The other (.ol) lies on the trapezium, which Gray does not name. The mesh stops 7.7 mm from the proximal phalanx of the thumb, where Gray ends the head. The model's head has not been seen by an anatomist, and a reviewer doubts its identity."
+    },
+    {
+      "name": "Deep head of flexor pollicis brevis.ol",
+      "layer": "attachments",
+      "muscleId": "ta2-2522",
+      "part": "deep-head-of-flexor-pollicis-brevis",
+      "kind": "o",
+      "index": "",
+      "reason": "head-withheld",
+      "source": {
+        "id": "gray-1918",
+        "page": "461",
+        "quote": "arises from the ulnar side of the first metacarpal bone between the Adductor pollicis (obliquus)"
+      },
+      "note": "The patch lies on the trapezium, which Gray does not name for this head."
+    },
+    {
+      "name": "Deep head of flexor pollicis brevis.o1l",
+      "layer": "attachments",
+      "muscleId": "ta2-2522",
+      "part": "deep-head-of-flexor-pollicis-brevis",
+      "kind": "o",
+      "index": "1",
+      "reason": "head-withheld",
+      "source": {
+        "id": "gray-1918",
+        "page": "461",
+        "quote": "arises from the ulnar side of the first metacarpal bone between the Adductor pollicis (obliquus)"
+      },
+      "note": "The patch lies on the first metacarpal, where Gray places the origin of this head."
+    },
+    {
+      "name": "Extensor carpi ulnaris.el",
+      "layer": "attachments",
+      "muscleId": "ta2-2507",
+      "part": null,
+      "kind": "e",
+      "index": "",
+      "reason": "wrong-bone",
+      "source": {
+        "id": "gray-1918",
+        "page": "454",
+        "quote": "inserted into the prominent tubercle on the ulnar side of the base of the fifth metacarpal bone"
+      },
+      "note": "The patch lies on the triquetrum. The muscle ends at the base of the fifth metacarpal, which the patch misses by 8.8 mm. No replacement is built."
+    },
+    {
+      "name": "Flexor pollicis longus.ol",
+      "layer": "attachments",
+      "muscleId": "ta2-2492",
+      "part": null,
+      "kind": "o",
+      "index": "",
+      "reason": "detached-from-muscle",
+      "source": {
+        "id": "gray-1918",
+        "page": "449",
+        "quote": "generally by a fleshy slip from the medial border of the coronoid process"
+      },
+      "note": "The patch lies on the ulna, 39 mm from the exported muscle. Some sources describe a variable extra head from the coronoid process of the ulna. Whether the model means that head is not decided here."
+    }
+  ],
+  "partsExpected": [
+    {
+      "muscleId": "ta2-2532",
+      "count": 4,
+      "source": {
+        "id": "gray-1918",
+        "page": "464",
+        "quote": "are four small fleshy fasciculi, associated with the tendons of the Flexor digitorum profundus"
+      }
+    },
+    {
+      "muscleId": "ta2-2533",
+      "count": 4,
+      "source": {
+        "id": "gray-1918",
+        "page": "464",
+        "quote": "are four in number, and occupy the intervals between the metacarpal bones"
+      }
+    },
+    {
+      "muscleId": "ta2-2534",
+      "count": 3,
+      "source": {
+        "id": "gray-1918",
+        "page": "465",
+        "quote": "three in number, are smaller than the Interossei dorsales"
+      }
     }
   ]
 }

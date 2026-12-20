@@ -364,6 +364,48 @@ export function maxDeviation(a, b) {
   return worst;
 }
 
+// Distance of the vertices of one mesh from the surface of another (a tree, or the nearest of several), in mm: the nearest and the mean.
+export function surfaceDistance(pos, tri, trees) {
+  const list = Array.isArray(trees) ? trees : [trees];
+  const used = new Uint8Array(pos.length / 3);
+  for (const i of tri) used[i] = 1;
+  let min = Infinity;
+  let sum = 0;
+  let n = 0;
+  for (let i = 0; i < used.length; i++) {
+    if (!used[i]) continue;
+    const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
+    const d = Math.min(...list.map((t) => nearestDistance(t, p)));
+    min = Math.min(min, d);
+    sum += d;
+    n++;
+  }
+  return { minMm: min * 1000, meanMm: n ? (sum / n) * 1000 : 0 };
+}
+
+// The sizes (in triangles) of the connected parts of a welded mesh, the largest first.
+export function componentSizes(tri, vertexCount) {
+  const parent = new Int32Array(vertexCount).map((_, i) => i);
+  const find = (x) => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  for (let t = 0; t < tri.length; t += 3) {
+    const a = find(tri[t]);
+    parent[find(tri[t + 1])] = a;
+    parent[find(tri[t + 2])] = a;
+  }
+  const count = new Map();
+  for (let t = 0; t < tri.length; t += 3) {
+    const r = find(tri[t]);
+    count.set(r, (count.get(r) ?? 0) + 1);
+  }
+  return [...count.values()].sort((a, b) => b - a);
+}
+
 // ---- simplifying -------------------------------------------------------------------------------------------
 
 let ready;

@@ -17,7 +17,7 @@ export const COMPRESSION = {
   level: "high",
 };
 
-function makeIo() {
+export function makeIo() {
   return new NodeIO()
     .registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
     .registerDependencies({
@@ -28,8 +28,23 @@ function makeIo() {
 
 // meshes: [{ id, extras, pos, normal, tri, attribute: { name, values (0 or 1 per vertex) } | null }]
 // material: { name, baseColor: [r, g, b, a], doubleSided }
-export async function writeGlb({ sceneName, meshes, material, copyright }) {
+export async function writeGlb(input) {
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
+  const doc = buildDocument(input);
+  await doc.transform(
+    meshopt({
+      encoder: MeshoptEncoder,
+      level: COMPRESSION.level,
+      quantizePosition: COMPRESSION.positionBits,
+      quantizeNormal: COMPRESSION.normalBits,
+      quantizeGeneric: COMPRESSION.attributeBits,
+    }),
+  );
+  return makeIo().writeBinary(doc);
+}
+
+// The document of float meshes, before any compression: one scene, a node and a mesh for each input mesh.
+export function buildDocument({ sceneName, meshes, material, copyright }) {
   const doc = new Document();
   doc.getRoot().getAsset().copyright = copyright;
   const buffer = doc.createBuffer();
@@ -83,16 +98,7 @@ export async function writeGlb({ sceneName, meshes, material, copyright }) {
     const node = doc.createNode(m.id).setMesh(mesh).setExtras(m.extras);
     scene.addChild(node);
   }
-  await doc.transform(
-    meshopt({
-      encoder: MeshoptEncoder,
-      level: COMPRESSION.level,
-      quantizePosition: COMPRESSION.positionBits,
-      quantizeNormal: COMPRESSION.normalBits,
-      quantizeGeneric: COMPRESSION.attributeBits,
-    }),
-  );
-  return makeIo().writeBinary(doc);
+  return doc;
 }
 
 // Reads a GLB back and returns, for each node, the decoded mesh in world space.
@@ -130,6 +136,7 @@ export async function readGlb(bytes) {
       const nAcc = prim.getAttribute("NORMAL");
       nodes.push({
         name: node.getName(),
+        meshName: mesh.getName(),
         extras: node.getExtras(),
         material: prim.getMaterial()?.getName() ?? null,
         translation: node.getTranslation(),
@@ -145,6 +152,9 @@ export async function readGlb(bytes) {
   const root = doc.getRoot();
   return {
     nodes,
+    nodeCount: root.listNodes().length,
+    meshNames: root.listMeshes().map((m) => m.getName()),
+    accessorCount: root.listAccessors().length,
     extensionsUsed: root.listExtensionsUsed().map((e) => e.extensionName),
     textures: root.listTextures().length,
     materials: root.listMaterials().map((m) => m.getName()),
