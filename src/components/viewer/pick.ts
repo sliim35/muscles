@@ -12,11 +12,25 @@ export function insideMask(x: number, left: number, right: number) {
   return x >= left + 0.045 * w && x <= right - 0.045 * w;
 }
 
-/** Hits in front of the near plane or beyond the far plane are not on the picture. */
-export function inFrustum<T extends { distance: number }>(
+/** The depth of a world point in front of the camera: along the camera's direction, not along the ray. */
+export function depthOf(
+  p: { x: number; y: number; z: number },
+  matrixWorldInverse: ArrayLike<number>,
+): number {
+  const e = matrixWorldInverse;
+  return -(
+    (e[2] ?? 0) * p.x +
+    (e[6] ?? 0) * p.y +
+    (e[10] ?? 0) * p.z +
+    (e[14] ?? 0)
+  );
+}
+
+/** Hits whose depth is in front of the near plane or beyond the far plane are not on the picture. */
+export function inFrustum<T extends { depth: number }>(
   hits: T[],
   near: number,
   far: number,
 ): T[] {
-  return hits.filter((h) => h.distance >= near && h.distance <= far);
+  return hits.filter((h) => h.depth >= near && h.depth <= far);
 }

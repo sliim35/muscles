@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   initial,
+  isShown,
   reduce,
   visibleIds,
 } from "../../src/components/viewer/state.ts";
@@ -102,4 +103,46 @@ test("a named view is cleared only by a free turn, not by choosing a muscle or E
   assert.equal(s.view, "back");
   s = run(s, { type: "freeTurn" });
   assert.equal(s.view, null);
+});
+
+test("choosing a muscle without a shape ends isolation and leaves the hidden muscles hidden; the next choice is not isolated", () => {
+  // The report's sequence: A hidden, B chosen and isolated, then a muscle without a shape.
+  let s = run(
+    initial,
+    { type: "select", id: "a" },
+    { type: "hide", shaped: "a" },
+    { type: "select", id: "b" },
+    { type: "isolate", shaped: "b" },
+  );
+  assert.equal(s.isolate, true);
+  s = run(s, { type: "select", id: "x" });
+  assert.equal(s.isolate, false);
+  assert.deepEqual(s.hidden, ["a"]);
+  // The stage gets no selected muscle (x has no shape); the same function says what it shows.
+  assert.deepEqual(visibleIds(s, ids), ["b", "c"]);
+  s = run(s, { type: "select", id: "c" });
+  assert.deepEqual(visibleIds(s, ids), ["b", "c"]);
+});
+
+test("one function says what is visible, for the reducer and for the stage", () => {
+  const s = run(
+    initial,
+    { type: "select", id: "a" },
+    { type: "hide", shaped: "b" },
+    { type: "isolate", shaped: "a" },
+  );
+  for (const id of ids)
+    assert.equal(
+      isShown(id, {
+        selected: s.current,
+        hidden: new Set(s.hidden),
+        isolate: s.isolate,
+      }),
+      visibleIds(s, ids).includes(id),
+    );
+  // An isolate flag with nothing selected isolates nothing.
+  assert.equal(
+    isShown("a", { selected: null, hidden: new Set(), isolate: true }),
+    true,
+  );
 });

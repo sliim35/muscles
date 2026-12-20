@@ -51,10 +51,12 @@ export function reduce(
   switch (action.type) {
     case "select": {
       // A muscle chosen on purpose is shown, even if it was hidden before.
+      // Isolation belongs to a muscle with a shape: choosing one without ends it, and what was hidden stays hidden.
       const next = {
         ...state,
         current: action.id,
         hidden: without(state.hidden, action.id),
+        isolate: isShaped(action.id) ? state.isolate : false,
       };
       return {
         state: next,
@@ -117,9 +119,27 @@ export function reduce(
   }
 }
 
+/**
+ * Whether a muscle is on the stage. The reducer's tests and the stage both use this one function: `selected` is the
+ * chosen muscle that has a shape (null when there is none).
+ */
+export function isShown(
+  id: string,
+  v: { selected: string | null; hidden: ReadonlySet<string>; isolate: boolean },
+): boolean {
+  if (v.hidden.has(id)) return false;
+  return !(v.isolate && v.selected !== null && id !== v.selected);
+}
+
 /** Muscles that are on the stage, given the list of shaped muscles. */
 export function visibleIds(state: UiState, shapedIds: readonly string[]) {
-  if (state.isolate && state.current)
-    return shapedIds.filter((id) => id === state.current);
-  return shapedIds.filter((id) => !state.hidden.includes(id));
+  const v = {
+    selected:
+      state.current !== null && shapedIds.includes(state.current)
+        ? state.current
+        : null,
+    hidden: new Set(state.hidden),
+    isolate: state.isolate,
+  };
+  return shapedIds.filter((id) => isShown(id, v));
 }

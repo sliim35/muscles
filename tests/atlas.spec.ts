@@ -129,7 +129,9 @@ const redPixels = (page: Page, shot: Buffer) =>
   }, shot.toString("base64"));
 
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
-const announced = (page: Page) => page.locator("[data-announce]");
+// Two regions take turns; the one with the words is the one that counts.
+const announced = (page: Page) =>
+  page.locator("[data-announce]").filter({ hasText: /\S/ });
 
 // ---------------------------------------------------------------------------------------------------------------
 // Test document: loads the model files itself with three.js and finds, with its own rays, which muscle is under

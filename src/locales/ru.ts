@@ -45,7 +45,7 @@ export const ru: Messages = {
     hide: "Скрыть мышцу",
     unhide: "Показать мышцу",
     isolate: "Только эта мышца",
-    isolateOff: "Показать все мышцы",
+    isolateOff: "Показать остальные мышцы",
     showAll: "Вернуть всё",
     hiddenNote: "Скрыто мышц: {n}",
     factsAll:

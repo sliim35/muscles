@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  depthOf,
   inFrustum,
   insideMask,
   isClick,
@@ -36,14 +37,23 @@ test("the faded edges of the mask pick nothing, the middle does", () => {
   assert.equal(insideMask(5, Number.NaN, Number.NaN), true);
 });
 
-test("a surface in front of the near plane or beyond the far plane is not picked", () => {
+test("the near plane is judged by depth along the camera's direction, also off the middle of the picture", () => {
+  // A camera at the origin looking down -z: the view matrix is the identity.
+  const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  // Far to the side the ray is long, but the depth is only 0.049: it is outside the picture.
+  const side = { x: 0.2, y: 0.1, z: -0.049 };
+  assert.ok(Math.hypot(side.x, side.y, side.z) > 0.05);
+  assert.ok(Math.abs(depthOf(side, identity) - 0.049) < 1e-12);
   const hits = [
-    { distance: 0.02, id: "too close" },
-    { distance: 1.4, id: "visible" },
-    { distance: 30, id: "too far" },
+    { depth: depthOf(side, identity), id: "clipped, nearer along the ray" },
+    { depth: depthOf({ x: 0.2, y: 0.1, z: -0.12 }, identity), id: "visible" },
+    { depth: depthOf({ x: 0, y: 0, z: -30 }, identity), id: "too far" },
   ];
   assert.deepEqual(
     inFrustum(hits, 0.05, 12).map((h) => h.id),
     ["visible"],
   );
+  // A camera that stands elsewhere: translated by +2 in z, so the depth is z-distance from it.
+  const moved = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -2, 1];
+  assert.ok(Math.abs(depthOf({ x: 0, y: 0, z: 0 }, moved) - 2) < 1e-12);
 });

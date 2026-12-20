@@ -101,3 +101,50 @@ export function filesToLoad<T extends { layer: string }>(files: T[]): T[] {
     (LOADED_LAYERS as readonly string[]).includes(f.layer),
   );
 }
+
+/**
+ * What is wrong with a manifest, in words for the tests and the console; an empty list means it can be used. The
+ * screen does not draw anything from a manifest that fails this: it shows the retry button instead.
+ */
+export function manifestProblems(m: unknown): string[] {
+  const out: string[] = [];
+  const o = m as Partial<Manifest> | null;
+  if (!o || typeof o !== "object") return ["the manifest is not an object"];
+  const files = Array.isArray(o.files) ? o.files : [];
+  const meshes = Array.isArray(o.meshes) ? o.meshes : [];
+  const muscles = Array.isArray(o.muscles) ? o.muscles : [];
+  if (files.length === 0) out.push("no files");
+  if (meshes.length === 0) out.push("no meshes");
+  if (muscles.length === 0) out.push("no muscles");
+  for (const f of files)
+    if (
+      typeof f?.path !== "string" ||
+      typeof f?.layer !== "string" ||
+      typeof f?.bytes !== "number"
+    )
+      out.push("a file lacks its path, layer or size");
+  for (const layer of LOADED_LAYERS)
+    if (!files.some((f) => f?.layer === layer))
+      out.push(`no file for the layer ${layer}`);
+  const ids = new Set<string>();
+  for (const mesh of meshes) {
+    const b = mesh?.bounds;
+    if (
+      typeof mesh?.id !== "string" ||
+      !Number.isInteger(mesh?.file) ||
+      !files[mesh.file as number] ||
+      !Array.isArray(b?.min) ||
+      b.min.length !== 3 ||
+      !Array.isArray(b?.max) ||
+      b.max.length !== 3
+    )
+      out.push(`a mesh is malformed (${String(mesh?.id)})`);
+    else ids.add(mesh.id);
+  }
+  for (const entry of muscles) {
+    if (entry?.state === "missing") continue;
+    const own = meshes.filter((x) => x?.muscleId === entry?.id);
+    if (own.length === 0) out.push(`the muscle ${entry?.id} has no mesh`);
+  }
+  return out;
+}

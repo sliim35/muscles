@@ -15,6 +15,7 @@ import {
 } from "react";
 import type { AtlasMessages } from "../../locales";
 import { insideMask, isClick } from "./pick";
+import { placeCard } from "./place";
 import {
   type Action,
   initial as initialUi,
@@ -111,9 +112,12 @@ function Scene(props: SceneProps) {
     let alive = true;
     (async () => {
       try {
-        const manifest = (await (
-          await fetch("/models/manifest.json", { cache: "no-cache" })
-        ).json()) as Manifest;
+        const response = await fetch("/models/manifest.json", {
+          cache: "no-cache",
+        });
+        if (!response.ok)
+          throw new Error(`the manifest answered ${response.status}`);
+        const manifest = (await response.json()) as Manifest;
         await s.load(manifest, (a, b) => latest.current.onProgress(a, b));
         if (alive) latest.current.onLoaded();
       } catch {
@@ -122,9 +126,13 @@ function Scene(props: SceneProps) {
       }
     })();
 
-    const lose = () => latest.current.onLost(true);
+    const lose = () => {
+      s.lost = true;
+      latest.current.onLost(true);
+    };
     const restore = () => {
       s.rebuildEnvironment();
+      s.lost = false;
       latest.current.onLost(false);
       invalidate();
     };
@@ -215,7 +223,7 @@ function Scene(props: SceneProps) {
         height: size.height,
       }),
       frames: () => frames,
-      loaded: () => s.loaded,
+      loaded: () => s.ready,
       moving: () => s.busy,
       visibleMuscles: () => s.visibleMuscles(),
       drawnMuscles: () => s.drawnMuscles(),
@@ -386,21 +394,6 @@ export default function Viewer(props: ViewerProps) {
     stageRef.current?.setState(shaped, hidden as Set<string>, isolate);
   }, [shaped, hidden, isolate, load.state]);
 
-  // A new object each time, so that the same words said again are read again.
-  // What the learner chose while the model was loading is applied when it is there.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once when the model becomes ready
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (load.state !== "ready" || !stage) return;
-    const u = uiRef.current;
-    const m = u.current ? byIdRef.current.get(u.current) : undefined;
-    if (m?.state === "from-model") {
-      const looked = stage.focusMuscle(m.id, u.view);
-      if (looked && looked !== u.view)
-        act({ type: "seen", view: looked }, true);
-    } else if (u.view && u.view !== "front") stage.look(u.view, true);
-  }, [load.state]);
-
   // An announcement in the old language is not kept when the language changes.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs on a change of language only
   useEffect(() => setAnnounce({ text: "", n: 0 }), [lang]);
@@ -462,6 +455,28 @@ export default function Viewer(props: ViewerProps) {
     [say, sayText],
   );
 
+  /** A side asked for before the model was there: it wins over the side that shows a muscle best. */
+  const askedEarly = useRef(false);
+  /**
+   * The model is compiled and in the scene: what the learner chose while it was loading is applied now, with the
+   * state, before the first picture (the screen is "ready" only then).
+   */
+  const onModelReady = useCallback(() => {
+    const stage = stageRef.current;
+    setLoad((l) => (l.state === "error" ? l : { state: "ready" }));
+    if (!stage) return;
+    const u = uiRef.current;
+    const m = u.current ? byIdRef.current.get(u.current) : undefined;
+    const shapedNow = m?.state === "from-model" ? m.id : null;
+    stage.setState(shapedNow, new Set(u.hidden), u.isolate);
+    if (shapedNow) {
+      const looked = stage.focusMuscle(shapedNow, u.view, askedEarly.current);
+      if (looked && looked !== u.view)
+        act({ type: "seen", view: looked }, true);
+    } else if (u.view && u.view !== "front") stage.look(u.view, true);
+    askedEarly.current = false;
+  }, [act]);
+
   const select = useCallback(
     (id: string | null, opts: { announce?: boolean } = {}) => {
       const m = id ? byId.get(id) : undefined;
@@ -493,6 +508,7 @@ export default function Viewer(props: ViewerProps) {
   const goView = useCallback(
     (v: ViewName) => {
       act({ type: "view", view: v });
+      if (!stageRef.current?.ready) askedEarly.current = true;
       stageRef.current?.look(v);
     },
     [act],
@@ -575,61 +591,42 @@ export default function Viewer(props: ViewerProps) {
       const label = pin.querySelector<HTMLElement>(".pin-label");
       let side: "right" | "left" = "right";
       let lift = 0;
+      let shift = 0;
+      let joint = -1;
       if (box && label && desktop) {
-        const x = box.left + spot.x;
-        const y = box.top + spot.y;
-        const h = label.offsetHeight;
-        // The card stands 12 px clear of the text column, the view controls and the edge of the stage.
-        const column =
-          document.querySelector("main")?.getBoundingClientRect().right ??
-          box.left;
-        const besideViews = keep && y + h / 2 > keep.top - 12;
-        const room = {
-          right: (besideViews ? keep.left : box.right) - 12 - x,
-          left: x - column - 12,
-        };
-        // The dot's half and the card; the rest is the line, which may be shorter where the room is small.
-        const fixed = 6 + label.offsetWidth;
-        const longest = Math.min(150, Math.max(40, box.width * 0.09));
-        const shortest = 24;
-        let line = longest;
-        if (room.right >= fixed + longest) side = "right";
-        else if (room.left >= fixed + longest) side = "left";
-        else if (Math.max(room.right, room.left) >= fixed + shortest) {
-          side = room.right >= room.left ? "right" : "left";
-          line = room[side] - fixed;
-        } else {
-          // No room on either side: the card rides above the view controls.
-          if (keep) lift = Math.min(0, keep.top - 12 - (y + h / 2));
-          line = Math.max(
-            shortest,
-            Math.min(longest, box.right - 12 - x - fixed),
-          );
-        }
-        pin.style.setProperty("--line", `${line}px`);
-        // One safe area, 12 px from every edge: the header above, the window edge below, the text column and the
-        // controls at the sides. The card is moved inside it, and its line stays joined to it.
-        const header = document.querySelector(".top")?.getBoundingClientRect();
-        const minTop = Math.max(header?.bottom ?? 0, box.top) + 12;
-        const maxBottom = box.bottom - 12;
-        const top = y - h / 2 + lift;
-        if (top < minTop) lift += minTop - top;
-        else if (top + h > maxBottom) lift -= top + h - maxBottom;
-        if (lift > 0 || lift < 0) {
-          // A card lifted off its dot needs the way down to the dot; keep the tangle out of the controls.
-          if (
-            keep &&
-            y + h / 2 + lift > keep.top - 12 &&
-            x + fixed > keep.left - 12
-          )
-            lift = Math.min(lift, keep.top - 12 - (y + h / 2));
-        }
+        // One safe area of 12 px on every side, also when the learner has zoomed or turned the model; the line gives way.
+        const placed = placeCard({
+          x: box.left + spot.x,
+          y: box.top + spot.y,
+          w: label.offsetWidth,
+          h: label.offsetHeight,
+          stage: box,
+          column:
+            document.querySelector("main")?.getBoundingClientRect().right ??
+            box.left,
+          views: keep ? { left: keep.left, top: keep.top } : null,
+          header:
+            document.querySelector(".top")?.getBoundingClientRect().bottom ?? 0,
+          longest: Math.min(150, Math.max(40, box.width * 0.09)),
+        });
+        side = placed.side;
+        lift = placed.lift;
+        shift = placed.shift;
+        joint =
+          placed.line > 0
+            ? -1
+            : side === "right"
+              ? -(5.5 + shift)
+              : -5.5 + shift;
+        pin.style.setProperty("--line", `${placed.line}px`);
       } else {
         pin.style.removeProperty("--line");
         if (box && box.right - 12 - (box.left + spot.x) < pin.offsetWidth + 12)
           side = "left";
       }
       pin.style.setProperty("--lift", `${lift}px`);
+      pin.style.setProperty("--shift", `${shift}px`);
+      pin.style.setProperty("--joint", `${joint}px`);
       pin.style.setProperty("--up", `${Math.max(0, -lift)}px`);
       pin.style.setProperty("--down", `${Math.max(0, lift)}px`);
       pin.dataset.behind = spot.behind ? "1" : "0";
@@ -693,13 +690,7 @@ export default function Viewer(props: ViewerProps) {
       clearTimeout(stop);
       document.fonts?.removeEventListener("loadingdone", fit);
     };
-  }, [current, lang, width, desktop]);
-  const onPick = useCallback(
-    (id: string | null) => {
-      if (id) select(id);
-    },
-    [select],
-  );
+  }, [current, lang, width, desktop, page]);
 
   // ---- search ----
   const [query, setQuery] = useState("");
@@ -711,20 +702,35 @@ export default function Viewer(props: ViewerProps) {
   );
   const focusHeading = useRef(false);
   const [choice, setChoice] = useState(0);
-  const choose = (m: MuscleEntry) => {
+  /** A choice from the search or from the model itself: on the other pages it opens the Atlas with the muscle. */
+  const chooseId = (id: string) => {
     setOpen(false);
     setQuery("");
+    setActive(0);
     // The name is announced by the live region, and the keyboard goes on from the name.
     if (page !== "atlas") {
-      // The search is on every page; the muscle is shown in the Atlas, in the same language.
-      pendingChoice.current = m.id;
+      // The muscle is shown in the Atlas, in the same language.
+      pendingChoice.current = id;
       navigate(links.home);
       return;
     }
     focusHeading.current = true;
     setChoice((c) => c + 1);
-    select(m.id);
+    select(id);
   };
+  const choose = (m: MuscleEntry) => chooseId(m.id);
+  const onPick = (id: string | null) => {
+    if (!id) return;
+    if (page === "atlas") select(id);
+    else chooseId(id);
+  };
+  const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelBlur = () => {
+    if (blurTimer.current) clearTimeout(blurTimer.current);
+    blurTimer.current = null;
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only on leaving
+  useEffect(() => cancelBlur, []);
   const pendingChoice = useRef<string | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the page changes to the Atlas
   useEffect(() => {
@@ -759,10 +765,12 @@ export default function Viewer(props: ViewerProps) {
       else (e.target as HTMLInputElement).blur();
     }
   };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the active row is scrolled into view when the list opens or changes too
   useEffect(() => {
+    if (!open) return;
     const el = document.getElementById(`opt-${active}`);
     el?.scrollIntoView({ block: "nearest" });
-  }, [active]);
+  }, [active, open, results]);
 
   const viewLabel = view ? viewName(view).toLowerCase() : "";
   const stageStatus =
@@ -887,8 +895,16 @@ export default function Viewer(props: ViewerProps) {
                 setActive(0);
                 setOpen(true);
               }}
-              onFocus={() => setOpen(true)}
-              onBlur={() => setTimeout(() => setOpen(false), 120)}
+              onFocus={() => {
+                // Coming back to the field cancels the close that was waiting, and a reopened list starts at its top.
+                cancelBlur();
+                setActive(0);
+                setOpen(true);
+              }}
+              onBlur={() => {
+                cancelBlur();
+                blurTimer.current = setTimeout(() => setOpen(false), 120);
+              }}
               onKeyDown={onSearchKey}
             />
             {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a keycap hint, not focusable */}
@@ -1007,9 +1023,7 @@ export default function Viewer(props: ViewerProps) {
                 onProgress={(loaded, total) =>
                   setLoad({ state: "loading", loaded, total })
                 }
-                onLoaded={() =>
-                  setLoad((l) => (l.state === "error" ? l : { state: "ready" }))
-                }
+                onLoaded={onModelReady}
                 onFailed={() => setLoad({ state: "error" })}
                 onPick={onPick}
                 onFrame={onFrame}
@@ -1036,14 +1050,12 @@ export default function Viewer(props: ViewerProps) {
         <p className="stage-lost" role="status">
           {lost ? text.lost : ""}
         </p>
-        <p
-          className="sr"
-          role="status"
-          aria-live="polite"
-          data-announce
-          key={announce.n % 2}
-        >
-          {announce.text}
+        {/* Two regions that stay in the page and take turns, so that the same words said again are heard again. */}
+        <p className="sr" role="status" aria-live="polite" data-announce>
+          {announce.n % 2 === 1 ? announce.text : ""}
+        </p>
+        <p className="sr" role="status" aria-live="polite" data-announce>
+          {announce.n % 2 === 0 ? announce.text : ""}
         </p>
         <p className="sr" role="status" aria-live="polite">
           {stageStatus}

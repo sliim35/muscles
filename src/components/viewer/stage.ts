@@ -33,9 +33,15 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { filesToLoad, type Manifest } from "./data";
+import {
+  filesToLoad,
+  LOADED_LAYERS,
+  type Manifest,
+  manifestProblems,
+} from "./data";
 import { angleDelta, corners, damp, fitDistance, glideShare } from "./framing";
-import { inFrustum } from "./pick";
+import { depthOf, inFrustum } from "./pick";
+import { isShown } from "./state";
 
 export type ViewName = "front" | "back" | "left" | "right";
 /** Left is +X and the front is +Z (docs/specs/6-arm-export.md, "Coordinates"). The camera stands on the named side. */
@@ -58,8 +64,15 @@ export interface StageOptions {
   /** Asks for one more frame. */
   invalidate: () => void;
   reducedMotion: () => boolean;
-  /** The learner took the camera with the mouse, finger, wheel or keys. */
+  /** The learner turned the camera with the pointer. */
   onFree: () => void;
+  /** For tests: the reflections (the default builds them with the renderer). */
+  environment?: (renderer: WebGLRenderer) => Texture;
+  /** For tests: how a model file is fetched (the default is the glTF loader). */
+  loadFile?: (
+    url: string,
+    onProgress: (e: { loaded: number }) => void,
+  ) => Promise<{ scene: Object3D }>;
 }
 
 export interface Layout {
@@ -227,7 +240,12 @@ export class Stage {
   private height = 1;
   private readonly raycaster = new Raycaster();
   private readonly anchorCache = new Map<string, Float32Array>();
+  /** The files are in the scene. */
   loaded = false;
+  /** Compiled, state applied by the screen and drawn once: only now the model is shown and picked. */
+  ready = false;
+  /** The context is lost: nothing is picked and no pin is shown until it is back. */
+  lost = false;
 
   constructor(opts: StageOptions) {
     this.opts = opts;
@@ -287,7 +305,7 @@ export class Stage {
     fill.position.set(0.9, 0.1, 1.3);
     this.rig.add(sky, key, rim, fill);
 
-    this.environment = studioEnvironment(renderer);
+    this.environment = (opts.environment ?? studioEnvironment)(renderer);
     scene.environment = this.environment;
     scene.environmentIntensity = 1;
 
@@ -302,37 +320,52 @@ export class Stage {
     c.maxDistance = 4;
     c.minPolarAngle = 0.2;
     c.maxPolarAngle = Math.PI - 0.2;
-    // A press alone changes nothing: the named side and a move in progress end only when the learner really turns
-    // the camera (or zooms, for the move in progress).
-    let from = new Spherical();
-    let turned = false;
-    const angles = () =>
-      new Spherical().setFromVector3(
-        this.camera.position.clone().sub(this.controls.target),
-      );
+    // Only the learner's own pointer ends a move to a named side: a press that stays put changes nothing, and the
+    // camera's own movement (which also fires "change") is never taken for the learner's. Zooming, by wheel, pinch or
+    // key, keeps the side as the goal and changes only the distance.
     c.addEventListener("start", () => {
       this.held = true;
-      turned = false;
-      from = angles();
     });
     c.addEventListener("end", () => {
       this.held = false;
       this.opts.invalidate();
     });
     c.addEventListener("change", () => {
-      if (this.held && !turned) {
-        const now = angles();
-        const moved =
-          Math.abs(angleDelta(now.theta, from.theta)) > 0.004 ||
-          Math.abs(now.phi - from.phi) > 0.004;
-        const zoomed = Math.abs(now.radius - from.radius) > 1e-4;
-        if (moved || zoomed) this.goal = null;
-        if (moved) {
-          turned = true;
-          this.opts.onFree();
-        }
-      }
+      if (this.zooming && this.goal) this.goal.radius = this.distance();
       this.opts.invalidate();
+    });
+    const el = renderer.domElement;
+    const down = new Map<number, { x: number; y: number }>();
+    el.addEventListener("pointerdown", (e: PointerEvent) => {
+      down.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (down.size > 1) this.zooming = true;
+    });
+    el.addEventListener("pointermove", (e: PointerEvent) => {
+      const from = down.get(e.pointerId);
+      if (!from || down.size !== 1) return;
+      if (Math.hypot(e.clientX - from.x, e.clientY - from.y) <= 3) return;
+      // The pointer really moved: the learner turns the camera.
+      if (this.goal || this.pendingView) {
+        this.goal = null;
+        this.pendingView = null;
+      }
+      this.opts.onFree();
+      // Counted from here on, so that the signal is given once for each turn.
+      down.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    });
+    const up = (e: PointerEvent) => {
+      down.delete(e.pointerId);
+      if (down.size <= 1) this.zooming = false;
+    };
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("wheel", () => {
+      this.zooming = true;
+      if (this.zoomTimer) clearTimeout(this.zoomTimer);
+      this.zoomTimer = setTimeout(() => {
+        this.zooming = false;
+        this.zoomTimer = null;
+      }, 200);
     });
     c.target.set(0.19, 1.06, 0);
     c.update();
@@ -341,7 +374,9 @@ export class Stage {
   /** The reflections live in video memory. A lost context empties them, so they are drawn again. */
   rebuildEnvironment() {
     this.freeEnvironment();
-    this.environment = studioEnvironment(this.opts.renderer);
+    this.environment = (this.opts.environment ?? studioEnvironment)(
+      this.opts.renderer,
+    );
     this.opts.scene.environment = this.environment;
     this.opts.invalidate();
   }
@@ -374,8 +409,14 @@ export class Stage {
     manifest: Manifest,
     onProgress: (loaded: number, total: number) => void,
   ) {
+    const problems = manifestProblems(manifest);
+    if (problems.length > 0)
+      throw new Error(`the model manifest cannot be used: ${problems[0]}`);
     this.manifest = manifest;
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const fetchFile =
+      this.opts.loadFile ??
+      ((url, onProgress) => loader.loadAsync(url, onProgress));
     const keep = new Set(filesToLoad(manifest.files));
     const wanted = manifest.files
       .map((f, i) => ({ f, i }))
@@ -384,7 +425,7 @@ export class Stage {
     const got = new Map<number, number>();
     const gltfs = await Promise.all(
       wanted.map(({ f, i }) =>
-        loader.loadAsync(`/models/${f.path}`, (e) => {
+        fetchFile(`/models/${f.path}`, (e) => {
           // Late answers of a failed or discarded attempt are ignored.
           if (this.over) return;
           got.set(i, Math.min(e.loaded, f.bytes));
@@ -425,14 +466,30 @@ export class Stage {
       this.root.add(gltf.scene);
     });
     this.root.updateMatrixWorld(true);
+    // Every mesh the manifest promises must be in the files.
+    const have = new Set(this.allMeshes.map((m) => m.name));
+    const lacking = keep.size
+      ? manifest.meshes.filter(
+          (m) =>
+            (LOADED_LAYERS as readonly string[]).includes(m.layer) &&
+            !have.has(m.id),
+        )
+      : [];
+    if (lacking.length > 0)
+      throw new Error(
+        `the model files lack ${lacking.length} meshes (${lacking[0]?.id})`,
+      );
     this.loaded = true;
     this.applyState();
     this.frame(this.subject, { instant: true, view: "front" });
     // Shaders are built before the learner sees the first picture.
     await this.opts.renderer.compileAsync(this.opts.scene, this.camera);
+    // After every wait a discarded stage does nothing more.
+    if (this.over) throw new Error("stage discarded");
     // The flat-colour picture used to find the pin is drawn once now, so that its shader is not built on the
     // first muscle the learner chooses.
     this.drawIds();
+    this.ready = true;
     this.opts.invalidate();
   }
 
@@ -475,9 +532,17 @@ export class Stage {
     this.hidden = hidden;
     this.isolate = isolate;
     this.applyState();
-    if (this.shownKey !== shownBefore) this.touchPin();
+    if (this.shownKey !== shownBefore) {
+      // What is visible changed: the fade and the pin are worked out again, though the camera stands still.
+      this.visRev++;
+      this.fadeSig = "";
+      this.touchPin();
+    }
     this.opts.invalidate();
   }
+
+  /** Counts the changes of what is visible, so that the per-frame work compares one number. */
+  private visRev = 0;
 
   private get shownKey(): string {
     return `${this.selected}|${this.isolate}|${[...this.hidden].sort()}`;
@@ -491,10 +556,11 @@ export class Stage {
   }
 
   isVisible(id: string): boolean {
-    return !(
-      this.hidden.has(id) ||
-      (this.isolate && this.selected !== null && id !== this.selected)
-    );
+    return isShown(id, {
+      selected: this.selected,
+      hidden: this.hidden,
+      isolate: this.isolate,
+    });
   }
 
   visibleMuscles(): string[] {
@@ -657,9 +723,11 @@ export class Stage {
     // A small muscle is not shown from closer than this: the neighbours stay in the picture.
     const radius = subject.kind === "muscle" ? Math.max(far, MIN_CLOSE) : far;
     this.goal = { target, radius, theta, phi };
+    this.pendingView = opts.view ?? (opts.keepAngles ? this.pendingView : null);
     if (opts.instant || this.opts.reducedMotion()) {
       this.step(1, true);
       this.goal = null;
+      this.pendingView = null;
     }
     this.opts.invalidate();
   }
@@ -670,7 +738,11 @@ export class Stage {
    * side is kept if the muscle is clearly visible from it. If it is visible from no side, whatever stands in front
    * of it from the best side is drawn faint. Worked out from the loaded geometry, once per muscle.
    */
-  focusMuscle(id: string, current: ViewName | null): ViewName | null {
+  focusMuscle(
+    id: string,
+    current: ViewName | null,
+    lock = false,
+  ): ViewName | null {
     const meshes = this.muscleMeshes.get(id);
     const points = this.pointsOf(id);
     this.ghost = new Set();
@@ -739,11 +811,15 @@ export class Stage {
         .normalize();
       here = score(dir);
     }
+    // A side the learner asked for, and the camera is still on its way there (or the model was still loading when it
+    // was asked for), wins over the side that shows the muscle best.
+    const asked = this.pendingView ?? (lock ? current : null);
     const keep = here >= 0.1 && here >= 0.9 * bestScore;
-    const view = keep ? current : best;
-    if (bestScore < 0.08) {
+    const view = asked ?? (keep ? current : best);
+    const shownFrom = view ?? best;
+    if ((scores[shownFrom] as number) < 0.08) {
       const covers = new Set<Mesh>();
-      score(dirOf(VIEW_AZIMUTH[best]), covers);
+      score(dirOf(VIEW_AZIMUTH[shownFrom]), covers);
       this.ghost = covers;
       this.ghostFor = id;
     }
@@ -760,7 +836,8 @@ export class Stage {
       c.maxDistance,
       Math.max(c.minDistance, offset.length() * factor),
     );
-    this.goal = null;
+    // A move to a named side goes on: only its distance changes.
+    if (this.goal) this.goal.radius = length;
     this.camera.position.copy(c.target).add(offset.setLength(length));
     c.update();
     this.opts.invalidate();
@@ -808,11 +885,18 @@ export class Stage {
         .setFromSpherical(new Spherical(g.radius, g.phi, g.theta))
         .add(g.target);
       this.goal = null;
+      this.pendingView = null;
     }
   }
 
   /** One rendered frame's work. Returns true while something still moves, so that the next frame is asked for. */
   tick(dt: number): boolean {
+    // Less motion switched on during a move ends the move at once.
+    if (this.goal && this.opts.reducedMotion()) {
+      this.step(1, true);
+      this.goal = null;
+      this.pendingView = null;
+    }
     this.step(dt);
     // A frame of no length changes nothing and does not end a glide.
     if (dt <= 0) return this.wasMoving || this.goal !== null;
@@ -847,20 +931,24 @@ export class Stage {
     clientX: number,
     clientY: number,
   ): { layer: Layer; muscleId: string | null } | null {
+    if (!this.ready || this.over || this.lost) return null;
     const rect = this.opts.renderer.domElement.getBoundingClientRect();
     const ndc = new Vector2(
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -(((clientY - rect.top) / rect.height) * 2 - 1),
     );
     this.raycaster.setFromCamera(ndc, this.camera);
-    // Nothing in front of the near plane is picked: the learner cannot see it.
-    this.raycaster.near = this.camera.near;
-    this.raycaster.far = this.camera.far;
+    // Nothing in front of the near plane is picked: the learner cannot see it (judged by depth, below).
     const live = this.allMeshes.filter(
       (m) => m.visible && !this.isGhost(m) && !this.isFaded(m),
     );
+    this.camera.updateMatrixWorld();
+    const view = this.camera.matrixWorldInverse.elements;
     const hit = inFrustum(
-      this.raycaster.intersectObjects(live, false),
+      this.raycaster.intersectObjects(live, false).map((h) => ({
+        ...h,
+        depth: depthOf(h.point, view),
+      })),
       this.camera.near,
       this.camera.far,
     )[0];
@@ -906,13 +994,14 @@ export class Stage {
    * seen, the middle of its box is used and `behind` is true.
    */
   anchor(id: string): { x: number; y: number; behind: boolean } | null {
-    if (!this.isVisible(id)) return null;
+    if (!this.ready || this.over || this.lost || !this.isVisible(id))
+      return null;
     if (this.pinId !== id) {
       this.pinId = id;
       this.pinPoint = null;
       this.touchPin();
     }
-    const sig = this.signature();
+    const sig = `${this.signature()}|${this.ghostFor}|${this.visRev}`;
     if (sig !== this.pinSig) {
       this.pinSig = sig;
       this.touchPin();
@@ -948,6 +1037,14 @@ export class Stage {
 
   /** True from the press to the release of a drag, also while the pointer stands still. */
   private held = false;
+  private zooming = false;
+  private zoomTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The named side the camera is going to (a goal set by a view button or key), until it gets there or the learner turns it. */
+  pendingView: ViewName | null = null;
+
+  private distance(): number {
+    return this.camera.position.distanceTo(this.controls.target);
+  }
 
   private touchPin() {
     this.pinDirty = true;
@@ -960,7 +1057,9 @@ export class Stage {
       this.pinDirty &&
       this.selected !== null &&
       this.isVisible(this.selected) &&
-      this.loaded
+      this.ready &&
+      !this.over &&
+      !this.lost
     );
   }
 
@@ -999,9 +1098,11 @@ export class Stage {
         );
         this.idMaterials.set(mesh, m);
       }
+      // Decided before the material is replaced: a faded rib is told by its own material, not by the flat one.
+      const shown = mesh.visible && !this.isGhost(mesh) && !this.isFaded(mesh);
       saved.push({ mesh, material: mesh.material, visible: mesh.visible });
       mesh.material = m;
-      mesh.visible = mesh.visible && !this.isGhost(mesh) && !this.isFaded(mesh);
+      mesh.visible = shown;
       const line = this.outlines.get(mesh);
       if (line)
         saved.push({
@@ -1140,7 +1241,7 @@ export class Stage {
     const id = this.selected;
     const shown = id !== null && this.isVisible(id);
     const points = shown ? this.pointsOf(id as string) : null;
-    const sig = `${id}${this.signature()}${this.ghostFor}${[...this.hidden]}${this.isolate}`;
+    const sig = `${id}${this.signature()}${this.ghostFor}${this.visRev}`;
     const due = performance.now() - this.fadeAt >= 250;
     const stale = sig !== this.fadeSig || id !== this.fadeFor;
     if (stale && !due && this.fadeTimer === null) {
@@ -1193,8 +1294,12 @@ export class Stage {
       const material = mesh.material as MeshStandardMaterial;
       const goal = blocking.has(mesh) ? 0.1 : 1;
       const next = damp(material.opacity, goal, 14, dt);
-      const value = Math.abs(next - goal) < 0.01 ? goal : next;
+      // With less motion asked for, the fade is at its end at once.
+      const value =
+        this.opts.reducedMotion() || Math.abs(next - goal) < 0.01 ? goal : next;
       if (value !== material.opacity) {
+        // A rib that becomes faint (or solid) changes what covers the muscle: the pin is looked for again.
+        if (material.opacity < 0.5 !== value < 0.5) this.touchPin();
         material.opacity = value;
         more = more || value !== goal;
       }

@@ -44,7 +44,7 @@ export const en: Messages = {
     hide: "Hide this muscle",
     unhide: "Show this muscle",
     isolate: "Only this muscle",
-    isolateOff: "Show all muscles",
+    isolateOff: "Show the other muscles",
     showAll: "Bring everything back",
     hiddenNote: "Muscles hidden: {n}",
     factsAll:

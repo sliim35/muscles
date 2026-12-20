@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { Box3, PerspectiveCamera, Vector3 } from "three";
 import {
   filesToLoad,
+  manifestProblems,
   normalise,
   reviewedAreas,
   searchMuscles,
@@ -170,4 +171,32 @@ test("the view glides for the same time at 10, 30, 60 and 144 frames per second,
   // A frame of no length takes nothing.
   assert.equal(glideShare(0), 0);
   assert.equal(glideShare(-1), 0);
+});
+
+test("a manifest that is empty, malformed or incomplete is a failure; the real one is not", () => {
+  const real = JSON.parse(readFileSync("public/models/manifest.json", "utf8"));
+  assert.deepEqual(manifestProblems(real), []);
+  assert.ok(
+    manifestProblems({ files: [], meshes: [], muscles: [] }).length > 0,
+  );
+  assert.ok(manifestProblems(null).length > 0);
+  assert.ok(manifestProblems("x").length > 0);
+  // One layer missing.
+  const noBones = {
+    ...real,
+    files: real.files.filter((f) => f.layer !== "bones"),
+  };
+  assert.ok(manifestProblems(noBones).some((p) => p.includes("bones")));
+  // A shaped muscle whose meshes are gone.
+  const noMeshes = {
+    ...real,
+    meshes: real.meshes.filter((m) => m.layer !== "muscles"),
+  };
+  assert.ok(manifestProblems(noMeshes).some((p) => p.includes("has no mesh")));
+  // A mesh that points to a file that is not there.
+  const bad = {
+    ...real,
+    meshes: [{ ...real.meshes[0], file: 99 }, ...real.meshes.slice(1)],
+  };
+  assert.ok(manifestProblems(bad).some((p) => p.includes("malformed")));
 });
