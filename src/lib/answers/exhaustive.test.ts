@@ -468,15 +468,22 @@ const oracleWords = (t: string): string[] =>
       .replace(/ё/g, "е")
       .match(/[\p{L}\p{N}]+/gu) ?? []
   ).filter((w) => !GENERIC_ORACLE.has(w));
-/** Raw forms as lists of words: hyphens as breaks, with and without a bracketed part. */
+/** Raw forms as lists of words: every hyphen reading, with and without a bracketed part. */
 const oracleKeys: { words: string[]; id: string }[] = [];
 const oracleVocabulary = new Set<string>();
 for (const form of raw) {
   const variants = new Set([form.text.replace(/[()]/g, " ")]);
   if (/\(/.test(form.text)) variants.add(form.text.replace(/\([^)]*\)/g, " "));
   for (const v of variants) {
-    const words = oracleWords(v.replace(/-/g, " "));
-    if (words.length > 0) oracleKeys.push({ words, id: form.id });
+    // Every hyphen is a break or nothing, in every combination ("pubo-analis", "puboanalis").
+    const pieces = v.split("-");
+    for (let mask = 0; mask < 1 << (pieces.length - 1); mask++) {
+      let joined = pieces[0] as string;
+      for (let h = 1; h < pieces.length; h++)
+        joined += (mask & (1 << (h - 1)) ? "" : " ") + pieces[h];
+      const words = oracleWords(joined);
+      if (words.length > 0) oracleKeys.push({ words, id: form.id });
+    }
     for (const w of oracleWords(v.replace(/-/g, " "))) oracleVocabulary.add(w);
     for (const w of oracleWords(v.replace(/-/g, ""))) oracleVocabulary.add(w);
     for (const w of v
@@ -545,31 +552,59 @@ function oracleNames(text: string): {
   repaired: Set<string>;
 } {
   const words = oracleWords(text.replace(/-/g, " "));
-  const exact = new Set<string>([
-    ...(oracleExact.get(words.join(" ")) ?? []),
-    ...(oracleSorted.get([...words].sort().join(" ")) ?? []),
-  ]);
+  // A typed hyphen is a break or nothing: two readings.
+  const joined = oracleWords(text.replace(/-/g, ""));
+  const exact = new Set<string>();
+  for (const w of [words, joined])
+    for (const id of [
+      ...(oracleExact.get(w.join(" ")) ?? []),
+      ...(oracleSorted.get([...w].sort().join(" ")) ?? []),
+    ])
+      exact.add(id);
   const repaired = new Set<string>();
   if (exact.size > 0 || words.length === 0 || words.length > 12)
     return { exact, repaired };
-  const unknown = words
-    .map((w, i) => (oracleVocabulary.has(w) ? -1 : i))
-    .filter((i) => i >= 0);
+  const unknownIn = (ws: string[]) =>
+    ws.map((w, i) => (oracleVocabulary.has(w) ? -1 : i)).filter((i) => i >= 0);
+  const unknown = unknownIn(words);
+  /** One repair of the word at i: the word is one letter off a word of a name with the same other words. */
+  const repairWord = (
+    ws: string[],
+    i: number,
+    near: (c: string) => boolean,
+  ) => {
+    const t = ws[i] as string;
+    const mask = `${ws.length}|${i}|${ws.map((w, m) => (m === i ? "*" : w)).join(" ")}`;
+    for (const c of oracleMasked.get(mask) ?? [])
+      if (near(c.word)) repaired.add(c.id);
+    // The same repair, with the words in another order.
+    const rest = ws
+      .filter((_, m) => m !== i)
+      .sort()
+      .join(" ");
+    for (const c of oracleRest.get(rest) ?? [])
+      if (near(c.word)) repaired.add(c.id);
+    return t;
+  };
   if (unknown.length === 1) {
     const i = unknown[0] as number;
     const t = words[i] as string;
     if (!/^\p{L}+$/u.test(t) || letterCount(words) < 4)
       return { exact, repaired };
-    const mask = `${words.length}|${i}|${words.map((w, m) => (m === i ? "*" : w)).join(" ")}`;
-    for (const c of oracleMasked.get(mask) ?? [])
-      if (oneEdit(t, c.word)) repaired.add(c.id);
-    // A slip in the word for muscle: the word is dropped.
-    if (
-      words.length > 1 &&
-      ["musculus", "musculi", "muscle", "muscles", "мышца", "мышцы"].some((g) =>
-        oneEdit(t, g),
-      )
-    ) {
+    repairWord(words, i, (c) => oneEdit(t, c));
+    // A slip in the word for muscle, or the doubled letter of "M." or "Mm.": the word is dropped.
+    const slipOfMuscle = [
+      "musculus",
+      "musculi",
+      "muscle",
+      "muscles",
+      "мышца",
+      "мышцы",
+    ].some((g) => oneEdit(t, g));
+    const doubledShort = ["m", "mm"].some((g) =>
+      [...g].some((_, at) => g.slice(0, at) + g[at] + g.slice(at) === t),
+    );
+    if (words.length > 1 && (slipOfMuscle || doubledShort)) {
       const left = words.filter((_, m) => m !== i);
       if (letterCount(left) >= 4)
         for (const id of [
@@ -578,13 +613,6 @@ function oracleNames(text: string): {
         ])
           repaired.add(id);
     }
-    // The same repair, with the words in another order.
-    const rest = words
-      .filter((_, m) => m !== i)
-      .sort()
-      .join(" ");
-    for (const c of oracleRest.get(rest) ?? [])
-      if (oneEdit(t, c.word)) repaired.add(c.id);
   } else if (unknown.length === 0 && letterCount(words) >= 4) {
     for (const one of oracleSingles)
       for (let p = 0; p <= words.length; p++) {
@@ -592,6 +620,33 @@ function oracleNames(text: string): {
         for (const id of oracleExact.get(next.join(" ")) ?? [])
           repaired.add(id);
       }
+  }
+  // With a hyphen in the text the slip may sit in a hyphen part that is not a word of the names
+  // ("sterno-cleido-mastiod"). The joined word is repaired only in such a part, and only when it is
+  // the one unknown word of the joined text.
+  if (text.includes("-") && letterCount(words) >= 4) {
+    const tokens = text
+      .toLowerCase()
+      .replace(/ё/g, "е")
+      .split(/[^\p{L}\p{N}-]+/u)
+      .map((t) => t.split("-").filter((p) => p !== ""))
+      .filter((p) => p.length > 0 && !GENERIC_ORACLE.has(p.join("")));
+    const joinedWords = tokens.map((p) => p.join(""));
+    const bad = joinedWords.filter((w) => !oracleVocabulary.has(w));
+    if (bad.length === 1 && /^\p{L}+$/u.test(bad[0] as string)) {
+      const at = joinedWords.indexOf(bad[0] as string);
+      const parts = tokens[at] as string[];
+      parts.forEach((part, q) => {
+        if (oracleVocabulary.has(part)) return;
+        const pre = parts.slice(0, q).join("");
+        const post = parts.slice(q + 1).join("");
+        repairWord(joinedWords, at, (c) => {
+          if (!c.startsWith(pre) || !c.endsWith(post)) return false;
+          if (c.length < pre.length + post.length) return false;
+          return oneEdit(part, c.slice(pre.length, c.length - post.length));
+        });
+      });
+    }
   }
   return { exact, repaired };
 }
@@ -648,6 +703,29 @@ const rivals = new Map<string, Set<string>>();
     for (const a of g) for (const b of g) pair(a, b);
 }
 
+/**
+ * A learner may put a hyphen into a long word where a listed form has none ("crico-arytenoideus
+ * posterior"): the same text with one hyphen, at each place where both halves are words of the names.
+ */
+function hyphenated(text: string): string[] {
+  const out: string[] = [];
+  for (const m of text.matchAll(/\p{L}{7,}/gu)) {
+    const word = m[0];
+    const at = m.index as number;
+    for (let cut = 3; cut <= word.length - 3; cut++) {
+      const [a, b] = [word.slice(0, cut), word.slice(cut)];
+      if (
+        oracleVocabulary.has(a.toLowerCase()) &&
+        oracleVocabulary.has(b.toLowerCase())
+      )
+        out.push(
+          `${text.slice(0, at)}${a}-${b}${text.slice(at + word.length)}`,
+        );
+    }
+  }
+  return out;
+}
+
 test("sweep: every single-letter slip of every name, graded for the muscle and its rivals", () => {
   const timer = performance.now();
   let total = 0;
@@ -659,7 +737,11 @@ test("sweep: every single-letter slip of every name, graded for the muscle and i
   let uniquelyRepairable = 0;
   let compared = 0;
   for (const form of raw) {
-    for (const text of new Set([form.text, bare(form.text)])) {
+    for (const text of new Set([
+      form.text,
+      bare(form.text),
+      ...hyphenated(form.text),
+    ])) {
       for (const slip of slips(text)) {
         total++;
         const names = oracleNames(slip.text);
@@ -776,6 +858,49 @@ test("a typo of one name never earns credit for a nearby name, and a shared name
   assert.equal(ask(2529, "Мышца, отводящая мизинц").kind, "right");
   assert.equal(gradeOf(ask(2679, "Мышца, отводящая мизинц")), "wrong");
   assert.equal(ask(2679, "Мышца, отводящая мизинц стопы").kind, "right");
+});
+
+test("a doubled letter in the listed abbreviation, and a typo next to a typed hyphen, are forgiven", () => {
+  const ask = (id: number, t: string) => checkAnswer(index, idOf(id), t);
+  // The doubled letter of "Mm." is a slip of the abbreviation, when the rest names one muscle.
+  for (const [id, t] of [
+    [2534, "Mmm. interossei palmares"],
+    [2534, "mmm interossei palmares"],
+    [2312, "Mmm. intercostales interni"],
+    [2500, "Mmm. extensor digitorum"],
+  ] as const) {
+    const r = ask(id, t);
+    assert.equal(r.kind, "right", t);
+    assert.equal(f(r).how, "typo", t);
+  }
+  assert.equal(gradeOf(ask(2645, "Mmm. extensor digitorum")), "wrong");
+  // The abbreviation does not make a shared name unique, and alone it names nothing.
+  assert.equal(ask(2533, "Mmm. interossei dorsales").kind, "nearly");
+  assert.equal(ask(2533, "Mmm").kind, "unrecognised");
+  assert.equal(ask(2534, "Mmm. interossei palmaress").kind, "unrecognised");
+  assert.equal(ask(2534, "Mmmm. interossei palmares").kind, "unrecognised");
+  // A hyphen typed where the listed form has none, and a typo in another word.
+  assert.equal(ask(2196, "crico-arytenoideus posterior").kind, "right");
+  for (const t of [
+    "crico-arytenoideus posterio",
+    "crico-arytenoideus posteriro",
+  ]) {
+    const r = ask(2196, t);
+    assert.equal(r.kind, "right", t);
+    assert.equal(f(r).how, "typo", t);
+  }
+  assert.equal(ask(2156, "sterno-cleido-mastoid").kind, "right");
+  assert.equal(ask(2156, "sterno-cleido-mastiod").kind, "right");
+  assert.equal(ask(2156, "Sterno-cleido-mastiod muscle").kind, "right");
+  // A hyphen still does not hide a known word, and another muscle is still wrong.
+  assert.equal(gradeOf(ask(2418, "Луковично-зубчатая мышца")), "wrong");
+  assert.equal(gradeOf(ask(2058, "Височно-ременная мышца")), "wrong");
+  assert.equal(gradeOf(ask(2156, "crico-arytenoideus posterio")), "wrong");
+  assert.equal(gradeOf(ask(2196, "sterno-cleido-mastiod")), "wrong");
+  assert.equal(
+    ask(2196, "crico-arytenoideus posterio brevis").kind,
+    "unrecognised",
+  );
 });
 
 test("brackets: a bracketed word is never thrown away, in all three languages", () => {

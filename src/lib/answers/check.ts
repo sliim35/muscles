@@ -1,6 +1,11 @@
 // Decides what a typed answer names. See docs/specs/12-answers.md.
 import { withinOneEdit } from "./edit.ts";
-import { FUZZY_GENERICS, MAX_TEXT_LENGTH, readings } from "./fold.ts";
+import {
+  DOUBLED_SHORT_GENERICS,
+  FUZZY_GENERICS,
+  MAX_TEXT_LENGTH,
+  readings,
+} from "./fold.ts";
 import type { AnswerIndex, Hit, Lang } from "./index.ts";
 
 /** A repair is tried only when the typed answer and the repaired one have at least this many letters. */
@@ -123,6 +128,51 @@ function letters(words: string[]): number {
   return words.join("").replace(/\P{L}/gu, "").length;
 }
 
+/**
+ * A typed hyphen the listed form does not have ("crico-arytenoideus posterio", "sterno-cleido-mastiod"):
+ * the reading that joins the hyphen parts is repaired too, when it has one unknown word, and only
+ * in a part of it that is not a word of the names. A hyphen therefore cannot hide a known word:
+ * "Луковично-зубчатая" has no unknown part, so "зубчатая" is not read as "губчатая".
+ */
+function joinedRepairs(
+  index: AnswerIndex,
+  split: string[],
+  joined: string[],
+): string[][] {
+  const unknown = joined.flatMap((w, i) => (index.words.has(w) ? [] : [i]));
+  if (unknown.length !== 1) return [];
+  const at = unknown[0] as number;
+  const word = joined[at] as string;
+  if (!/^\p{L}+$/u.test(word)) return [];
+  // The parts of the unknown word: the split words that make it, in order.
+  let start = 0;
+  for (let k = 0; k < at; k++) {
+    let len = 0;
+    while (len < (joined[k] as string).length && start < split.length)
+      len += (split[start++] as string).length;
+    if (len !== (joined[k] as string).length) return [];
+  }
+  const parts: string[] = [];
+  for (let len = 0; len < word.length && start < split.length; )
+    len += (parts[parts.push(split[start++] as string) - 1] as string).length;
+  if (parts.join("") !== word) return [];
+  const out: string[][] = [];
+  parts.forEach((part, q) => {
+    if (index.words.has(part)) return;
+    const before = parts.slice(0, q).join("");
+    const after = parts.slice(q + 1).join("");
+    for (const c of index.near(word))
+      if (
+        c.startsWith(before) &&
+        c.endsWith(after) &&
+        c.length >= before.length + after.length &&
+        withinOneEdit(part, c.slice(before.length, c.length - after.length))
+      )
+        out.push(joined.map((w, j) => (j === at ? c : w)));
+  });
+  return out;
+}
+
 /** Which muscles a prepared text names. */
 function identifyPrepared(
   index: AnswerIndex,
@@ -155,16 +205,20 @@ function identifyPrepared(
   // and look at the whole answer each repair gives. With no unknown word, try a missing
   // one-letter word.
   const reached: Looked[] = [];
-  const words = variants[0] as string[];
-  const unknown: number[] = [];
-  words.forEach((w, i) => {
-    if (!index.words.has(w)) unknown.push(i);
-  });
   const reach = (next: string[]) => {
     if (letters(next) < MIN_REPAIRED_LETTERS) return;
     const l = lookup(index, next);
     if (l) reached.push(l);
   };
+  const unknownOf = (ws: string[]) => {
+    const out: number[] = [];
+    ws.forEach((w, i) => {
+      if (!index.words.has(w)) out.push(i);
+    });
+    return out;
+  };
+  const words = variants[0] as string[];
+  const unknown = unknownOf(words);
   if (letters(words) >= MIN_REPAIRED_LETTERS) {
     if (unknown.length === 1) {
       const i = unknown[0] as number;
@@ -175,7 +229,8 @@ function identifyPrepared(
           reach(words.map((w, j) => (j === i ? c : w)));
         if (
           words.length > 1 &&
-          FUZZY_GENERICS.some((g) => withinOneEdit(typed, g))
+          (FUZZY_GENERICS.some((g) => withinOneEdit(typed, g)) ||
+            DOUBLED_SHORT_GENERICS.has(typed))
         )
           reach(words.filter((_, j) => j !== i));
       }
@@ -185,6 +240,8 @@ function identifyPrepared(
           reach([...words.slice(0, p), one, ...words.slice(p)]);
     }
   }
+  if (variants[1] && letters(words) >= MIN_REPAIRED_LETTERS)
+    for (const next of joinedRepairs(index, words, variants[1])) reach(next);
   if (reached.length === 0) return NONE;
   const hits = union(reached.map((l) => l.hits));
   const ids = idsOf(index, hits);

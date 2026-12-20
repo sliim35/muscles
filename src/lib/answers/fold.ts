@@ -87,6 +87,19 @@ export const FUZZY_GENERICS = GENERIC_WORDS.filter((w) => w.length >= 5).map(
   skeleton,
 );
 
+/**
+ * The short generic words ("m", "mm") with one letter said twice: "mmm" for "Mm.". They are too
+ * short to repair by a one-letter edit, which would turn almost any two-letter word into one, but
+ * a doubled letter is a typing slip that cannot be anything else.
+ */
+export const DOUBLED_SHORT_GENERICS = new Set(
+  GENERIC_WORDS.filter((w) => w.length < 5).flatMap((w) =>
+    [...skeleton(w)].map(
+      (ch, i) => skeleton(w).slice(0, i) + ch + skeleton(w).slice(i),
+    ),
+  ),
+);
+
 export function isGeneric(word: string): boolean {
   return GENERIC_SKELETONS.has(word);
 }
