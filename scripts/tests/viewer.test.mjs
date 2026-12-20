@@ -131,12 +131,27 @@ test("angles take the short way round", () => {
   assert.ok(Math.abs(angleDelta(0, Math.PI / 2) - Math.PI / 2) < 1e-9);
 });
 
-test("the view glides for the same time on a slow and on a fast computer", () => {
-  // What is left of a turn after half a second of frames that each take `dt` seconds.
-  const left = (dt) => (1 - glideShare(dt)) ** Math.round(0.5 / dt);
-  for (const dt of [1 / 60, 1 / 30, 0.05, 0.1])
-    assert.ok(Math.abs(left(dt) - left(1 / 60)) < 1e-9, `${dt} s per frame`);
-  // A screen faster than 60 frames per second, or a frame of no length, never takes a smaller share.
-  assert.equal(glideShare(0), glideShare(1 / 60));
-  assert.equal(glideShare(1 / 144), glideShare(1 / 60));
+test("the view glides for the same time at 10, 30, 60 and 144 frames per second, and with uneven frames", () => {
+  // What is left of a turn after `seconds` of frames of the given lengths, repeated.
+  const left = (frames, seconds) => {
+    let rest = 1;
+    let t = 0;
+    for (let i = 0; t < seconds - 1e-9; i++) {
+      const dt = frames[i % frames.length];
+      rest *= 1 - glideShare(dt);
+      t += dt;
+    }
+    return rest;
+  };
+  const reference = left([1 / 60], 0.6);
+  for (const rate of [10, 30, 60, 144])
+    assert.ok(
+      Math.abs(left([1 / rate], 0.6) - reference) < 2e-3,
+      `${rate} frames per second`,
+    );
+  // Uneven frames that add up to the same time.
+  assert.ok(Math.abs(left([0.01, 0.03, 0.005, 0.015], 0.6) - reference) < 2e-3);
+  // A frame of no length takes nothing.
+  assert.equal(glideShare(0), 0);
+  assert.equal(glideShare(-1), 0);
 });

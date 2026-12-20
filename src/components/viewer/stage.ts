@@ -774,6 +774,10 @@ export class Stage {
   /** One rendered frame's work. Returns true while something still moves, so that the next frame is asked for. */
   tick(dt: number): boolean {
     this.step(dt);
+    // A frame of no length changes nothing and does not end a glide.
+    if (dt <= 0) return this.wasMoving || this.goal !== null;
+    // The preference for less motion is read at every frame, so that a change in the system is followed.
+    this.controls.enableDamping = !this.opts.reducedMotion();
     this.controls.dampingFactor = glideShare(dt);
     const moved = this.controls.update();
     // When the glide has died down, what is left of it is applied at once, so that a later frame (asked for by
