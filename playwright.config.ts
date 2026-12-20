@@ -13,6 +13,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,
+  // Without a graphics chip each 3D view is drawn by several cores, so one worker for every two cores is too many.
+  ...(process.env.CI ? {} : { workers: 3 }),
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   // Serves the production build in Cloudflare's runtime, so run `pnpm build` first (`pnpm verify` does).

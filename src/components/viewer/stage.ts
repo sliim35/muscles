@@ -300,7 +300,12 @@ export class Stage {
     c.maxPolarAngle = Math.PI - 0.2;
     c.addEventListener("start", () => {
       this.goal = null;
+      this.held = true;
       this.opts.onFree();
+    });
+    c.addEventListener("end", () => {
+      this.held = false;
+      this.opts.invalidate();
     });
     c.addEventListener("change", () => this.opts.invalidate());
     c.target.set(0.19, 1.06, 0);
@@ -805,7 +810,7 @@ export class Stage {
 
   /**
    * Where the label of a muscle points. While the camera moves nothing is searched: one 3D point on the muscle is
-   * only projected. When the view has stood still for 120 ms, the point is looked for once: the scene is drawn into
+   * only projected. When the view is let go and has stood still for 120 ms, the point is looked for once: the scene is drawn into
    * a small off-screen picture with one flat colour for each mesh, and the pixels are read back. Those of this
    * muscle are the points the learner can really see; the dot goes on the one nearest to the middle of them, with
    * a margin around it. One ray then turns that pixel into a point of the model. If no pixel of the muscle can be
@@ -825,9 +830,12 @@ export class Stage {
     }
     if (this.pinDirty) {
       const rested =
-        this.goal === null && performance.now() - this.pinChanged >= 120;
+        !this.held &&
+        this.goal === null &&
+        performance.now() - this.pinChanged >= 120;
       if (rested) this.findPin(id);
-      else if (this.pinTimer === null) {
+      // While the learner holds the view there is nothing to wait for: the release asks for a frame.
+      else if (!this.held && this.pinTimer === null) {
         this.pinTimer = setTimeout(() => {
           this.pinTimer = null;
           this.opts.invalidate();
@@ -848,6 +856,9 @@ export class Stage {
     const e = this.camera.matrixWorldInverse.elements;
     return `${e[0]?.toFixed(4)}${e[5]?.toFixed(4)}${e[10]?.toFixed(4)}${e[12]?.toFixed(4)}${e[13]?.toFixed(4)}${e[14]?.toFixed(4)}${this.width}${this.height}`;
   }
+
+  /** True from the press to the release of a drag, also while the pointer stands still. */
+  private held = false;
 
   private touchPin() {
     this.pinDirty = true;

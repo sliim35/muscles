@@ -1429,6 +1429,8 @@ test.describe("speed", () => {
         box.y + box.height * 0.5 + i * 2,
       );
       await page.waitForTimeout(16);
+      // The learner stops to look, with the button still down: that is not yet the end of the drag.
+      if (i === 15) await page.waitForTimeout(600);
     }
     const during = await stats();
     const elapsed = Date.now() - t0;
