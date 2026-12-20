@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "summary",
+    "findings",
+    "scores",
+    "not_checked",
+    "next_step"
+  ],
+  "properties": {
+    "verdict": { "type": "string", "enum": ["pass", "fail", "cannot_tell"] },
+    "summary": { "type": "string" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "claim", "location", "evidence", "fix"],
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": ["blocker", "major", "minor"]
+          },
+          "claim": { "type": "string" },
+          "location": { "type": "string" },
+          "evidence": { "type": "string" },
+          "fix": { "type": "string" }
+        }
+      }
+    },
+    "scores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item", "criterion", "score", "reason"],
+        "properties": {
+          "item": { "type": "string" },
+          "criterion": { "type": "string" },
+          "score": { "type": "integer" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "not_checked": { "type": "array", "items": { "type": "string" } },
+    "next_step": { "type": "string" }
+  }
+}
