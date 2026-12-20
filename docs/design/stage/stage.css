@@ -1239,9 +1239,10 @@ main {
   border-color: var(--bone);
   background: rgb(241 235 225 / 0.06);
 }
+/* "previous": a circle, or a short pill when its key hint is shown */
 .btn-round {
-  width: 56px;
-  padding: 0;
+  min-width: 56px;
+  padding: 0 16px;
 }
 
 .sample,

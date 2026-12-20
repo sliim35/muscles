@@ -124,7 +124,16 @@ const SIZES = {
 const PICTURED = ["desktop", "wide", "tablet"];
 
 // The pictures are kept as JPEG so that the repository stays light. The checks read the PNG.
-const JPEG = { quality: 90, mozjpeg: true, chromaSubsampling: "4:4:4" };
+const JPEG = { quality: 84, mozjpeg: true, chromaSubsampling: "4:4:4" };
+// Every moment is checked at every size, but only the pictures that the spec and a review need
+// are kept: Russian at 1440 px, the main moments at 1024 px with touch, and a few in English.
+const KEPT = [
+  /^(?!arm--3)[\w-]+--ru--desktop\.jpg$/,
+  /^[1-4]-[a-z]+--ru--tablet\.jpg$/,
+  /^(arm--2-explore|4-feedback--long-name|2-explore--view-back|state--error)--ru--tablet\.jpg$/,
+  /^(2-explore|4-feedback)--en--(desktop|tablet)\.jpg$/,
+  /^2-explore--ru--wide\.jpg$/,
+];
 const keep = (shot, file) => sharp(shot).jpeg(JPEG).toFile(file);
 
 const problems = [];
@@ -456,15 +465,8 @@ async function pictures(browser) {
               `at 200% only ${Math.round(seen.body)}px of the body is visible`,
             );
         }
-        if (pictured) {
-          const shot = await page.screenshot({
-            fullPage: false,
-          });
-          await keep(shot, join(out, file));
-          // the picture that was shown first keeps its name and stays a PNG
-          if (file === "2-explore--ru--desktop.jpg")
-            await sharp(shot).png().toFile(join(out, "first-look.png"));
-        }
+        if (pictured && KEPT.some((k) => k.test(file)))
+          await keep(await page.screenshot(), join(out, file));
         await context.close();
       }
     }

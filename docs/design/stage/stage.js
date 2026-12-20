@@ -597,7 +597,8 @@
     if (k === "l" || k === "д") return set({ bright: !S.bright });
     if (S.m === "explore") {
       if (k === "t" || k === "е") return go("question");
-      if (!radio && (e.key === "ArrowRight" || e.key === "ArrowLeft"))
+      // N and P, not the arrows: those already move inside the view buttons and the search list
+      if (k === "n" || k === "т" || k === "p" || k === "з")
         return set({ long: !S.long, state: "" }, true);
     }
     if (S.m === "feedback" && e.key === "Enter" && !el.closest("button, a")) {
