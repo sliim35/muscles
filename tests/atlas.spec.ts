@@ -883,53 +883,90 @@ async function worstTextContrast(page: Page) {
       w: number;
       h: number;
       text: string;
+      group: string;
       colour: ReturnType<typeof rgba>;
     }[] = [];
-    const leaves = document.querySelectorAll(
-      "main h1, main p, main button, main dd, main dt, main a, .foot p, .foot a, .views button, .views button span, .views-hint, .views button kbd, .views-more button",
-    );
-    for (const el of leaves) {
-      const style = getComputedStyle(el);
-      if (rgba(style.backgroundColor).a >= 0.5) continue; // text on a solid button
-      const direct = [...el.childNodes].some(
-        (n) => n.nodeType === 3 && (n.textContent ?? "").trim() !== "",
-      );
-      if (!direct) continue;
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      for (const r of range.getClientRects())
-        if (r.width > 0 && r.height > 0)
-          out.push({
-            x: r.x,
-            y: r.y,
-            w: r.width,
-            h: r.height,
-            text: (el.textContent ?? "").trim().slice(0, 24),
-            colour: rgba(style.color),
-          });
+    const groupOf = (el: Element) =>
+      el.closest("h1")
+        ? "title"
+        : el.closest("kbd")
+          ? "keycaps"
+          : el.closest(".views-hint")
+            ? "hint"
+            : el.closest(".latin")
+              ? "latin"
+              : el.closest(".name-other")
+                ? "other-language name"
+                : el.closest(".foot")
+                  ? "notice"
+                  : el.closest(".views")
+                    ? "view controls"
+                    : el.closest("button")
+                      ? "buttons"
+                      : "text";
+    // The opacity of an element and its ancestors.
+    const opacityOf = (el: Element | null) => {
+      let o = 1;
+      for (let e = el; e; e = e.parentElement)
+        o *= Number.parseFloat(getComputedStyle(e).opacity);
+      return o;
+    };
+    const solidBehind = (el: Element | null) => {
+      for (let e = el; e && e !== document.body; e = e.parentElement)
+        if (
+          e.matches("button, .btn, .back") &&
+          rgba(getComputedStyle(e).backgroundColor).a >= 0.5
+        )
+          return true;
+      return false;
+    };
+    // Every piece of visible text in the text column, the credits and the view controls, nested spans included.
+    for (const root of document.querySelectorAll("main, .foot, .views")) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement;
+        const text = (n.textContent ?? "").trim();
+        if (
+          !el ||
+          !text ||
+          el.closest(".sr, [aria-hidden='true'] svg, script, style")
+        )
+          continue;
+        const style = getComputedStyle(el);
+        if (style.visibility === "hidden" || style.display === "none") continue;
+        if (solidBehind(el)) continue; // text on a solid button
+        const colour = rgba(style.color);
+        colour.a *= opacityOf(el);
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects())
+          if (r.width > 0 && r.height > 0)
+            out.push({
+              x: r.x,
+              y: r.y,
+              w: r.width,
+              h: r.height,
+              text: text.slice(0, 24),
+              group: groupOf(el),
+              colour,
+            });
+      }
     }
     return out;
   });
-  // Every group of text has at least one sample: an empty group would pass for nothing.
-  const groups: Record<string, string> = {
+  // What the page should hold, by its elements: a group that is there but was not sampled is a failure.
+  const expectedGroups: Record<string, string> = {
     title: "main h1",
-    text: "main p, main dd, main dt, main a",
-    notice: ".foot p, .foot a",
-    "view buttons": ".views button span",
     keycaps: ".views button kbd",
     hint: ".views-hint",
+    latin: "main .latin",
+    "view controls": ".views button span",
+    notice: ".foot p",
   };
-  for (const [name, selector] of Object.entries(groups)) {
-    const n = await page.locator(selector).count();
-    if (n === 0) continue; // a group that this page does not have
-    const sampled = await page.evaluate((sel) => {
-      return [...document.querySelectorAll(sel)].filter((el) =>
-        [...el.childNodes].some(
-          (c) => c.nodeType === 3 && (c.textContent ?? "").trim() !== "",
-        ),
-      ).length;
-    }, selector);
-    expect(sampled, `${name} has text to sample`).toBeGreaterThan(0);
+  const sampledGroups = new Set(boxes.map((b) => b.group));
+  for (const [name, selector] of Object.entries(expectedGroups)) {
+    if ((await page.locator(selector).count()) === 0) continue; // a group that this page does not have
+    expect(sampledGroups.has(name), `${name} was sampled`).toBe(true);
   }
   const hidden = await page.addStyleTag({
     content:
@@ -954,12 +991,14 @@ async function worstTextContrast(page: Page) {
         0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
       let ratio = Number.POSITIVE_INFINITY;
       let where = "";
+      const measured: Record<string, number> = {};
       for (const b of boxes) {
         const x = Math.max(0, Math.floor(b.x * dpr));
         const y = Math.max(0, Math.floor(b.y * dpr));
         const w = Math.min(image.width - x, Math.ceil(b.w * dpr));
         const h = Math.min(image.height - y, Math.ceil(b.h * dpr));
         if (w <= 0 || h <= 0) continue;
+        measured[b.group] = (measured[b.group] ?? 0) + 1;
         const { data } = context.getImageData(x, y, w, h);
         let max = 0;
         for (let i = 0; i < data.length; i += 4)
@@ -977,11 +1016,16 @@ async function worstTextContrast(page: Page) {
           where = b.text;
         }
       }
-      return { ratio, where };
+      return { ratio, where, measured };
     },
     { base64: shot.toString("base64"), boxes },
   );
   await hidden.evaluate((el) => (el as unknown as Element).remove());
+  expect(Number.isFinite(worst.ratio), "something was measured").toBe(true);
+  for (const g of sampledGroups)
+    expect(worst.measured[g] ?? 0, `${g} gave measured pixels`).toBeGreaterThan(
+      0,
+    );
   return worst;
 }
 
