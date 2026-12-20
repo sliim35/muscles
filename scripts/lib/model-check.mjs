@@ -13,7 +13,6 @@ import {
 import {
   AREA_REVIEW,
   areaId,
-  areaKind,
   attachmentProblem,
   BONE_MEAN_LIMIT_MM,
   BUDGET,
@@ -97,7 +96,7 @@ export function expectedMeshes(allow, musclesById) {
       ta2Term: b.ta2Term,
     });
   for (const a of allow.areas) {
-    const kind = areaKind(a);
+    const { kind } = a;
     const owner =
       a.part === null
         ? musclesById.get(a.muscleId)?.ta2Id
@@ -413,13 +412,8 @@ async function checkModelsBody(
         );
       if (m.state === "reconstructed" && m.repair === undefined)
         bad(`${at}: reconstructed with no repair`);
-      if (m.correction) {
-        const c = m.correction;
-        if (c.to !== m.kind || c.from === c.to || !knownSource(c.source))
-          bad(
-            `${at}: its correction does not end at its kind or has no source`,
-          );
-      }
+      if (m.correction !== undefined)
+        bad(`${at}: the kind comes from the name and has no correction`);
       if (m.kindConflict && m.kindConflict === m.kind)
         bad(`${at}: kindConflict equals its kind`);
     } else if (m.layer === "bones" || m.layer === "context") {
@@ -524,7 +518,7 @@ async function checkModelsBody(
         (got.part ?? null) !== (w.part ?? null) ||
         (w.layer === "muscles" && got.ta2Id !== w.ta2Row) ||
         (w.layer === "attachments" &&
-          got.kind !== (areaKind(w) === "o" ? "origin" : "end")))
+          got.kind !== (w.kind === "o" ? "origin" : "end")))
     )
       bad(`${w.name}: the manifest says something else than the allowlist`);
   }

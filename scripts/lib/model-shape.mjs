@@ -193,16 +193,6 @@ export function manifestShapeProblems(m) {
         at,
         "pieces are missing or malformed",
       );
-      if (x.correction !== undefined)
-        need(
-          isObj(x.correction) &&
-            ["field", "from", "to", "reason"].every((k) =>
-              isStr(x.correction[k]),
-            ) &&
-            isSource(x.correction.source),
-          at,
-          "its correction has no complete evidence",
-        );
       if (x.boneException !== undefined)
         need(isStr(x.boneException), at, "boneException is empty");
       if (x.repair !== undefined) need(isStr(x.repair), at, "repair is empty");

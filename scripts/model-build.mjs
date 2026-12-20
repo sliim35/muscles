@@ -33,7 +33,6 @@ import {
 import {
   allowlistObjects,
   areaId,
-  areaKind,
   assertAllowed,
   attachmentProblem,
   BONE_MEAN_LIMIT_MM,
@@ -429,7 +428,7 @@ export async function build({ log = () => {}, sourceSink } = {}) {
           .objects.find((o) => o.part === part).ta2Row
       : musclesById.get(muscleId).ta2Id;
   for (const a of allow.areas) {
-    const kind = areaKind(a);
+    const { kind } = a;
     entries.push({
       name: a.name,
       layer: "attachments",
@@ -441,18 +440,6 @@ export async function build({ log = () => {}, sourceSink } = {}) {
       muscleTa2Id: musclesById.get(a.muscleId).ta2Id,
       part: a.part,
       kind: kind === "o" ? "origin" : "end",
-      nameKind: a.kind === "o" ? "origin" : "end",
-      ...(a.kindOverride
-        ? {
-            correction: {
-              field: "kind",
-              from: a.kind === "o" ? "origin" : "end",
-              to: kind === "o" ? "origin" : "end",
-              reason: a.kindOverride.reason,
-              source: a.kindOverride.source,
-            },
-          }
-        : {}),
       mirror: a.repair === "mirror-of-misnamed-right",
     });
   }
@@ -613,7 +600,7 @@ export async function build({ log = () => {}, sourceSink } = {}) {
       const tested = testsOf(shapeOf(rec, false), w.muscleId, w.part ?? null);
       return {
         ...base,
-        kind: areaKind(w) === "o" ? "origin" : "end",
+        kind: w.kind === "o" ? "origin" : "end",
         pieces: publicStats(tested),
         evidence: {
           bone: c.nearest[0].bone,
@@ -744,7 +731,6 @@ export async function build({ log = () => {}, sourceSink } = {}) {
             }
           : {}),
         ...(e.boneException ? { boneException: e.boneException } : {}),
-        ...(e.correction ? { correction: e.correction } : {}),
         ...(e.kindConflict ? { kindConflict: e.kindConflict } : {}),
         ...(e.mirror ? { repair: "mirrored-from-right" } : {}),
       };
