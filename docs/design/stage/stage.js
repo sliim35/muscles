@@ -1224,7 +1224,10 @@
     if (e.target.closest("#reset")) return set({ view: "front" });
     if (e.target.closest("#bright")) return set({ bright: !S.bright });
     if (e.target.closest('[data-answer="skip"]'))
-      return set({ m: "feedback", result: "skip", said: "" }, true);
+      return set(
+        { m: "feedback", result: "skip", said: "", need: false },
+        true,
+      );
     if (e.target.closest("[data-next]")) return onward();
     // a button, and not the page itself, which carries data-end too
     if (e.target.closest("button[data-end]")) return leave();

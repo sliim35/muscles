@@ -124,6 +124,29 @@ const WORDS = {
   },
 };
 const words = (lang, key, n) => WORDS[lang][key].replace("{n}", String(n));
+// what the one solid button of each screen says
+const SOLID = {
+  ru: {
+    start: "Начать занятие",
+    atlas: "Открыть атлас",
+    test: "Проверить себя",
+    nextMuscle: "Следующая мышца",
+    answer: "Ответить",
+    next: "Дальше",
+    misses: "Посмотреть ошибки",
+    goOn: "Продолжить занятие",
+  },
+  en: {
+    start: "Start the session",
+    atlas: "Open the atlas",
+    test: "Test yourself",
+    nextMuscle: "Next muscle",
+    answer: "Answer",
+    next: "Next",
+    misses: "Look at the misses",
+    goOn: "Go on with the session",
+  },
+};
 
 // The prototype also opens from the disk. Here it is served from this computer only, so that the
 // checks can read its files. The folder above is served, because the page takes its icon from ../logo.
@@ -466,6 +489,25 @@ function expected(query, lang) {
     record,
     // exactly one solid button on a screen; a type sample is no screen of the app
     solid: sample ? 0 : 1,
+    solidName: sample
+      ? ""
+      : SOLID[lang][
+          m === "arrive"
+            ? state === "empty"
+              ? "atlas"
+              : "start"
+            : m === "explore"
+              ? id === ASKED
+                ? "test"
+                : "nextMuscle"
+              : m === "question"
+                ? "answer"
+                : feedback
+                  ? "next"
+                  : early
+                    ? "goOn"
+                    : "misses"
+        ],
     // the three names: on the page of a muscle and in feedback
     names: m === "explore" || feedback ? record : null,
     cam,
@@ -786,7 +828,11 @@ function measure() {
       };
     }),
     footTop: document.querySelector(".foot").getBoundingClientRect().top,
-    solid: solid.map((b) => ({ name: b.innerText.trim(), ...box(b) })),
+    // a button's words stand in its first span; its key hint is not a part of them
+    solid: solid.map((b) => ({
+      name: (b.querySelector("span")?.textContent ?? b.innerText).trim(),
+      ...box(b),
+    })),
     regionSelect: visible(document.querySelector("#region-box")),
     names: names
       ? {
@@ -863,6 +909,10 @@ const ROLE = {
  */
 function judge(m, { touch, moment, main, want }) {
   const found = [];
+  // the pages that the self-test breaks on purpose are left out of the shares that are printed
+  const tally = (list, share) => {
+    if (moment !== "self-test") list.push(share);
+  };
   const say = (what) => found.push(what);
   const wide = m.vw >= 960;
   const { lang } = want;
@@ -900,6 +950,10 @@ function judge(m, { touch, moment, main, want }) {
   if (m.solid.length !== want.solid)
     say(
       `${m.solid.length} solid buttons on the screen, and it must have ${want.solid}`,
+    );
+  if (want.solid && m.solid[0] && m.solid[0].name !== want.solidName)
+    say(
+      `the solid button reads "${m.solid[0].name}", and on this screen it is "${want.solidName}"`,
     );
   for (const b of m.breaks)
     say(`the name "${b.text}" is broken inside a word, at "${b.at}"`);
@@ -1224,7 +1278,7 @@ function judge(m, { touch, moment, main, want }) {
       );
       if (a.left + l * a.w < left - 1 || a.left + (l + w) * a.w > right + 1)
         say("at rest the model leaves the free area");
-      if (moment.endsWith("1-arrive")) shares.rest.push(longer / m.vh);
+      if (moment.endsWith("1-arrive")) tally(shares.rest, longer / m.vh);
     }
     if (want.cam === "muscle") {
       const longer = longest(sizes, a);
@@ -1250,7 +1304,7 @@ function judge(m, { touch, moment, main, want }) {
         2,
         "the chosen muscle's middle, down",
       );
-      shares.muscle.push(longer / m.vh);
+      tally(shares.muscle, longer / m.vh);
     }
     if (want.cam === "two") {
       // One scale and one framing for both limbs, set by the asked muscle. Which size: under
@@ -1317,8 +1371,9 @@ function judge(m, { touch, moment, main, want }) {
       }
       if (muscle.top < 78 || muscle.bottom > m.vh)
         say("in a comparison the second muscle leaves the stage");
-      shares.two.push(longer / m.vh);
-      shares.second.push(
+      tally(shares.two, longer / m.vh);
+      tally(
+        shares.second,
         Math.max(second.size[0] * b.w, second.size[1] * b.h) / m.vh,
       );
     }
@@ -1344,7 +1399,7 @@ function judge(m, { touch, moment, main, want }) {
         "at 200% the chosen muscle's share of the band",
       );
       whole("the chosen muscle", drawn(a, shot.mid, shot.size));
-      shares.band.push(longest(sizes, a) / band.h);
+      tally(shares.band, longest(sizes, a) / band.h);
     }
     if (want.cam === "two") {
       near(
@@ -1666,6 +1721,21 @@ async function selfTest(browser) {
         .querySelector('[data-panel="feedback"] .btn-line')
         .classList.add("btn-solid"),
     /2 solid buttons on the screen/,
+  );
+  await broken(
+    "m=feedback",
+    "desktop",
+    renamed('[data-panel="feedback"] .btn-solid span'),
+    /the solid button reads "Дельтовидная мышца"/,
+  );
+  await broken(
+    "m=end&end=early",
+    "desktop",
+    () => {
+      document.querySelector("#end-main-text").textContent =
+        "Посмотреть ошибки";
+    },
+    /the solid button reads "Посмотреть ошибки", and on this screen it is "Продолжить занятие"/,
   );
   // the names: taken away, and given the name of another muscle
   await broken(
