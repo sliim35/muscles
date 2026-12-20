@@ -8,10 +8,12 @@ Model: Z-Anatomy/Startup.blend from the pinned Z-Anatomy archive, read with Blen
 
 | Status | Muscles | Meaning |
 | --- | --- | --- |
-| present | 198 | a mesh, or all the named parts of the muscle, on both sides, passing every rule |
+| present | 198 | the mapped meshes exist on both sides and pass the automatic checks (not empty, on the right side) |
 | missing | 39 | no mesh with the muscle's name in any collection |
 | wrong | 5 | a mesh exists but breaks a rule (see below) |
 | total | 242 |  |
+
+Present does not mean complete or right. Anatomical completeness, shape and placement were not checked, and size was checked for the three muscles that have a published value.
 
 | How it was matched | Muscles |
 | --- | --- |
@@ -50,10 +52,10 @@ The research took its numbers from name lists and a converted file. Each row tes
 | Muscles with a mesh of exactly their name | 179 | 179 | confirmed | exact English name of the record equals a mesh name (.l, .r or no suffix); .g and .j helper objects do not count |
 | Muscles present only as parts | 24 | 24 | confirmed | reviewed mapping entries of kind 'parts' |
 | Muscles with no mesh | 39 | 39 | confirmed | the same 39 ids as research 05 section 3.3 |
-| Undersized chewing muscles | 3 | 3 | confirmed | Masseter: 9.449 cm3 per side (research said 9); Medial pterygoid muscle: 2.794 cm3 per side (research said 3); Lateral pterygoid muscle: 1.346 cm3 per side (research said 1.4) |
+| Undersized chewing muscles | 3 | 3 | confirmed | Masseter: left 9.449 cm3, right 9.449 cm3 (research said 9 per side); Medial pterygoid muscle: left 2.794 cm3, right 2.794 cm3 (research said 3 per side); Lateral pterygoid muscle: left 1.346 cm3, right 1.346 cm3 (research said 1.4 per side) |
 | Attachment areas on the wrong side | 52 | 54 | corrected | found here but not in issue 20: Rectus posterior minor capitis muscle.el, Rectus posterior minor capitis muscle.er; in issue 20 but not found here: none |
 | ... of them in swapped left/right pairs | 15 | 16 | corrected | pairs where both areas lie on the other side |
-| ... of them named left, on the right, with no right-side partner | 22 | 22 | confirmed | wrong areas that are not part of a swapped pair |
+| ... of them named left, on the right, with no right-side partner | 22 | 22 | confirmed | wrong areas named left whose group has no right-named area at all. Other single wrong areas: 0 |
 
 ## Wrong (5)
 
@@ -82,9 +84,9 @@ Only 3 of the 242 muscles have a published value in this report, so the other 23
 
 ## Missing (39)
 
-Nearest names are computed by a script from every mesh name in the file, as a prompt for a reviewer. An organ named under 'Merged into?' might contain the muscle: the facts cannot show it, and a muscle merged into an organ cannot be shown or picked alone.
+Nearest names are computed by a script from every mesh name in the file, as a prompt for a reviewer. A mesh named under 'Candidate mesh' might be this muscle under another name, or might contain it. The facts cannot show which, and a muscle merged into another mesh cannot be shown or picked alone.
 
-| ID | Muscle | Region | Nearest mesh names | Merged into? | Judgement |
+| ID | Muscle | Region | Nearest mesh names | Candidate mesh | Judgement |
 | --- | --- | --- | --- | --- | --- |
 | ta2-2072 | Depressor supercilii | head-face-scalp | none | - | no |
 | ta2-2077 | Transversus menti muscle | head-face-scalp | none | - | no |
@@ -120,7 +122,7 @@ Nearest names are computed by a script from every mesh name in the file, as a pr
 | ta2-2421 | Male external urethral sphincter | pelvic-floor-perineum | `External anal sphincter` | - | no |
 | ta2-2423 | Compressor urethrae | pelvic-floor-perineum | none | - | no |
 | ta2-2424 | Sphincter urethrovaginalis | pelvic-floor-perineum | none | - | no |
-| added-puborectalis | Puborectalis | pelvic-floor-perineum | none | - | no |
+| added-puborectalis | Puborectalis | pelvic-floor-perineum | none | `Pubo-analis muscle` | yes |
 | ta2-2475 | Articularis cubiti muscle | upper-limb | none | - | no |
 | ta2-2520 | Palmaris brevis muscle | upper-limb | `Palmar` | - | no |
 | ta2-2596 | (Psoas minor) | lower-limb | none | - | no |
@@ -133,13 +135,13 @@ Nearest names are computed by a script from every mesh name in the file, as a pr
 | ta2-2066 | Orbicularis oculi muscle | present | `Orbital part of orbicularis oculi` (l r); `Palpebral part of orbicularis oculi` (l r) | no |
 | ta2-2105 | Masseter | wrong | `Superficial part of masseter` (l r); `Deep part of masseter` (l r) | no |
 | ta2-2109 | Lateral pterygoid muscle | wrong | `Superior head of lateral pterygoid muscle` (l r); `Inferior head of lateral pterygoid muscle` (l r) | no |
-| ta2-2160 | Digastric muscle | present | `Anterior belly of digastric muscle` (l r); `Posterior belly of digastric muscle` (l r) | no |
+| ta2-2160 | Digastric muscle | present | `Anterior belly of digastric muscle` (l r); `Posterior belly of digastric muscle` (l r); `Intermediate tendon of digastric muscle` (l r) | no |
 | ta2-2193 | Cricothyroid muscle | present | `Straight part of cricothyroid muscle` (l r); `Oblique part of cricothyroid muscle` (l r) | no |
 | ta2-2199 | Thyro-arytenoid muscle | present | `External part of thyro-arytenoid muscle` (l r); `Thyro-epiglottic part of thyro-arytenoid muscle` (l r) | no |
 | ta2-2203 | Oblique arytenoid muscle | wrong | `Ary-epiglottic part of oblique arytenoid muscle` (l r) | yes |
 | ta2-2226 | Trapezius muscle | present | `Descending part of trapezius muscle` (l r); `Transverse part of trapezius muscle` (l r); `Ascending part of trapezius muscle` (l r) | no |
 | ta2-2239 | Lateral intertransversarii lumborum muscles | present | `Dorsal parts of lateral intertransversarii lumborum muscles` (l r); `Ventral parts of lateral intertransversarii lumborum muscles` (l r) | no |
-| ta2-2301 | Pectoralis major muscle | present | `Clavicular head of pectoralis major muscle` (l r); `Sternocostal head of pectoralis major muscle` (l r) | no |
+| ta2-2301 | Pectoralis major muscle | present | `Clavicular head of pectoralis major muscle` (l r); `Sternocostal head of pectoralis major muscle` (l r); `(Abdominal part of pectoralis major muscle)` (l r) | no |
 | ta2-2308 | Levatores costarum | present | `Levatores breves costarum` (l r); `Levatores longi costarum` (l r) | yes |
 | ta2-2452 | Deltoid muscle | present | `Clavicular part of deltoid muscle` (l r); `Acromial part of deltoid muscle` (l r); `Scapular spinal part of deltoid muscle` (l r) | no |
 | ta2-2464 | Biceps brachii muscle | present | `Long head of biceps brachii` (l r); `Short head of biceps brachii` (l r) | no |
@@ -155,7 +157,7 @@ Nearest names are computed by a script from every mesh name in the file, as a pr
 | ta2-2673 | Flexor hallucis brevis | present | `Medial head of flexor hallucis brevis` (l r); `Lateral head of flexor hallucis brevis` (l r) | no |
 | ta2-2676 | Adductor hallucis | present | `Oblique head of adductor hallucis` (l r); `Transverse head of adductor hallucis` (l r) | no |
 
-## Matches that were judgement (14)
+## Matches that were judgement (15)
 
 Every other match is an exact name, or a part whose name contains the muscle's name. The reason for each is recorded in `docs/model-report/mapping.json`.
 
@@ -175,6 +177,7 @@ Every other match is an exact name, or a part whose name contains the muscle's n
 | ta2-2308 | Levatores costarum | parts | Z-Anatomy models the short and the long levatores costarum. The official TA2 (Part 2) lists both as children of row 2308 (rows 2309 and 2310). Their names do not contain 'levatores costarum', so this match is judgement. |
 | ta2-2417 | Ischiocavernosus muscle | none | No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing. |
 | ta2-2418 | Bulbospongiosus muscle | none | No mesh in the muscle system or in any other collection has this muscle's name. A muscle could be merged into the organ mesh named in candidates. Nothing in the facts can show that, and a merged muscle cannot be shown or picked on its own, so it counts as missing. |
+| added-puborectalis | Puborectalis | none | No mesh is named Puborectalis. The official TA2 (Part 2) prints row 2406 as 'Musculus puboanalis' with the Latin synonym 'Musculus puborectalis' and the English synonym 'Puborectalis muscle', so TA2 treats the two as one muscle, and the model has 'Pubo-analis muscle', which record ta2-2406 claims. The Russian TA98 list prints both as separate entries (research 05 section 2.1). The record is kept and the status stays missing, but whether this is a real gap needs an anatomist. |
 
 ## Attachment areas on the wrong side
 
@@ -187,85 +190,90 @@ Rule: an area is on the wrong side when the centre of its bounding box (modifier
 | areas checked | 705 |
 | areas on the wrong side | 54 |
 | ... in swapped left/right pairs (both areas wrong) | 16 pairs, 32 areas |
-| ... on the wrong side with a partner on its own side, or none | 22 |
+| ... wrong areas that are not part of a swapped pair | 22 |
+| ... of those, named left with no right-named area in the group | 22 |
 | ... of all wrong areas, whole bounding box on the wrong side | 54 |
 | too near the midline to judge | 5 |
 | names that do not look like an area name | 0 |
 
+Method difference: the upstream issue (number 20 of the Z-Anatomy repository) uses the mean X of the vertices of the base mesh and skips areas within 2 mm. This report uses the centre of the bounding box of the mesh with modifiers applied. That is why this report has 2 more areas than the issue: `Rectus posterior minor capitis muscle.el` at -2.04 mm, `Rectus posterior minor capitis muscle.er` at 2.04 mm. They lie just outside the 2 mm limit, and their whole bounding boxes are on the wrong side. The spec records a separate check of the base meshes.
+
 All areas on the wrong side:
 
-| Area | Named | X from midline (cm) | Lies on |
+| Area | Named | X from midline (mm) | Lies on |
 | --- | --- | --- | --- |
-| Pectineus muscle.el | left | -9.6 | right |
-| Piriformis muscle.el | left | -12.6 | right |
-| Piriformis muscle.ol | left | -3.5 | right |
-| Piriformis muscle.or | right | 3.5 | left |
-| Plantar interossei muscles.e1l | left | -11.5 | right |
-| Plantar interossei muscles.e2l | left | -12.9 | right |
-| Plantar interossei muscles.el | left | -10.3 | right |
-| Plantar interossei muscles.o1l | left | -10.6 | right |
-| Plantar interossei muscles.o2l | left | -11.4 | right |
-| Plantar interossei muscles.ol | left | -9.7 | right |
-| Procerus muscle.ol | left | -1.1 | right |
-| Procerus muscle.or | right | 1.1 | left |
-| Pronator quadratus.el | left | -27 | right |
-| Pronator quadratus.ol | left | -23.9 | right |
-| Rectus anterior capitis muscle.el | left | -2 | right |
-| Rectus anterior capitis muscle.er | right | 2 | left |
-| Rectus anterior capitis muscle.ol | left | -0.6 | right |
-| Rectus anterior capitis muscle.or | right | 0.6 | left |
-| Rectus lateralis capitis muscle.ol | left | -3.7 | right |
-| Rectus lateralis capitis muscle.or | right | 3.7 | left |
-| Rectus posterior major capitis muscle.el | left | -0.2 | right |
-| Rectus posterior major capitis muscle.er | right | 0.2 | left |
-| Rectus posterior major capitis muscle.ol | left | -3.1 | right |
-| Rectus posterior major capitis muscle.or | right | 3.1 | left |
-| Rectus posterior minor capitis muscle.el | left | -0.2 | right |
-| Rectus posterior minor capitis muscle.er | right | 0.2 | left |
-| Rectus posterior minor capitis muscle.ol | left | -1.4 | right |
-| Rectus posterior minor capitis muscle.or | right | 1.4 | left |
-| Scalenus anterior muscle.e1l | left | -2.3 | right |
-| Scalenus anterior muscle.e1r | right | 2.3 | left |
-| Scalenus anterior muscle.e2l | left | -2.5 | right |
-| Scalenus anterior muscle.e2r | right | 2.5 | left |
-| Scalenus anterior muscle.el | left | -2.3 | right |
-| Scalenus anterior muscle.er | right | 2.3 | left |
-| Scalenus medius muscle.e1l | left | -3.4 | right |
-| Scalenus medius muscle.e1r | right | 3.4 | left |
-| Scalenus medius muscle.el | left | -2.9 | right |
-| Scalenus medius muscle.er | right | 2.9 | left |
-| Scalenus posterior muscle.el | left | -2.9 | right |
-| Scalenus posterior muscle.er | right | 2.9 | left |
-| Serratus anterior muscle.e1l | left | -9.8 | right |
-| Serratus anterior muscle.e2l | left | -11 | right |
-| Serratus anterior muscle.e2r | right | 11 | left |
-| Serratus anterior muscle.e8l | left | -12.7 | right |
-| Serratus posterior inferior muscle.e1l | left | -9.6 | right |
-| Serratus posterior inferior muscle.e2l | left | -8.7 | right |
-| Serratus posterior inferior muscle.e3l | left | -7.2 | right |
-| Serratus posterior inferior muscle.el | left | -10.3 | right |
-| Serratus posterior superior muscle.e1l | left | -8.4 | right |
-| Serratus posterior superior muscle.e2l | left | -9.2 | right |
-| Serratus posterior superior muscle.e3l | left | -9.2 | right |
-| Serratus posterior superior muscle.el | left | -7.1 | right |
-| Short head of biceps brachii.ol | left | -14 | right |
-| Short head of biceps femoris.el | left | -9.6 | right |
+| Pectineus muscle.el | left | -95.8 | right |
+| Piriformis muscle.el | left | -125.74 | right |
+| Piriformis muscle.ol | left | -34.75 | right |
+| Piriformis muscle.or | right | 34.76 | left |
+| Plantar interossei muscles.e1l | left | -115.44 | right |
+| Plantar interossei muscles.e2l | left | -128.54 | right |
+| Plantar interossei muscles.el | left | -102.95 | right |
+| Plantar interossei muscles.o1l | left | -106.03 | right |
+| Plantar interossei muscles.o2l | left | -113.63 | right |
+| Plantar interossei muscles.ol | left | -97.13 | right |
+| Procerus muscle.ol | left | -10.9 | right |
+| Procerus muscle.or | right | 10.9 | left |
+| Pronator quadratus.el | left | -269.78 | right |
+| Pronator quadratus.ol | left | -238.88 | right |
+| Rectus anterior capitis muscle.el | left | -20.28 | right |
+| Rectus anterior capitis muscle.er | right | 20.28 | left |
+| Rectus anterior capitis muscle.ol | left | -6.43 | right |
+| Rectus anterior capitis muscle.or | right | 6.44 | left |
+| Rectus lateralis capitis muscle.ol | left | -36.73 | right |
+| Rectus lateralis capitis muscle.or | right | 36.73 | left |
+| Rectus posterior major capitis muscle.el | left | -2.04 | right |
+| Rectus posterior major capitis muscle.er | right | 2.04 | left |
+| Rectus posterior major capitis muscle.ol | left | -31.36 | right |
+| Rectus posterior major capitis muscle.or | right | 31.36 | left |
+| Rectus posterior minor capitis muscle.el | left | -2.04 | right |
+| Rectus posterior minor capitis muscle.er | right | 2.04 | left |
+| Rectus posterior minor capitis muscle.ol | left | -13.52 | right |
+| Rectus posterior minor capitis muscle.or | right | 13.52 | left |
+| Scalenus anterior muscle.e1l | left | -23.48 | right |
+| Scalenus anterior muscle.e1r | right | 23.48 | left |
+| Scalenus anterior muscle.e2l | left | -25.24 | right |
+| Scalenus anterior muscle.e2r | right | 25.25 | left |
+| Scalenus anterior muscle.el | left | -22.59 | right |
+| Scalenus anterior muscle.er | right | 22.59 | left |
+| Scalenus medius muscle.e1l | left | -33.52 | right |
+| Scalenus medius muscle.e1r | right | 33.53 | left |
+| Scalenus medius muscle.el | left | -28.51 | right |
+| Scalenus medius muscle.er | right | 28.52 | left |
+| Scalenus posterior muscle.el | left | -29.19 | right |
+| Scalenus posterior muscle.er | right | 29.2 | left |
+| Serratus anterior muscle.e1l | left | -97.82 | right |
+| Serratus anterior muscle.e2l | left | -109.67 | right |
+| Serratus anterior muscle.e2r | right | 109.67 | left |
+| Serratus anterior muscle.e8l | left | -127.38 | right |
+| Serratus posterior inferior muscle.e1l | left | -95.59 | right |
+| Serratus posterior inferior muscle.e2l | left | -87.41 | right |
+| Serratus posterior inferior muscle.e3l | left | -71.65 | right |
+| Serratus posterior inferior muscle.el | left | -102.57 | right |
+| Serratus posterior superior muscle.e1l | left | -84.05 | right |
+| Serratus posterior superior muscle.e2l | left | -92.31 | right |
+| Serratus posterior superior muscle.e3l | left | -91.65 | right |
+| Serratus posterior superior muscle.el | left | -70.88 | right |
+| Short head of biceps brachii.ol | left | -140.29 | right |
+| Short head of biceps femoris.el | left | -96.21 | right |
 
 Areas too near the midline to judge:
 
-| Area | Named | X from midline (cm) |
+| Area | Named | X from midline (mm) |
 | --- | --- | --- |
-| Geniohyoid muscle.ol | left | 0.1 |
-| Geniohyoid muscle.or | right | -0.1 |
-| Longissimus thoracis muscle.el | left | 0.2 |
-| Longissimus thoracis muscle.er | right | -0.2 |
-| Procerus muscle.el | left | -0.2 |
+| Geniohyoid muscle.ol | left | 1.37 |
+| Geniohyoid muscle.or | right | -1.36 |
+| Longissimus thoracis muscle.el | left | 1.6 |
+| Longissimus thoracis muscle.er | right | -1.6 |
+| Procerus muscle.el | left | -1.76 |
 
 ## Meshes in the muscle system that no muscle claims
 
 These meshes of `4: Muscular system` belong to none of the 242 muscles. They are listed so that a missing muscle can be checked against them.
 
 ### bursa (38)
+
+Synovial bursae, not muscles. Named after a muscle in many cases, but a bursa is not part of the muscle.
 
 - `Anserine bursa` (lr)
 - `Bicipitoradial bursa` (lr)
@@ -308,6 +316,8 @@ These meshes of `4: Muscular system` belong to none of the 242 muscles. They are
 
 ### fascia, aponeurosis, septum, tract (32)
 
+Connective tissue sheets, not muscles. TA2 lists most of them in its muscle chapter as accessory structures, and none is one of the 242.
+
 - `Antebrachial fascia` (lr)
 - `Anterior intermuscular septum of leg` (lr)
 - `Anterior layer of thoracolumbar fascia` (lr)
@@ -343,6 +353,8 @@ These meshes of `4: Muscular system` belong to none of the 242 muscles. They are
 
 ### tendon sheath (20)
 
+Synovial sheaths around tendons, not muscles.
+
 - `Common flexor tendon sheath` (lr)
 - `Common tendon sheath of fibularis muscles` (lr)
 - `Cruciform part of fibrous sheath of digit of hand` (lr)
@@ -364,7 +376,9 @@ These meshes of `4: Muscular system` belong to none of the 242 muscles. They are
 - `Tendon sheath of tibialis anterior` (lr)
 - `Tendon sheath of tibialis posterior muscle` (lr)
 
-### tendon, ligament, retinaculum, tendinous ring, tarsal plate, trochlea (21)
+### tendon, ligament, retinaculum, tendinous ring, tarsal plate, trochlea (20)
+
+Tendons, ligaments, retinacula and similar fibrous structures, not muscles. A tendon whose name contains a muscle's name has its own note.
 
 - `Calcaneal tendon` (lr)
 - `Common tendinous ring` (lr)
@@ -376,7 +390,6 @@ These meshes of `4: Muscular system` belong to none of the 242 muscles. They are
 - `Inferior fibular retinaculum` (lr)
 - `Inferior tarsus` (lr)
 - `Inguinal ligament` (lr)
-- `Intermediate tendon of digastric muscle` (lr)
 - `Lateral patellar retinaculum` (lr)
 - `Medial patellar retinaculum` (lr)
 - `Superficial transverse metacarpal ligament` (lr)
@@ -385,15 +398,14 @@ These meshes of `4: Muscular system` belong to none of the 242 muscles. They are
 - `Superior fibular retinaculum` (lr)
 - `Superior tarsus` (lr)
 - `Tendinous arch of levator ani` (lr)
-- `Tendon of extensor digitorum longus` (lr)
-- `Trochlea of superior oblique muscle` (lr)
+- `Tendon of extensor digitorum longus` (lr): A tendon of a muscle that has its own mesh. TA2's muscle chapter has no row for it, so it is not one of the 242.
+- `Trochlea of superior oblique muscle` (lr): TA2 row 2049, the fibrous pulley that the tendon of the superior oblique passes through, not a muscle.
 
-### variant left out of the 242 (TA2 prints it in brackets) (4)
+### variant left out of the 242 (TA2 prints it in brackets) (3)
 
-- `(Abdominal part of pectoralis major muscle)` (lr)
-- `(Adductor minimus)` (lr)
-- `(Iliopectineal bursa)` (lr)
-- `(Opponens digiti minimi muscle of foot)` (lr)
+- `(Adductor minimus)` (lr): TA2 row 2632, printed in brackets as a variant. Research 05 section 2.1 leaves such variants out of the 242.
+- `(Iliopectineal bursa)` (lr): A bracketed variant bursa, not a muscle.
+- `(Opponens digiti minimi muscle of foot)` (lr): TA2 row 2681, printed in brackets as a variant. Research 05 section 2.1 leaves it out of the 242.
 
 ## Warnings: shapes whose volume cannot be trusted (7 muscles)
 
@@ -433,7 +445,7 @@ Units: METRIC, scale length 1, so one Blender unit is one metre. The skeleton sp
 - Shape: nothing here says that a mesh with the right name has the right shape or place. No mesh was looked at.
 - Muscles merged into an organ mesh (tongue, soft palate, uvula, pharynx, penis) cannot be seen from names. They count as missing.
 - A mesh could hold more than one muscle as separate islands of faces. Islands were not counted.
-- Left and right meshes are exact mirror images in volume, so a left/right size comparison would show nothing.
+- Left and right size: of 194 muscles with closed meshes on both sides, 11 differ at all in volume, by at most 0.01%. The two sides are nearly the same, so a left/right size comparison shows almost nothing. Geometry was not compared.
 - The wrong-side rule was applied to muscle meshes and attachment areas only. Joints and other collections were not checked.
 
 ## All 242 muscles
@@ -498,7 +510,7 @@ Units: METRIC, scale length 1, so one Blender unit is one metre. The skeleton sp
 | ta2-2153 | Scalenus medius muscle | neck | present | exact | `Scalenus medius muscle` (l r) |
 | ta2-2154 | Scalenus posterior muscle | neck | present | exact | `Scalenus posterior muscle` (l r) |
 | ta2-2156 | Sternocleidomastoid muscle | neck | present | exact | `Sternocleidomastoid muscle` (l r) |
-| ta2-2160 | Digastric muscle | neck | present | parts | `Anterior belly of digastric muscle` (l r); `Posterior belly of digastric muscle` (l r) |
+| ta2-2160 | Digastric muscle | neck | present | parts | `Anterior belly of digastric muscle` (l r); `Posterior belly of digastric muscle` (l r); `Intermediate tendon of digastric muscle` (l r) |
 | ta2-2164 | Stylohyoid muscle | neck | present | exact | `Stylohyoid muscle` (l r) |
 | ta2-2165 | Mylohyoid muscle | neck | present | exact | `Mylohyoid muscle` (l r) |
 | ta2-2166 | Geniohyoid muscle | neck | present | exact | `Geniohyoid muscle` (l r) |
@@ -557,7 +569,7 @@ Units: METRIC, scale length 1, so one Blender unit is one metre. The skeleton sp
 | ta2-2296 | Thoracic intertransversarii muscles | back | missing | none | - |
 | ta2-2297 | Medial posterior intertransversarii colli muscles | back | missing | none | - |
 | ta2-2300 | (Sternalis muscle) | thorax | missing | none | - |
-| ta2-2301 | Pectoralis major muscle | thorax | present | parts | `Clavicular head of pectoralis major muscle` (l r); `Sternocostal head of pectoralis major muscle` (l r) |
+| ta2-2301 | Pectoralis major muscle | thorax | present | parts | `Clavicular head of pectoralis major muscle` (l r); `Sternocostal head of pectoralis major muscle` (l r); `(Abdominal part of pectoralis major muscle)` (l r) |
 | ta2-2305 | Pectoralis minor muscle | thorax | present | exact | `Pectoralis minor muscle` (l r) |
 | ta2-2306 | Subclavius muscle | thorax | present | exact | `Subclavius muscle` (l r) |
 | ta2-2307 | Serratus anterior muscle | thorax | present | exact | `Serratus anterior muscle` (l r) |

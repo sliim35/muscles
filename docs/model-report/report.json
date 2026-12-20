@@ -234,7 +234,7 @@
       "expected": 3,
       "measured": 3,
       "verdict": "confirmed",
-      "evidence": "Masseter: 9.449 cm3 per side (research said 9); Medial pterygoid muscle: 2.794 cm3 per side (research said 3); Lateral pterygoid muscle: 1.346 cm3 per side (research said 1.4)"
+      "evidence": "Masseter: left 9.449 cm3, right 9.449 cm3 (research said 9 per side); Medial pterygoid muscle: left 2.794 cm3, right 2.794 cm3 (research said 3 per side); Lateral pterygoid muscle: left 1.346 cm3, right 1.346 cm3 (research said 1.4 per side)"
     },
     {
       "item": "Attachment areas on the wrong side",
@@ -255,7 +255,7 @@
       "expected": 22,
       "measured": 22,
       "verdict": "confirmed",
-      "evidence": "wrong areas that are not part of a swapped pair"
+      "evidence": "wrong areas named left whose group has no right-named area at all. Other single wrong areas: 0"
     }
   ],
   "muscles": [
@@ -1929,7 +1929,7 @@
       "la": "Musculus digastricus",
       "match": "parts",
       "judgement": false,
-      "note": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name.",
+      "note": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name. The intermediate tendon is listed too: TA2 gives it its own row (2162) under the digastric muscle, beside the two bellies.",
       "status": "present",
       "reasons": [],
       "warnings": [],
@@ -1965,6 +1965,22 @@
           "verts": 638,
           "closed": true,
           "volumeCm3": 2.735
+        },
+        {
+          "name": "Intermediate tendon of digastric muscle.l",
+          "base": "Intermediate tendon of digastric muscle",
+          "side": "l",
+          "verts": 116,
+          "closed": true,
+          "volumeCm3": 0.042
+        },
+        {
+          "name": "Intermediate tendon of digastric muscle.r",
+          "base": "Intermediate tendon of digastric muscle",
+          "side": "r",
+          "verts": 116,
+          "closed": true,
+          "volumeCm3": 0.042
         }
       ],
       "sizes": []
@@ -3718,7 +3734,7 @@
       "la": "Musculus pectoralis major",
       "match": "parts",
       "judgement": false,
-      "note": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name.",
+      "note": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name. The abdominal part is TA2 row 2304, which TA2 prints in brackets as a variant, so it is listed as an optional variant part. It is judged for emptiness and side like the heads, and it does not count towards the 242 or towards size.",
       "status": "present",
       "reasons": [],
       "warnings": [],
@@ -3754,6 +3770,22 @@
           "verts": 1611,
           "closed": true,
           "volumeCm3": 447.638
+        },
+        {
+          "name": "(Abdominal part of pectoralis major muscle).l",
+          "base": "(Abdominal part of pectoralis major muscle)",
+          "side": "l",
+          "verts": 756,
+          "closed": true,
+          "volumeCm3": 27.647
+        },
+        {
+          "name": "(Abdominal part of pectoralis major muscle).r",
+          "base": "(Abdominal part of pectoralis major muscle)",
+          "side": "r",
+          "verts": 756,
+          "closed": true,
+          "volumeCm3": 27.647
         }
       ],
       "sizes": []
@@ -4553,15 +4585,15 @@
       "en": "Puborectalis",
       "la": "Musculus puborectalis",
       "match": "none",
-      "judgement": false,
-      "note": "No mesh in the muscle system or in any other collection has this muscle's name.",
+      "judgement": true,
+      "note": "No mesh is named Puborectalis. The official TA2 (Part 2) prints row 2406 as 'Musculus puboanalis' with the Latin synonym 'Musculus puborectalis' and the English synonym 'Puborectalis muscle', so TA2 treats the two as one muscle, and the model has 'Pubo-analis muscle', which record ta2-2406 claims. The Russian TA98 list prints both as separate entries (research 05 section 2.1). The record is kept and the status stays missing, but whether this is a real gap needs an anatomist.",
       "status": "missing",
       "reasons": [],
       "warnings": [],
       "meshes": [],
       "sizes": [],
       "nearest": [],
-      "candidates": []
+      "candidates": ["Pubo-analis muscle"]
     },
     {
       "id": "ta2-2452",
@@ -7662,6 +7694,11 @@
     }
   ],
   "sizeChecked": ["ta2-2105", "ta2-2109", "ta2-2113"],
+  "symmetry": {
+    "compared": 194,
+    "differing": 11,
+    "largestDifferencePercent": 0.01
+  },
   "attachments": {
     "checked": 705,
     "unparsed": [],
@@ -7670,378 +7707,378 @@
         "name": "Pectineus muscle.el",
         "group": "Pectineus muscle.e",
         "named": "left",
-        "xCm": -9.6,
+        "xMm": -95.8,
         "where": "right"
       },
       {
         "name": "Piriformis muscle.el",
         "group": "Piriformis muscle.e",
         "named": "left",
-        "xCm": -12.6,
+        "xMm": -125.74,
         "where": "right"
       },
       {
         "name": "Piriformis muscle.ol",
         "group": "Piriformis muscle.o",
         "named": "left",
-        "xCm": -3.5,
+        "xMm": -34.75,
         "where": "right"
       },
       {
         "name": "Piriformis muscle.or",
         "group": "Piriformis muscle.o",
         "named": "right",
-        "xCm": 3.5,
+        "xMm": 34.76,
         "where": "left"
       },
       {
         "name": "Plantar interossei muscles.e1l",
         "group": "Plantar interossei muscles.e1",
         "named": "left",
-        "xCm": -11.5,
+        "xMm": -115.44,
         "where": "right"
       },
       {
         "name": "Plantar interossei muscles.e2l",
         "group": "Plantar interossei muscles.e2",
         "named": "left",
-        "xCm": -12.9,
+        "xMm": -128.54,
         "where": "right"
       },
       {
         "name": "Plantar interossei muscles.el",
         "group": "Plantar interossei muscles.e",
         "named": "left",
-        "xCm": -10.3,
+        "xMm": -102.95,
         "where": "right"
       },
       {
         "name": "Plantar interossei muscles.o1l",
         "group": "Plantar interossei muscles.o1",
         "named": "left",
-        "xCm": -10.6,
+        "xMm": -106.03,
         "where": "right"
       },
       {
         "name": "Plantar interossei muscles.o2l",
         "group": "Plantar interossei muscles.o2",
         "named": "left",
-        "xCm": -11.4,
+        "xMm": -113.63,
         "where": "right"
       },
       {
         "name": "Plantar interossei muscles.ol",
         "group": "Plantar interossei muscles.o",
         "named": "left",
-        "xCm": -9.7,
+        "xMm": -97.13,
         "where": "right"
       },
       {
         "name": "Procerus muscle.ol",
         "group": "Procerus muscle.o",
         "named": "left",
-        "xCm": -1.1,
+        "xMm": -10.9,
         "where": "right"
       },
       {
         "name": "Procerus muscle.or",
         "group": "Procerus muscle.o",
         "named": "right",
-        "xCm": 1.1,
+        "xMm": 10.9,
         "where": "left"
       },
       {
         "name": "Pronator quadratus.el",
         "group": "Pronator quadratus.e",
         "named": "left",
-        "xCm": -27,
+        "xMm": -269.78,
         "where": "right"
       },
       {
         "name": "Pronator quadratus.ol",
         "group": "Pronator quadratus.o",
         "named": "left",
-        "xCm": -23.9,
+        "xMm": -238.88,
         "where": "right"
       },
       {
         "name": "Rectus anterior capitis muscle.el",
         "group": "Rectus anterior capitis muscle.e",
         "named": "left",
-        "xCm": -2,
+        "xMm": -20.28,
         "where": "right"
       },
       {
         "name": "Rectus anterior capitis muscle.er",
         "group": "Rectus anterior capitis muscle.e",
         "named": "right",
-        "xCm": 2,
+        "xMm": 20.28,
         "where": "left"
       },
       {
         "name": "Rectus anterior capitis muscle.ol",
         "group": "Rectus anterior capitis muscle.o",
         "named": "left",
-        "xCm": -0.6,
+        "xMm": -6.43,
         "where": "right"
       },
       {
         "name": "Rectus anterior capitis muscle.or",
         "group": "Rectus anterior capitis muscle.o",
         "named": "right",
-        "xCm": 0.6,
+        "xMm": 6.44,
         "where": "left"
       },
       {
         "name": "Rectus lateralis capitis muscle.ol",
         "group": "Rectus lateralis capitis muscle.o",
         "named": "left",
-        "xCm": -3.7,
+        "xMm": -36.73,
         "where": "right"
       },
       {
         "name": "Rectus lateralis capitis muscle.or",
         "group": "Rectus lateralis capitis muscle.o",
         "named": "right",
-        "xCm": 3.7,
+        "xMm": 36.73,
         "where": "left"
       },
       {
         "name": "Rectus posterior major capitis muscle.el",
         "group": "Rectus posterior major capitis muscle.e",
         "named": "left",
-        "xCm": -0.2,
+        "xMm": -2.04,
         "where": "right"
       },
       {
         "name": "Rectus posterior major capitis muscle.er",
         "group": "Rectus posterior major capitis muscle.e",
         "named": "right",
-        "xCm": 0.2,
+        "xMm": 2.04,
         "where": "left"
       },
       {
         "name": "Rectus posterior major capitis muscle.ol",
         "group": "Rectus posterior major capitis muscle.o",
         "named": "left",
-        "xCm": -3.1,
+        "xMm": -31.36,
         "where": "right"
       },
       {
         "name": "Rectus posterior major capitis muscle.or",
         "group": "Rectus posterior major capitis muscle.o",
         "named": "right",
-        "xCm": 3.1,
+        "xMm": 31.36,
         "where": "left"
       },
       {
         "name": "Rectus posterior minor capitis muscle.el",
         "group": "Rectus posterior minor capitis muscle.e",
         "named": "left",
-        "xCm": -0.2,
+        "xMm": -2.04,
         "where": "right"
       },
       {
         "name": "Rectus posterior minor capitis muscle.er",
         "group": "Rectus posterior minor capitis muscle.e",
         "named": "right",
-        "xCm": 0.2,
+        "xMm": 2.04,
         "where": "left"
       },
       {
         "name": "Rectus posterior minor capitis muscle.ol",
         "group": "Rectus posterior minor capitis muscle.o",
         "named": "left",
-        "xCm": -1.4,
+        "xMm": -13.52,
         "where": "right"
       },
       {
         "name": "Rectus posterior minor capitis muscle.or",
         "group": "Rectus posterior minor capitis muscle.o",
         "named": "right",
-        "xCm": 1.4,
+        "xMm": 13.52,
         "where": "left"
       },
       {
         "name": "Scalenus anterior muscle.e1l",
         "group": "Scalenus anterior muscle.e1",
         "named": "left",
-        "xCm": -2.3,
+        "xMm": -23.48,
         "where": "right"
       },
       {
         "name": "Scalenus anterior muscle.e1r",
         "group": "Scalenus anterior muscle.e1",
         "named": "right",
-        "xCm": 2.3,
+        "xMm": 23.48,
         "where": "left"
       },
       {
         "name": "Scalenus anterior muscle.e2l",
         "group": "Scalenus anterior muscle.e2",
         "named": "left",
-        "xCm": -2.5,
+        "xMm": -25.24,
         "where": "right"
       },
       {
         "name": "Scalenus anterior muscle.e2r",
         "group": "Scalenus anterior muscle.e2",
         "named": "right",
-        "xCm": 2.5,
+        "xMm": 25.25,
         "where": "left"
       },
       {
         "name": "Scalenus anterior muscle.el",
         "group": "Scalenus anterior muscle.e",
         "named": "left",
-        "xCm": -2.3,
+        "xMm": -22.59,
         "where": "right"
       },
       {
         "name": "Scalenus anterior muscle.er",
         "group": "Scalenus anterior muscle.e",
         "named": "right",
-        "xCm": 2.3,
+        "xMm": 22.59,
         "where": "left"
       },
       {
         "name": "Scalenus medius muscle.e1l",
         "group": "Scalenus medius muscle.e1",
         "named": "left",
-        "xCm": -3.4,
+        "xMm": -33.52,
         "where": "right"
       },
       {
         "name": "Scalenus medius muscle.e1r",
         "group": "Scalenus medius muscle.e1",
         "named": "right",
-        "xCm": 3.4,
+        "xMm": 33.53,
         "where": "left"
       },
       {
         "name": "Scalenus medius muscle.el",
         "group": "Scalenus medius muscle.e",
         "named": "left",
-        "xCm": -2.9,
+        "xMm": -28.51,
         "where": "right"
       },
       {
         "name": "Scalenus medius muscle.er",
         "group": "Scalenus medius muscle.e",
         "named": "right",
-        "xCm": 2.9,
+        "xMm": 28.52,
         "where": "left"
       },
       {
         "name": "Scalenus posterior muscle.el",
         "group": "Scalenus posterior muscle.e",
         "named": "left",
-        "xCm": -2.9,
+        "xMm": -29.19,
         "where": "right"
       },
       {
         "name": "Scalenus posterior muscle.er",
         "group": "Scalenus posterior muscle.e",
         "named": "right",
-        "xCm": 2.9,
+        "xMm": 29.2,
         "where": "left"
       },
       {
         "name": "Serratus anterior muscle.e1l",
         "group": "Serratus anterior muscle.e1",
         "named": "left",
-        "xCm": -9.8,
+        "xMm": -97.82,
         "where": "right"
       },
       {
         "name": "Serratus anterior muscle.e2l",
         "group": "Serratus anterior muscle.e2",
         "named": "left",
-        "xCm": -11,
+        "xMm": -109.67,
         "where": "right"
       },
       {
         "name": "Serratus anterior muscle.e2r",
         "group": "Serratus anterior muscle.e2",
         "named": "right",
-        "xCm": 11,
+        "xMm": 109.67,
         "where": "left"
       },
       {
         "name": "Serratus anterior muscle.e8l",
         "group": "Serratus anterior muscle.e8",
         "named": "left",
-        "xCm": -12.7,
+        "xMm": -127.38,
         "where": "right"
       },
       {
         "name": "Serratus posterior inferior muscle.e1l",
         "group": "Serratus posterior inferior muscle.e1",
         "named": "left",
-        "xCm": -9.6,
+        "xMm": -95.59,
         "where": "right"
       },
       {
         "name": "Serratus posterior inferior muscle.e2l",
         "group": "Serratus posterior inferior muscle.e2",
         "named": "left",
-        "xCm": -8.7,
+        "xMm": -87.41,
         "where": "right"
       },
       {
         "name": "Serratus posterior inferior muscle.e3l",
         "group": "Serratus posterior inferior muscle.e3",
         "named": "left",
-        "xCm": -7.2,
+        "xMm": -71.65,
         "where": "right"
       },
       {
         "name": "Serratus posterior inferior muscle.el",
         "group": "Serratus posterior inferior muscle.e",
         "named": "left",
-        "xCm": -10.3,
+        "xMm": -102.57,
         "where": "right"
       },
       {
         "name": "Serratus posterior superior muscle.e1l",
         "group": "Serratus posterior superior muscle.e1",
         "named": "left",
-        "xCm": -8.4,
+        "xMm": -84.05,
         "where": "right"
       },
       {
         "name": "Serratus posterior superior muscle.e2l",
         "group": "Serratus posterior superior muscle.e2",
         "named": "left",
-        "xCm": -9.2,
+        "xMm": -92.31,
         "where": "right"
       },
       {
         "name": "Serratus posterior superior muscle.e3l",
         "group": "Serratus posterior superior muscle.e3",
         "named": "left",
-        "xCm": -9.2,
+        "xMm": -91.65,
         "where": "right"
       },
       {
         "name": "Serratus posterior superior muscle.el",
         "group": "Serratus posterior superior muscle.e",
         "named": "left",
-        "xCm": -7.1,
+        "xMm": -70.88,
         "where": "right"
       },
       {
         "name": "Short head of biceps brachii.ol",
         "group": "Short head of biceps brachii.o",
         "named": "left",
-        "xCm": -14,
+        "xMm": -140.29,
         "where": "right"
       },
       {
         "name": "Short head of biceps femoris.el",
         "group": "Short head of biceps femoris.e",
         "named": "left",
-        "xCm": -9.6,
+        "xMm": -96.21,
         "where": "right"
       }
     ],
@@ -8053,14 +8090,14 @@
           "name": "Piriformis muscle.ol",
           "group": "Piriformis muscle.o",
           "named": "left",
-          "xCm": -3.5,
+          "xMm": -34.75,
           "where": "right"
         },
         "right": {
           "name": "Piriformis muscle.or",
           "group": "Piriformis muscle.o",
           "named": "right",
-          "xCm": 3.5,
+          "xMm": 34.76,
           "where": "left"
         }
       },
@@ -8070,14 +8107,14 @@
           "name": "Procerus muscle.ol",
           "group": "Procerus muscle.o",
           "named": "left",
-          "xCm": -1.1,
+          "xMm": -10.9,
           "where": "right"
         },
         "right": {
           "name": "Procerus muscle.or",
           "group": "Procerus muscle.o",
           "named": "right",
-          "xCm": 1.1,
+          "xMm": 10.9,
           "where": "left"
         }
       },
@@ -8087,14 +8124,14 @@
           "name": "Rectus anterior capitis muscle.el",
           "group": "Rectus anterior capitis muscle.e",
           "named": "left",
-          "xCm": -2,
+          "xMm": -20.28,
           "where": "right"
         },
         "right": {
           "name": "Rectus anterior capitis muscle.er",
           "group": "Rectus anterior capitis muscle.e",
           "named": "right",
-          "xCm": 2,
+          "xMm": 20.28,
           "where": "left"
         }
       },
@@ -8104,14 +8141,14 @@
           "name": "Rectus anterior capitis muscle.ol",
           "group": "Rectus anterior capitis muscle.o",
           "named": "left",
-          "xCm": -0.6,
+          "xMm": -6.43,
           "where": "right"
         },
         "right": {
           "name": "Rectus anterior capitis muscle.or",
           "group": "Rectus anterior capitis muscle.o",
           "named": "right",
-          "xCm": 0.6,
+          "xMm": 6.44,
           "where": "left"
         }
       },
@@ -8121,14 +8158,14 @@
           "name": "Rectus lateralis capitis muscle.ol",
           "group": "Rectus lateralis capitis muscle.o",
           "named": "left",
-          "xCm": -3.7,
+          "xMm": -36.73,
           "where": "right"
         },
         "right": {
           "name": "Rectus lateralis capitis muscle.or",
           "group": "Rectus lateralis capitis muscle.o",
           "named": "right",
-          "xCm": 3.7,
+          "xMm": 36.73,
           "where": "left"
         }
       },
@@ -8138,14 +8175,14 @@
           "name": "Rectus posterior major capitis muscle.el",
           "group": "Rectus posterior major capitis muscle.e",
           "named": "left",
-          "xCm": -0.2,
+          "xMm": -2.04,
           "where": "right"
         },
         "right": {
           "name": "Rectus posterior major capitis muscle.er",
           "group": "Rectus posterior major capitis muscle.e",
           "named": "right",
-          "xCm": 0.2,
+          "xMm": 2.04,
           "where": "left"
         }
       },
@@ -8155,14 +8192,14 @@
           "name": "Rectus posterior major capitis muscle.ol",
           "group": "Rectus posterior major capitis muscle.o",
           "named": "left",
-          "xCm": -3.1,
+          "xMm": -31.36,
           "where": "right"
         },
         "right": {
           "name": "Rectus posterior major capitis muscle.or",
           "group": "Rectus posterior major capitis muscle.o",
           "named": "right",
-          "xCm": 3.1,
+          "xMm": 31.36,
           "where": "left"
         }
       },
@@ -8172,14 +8209,14 @@
           "name": "Rectus posterior minor capitis muscle.el",
           "group": "Rectus posterior minor capitis muscle.e",
           "named": "left",
-          "xCm": -0.2,
+          "xMm": -2.04,
           "where": "right"
         },
         "right": {
           "name": "Rectus posterior minor capitis muscle.er",
           "group": "Rectus posterior minor capitis muscle.e",
           "named": "right",
-          "xCm": 0.2,
+          "xMm": 2.04,
           "where": "left"
         }
       },
@@ -8189,14 +8226,14 @@
           "name": "Rectus posterior minor capitis muscle.ol",
           "group": "Rectus posterior minor capitis muscle.o",
           "named": "left",
-          "xCm": -1.4,
+          "xMm": -13.52,
           "where": "right"
         },
         "right": {
           "name": "Rectus posterior minor capitis muscle.or",
           "group": "Rectus posterior minor capitis muscle.o",
           "named": "right",
-          "xCm": 1.4,
+          "xMm": 13.52,
           "where": "left"
         }
       },
@@ -8206,14 +8243,14 @@
           "name": "Scalenus anterior muscle.el",
           "group": "Scalenus anterior muscle.e",
           "named": "left",
-          "xCm": -2.3,
+          "xMm": -22.59,
           "where": "right"
         },
         "right": {
           "name": "Scalenus anterior muscle.er",
           "group": "Scalenus anterior muscle.e",
           "named": "right",
-          "xCm": 2.3,
+          "xMm": 22.59,
           "where": "left"
         }
       },
@@ -8223,14 +8260,14 @@
           "name": "Scalenus anterior muscle.e1l",
           "group": "Scalenus anterior muscle.e1",
           "named": "left",
-          "xCm": -2.3,
+          "xMm": -23.48,
           "where": "right"
         },
         "right": {
           "name": "Scalenus anterior muscle.e1r",
           "group": "Scalenus anterior muscle.e1",
           "named": "right",
-          "xCm": 2.3,
+          "xMm": 23.48,
           "where": "left"
         }
       },
@@ -8240,14 +8277,14 @@
           "name": "Scalenus anterior muscle.e2l",
           "group": "Scalenus anterior muscle.e2",
           "named": "left",
-          "xCm": -2.5,
+          "xMm": -25.24,
           "where": "right"
         },
         "right": {
           "name": "Scalenus anterior muscle.e2r",
           "group": "Scalenus anterior muscle.e2",
           "named": "right",
-          "xCm": 2.5,
+          "xMm": 25.25,
           "where": "left"
         }
       },
@@ -8257,14 +8294,14 @@
           "name": "Scalenus medius muscle.el",
           "group": "Scalenus medius muscle.e",
           "named": "left",
-          "xCm": -2.9,
+          "xMm": -28.51,
           "where": "right"
         },
         "right": {
           "name": "Scalenus medius muscle.er",
           "group": "Scalenus medius muscle.e",
           "named": "right",
-          "xCm": 2.9,
+          "xMm": 28.52,
           "where": "left"
         }
       },
@@ -8274,14 +8311,14 @@
           "name": "Scalenus medius muscle.e1l",
           "group": "Scalenus medius muscle.e1",
           "named": "left",
-          "xCm": -3.4,
+          "xMm": -33.52,
           "where": "right"
         },
         "right": {
           "name": "Scalenus medius muscle.e1r",
           "group": "Scalenus medius muscle.e1",
           "named": "right",
-          "xCm": 3.4,
+          "xMm": 33.53,
           "where": "left"
         }
       },
@@ -8291,14 +8328,14 @@
           "name": "Scalenus posterior muscle.el",
           "group": "Scalenus posterior muscle.e",
           "named": "left",
-          "xCm": -2.9,
+          "xMm": -29.19,
           "where": "right"
         },
         "right": {
           "name": "Scalenus posterior muscle.er",
           "group": "Scalenus posterior muscle.e",
           "named": "right",
-          "xCm": 2.9,
+          "xMm": 29.2,
           "where": "left"
         }
       },
@@ -8308,14 +8345,14 @@
           "name": "Serratus anterior muscle.e2l",
           "group": "Serratus anterior muscle.e2",
           "named": "left",
-          "xCm": -11,
+          "xMm": -109.67,
           "where": "right"
         },
         "right": {
           "name": "Serratus anterior muscle.e2r",
           "group": "Serratus anterior muscle.e2",
           "named": "right",
-          "xCm": 11,
+          "xMm": 109.67,
           "where": "left"
         }
       }
@@ -8325,7 +8362,7 @@
         "name": "Pectineus muscle.el",
         "group": "Pectineus muscle.e",
         "named": "left",
-        "xCm": -9.6,
+        "xMm": -95.8,
         "where": "right",
         "partner": "no partner"
       },
@@ -8333,7 +8370,7 @@
         "name": "Piriformis muscle.el",
         "group": "Piriformis muscle.e",
         "named": "left",
-        "xCm": -12.6,
+        "xMm": -125.74,
         "where": "right",
         "partner": "no partner"
       },
@@ -8341,7 +8378,7 @@
         "name": "Plantar interossei muscles.el",
         "group": "Plantar interossei muscles.e",
         "named": "left",
-        "xCm": -10.3,
+        "xMm": -102.95,
         "where": "right",
         "partner": "no partner"
       },
@@ -8349,7 +8386,7 @@
         "name": "Plantar interossei muscles.e1l",
         "group": "Plantar interossei muscles.e1",
         "named": "left",
-        "xCm": -11.5,
+        "xMm": -115.44,
         "where": "right",
         "partner": "no partner"
       },
@@ -8357,7 +8394,7 @@
         "name": "Plantar interossei muscles.e2l",
         "group": "Plantar interossei muscles.e2",
         "named": "left",
-        "xCm": -12.9,
+        "xMm": -128.54,
         "where": "right",
         "partner": "no partner"
       },
@@ -8365,7 +8402,7 @@
         "name": "Plantar interossei muscles.ol",
         "group": "Plantar interossei muscles.o",
         "named": "left",
-        "xCm": -9.7,
+        "xMm": -97.13,
         "where": "right",
         "partner": "no partner"
       },
@@ -8373,7 +8410,7 @@
         "name": "Plantar interossei muscles.o1l",
         "group": "Plantar interossei muscles.o1",
         "named": "left",
-        "xCm": -10.6,
+        "xMm": -106.03,
         "where": "right",
         "partner": "no partner"
       },
@@ -8381,7 +8418,7 @@
         "name": "Plantar interossei muscles.o2l",
         "group": "Plantar interossei muscles.o2",
         "named": "left",
-        "xCm": -11.4,
+        "xMm": -113.63,
         "where": "right",
         "partner": "no partner"
       },
@@ -8389,7 +8426,7 @@
         "name": "Pronator quadratus.el",
         "group": "Pronator quadratus.e",
         "named": "left",
-        "xCm": -27,
+        "xMm": -269.78,
         "where": "right",
         "partner": "no partner"
       },
@@ -8397,7 +8434,7 @@
         "name": "Pronator quadratus.ol",
         "group": "Pronator quadratus.o",
         "named": "left",
-        "xCm": -23.9,
+        "xMm": -238.88,
         "where": "right",
         "partner": "no partner"
       },
@@ -8405,7 +8442,7 @@
         "name": "Serratus anterior muscle.e1l",
         "group": "Serratus anterior muscle.e1",
         "named": "left",
-        "xCm": -9.8,
+        "xMm": -97.82,
         "where": "right",
         "partner": "no partner"
       },
@@ -8413,7 +8450,7 @@
         "name": "Serratus anterior muscle.e8l",
         "group": "Serratus anterior muscle.e8",
         "named": "left",
-        "xCm": -12.7,
+        "xMm": -127.38,
         "where": "right",
         "partner": "no partner"
       },
@@ -8421,7 +8458,7 @@
         "name": "Serratus posterior inferior muscle.el",
         "group": "Serratus posterior inferior muscle.e",
         "named": "left",
-        "xCm": -10.3,
+        "xMm": -102.57,
         "where": "right",
         "partner": "no partner"
       },
@@ -8429,7 +8466,7 @@
         "name": "Serratus posterior inferior muscle.e1l",
         "group": "Serratus posterior inferior muscle.e1",
         "named": "left",
-        "xCm": -9.6,
+        "xMm": -95.59,
         "where": "right",
         "partner": "no partner"
       },
@@ -8437,7 +8474,7 @@
         "name": "Serratus posterior inferior muscle.e2l",
         "group": "Serratus posterior inferior muscle.e2",
         "named": "left",
-        "xCm": -8.7,
+        "xMm": -87.41,
         "where": "right",
         "partner": "no partner"
       },
@@ -8445,7 +8482,7 @@
         "name": "Serratus posterior inferior muscle.e3l",
         "group": "Serratus posterior inferior muscle.e3",
         "named": "left",
-        "xCm": -7.2,
+        "xMm": -71.65,
         "where": "right",
         "partner": "no partner"
       },
@@ -8453,7 +8490,7 @@
         "name": "Serratus posterior superior muscle.el",
         "group": "Serratus posterior superior muscle.e",
         "named": "left",
-        "xCm": -7.1,
+        "xMm": -70.88,
         "where": "right",
         "partner": "no partner"
       },
@@ -8461,7 +8498,7 @@
         "name": "Serratus posterior superior muscle.e1l",
         "group": "Serratus posterior superior muscle.e1",
         "named": "left",
-        "xCm": -8.4,
+        "xMm": -84.05,
         "where": "right",
         "partner": "no partner"
       },
@@ -8469,7 +8506,7 @@
         "name": "Serratus posterior superior muscle.e2l",
         "group": "Serratus posterior superior muscle.e2",
         "named": "left",
-        "xCm": -9.2,
+        "xMm": -92.31,
         "where": "right",
         "partner": "no partner"
       },
@@ -8477,7 +8514,7 @@
         "name": "Serratus posterior superior muscle.e3l",
         "group": "Serratus posterior superior muscle.e3",
         "named": "left",
-        "xCm": -9.2,
+        "xMm": -91.65,
         "where": "right",
         "partner": "no partner"
       },
@@ -8485,7 +8522,7 @@
         "name": "Short head of biceps brachii.ol",
         "group": "Short head of biceps brachii.o",
         "named": "left",
-        "xCm": -14,
+        "xMm": -140.29,
         "where": "right",
         "partner": "no partner"
       },
@@ -8493,73 +8530,72 @@
         "name": "Short head of biceps femoris.el",
         "group": "Short head of biceps femoris.e",
         "named": "left",
-        "xCm": -9.6,
+        "xMm": -96.21,
         "where": "right",
         "partner": "no partner"
       }
     ],
+    "leftNoPartner": 22,
     "nearMidline": [
       {
         "name": "Geniohyoid muscle.ol",
         "group": "Geniohyoid muscle.o",
         "named": "left",
-        "xCm": 0.1,
+        "xMm": 1.37,
         "where": "midline"
       },
       {
         "name": "Geniohyoid muscle.or",
         "group": "Geniohyoid muscle.o",
         "named": "right",
-        "xCm": -0.1,
+        "xMm": -1.36,
         "where": "midline"
       },
       {
         "name": "Longissimus thoracis muscle.el",
         "group": "Longissimus thoracis muscle.e",
         "named": "left",
-        "xCm": 0.2,
+        "xMm": 1.6,
         "where": "midline"
       },
       {
         "name": "Longissimus thoracis muscle.er",
         "group": "Longissimus thoracis muscle.e",
         "named": "right",
-        "xCm": -0.2,
+        "xMm": -1.6,
         "where": "midline"
       },
       {
         "name": "Procerus muscle.el",
         "group": "Procerus muscle.e",
         "named": "left",
-        "xCm": -0.2,
+        "xMm": -1.76,
         "where": "midline"
       }
+    ],
+    "notInIssue20": [
+      "Rectus posterior minor capitis muscle.el",
+      "Rectus posterior minor capitis muscle.er"
     ]
   },
   "unclaimed": [
     {
-      "base": "(Abdominal part of pectoralis major muscle)",
-      "category": "variant left out of the 242 (TA2 prints it in brackets)",
-      "sides": "lr",
-      "note": ""
-    },
-    {
       "base": "(Adductor minimus)",
       "category": "variant left out of the 242 (TA2 prints it in brackets)",
       "sides": "lr",
-      "note": ""
+      "note": "TA2 row 2632, printed in brackets as a variant. Research 05 section 2.1 leaves such variants out of the 242."
     },
     {
       "base": "(Iliopectineal bursa)",
       "category": "variant left out of the 242 (TA2 prints it in brackets)",
       "sides": "lr",
-      "note": ""
+      "note": "A bracketed variant bursa, not a muscle."
     },
     {
       "base": "(Opponens digiti minimi muscle of foot)",
       "category": "variant left out of the 242 (TA2 prints it in brackets)",
       "sides": "lr",
-      "note": ""
+      "note": "TA2 row 2681, printed in brackets as a variant. Research 05 section 2.1 leaves it out of the 242."
     },
     {
       "base": "Anserine bursa",
@@ -8749,12 +8785,6 @@
     },
     {
       "base": "Inguinal ligament",
-      "category": "tendon, ligament, retinaculum, tendinous ring, tarsal plate, trochlea",
-      "sides": "lr",
-      "note": ""
-    },
-    {
-      "base": "Intermediate tendon of digastric muscle",
       "category": "tendon, ligament, retinaculum, tendinous ring, tarsal plate, trochlea",
       "sides": "lr",
       "note": ""
@@ -9105,7 +9135,7 @@
       "base": "Tendon of extensor digitorum longus",
       "category": "tendon, ligament, retinaculum, tendinous ring, tarsal plate, trochlea",
       "sides": "lr",
-      "note": ""
+      "note": "A tendon of a muscle that has its own mesh. TA2's muscle chapter has no row for it, so it is not one of the 242."
     },
     {
       "base": "Tendon sheath - abd. pollicis longus - ext. pollicis brevis",
@@ -9225,7 +9255,13 @@
       "base": "Trochlea of superior oblique muscle",
       "category": "tendon, ligament, retinaculum, tendinous ring, tarsal plate, trochlea",
       "sides": "lr",
-      "note": ""
+      "note": "TA2 row 2049, the fibrous pulley that the tendon of the superior oblique passes through, not a muscle."
     }
-  ]
+  ],
+  "categoryReasons": {
+    "fascia, aponeurosis, septum, tract": "Connective tissue sheets, not muscles. TA2 lists most of them in its muscle chapter as accessory structures, and none is one of the 242.",
+    "bursa": "Synovial bursae, not muscles. Named after a muscle in many cases, but a bursa is not part of the muscle.",
+    "tendon sheath": "Synovial sheaths around tendons, not muscles.",
+    "tendon, ligament, retinaculum, tendinous ring, tarsal plate, trochlea": "Tendons, ligaments, retinacula and similar fibrous structures, not muscles. A tendon whose name contains a muscle's name has its own note."
+  }
 }

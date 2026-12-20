@@ -118,10 +118,11 @@
       "match": "parts",
       "meshes": [
         "Anterior belly of digastric muscle",
-        "Posterior belly of digastric muscle"
+        "Posterior belly of digastric muscle",
+        "Intermediate tendon of digastric muscle"
       ],
       "judgement": false,
-      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name. The intermediate tendon is listed too: TA2 gives it its own row (2162) under the digastric muscle, beside the two bellies."
     },
     "ta2-2191": {
       "match": "none",
@@ -220,7 +221,8 @@
         "Sternocostal head of pectoralis major muscle"
       ],
       "judgement": false,
-      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name."
+      "reason": "Z-Anatomy has no mesh for the whole muscle. It models the parts listed, and the muscle's English name is inside each part's name. The abdominal part is TA2 row 2304, which TA2 prints in brackets as a variant, so it is listed as an optional variant part. It is judged for emptiness and side like the heads, and it does not count towards the 242 or towards size.",
+      "optionalMeshes": ["(Abdominal part of pectoralis major muscle)"]
     },
     "ta2-2308": {
       "match": "parts",
@@ -410,9 +412,22 @@
     },
     "added-puborectalis": {
       "match": "none",
-      "judgement": false,
-      "reason": "No mesh in the muscle system or in any other collection has this muscle's name."
+      "judgement": true,
+      "reason": "No mesh is named Puborectalis. The official TA2 (Part 2) prints row 2406 as 'Musculus puboanalis' with the Latin synonym 'Musculus puborectalis' and the English synonym 'Puborectalis muscle', so TA2 treats the two as one muscle, and the model has 'Pubo-analis muscle', which record ta2-2406 claims. The Russian TA98 list prints both as separate entries (research 05 section 2.1). The record is kept and the status stays missing, but whether this is a real gap needs an anatomist.",
+      "candidates": ["Pubo-analis muscle"]
     }
   },
-  "unclaimedNotes": {}
+  "unclaimedNotes": {
+    "(Adductor minimus)": "TA2 row 2632, printed in brackets as a variant. Research 05 section 2.1 leaves such variants out of the 242.",
+    "(Iliopectineal bursa)": "A bracketed variant bursa, not a muscle.",
+    "(Opponens digiti minimi muscle of foot)": "TA2 row 2681, printed in brackets as a variant. Research 05 section 2.1 leaves it out of the 242.",
+    "Tendon of extensor digitorum longus": "A tendon of a muscle that has its own mesh. TA2's muscle chapter has no row for it, so it is not one of the 242.",
+    "Trochlea of superior oblique muscle": "TA2 row 2049, the fibrous pulley that the tendon of the superior oblique passes through, not a muscle."
+  },
+  "categoryReasons": {
+    "fascia, aponeurosis, septum, tract": "Connective tissue sheets, not muscles. TA2 lists most of them in its muscle chapter as accessory structures, and none is one of the 242.",
+    "bursa": "Synovial bursae, not muscles. Named after a muscle in many cases, but a bursa is not part of the muscle.",
+    "tendon sheath": "Synovial sheaths around tendons, not muscles.",
+    "tendon, ligament, retinaculum, tendinous ring, tarsal plate, trochlea": "Tendons, ligaments, retinacula and similar fibrous structures, not muscles. A tendon whose name contains a muscle's name has its own note."
+  }
 }

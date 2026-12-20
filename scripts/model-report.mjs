@@ -22,7 +22,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadAll } from "../src/data/load.mjs";
 import { findPinned } from "./lib/find-ta2.mjs";
-import { buildReport, parseFacts } from "./lib/model-report.mjs";
+import { buildReport, parseFacts, validateFacts } from "./lib/model-report.mjs";
 import { renderMarkdown } from "./lib/model-report-render.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -52,7 +52,9 @@ const read = (name) => JSON.parse(readFileSync(join(OUT, name), "utf8"));
 
 export function makeReport() {
   const { muscles, expected } = loadAll();
-  const facts = parseFacts(readFileSync(join(OUT, "facts.jsonl"), "utf8"));
+  const facts = validateFacts(
+    parseFacts(readFileSync(join(OUT, "facts.jsonl"), "utf8")),
+  );
   if (facts.header.source.sha256 !== PINS.blendSha256)
     throw new Error("facts.jsonl was not made from the pinned Startup.blend");
   const report = buildReport({

@@ -2,6 +2,8 @@
 // No Blender is needed here: scripts/extract-model-facts.py makes the facts.
 // The rules are written down in docs/specs/5-model-report.md and must not be changed to fit a number.
 
+import { createHash } from "node:crypto";
+
 export const RULES = {
   // Tolerance for "which side is it on" and for "is it on the midline": 2 mm, the slice interval of
   // the MRI scans that Z-Anatomy's body started from.
@@ -60,6 +62,74 @@ export function parseFacts(text) {
   };
 }
 
+export function factsDigest(text) {
+  return createHash("sha256").update(text).digest("hex");
+}
+
+const isNum = (x) => typeof x === "number" && Number.isFinite(x);
+const isBox = (b) => Array.isArray(b) && b.length === 3 && b.every(isNum);
+
+// Checks the facts themselves: required fields, one row per mesh name, counts that equal the header.
+export function validateFacts(facts) {
+  const problems = [];
+  const seen = new Set();
+  const perCollection = {};
+  for (const m of facts.meshes) {
+    const where = `mesh "${m?.name}"`;
+    if (typeof m.name !== "string" || typeof m.collection !== "string")
+      problems.push(`${where}: name and collection must be text`);
+    if (seen.has(m.name)) problems.push(`${where} appears twice`);
+    seen.add(m.name);
+    if (!Array.isArray(m.modifiers))
+      problems.push(`${where}: no modifiers list`);
+    const e = m.evaluated;
+    if (!e || !isNum(e.verts) || !isNum(e.faces) || !isNum(e.volumeCm3))
+      problems.push(`${where}: evaluated mesh lacks verts, faces or volumeCm3`);
+    else {
+      if (typeof e.closed !== "boolean")
+        problems.push(`${where}: closed is not true or false`);
+      if (e.verts > 0 && !(isBox(e.boundsMin) && isBox(e.boundsMax)))
+        problems.push(
+          `${where}: a mesh with vertices needs boundsMin and boundsMax`,
+        );
+    }
+    if (!m.base || !isNum(m.base.verts))
+      problems.push(`${where}: no base mesh facts`);
+    if (!perCollection[m.collection])
+      perCollection[m.collection] = { n: 0, plain: 0 };
+    const c = perCollection[m.collection];
+    c.n++;
+    if (Array.isArray(m.modifiers) && m.modifiers.length === 0) c.plain++;
+  }
+  for (const [name, c] of Object.entries(facts.header.counts ?? {})) {
+    const got = perCollection[name] ?? { n: 0, plain: 0 };
+    if (got.n !== c.meshObjects)
+      problems.push(
+        `${name} has ${got.n} mesh rows but the header says ${c.meshObjects}`,
+      );
+    if (got.plain !== c.withoutModifiers)
+      problems.push(
+        `${name} has ${got.plain} meshes without modifiers but the header says ${c.withoutModifiers}`,
+      );
+  }
+  for (const [name, list] of Object.entries(facts.others ?? {})) {
+    const inList = new Set();
+    for (const n of list) {
+      if (typeof n !== "string")
+        problems.push(`${name}: a mesh name is not text`);
+      if (inList.has(n)) problems.push(`"${n}" appears twice in ${name}`);
+      inList.add(n);
+      if (seen.has(n))
+        problems.push(
+          `"${n}" appears twice: in ${name} and among the detailed meshes`,
+        );
+    }
+  }
+  if (problems.length)
+    throw new Error(`The facts are not sound:\n- ${problems.join("\n- ")}`);
+  return facts;
+}
+
 const SKIP_WORDS = new Set([
   "muscle",
   "muscles",
@@ -115,6 +185,7 @@ const CATEGORIES = [
     /retinaculum|ligament|tendon|tendinous|arch$|tarsus|trochlea/i,
   ],
 ];
+export const GENERIC_CATEGORIES = CATEGORIES.slice(1).map(([label]) => label);
 export function categoryOf(base) {
   for (const [label, re] of CATEGORIES) if (re.test(base)) return label;
   return "other (needs a person's decision)";
@@ -153,20 +224,36 @@ const empty = (e) =>
     (i) => e.boundsMax[i] - e.boundsMin[i] < RULES.degenerateSizeM,
   );
 
+export function describeSizes(sizes) {
+  return sizes
+    .map(
+      (z) =>
+        `${z.side === "l" ? "left" : "right"} ${z.modelCm3 === undefined ? "not measurable" : `${z.modelCm3} cm3`}`,
+    )
+    .join(", ");
+}
+
 // Judges the meshes claimed for one muscle. Returns { reasons, warnings, meshes, sizes }.
 export function judgeMeshes(
   bases,
   index,
-  { midline = 0, published = null } = {},
+  { midline = 0, published = null, optional = [] } = {},
 ) {
   const reasons = [];
   const warnings = [];
   const meshes = [];
   const volume = { l: 0, r: 0 };
   const unmeasurable = { l: [], r: [] };
-  for (const base of bases) {
+  for (const base of [...bases, ...optional]) {
+    const isOptional = optional.includes(base);
     const slot = index.get(base);
     const present = ["l", "r", "u"].filter((s) => slot[s]);
+    if (!isOptional)
+      for (const s of ["l", "r"]) {
+        const m = slot[s];
+        if (!m || empty(m.evaluated))
+          unmeasurable[s].push(`${base} (${m ? "empty" : "no mesh"})`);
+      }
     for (const s of present) {
       const m = slot[s];
       const e = m.evaluated;
@@ -186,7 +273,7 @@ export function judgeMeshes(
         );
       else if (e.volumeCm3 < 0)
         warnings.push(`${m.name} has its faces turned inside out`);
-      if (s === "l" || s === "r") {
+      if ((s === "l" || s === "r") && !isOptional) {
         if (e.closed && e.volumeCm3 > 0) volume[s] += e.volumeCm3;
         else unmeasurable[s].push(m.name);
       }
@@ -194,7 +281,7 @@ export function judgeMeshes(
     if (!present.length) reasons.push(`${base} has no mesh`);
     // A mesh without a side in its name stands in for a side only when it lies clearly on that side.
     const covered = new Set([slot.l && "l", slot.r && "r"].filter(Boolean));
-    if (slot.u) {
+    if (slot.u && !empty(slot.u.evaluated)) {
       const e = slot.u.evaluated;
       const straddles =
         e.verts &&
@@ -228,7 +315,7 @@ export function judgeMeshes(
           side: s,
           publishedCm3: ref,
           status: "not measurable",
-          why: `open or inside-out: ${unmeasurable[s].join(", ")}`,
+          why: `open, inside-out, empty or absent: ${unmeasurable[s].join(", ")}`,
         });
         continue;
       }
@@ -253,12 +340,16 @@ export function judgeMeshes(
 const PLAIN = (name) =>
   name
     .toLowerCase()
+    .replace(/[()]/g, "")
     .replace(/\bmuscles?\b/g, "")
     .replace(/\s+/g, " ")
     .trim();
 
 // Checks that mapping.json is complete and honest. Returns a list of problems.
-export function mappingProblems(records, index, mapping, catalogNames) {
+export function mappingProblems(records, index, mapping, catalog) {
+  const catalogNames = new Set(
+    [...catalog.keys()].map((n) => parseMeshName(n).base),
+  );
   const problems = [];
   const ids = new Set(records.map((r) => r.id));
   for (const id of Object.keys(mapping.entries)) {
@@ -295,7 +386,10 @@ export function mappingProblems(records, index, mapping, catalogNames) {
     if (entry.match === "parts") {
       if (!entry.meshes?.length)
         problems.push(`${r.id}: parts entry without meshes`);
-      for (const base of entry.meshes ?? []) {
+      for (const base of [
+        ...(entry.meshes ?? []),
+        ...(entry.optionalMeshes ?? []),
+      ]) {
         if (!index.has(base))
           problems.push(`${r.id}: mesh "${base}" is not in the muscle system`);
         else claim(base, r.id);
@@ -310,6 +404,12 @@ export function mappingProblems(records, index, mapping, catalogNames) {
     } else if (entry.match === "none") {
       if (entry.meshes?.length)
         problems.push(`${r.id}: a "none" entry cannot list meshes`);
+      for (const [name, collection] of catalog) {
+        if (parseMeshName(name).base === r.names.en.text && !entry.elsewhere)
+          problems.push(
+            `${r.id}: a mesh named "${name}" exists in ${collection}. Record in "elsewhere" whether it is this muscle`,
+          );
+      }
       for (const c of entry.candidates ?? []) {
         if (!catalogNames.has(c))
           problems.push(
@@ -330,14 +430,11 @@ export function judgeMuscles(records, facts, mapping, published, expected) {
     if (!parseMeshName(m.name).helper) catalog.set(m.name, m.collection);
   for (const [c, names] of Object.entries(facts.others))
     for (const n of names) if (!parseMeshName(n).helper) catalog.set(n, c);
-  const catalogNames = new Set(
-    [...catalog.keys()].map((n) => parseMeshName(n).base),
-  );
   const { problems, claimed } = mappingProblems(
     records,
     index,
     mapping,
-    catalogNames,
+    catalog,
   );
   if (problems.length)
     throw new Error(
@@ -374,6 +471,7 @@ export function judgeMuscles(records, facts, mapping, published, expected) {
       };
     }
     const j = judgeMeshes(bases, index, {
+      optional: entry?.optionalMeshes ?? [],
       midline: facts.header.reference.midlineX,
       published: publishedById.get(r.id),
     });
@@ -397,15 +495,43 @@ export function judgeMuscles(records, facts, mapping, published, expected) {
         sides: ["l", "r", "u"].filter((s) => index.get(base)[s]).join(""),
       });
   unclaimed.sort((a, b) => (a.base < b.base ? -1 : 1));
-  const other = unclaimed.filter((u) => u.category.startsWith("other"));
-  const noted = new Set(Object.keys(mapping.unclaimedNotes ?? {}));
-  const unreviewed = other.filter((u) => !noted.has(u.base));
+  const plains = records
+    .map((r) => PLAIN(r.names.en.text))
+    .filter((p) => p.length >= 5);
+  const namedMuscle = (base) =>
+    plains.find((p) =>
+      new RegExp(`\\b${p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(
+        base.toLowerCase(),
+      ),
+    );
+  const noted = mapping.unclaimedNotes ?? {};
+  const kindReason = mapping.categoryReasons ?? {};
+  const unreviewed = [];
+  for (const u of unclaimed) {
+    const generic = GENERIC_CATEGORIES.includes(u.category);
+    const needsNote =
+      !generic ||
+      (u.category !== "fascia, aponeurosis, septum, tract" &&
+        u.category !== "bursa" &&
+        u.category !== "tendon sheath" &&
+        namedMuscle(u.base));
+    if (needsNote && !noted[u.base]) {
+      const named = namedMuscle(u.base);
+      unreviewed.push(
+        named
+          ? `${u.base} names one of the 242 muscles ("${named}") and has no recorded reason`
+          : `${u.base}: no muscle claims it and nobody has looked at it`,
+      );
+    } else if (generic && !noted[u.base] && !kindReason[u.category]) {
+      unreviewed.push(`${u.base}: no category reason for "${u.category}"`);
+    }
+    u.note = noted[u.base] ?? "";
+  }
   if (unreviewed.length)
     throw new Error(
-      `Meshes in the muscle system that no muscle claims and nobody has looked at:\n- ${unreviewed.map((u) => u.base).join("\n- ")}`,
+      `Meshes in the muscle system that no muscle claims:\n- ${unreviewed.join("\n- ")}`,
     );
-  for (const u of unclaimed) u.note = mapping.unclaimedNotes?.[u.base] ?? "";
-  return { muscles, unclaimed, index, expected };
+  return { muscles, unclaimed, index, expected, categoryReasons: kindReason };
 }
 
 // The attachment areas ("2: Muscular insertions") that lie on the other side of the body from their name.
@@ -434,7 +560,7 @@ export function checkAttachmentSides(facts) {
       name: m.name,
       group: p.group,
       named: p.side === "l" ? "left" : "right",
-      xCm: Math.round((x - midline) * 1000) / 10,
+      xMm: Math.round((x - midline) * 100000) / 100,
       where,
     };
     if (!byGroup.has(p.group)) byGroup.set(p.group, {});
@@ -472,6 +598,9 @@ export function checkAttachmentSides(facts) {
       ? e.boundsMax[0] < midline
       : e.boundsMin[0] > midline;
   }).length;
+  const leftNoPartner = single.filter(
+    (w) => w.named === "left" && w.partner === "no partner",
+  ).length;
   return {
     checked,
     unparsed,
@@ -479,7 +608,9 @@ export function checkAttachmentSides(facts) {
     wholeBoxWrong,
     swappedPairs,
     single,
+    leftNoPartner,
     nearMidline,
+    notInIssue20: [],
   };
 }
 
@@ -595,10 +726,6 @@ export function compareWithResearch({
   const underOk = under.every(
     (m) => m.sizes.length && m.sizes.every((z) => z.status === "undersized"),
   );
-  const modelSum = (m) => {
-    const l = m.sizes.find((z) => z.side === "l");
-    return l?.modelCm3;
-  };
   add(
     "Undersized chewing muscles",
     3,
@@ -609,7 +736,7 @@ export function compareWithResearch({
     under
       .map(
         (m) =>
-          `${m.en}: ${modelSum(m)} cm3 per side (research said ${research.undersized.modelVolumeCm3PerSide[m.id]})`,
+          `${m.en}: ${describeSizes(m.sizes)} (research said ${research.undersized.modelVolumeCm3PerSide[m.id]} per side)`,
       )
       .join("; "),
   );
@@ -638,14 +765,41 @@ export function compareWithResearch({
   add(
     "... of them named left, on the right, with no right-side partner",
     research.wrongSideAreas.leftNamedOnRightWithoutPartner,
-    attachments.single.length,
+    attachments.leftNoPartner,
     verdict(
-      attachments.single.length ===
+      attachments.leftNoPartner ===
         research.wrongSideAreas.leftNamedOnRightWithoutPartner,
     ),
-    "wrong areas that are not part of a swapped pair",
+    `wrong areas named left whose group has no right-named area at all. Other single wrong areas: ${attachments.single.length - attachments.leftNoPartner}`,
   );
   return rows;
+}
+
+// How many muscles have both sides measurable, how many of those differ in volume, and the largest difference.
+export function symmetrySummary(muscles) {
+  let compared = 0;
+  let differing = 0;
+  let largest = 0;
+  for (const m of muscles) {
+    const sum = (side) => {
+      const list = m.meshes.filter((x) => x.side === side);
+      if (!list.length || list.some((x) => !x.closed || x.volumeCm3 <= 0))
+        return null;
+      return list.reduce((a, x) => a + x.volumeCm3, 0);
+    };
+    const l = sum("l");
+    const r = sum("r");
+    if (l === null || r === null) continue;
+    compared++;
+    const diff = (Math.abs(l - r) / Math.max(l, r)) * 100;
+    if (Math.round(l * 1000) !== Math.round(r * 1000)) differing++;
+    if (diff > largest) largest = diff;
+  }
+  return {
+    compared,
+    differing,
+    largestDifferencePercent: Math.round(largest * 100) / 100,
+  };
 }
 
 export function modifierCounts(facts) {
@@ -665,7 +819,7 @@ export function buildReport({
   published,
   research,
 }) {
-  const { muscles, unclaimed } = judgeMuscles(
+  const { muscles, unclaimed, categoryReasons } = judgeMuscles(
     records,
     facts,
     mapping,
@@ -673,6 +827,9 @@ export function buildReport({
   );
   const t = totals(muscles, regionOrder);
   const attachments = checkAttachmentSides(facts);
+  attachments.notInIssue20 = attachments.wrong
+    .map((w) => w.name)
+    .filter((n) => !research.wrongSideAreas.names.includes(n));
   const comparison = compareWithResearch({
     judged: muscles,
     totals: t,
@@ -701,7 +858,9 @@ export function buildReport({
     comparison,
     muscles,
     sizeChecked: measured.map((m) => m.id),
+    symmetry: symmetrySummary(muscles),
     attachments,
     unclaimed,
+    categoryReasons,
   };
 }

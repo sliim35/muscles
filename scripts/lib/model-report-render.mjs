@@ -47,7 +47,7 @@ export function renderMarkdown(r) {
         [
           "present",
           t.present,
-          "a mesh, or all the named parts of the muscle, on both sides, passing every rule",
+          "the mapped meshes exist on both sides and pass the automatic checks (not empty, on the right side)",
         ],
         [
           "missing",
@@ -58,6 +58,10 @@ export function renderMarkdown(r) {
         ["total", t.total, ""],
       ],
     ),
+    "",
+  );
+  w(
+    "Present does not mean complete or right. Anatomical completeness, shape and placement were not checked, and size was checked for the three muscles that have a published value.",
     "",
   );
   w(
@@ -152,7 +156,7 @@ export function renderMarkdown(r) {
   const missing = r.muscles.filter((m) => m.status === "missing");
   w(`## Missing (${missing.length})`, "");
   w(
-    "Nearest names are computed by a script from every mesh name in the file, as a prompt for a reviewer. An organ named under 'Merged into?' might contain the muscle: the facts cannot show it, and a muscle merged into an organ cannot be shown or picked alone.",
+    "Nearest names are computed by a script from every mesh name in the file, as a prompt for a reviewer. A mesh named under 'Candidate mesh' might be this muscle under another name, or might contain it. The facts cannot show which, and a muscle merged into another mesh cannot be shown or picked alone.",
     "",
   );
   w(
@@ -162,7 +166,7 @@ export function renderMarkdown(r) {
         "Muscle",
         "Region",
         "Nearest mesh names",
-        "Merged into?",
+        "Candidate mesh",
         "Judgement",
       ],
       missing.map((m) => [
@@ -229,8 +233,12 @@ export function renderMarkdown(r) {
           `${a.swappedPairs.length} pairs, ${a.swappedPairs.length * 2} areas`,
         ],
         [
-          "... on the wrong side with a partner on its own side, or none",
+          "... wrong areas that are not part of a swapped pair",
           a.single.length,
+        ],
+        [
+          "... of those, named left with no right-named area in the group",
+          a.leftNoPartner,
         ],
         [
           "... of all wrong areas, whole bounding box on the wrong side",
@@ -242,19 +250,24 @@ export function renderMarkdown(r) {
     ),
     "",
   );
+  const extra = a.wrong.filter((x) => a.notInIssue20.includes(x.name));
+  w(
+    `Method difference: the upstream issue (number 20 of the Z-Anatomy repository) uses the mean X of the vertices of the base mesh and skips areas within 2 mm. This report uses the centre of the bounding box of the mesh with modifiers applied. ${extra.length ? `That is why this report has ${extra.length} more area${extra.length === 1 ? "" : "s"} than the issue: ${extra.map((x) => `${code(x.name)} at ${x.xMm} mm`).join(", ")}. They lie just outside the 2 mm limit, and their whole bounding boxes are on the wrong side. The spec records a separate check of the base meshes.` : "All areas in the issue are found here too."}`,
+    "",
+  );
   w("All areas on the wrong side:", "");
   w(
     table(
-      ["Area", "Named", "X from midline (cm)", "Lies on"],
-      a.wrong.map((x) => [x.name, x.named, x.xCm, x.where]),
+      ["Area", "Named", "X from midline (mm)", "Lies on"],
+      a.wrong.map((x) => [x.name, x.named, x.xMm, x.where]),
     ),
     "",
   );
   w("Areas too near the midline to judge:", "");
   w(
     table(
-      ["Area", "Named", "X from midline (cm)"],
-      a.nearMidline.map((x) => [x.name, x.named, x.xCm]),
+      ["Area", "Named", "X from midline (mm)"],
+      a.nearMidline.map((x) => [x.name, x.named, x.xMm]),
     ),
     "",
   );
@@ -268,6 +281,7 @@ export function renderMarkdown(r) {
   for (const c of cats) {
     const rows = r.unclaimed.filter((u) => u.category === c);
     w(`### ${c} (${rows.length})`, "");
+    if (r.categoryReasons[c]) w(r.categoryReasons[c], "");
     w(
       rows
         .map(
@@ -319,7 +333,7 @@ export function renderMarkdown(r) {
       "- Shape: nothing here says that a mesh with the right name has the right shape or place. No mesh was looked at.",
       "- Muscles merged into an organ mesh (tongue, soft palate, uvula, pharynx, penis) cannot be seen from names. They count as missing.",
       "- A mesh could hold more than one muscle as separate islands of faces. Islands were not counted.",
-      "- Left and right meshes are exact mirror images in volume, so a left/right size comparison would show nothing.",
+      `- Left and right size: of ${r.symmetry.compared} muscles with closed meshes on both sides, ${r.symmetry.differing} differ at all in volume, by at most ${r.symmetry.largestDifferencePercent}%. The two sides are nearly the same, so a left/right size comparison shows almost nothing. Geometry was not compared.`,
       "- The wrong-side rule was applied to muscle meshes and attachment areas only. Joints and other collections were not checked.",
     ].join("\n"),
     "",

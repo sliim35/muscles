@@ -14,7 +14,7 @@ The research numbers (39 muscles with no mesh, 3 undersized chewing muscles, 52 
 | `scripts/lib/model-report-render.mjs` | The Markdown page |
 | `scripts/lib/find-ta2.mjs` | `findPinned` finds a git-ignored file in this checkout or the main checkout; `findTa2Csv` uses it |
 | `scripts/tests/model-report.test.mjs` | Unit tests, and a test that the committed report is what the committed facts give |
-| `docs/model-report/facts.jsonl` | Facts about 1,494 meshes, one JSON object per line (about 0.8 MB). No geometry |
+| `docs/model-report/facts.jsonl` | Facts about 1,494 meshes, one JSON object per line (about 0.8 MB). No geometry. Checked on every read (see "The facts") and pinned by SHA-256 in the unit test |
 | `docs/model-report/mapping.json` | The reviewed link from muscle to meshes where the name is not exact |
 | `docs/model-report/published-values.json` | The published volumes, with the source that was opened |
 | `docs/model-report/research-numbers.json` | The numbers the research expected, to be tested |
@@ -49,7 +49,9 @@ The `.blend` and the zip are untrusted downloads. Python runs with `-I` and a mi
 
 ## The facts
 
-For each mesh object in `2: Muscular insertions` and `4: Muscular system`: name, collection, the other collections and groups it is in, modifiers, world scale, and for both the base mesh and the mesh with modifiers applied (as shown in the viewport, Subsurf at its viewport level): vertex and face count, boundary edges (one face), non-manifold edges (more than two faces), edges with inconsistent winding, loose vertices, a `closed` flag, the world bounding box and the signed volume in cm3. The `closed` flag is true only when there are faces and none of those three edge counts is above zero. Only the evaluated mesh is used by the rules; the base mesh is kept to show what the modifiers change. For every other collection only the mesh names are kept, so that a muscle hiding under another name can be searched for.
+For each mesh object in `2: Muscular insertions` and `4: Muscular system`: name, collection, the other collections and groups it is in, modifiers, world scale, and, for the mesh with modifiers applied (as shown in the viewport, Subsurf at its viewport level): vertex and face count, boundary edges (one face), non-manifold edges (more than two faces), edges with inconsistent winding, loose vertices, a `closed` flag, the world bounding box and the signed volume in cm3. For the base mesh (before modifiers) only four fields are kept: `verts`, `faces`, `closed` and `volumeCm3`. The `closed` flag is true only when there are faces and none of those three edge counts is above zero. Only the evaluated mesh is used by the rules; the base fields show what the modifiers change. For every other collection only the mesh names are kept, so that a muscle hiding under another name can be searched for.
+
+Every read of the facts checks them: each mesh has the required fields, a mesh name appears once, the count of mesh rows and of rows without modifiers in each collection equals the header, and a name in the list of other meshes is unique. The test also pins the SHA-256 of `facts.jsonl`, so a new extraction needs a deliberate change of that pin in the same pull request.
 
 Checks of the facts themselves:
 
@@ -62,25 +64,27 @@ Checks of the facts themselves:
 Z-Anatomy names its meshes with the English TA2 name and a side suffix: `Sartorius muscle.l` and `.r`. `.g` (group labels) and `.j` (two-vertex leader lines) are helper objects and never count as muscles. A mesh with no suffix is a single mesh, such as the diaphragm.
 
 1. **Exact.** A muscle matches when its English name in `muscles.json` equals a mesh name (without the side suffix), character for character. No reason is needed.
-2. **Reviewed.** Every other muscle has an entry in `docs/model-report/mapping.json` with a `match` of `parts` (named parts such as heads, bellies or parts) or `none`, a `reason`, and a `judgement` flag. A `parts` entry lists the mesh names. When the muscle's name (without the word "muscle") is not inside every part's name, the entry must say `judgement: true`, and the check fails otherwise. A `none` entry may list `candidates`: organ meshes that might contain the muscle. An entry may carry `incomplete`, a reason why the parts do not make the whole muscle.
-3. **Unclaimed meshes.** Every mesh of the muscle system that no muscle uses is listed in the report, grouped by kind (bursa, fascia, tendon sheath, tendon or ligament, bracketed TA2 variant). A mesh that fits none of these groups stops the build until `unclaimedNotes` in the mapping says what it is.
+2. **Reviewed.** Every other muscle has an entry in `docs/model-report/mapping.json` with a `match` of `parts` (named parts such as heads, bellies or parts) or `none`, a `reason`, and a `judgement` flag. A `parts` entry lists the mesh names. When the muscle's name (without the word "muscle") is not inside every part's name, the entry must say `judgement: true`, and the check fails otherwise. A `none` entry may list `candidates`: organ meshes that might contain the muscle. An entry may carry `incomplete`, a reason why the parts do not make the whole muscle, and `optionalMeshes`, variant parts that TA2 prints in brackets (checked for emptiness and side, not for size or completeness). A `none` entry fails while a mesh with the muscle's exact name exists in another collection, unless `elsewhere` says whether that mesh is the muscle.
+3. **Unclaimed meshes.** Every mesh of the muscle system that no muscle uses is listed in the report, grouped by kind (bursa, fascia, tendon sheath, tendon or ligament, bracketed TA2 variant). Fascia, bursae and sheaths stay unclaimed with a reason for their kind (`categoryReasons`). A bracketed variant, a mesh that fits no group, and a tendon or ligament whose name contains the name of one of the 242 muscles each need their own note in `unclaimedNotes`, or the build fails. This is how the abdominal part of pectoralis major (TA2 row 2304) and the intermediate tendon of digastric (TA2 row 2162) were found and claimed.
 4. **Nearest names.** For each missing muscle a script lists the mesh names with shared words, taken from every collection. This is only a prompt for the reviewer, never a match.
 
 The check fails if an exact name also has a mapping entry, a muscle with no exact name has none, a mesh is claimed twice, a listed mesh does not exist, or an entry has no reason.
 
-Which matches were judgement: the 24 muscles present as parts were matched by name alone, except the levatores costarum (its parts' names lack the muscle's name; the official TA2, Part 2, rows 2308 to 2310, gives the parts) and the oblique arytenoid. Every `none` entry that names a candidate organ is judgement. The report lists them all.
+Synonyms: the other 38 missing muscles were compared with the synonyms printed in the official TA2 Part 2 (single terms only; the table is CC BY-ND) against every mesh name in every collection. The only synonym that hits a mesh is the puborectalis one: TA2 row 2406 prints it as a synonym of the pubo-analis muscle, and the model has `Pubo-analis muscle`, which record ta2-2406 claims. It stays missing, as a judgement with that candidate named, because whether it is a gap needs an anatomist.
+
+Which matches were judgement: the 24 muscles present as parts were matched by name alone, except the levatores costarum (its parts' names lack the muscle's name; the official TA2, Part 2, rows 2308 to 2310, gives the parts) and the oblique arytenoid. Every `none` entry that names a candidate mesh is judgement. The report lists them all.
 
 ## What "wrong" means
 
-Stated before looking at the result. A muscle with meshes is wrong if any of these holds. Otherwise it is present. A muscle with no meshes is missing.
+Stated before looking at the result. A muscle with meshes is wrong if any of these holds. Otherwise it is present, which means only that the mapped meshes exist on both sides and pass the automatic checks. Anatomical completeness, shape and placement were not checked, and size only for the three muscles with a published value. A muscle with no meshes is missing.
 
 1. **Empty.** A mesh has no faces or vertices, or its bounding box is under 1 mm in every direction.
 2. **Wrong side.** A mesh named `.l` has the centre of its bounding box more than 2 mm on the right of the midline, or a mesh named `.r` more than 2 mm on the left. 2 mm is the slice interval of the MRI scans the body started from (Z-Anatomy's body is built on BodyParts3D, per the known-issues page of a downstream project).
 3. **Side missing.** One side has no mesh. A mesh without a side in its name counts for the side it lies on, but is still wrong, because a muscle mesh must say its side. A mesh without a side that spans the midline (diaphragm, transverse arytenoid) is fine.
-4. **Undersized.** Only where a published volume was found and opened: a closed mesh (the sum of the muscle's parts) is below 50% of the published mean for that side. An open or inside-out mesh has no reliable volume, so it gets no size verdict and a warning.
+4. **Undersized.** Only where a published volume was found and opened: a closed mesh (the sum of the muscle's parts) is below 50% of the published mean for that side. An open, inside-out, empty or absent mesh on a side has no reliable volume, so that side gets no size verdict (an absent side is never a measured zero) and a warning.
 5. **Incomplete.** The mapping says so, with a reason. Used once, for the oblique arytenoid, as a judgement.
 
-Not counted as wrong, but listed as warnings: a mesh that is not closed, or has its faces turned inside out. Left and right muscle meshes are exact mirror images, so a left against right size check was left out.
+Not counted as wrong, but listed as warnings: a mesh that is not closed, or has its faces turned inside out. Left and right muscle meshes have nearly the same volume (most are equal at the recorded precision, a few differ slightly: the report gives the count and the largest difference), so a left against right size check was left out. Geometry was not compared.
 
 The 50% limit is a choice, not a published value. It is far from normal variation: the study below found left and right means within 8% of each other, and the three chewing muscles fall to 13% to 32%.
 
@@ -95,7 +99,9 @@ Areas are the meshes of `2: Muscular insertions`. A name is `<muscle>.<o or e><n
 - **Which side is left.** Left is +X. The report shows how this was read from the file and not assumed: in every one of the 118 paired bones the `.l` bone has the larger X; the lungs, spleen, stomach and ventricles agree.
 - **Midline.** X = 0, the median of the bone pairs' midpoints (spread under 0.5 mm).
 - **Rule.** The area's side is the sign of the centre of its bounding box, with modifiers applied. It is wrong when this centre is more than 2 mm on the other side. Areas within 2 mm are too near the midline to judge and are listed, not counted. The report also counts the areas whose whole bounding box is on the wrong side.
-- **Pairs.** A swapped pair is a `.l` and `.r` area of the same muscle and number that are both wrong. The others are reported as single.
+- **Pairs.** A swapped pair is a `.l` and `.r` area of the same muscle and number that are both wrong. The others are reported as single, and the ones named left whose group has no right-named area at all are counted separately, because that is what the research claims.
+- **Precision.** Coordinates are kept and shown in millimetres to 0.01 mm, because several areas lie within 0.1 mm of the 2 mm limit.
+- **Why 54 and not 52.** The upstream issue uses the mean X of the base mesh's vertices. This report uses the centre of the bounding box of the mesh with modifiers applied. The two extra areas, `Rectus posterior minor capitis muscle.el` and `.er`, are at -2.04 and +2.04 mm by this report. A separate one-off Blender check of their base meshes (not in the facts) gave a bounding-box centre of 2.02 mm and a vertex mean of 1.90 mm, which is inside the issue's 2 mm limit. Neither number is wrong; the method decides the count, and the whole bounding boxes of both areas lie on the wrong side.
 
 The method was written by us. We read the issue text for the research claim and the list of 52 names; we did not run its script.
 
