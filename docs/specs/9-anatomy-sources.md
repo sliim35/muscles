@@ -53,12 +53,13 @@ A fact about a head, a belly or a part needs two passages that state it for that
 
 ## Russian
 
-1. **Terms.** For every structure in a fact, in this order: Kolesnikov (research 07, section 4, with the head, larynx, eye and ear sections); then the official TA2 synonym columns and the matches recorded in spec 3; then the registered exceptions (2260, 2682, 2471). Read the page image. If none gives the term, it is a gap and so is the assertion that needs it. A generic term (for example "Промежуточное сухожилие", A04.0.00.045) is a term only; the assertion about the structure still needs its own passages.
-2. **Wording.** Compare the Russian and English texts for meaning, part, relation, direction and limits. Then find a registered Russian source that supports the wording and give its locator. If there is none, the assertion is a gap. Nothing is published as "wording unverified".
+1. **Terms.** For every structure in a fact, in this order: Kolesnikov (research 07, section 4, with the head, larynx, eye and ear sections); then the official TA2 synonym columns and the matches recorded in spec 3; then the registered exceptions (2260, 2682, 2471); then another Russian anatomy source that was opened and registered first (with its rights notice) and names the same structure at the same scope, recording both locators. Read the page image. If none gives the term, it is a gap and so is the assertion that needs it. A generic term (for example "Промежуточное сухожилие", A04.0.00.045) is a term only; the assertion about the structure still needs its own passages.
+2. **Wording.** A Russian term alone is not enough. Find a registered Russian passage that supports the same relation with the same qualifier ("often", "usually", a part, a direction) and give its locator. Compare the Russian and English texts for meaning, part, relation, direction and limits. Without such a passage the fact is a gap in both languages. Nothing is published as "wording unverified".
+3. **A record that groups structures of different scope** (TA2 2421 and 2422, the male and female external urethral sphincter, share one record). Name the TA2 row the fact is about, and carry the same scope into both texts. A shared assertion needs support for both structures. Do not change `muscles.json` here. The Russian label of the record ("Наружный сфинктер мочеиспускательного канала") does not state the sex; a Russian label for 2421 and one for 2422 is a follow-up for the tool-builder.
 
 ## The artery
 
-Open the StatPearls chapter at "Blood Supply and Lymphatics". Find a second independent passage that names the artery for this muscle (Gray: in the artery chapters, with artery and page). Otherwise it is a gap. Do not ask the owner.
+The general rule for the first source applies: StatPearls first, at "Blood Supply and Lymphatics", when it states the assertion; otherwise another registered source. Either way, two independent passages must name the artery for this muscle, at the same scope (Gray: in the artery chapters, with artery and page, for example `p. 582, transverse scapular`). Otherwise it is a gap. Do not ask the owner.
 
 ## Reviewer, beyond the procedure
 

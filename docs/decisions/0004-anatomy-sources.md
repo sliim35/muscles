@@ -24,8 +24,8 @@
    "Silent" never counts for or against. The reviewer repeats the same procedure and must reach the same decision.
 6. **A gap is not published.** It is listed in the pull request: assertion, sources opened, reason.
 7. **Parts.** A fact about a head, a belly or a part needs two passages that state it for that part, or for all parts. An explanation by the author never replaces a passage. A part-specific fact is never widened to the whole muscle because the part's term is missing.
-8. **Russian terms.** For every structure named: first Kolesnikov (research 07, section 4, including the sections for the head, larynx, eye and ear), then the official TA2 synonyms and the matches recorded in spec 3, then the registered exceptions. Only then is it a gap. Nobody invents a term.
-9. **Russian wording.** The reviewer compares the Russian and English texts for meaning, part, relation, direction and limits. Wording that no registered Russian source supports is a gap and is not published.
+8. **Russian terms.** For every structure named: first Kolesnikov (research 07, section 4, including the sections for the head, larynx, eye and ear), then the official TA2 synonyms and the matches recorded in spec 3, then the registered exceptions. Then another Russian source, which may be opened and registered with its rights notice when it names the same structure at the same scope (both locators are recorded). Only then is it a gap. Nobody invents a term.
+9. **Russian wording.** A registered Russian passage must support the same relation with the same qualifier (for example "often" or "usually"). A Russian term alone is not enough. Without such a passage the fact is a gap in both languages and is not published. The reviewer also compares the two texts for meaning, part, relation, direction and limits.
 10. **Reuse.** The project uses facts only, with a credit, and copies, translates or adapts nothing, also where a licence would allow more. What each licence allows, and what the project does, is in research 07 section 2 and in `src/data/sources.json`. Every source is registered there before it is cited.
 11. **The owner tests the interface and checks no anatomy.** Questions about access and licence may go to the owner. Questions about facts may not.
 
@@ -37,6 +37,6 @@
 ## What stays open
 
 - `muscles.json` has no field for the names of parts (follow-up for the tool-builder).
-- TA2 2200 has no Russian term in any opened source.
+- TA2 2162 and 2200 stay gaps until a Russian source that names the same structure at the same scope is registered. No Russian term for them is in an opened, registered source.
 - Which structure a source means by pubo-analis or puborectalis (research 07, section 3): if the passage does not say, the fact is a gap.
 - Most artery assertions will be gaps until a modern second source is registered.
