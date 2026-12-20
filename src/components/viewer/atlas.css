@@ -230,24 +230,23 @@ kbd {
 
 .brand {
   display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  align-items: baseline;
+  gap: 0.53em;
+  padding-block: 8px;
+  line-height: 28px;
   font-size: 1.1875rem;
   font-weight: 500;
   letter-spacing: -0.02em;
   text-decoration: none;
 }
+/* The mark is 61 by 30; its height is 0.731 of the name's size and it stands on the name's baseline. */
 .mark {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: var(--bone);
-  stroke-width: 1.5;
+  width: 1.486em;
+  height: 0.731em;
+  fill: var(--bone);
 }
 .mark-dot {
   fill: var(--red);
-  stroke: none;
 }
 
 .nav {

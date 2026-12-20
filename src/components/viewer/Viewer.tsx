@@ -581,10 +581,20 @@ export default function Viewer(props: ViewerProps) {
       </a>
       <header className="top">
         <a className="brand" href={links.home} aria-label={t.brand}>
-          <svg className="mark" viewBox="0 0 28 28" aria-hidden="true">
-            <circle cx="6.5" cy="6.5" r="4" />
-            <path d="M9.6 9.6 18.4 18.4" />
-            <circle className="mark-dot" cx="21.5" cy="21.5" r="4.5" />
+          <svg
+            className="mark"
+            viewBox="0 0 61 30"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              className="mark-m"
+              d="M0 0.5h7.6V29.5h-7.6ZM21 14.3h7.6V29.5h-7.6ZM42 14.3h7.6V29.5h-7.6ZM0 14.3A14.3 14.3 0 0 1 28.6 14.3h-7.6A6.7 7.2 0 0 0 7.6 14.3ZM21 14.3A14.3 14.3 0 0 1 49.6 14.3h-7.6A6.7 7.2 0 0 0 28.6 14.3Z"
+            />
+            <path
+              className="mark-dot"
+              d="M52.6 25.8a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0Z"
+            />
           </svg>
           <span>{t.brand}</span>
         </a>
