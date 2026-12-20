@@ -505,19 +505,45 @@ export default function Viewer(props: ViewerProps) {
       const style = getComputedStyle(h1);
       const size = Number.parseFloat(style.fontSize);
       const column = h1.clientWidth;
-      const context = document.createElement("canvas").getContext("2d");
-      if (!context || column === 0) return;
-      context.font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
-      const widest = Math.max(
-        ...(h1.textContent ?? "")
-          .split(/\s+/)
-          .map((w) => context.measureText(w).width),
-      );
+      if (column === 0) return;
+      // Measured in the page with the face that is really used, not in a canvas.
+      const probe = document.createElement("span");
+      probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font-family:${style.fontFamily};font-size:${style.fontSize};font-weight:${style.fontWeight};font-style:${style.fontStyle};letter-spacing:${style.letterSpacing};font-variation-settings:${style.fontVariationSettings}`;
+      document.body.append(probe);
+      let widest = 0;
+      for (const word of (h1.textContent ?? "").split(/\s+|(?<=-)/)) {
+        probe.textContent = word;
+        widest = Math.max(widest, probe.getBoundingClientRect().width);
+      }
+      probe.remove();
       if (widest > column * 0.98)
         h1.style.fontSize = `${Math.floor(((size * column * 0.98) / widest) * 10) / 10}px`;
+      // What the page really shows decides: a line that is still wider than the column makes the size smaller.
+      for (let k = 0; k < 4 && h1.scrollWidth > h1.clientWidth + 0.5; k++) {
+        const now = Number.parseFloat(getComputedStyle(h1).fontSize);
+        h1.style.fontSize = `${Math.floor(((now * h1.clientWidth * 0.98) / h1.scrollWidth) * 10) / 10}px`;
+      }
     };
     fit();
-    document.fonts?.ready.then(fit);
+    // For two seconds after a new title, a line that has become wider than the column (a face arriving late) is
+    // made smaller; this never makes the title larger.
+    const watch = setInterval(() => {
+      for (let k = 0; k < 4 && h1.scrollWidth > h1.clientWidth + 0.5; k++) {
+        const now = Number.parseFloat(getComputedStyle(h1).fontSize);
+        h1.style.fontSize = `${Math.floor(((now * h1.clientWidth * 0.98) / h1.scrollWidth) * 10) / 10}px`;
+      }
+    }, 100);
+    const stop = setTimeout(() => clearInterval(watch), 2000);
+    // The size is measured again when the face of the title has arrived: before that the browser measures a
+    // fallback face.
+    const text = h1.textContent ?? "";
+    document.fonts?.load("300 50px Onest", text).then(fit, () => {});
+    document.fonts?.addEventListener("loadingdone", fit);
+    return () => {
+      clearInterval(watch);
+      clearTimeout(stop);
+      document.fonts?.removeEventListener("loadingdone", fit);
+    };
   }, [current, lang, width, desktop]);
   const onPick = useCallback(
     (id: string | null) => {

@@ -731,36 +731,56 @@ const luminance = (r: number, g: number, b: number) => {
  * drawn with the text hidden, and the brightest pixel under every text box is compared with the text colour.
  */
 async function worstTextContrast(page: Page) {
+  // Every text that stands over the canvas: the text column, the view controls with their key numbers and the hint.
+  // (The name card is a solid surface with its own colours and is not on the canvas.)
+  const boxes = await page.evaluate(() => {
+    const rgba = (value: string) => {
+      const parts = value.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0];
+      return {
+        r: parts[0] ?? 0,
+        g: parts[1] ?? 0,
+        b: parts[2] ?? 0,
+        a: parts[3] ?? 1,
+      };
+    };
+    const out: {
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      text: string;
+      colour: ReturnType<typeof rgba>;
+    }[] = [];
+    const leaves = document.querySelectorAll(
+      "main h1, main p, main button, main dd, main dt, main a, main kbd, .views button, .views button span, .views .hint, .views-more button",
+    );
+    for (const el of leaves) {
+      const style = getComputedStyle(el);
+      if (rgba(style.backgroundColor).a >= 0.5) continue; // text on a solid button
+      const direct = [...el.childNodes].some(
+        (n) => n.nodeType === 3 && (n.textContent ?? "").trim() !== "",
+      );
+      if (!direct) continue;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      for (const r of range.getClientRects())
+        if (r.width > 0 && r.height > 0)
+          out.push({
+            x: r.x,
+            y: r.y,
+            w: r.width,
+            h: r.height,
+            text: (el.textContent ?? "").trim().slice(0, 24),
+            colour: rgba(style.color),
+          });
+    }
+    return out;
+  });
   const hidden = await page.addStyleTag({
     content:
-      "main *{color:transparent!important;text-decoration-color:transparent!important;border-color:transparent!important} main i{background:transparent!important}",
+      "main *, .views *{color:transparent!important;text-decoration-color:transparent!important;border-color:transparent!important} main i, .views i{background:transparent!important}",
   });
   const shot = await page.screenshot();
-  const boxes = await page.evaluate(() =>
-    [
-      ...document.querySelectorAll(
-        "main h1, main p, main button, main dd, main dt",
-      ),
-    ]
-      .filter((el) => {
-        // Text on a solid button or card stands on that, not on the stage.
-        const parts =
-          getComputedStyle(el).backgroundColor.match(/[\d.]+/g) ?? [];
-        const alpha = parts.length > 3 ? Number(parts[3]) : 1;
-        return alpha < 0.5 && (el.textContent ?? "").trim() !== "";
-      })
-      .map((el) => {
-        const r = el.getBoundingClientRect();
-        return {
-          x: r.x,
-          y: r.y,
-          w: r.width,
-          h: r.height,
-          text: el.textContent?.slice(0, 20) ?? "",
-        };
-      })
-      .filter((b) => b.w > 0 && b.h > 0),
-  );
   const worst = await page.evaluate(
     async ({ base64, boxes }) => {
       const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
@@ -771,7 +791,13 @@ async function worstTextContrast(page: Page) {
       );
       if (!context) throw new Error("no 2D context");
       context.drawImage(image, 0, 0);
-      let max = 0;
+      const f = (v: number) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      };
+      const lum = (r: number, g: number, b: number) =>
+        0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      let ratio = Number.POSITIVE_INFINITY;
       let where = "";
       for (const b of boxes) {
         const x = Math.max(0, Math.floor(b.x * dpr));
@@ -780,29 +806,28 @@ async function worstTextContrast(page: Page) {
         const h = Math.min(image.height - y, Math.ceil(b.h * dpr));
         if (w <= 0 || h <= 0) continue;
         const { data } = context.getImageData(x, y, w, h);
-        for (let i = 0; i < data.length; i += 4) {
-          const f = (v: number) => {
-            const c = v / 255;
-            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-          };
-          const l =
-            0.2126 * f(data[i] ?? 0) +
-            0.7152 * f(data[i + 1] ?? 0) +
-            0.0722 * f(data[i + 2] ?? 0);
-          if (l > max) {
-            max = l;
-            where = b.text;
-          }
+        let max = 0;
+        for (let i = 0; i < data.length; i += 4)
+          max = Math.max(
+            max,
+            lum(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0),
+          );
+        // A text colour with some transparency is taken over the brightest pixel behind it.
+        const own = lum(b.colour.r, b.colour.g, b.colour.b);
+        const text = b.colour.a * own + (1 - b.colour.a) * max;
+        const r = (text + 0.05) / (max + 0.05);
+        const contrast = Math.max(r, 1 / r);
+        if (contrast < ratio) {
+          ratio = contrast;
+          where = b.text;
         }
       }
-      return { max, where };
+      return { ratio, where };
     },
     { base64: shot.toString("base64"), boxes },
   );
   await hidden.evaluate((el) => (el as unknown as Element).remove());
-  // The palest text colour of the column is #beb5a9 (secondary text).
-  const text = luminance(0xbe, 0xb5, 0xa9);
-  return { ratio: (text + 0.05) / (worst.max + 0.05), where: worst.where };
+  return worst;
 }
 
 /** The meshes the test's own rays must not count: those the app has drawn faint. */
@@ -847,64 +872,80 @@ async function underWithout(
 }
 
 test.describe("pins and text", () => {
-  test("every muscle with a shape, in the view chosen for it, has its pin on a visible point of that muscle, and the text keeps 4.5:1", async ({
-    page,
-    context,
-  }) => {
-    test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
-    test.setTimeout(400_000);
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await open(page, "en", true);
-    const doc = await context.newPage();
-    await openTestDocument(doc);
-    const box = await page.locator("canvas").boundingBox();
-    if (!box) throw new Error("no canvas");
-    const report: string[] = [];
-    for (const m of list) {
-      await press(page, "KeyN");
-      await expect(heading(page)).toHaveText(nameOf(m.id, "en"));
-      await settle(page);
-      if (!m.shaped) continue;
-      const pin = page.locator(".pin");
-      const dot = await page.locator(".pin-dot").boundingBox();
-      if (!dot) throw new Error("no dot");
-      const ghosts = await api(page, (v) =>
-        (v as unknown as { ghosts(): string[] }).ghosts(),
-      );
-      const x = dot.x + dot.width / 2 - box.x;
-      const y = dot.y + dot.height / 2 - box.y;
-      expect(await pin.getAttribute("data-on"), nameOf(m.id, "en")).toBe("1");
-      expect(await pin.getAttribute("data-behind"), nameOf(m.id, "en")).toBe(
-        "0",
-      );
-      const [under] = await underWithout(
-        doc,
-        await camera(page),
-        [{ x, y }],
-        ghosts,
-      );
-      expect(under, `${nameOf(m.id, "en")} under its pin`).toBe(m.id);
-      // The card lies inside the stage and clear of the text column.
-      const card = await page.locator(".pin-label").boundingBox();
-      const column = await page.locator("main").boundingBox();
-      if (!card || !column) throw new Error("no card");
-      expect(card.x).toBeGreaterThanOrEqual(box.x);
-      expect(card.x + card.width).toBeLessThanOrEqual(box.x + box.width);
-      expect(card.x).toBeGreaterThan(column.x + Math.min(column.width, 40));
-      // Text on the model
-      const contrast = await worstTextContrast(page);
-      expect(
-        contrast.ratio,
-        `${nameOf(m.id, "en")}: ${contrast.where}`,
-      ).toBeGreaterThanOrEqual(4.5);
-      report.push(`${m.id}${ghosts.length ? " (covered)" : ""}`);
-    }
-    test.info().annotations.push({
-      type: "pins",
-      description: `${report.length} muscles checked; ${report.filter((r) => r.includes("covered")).length} needed faint covers`,
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
+  ])
+    test(`every muscle with a shape, in the view chosen for it, has its pin on a visible point of that muscle, and every text over the canvas keeps 4.5:1 (${size.width}x${size.height})`, async ({
+      page,
+      context,
+    }) => {
+      test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
+      test.setTimeout(500_000);
+      await page.setViewportSize(size);
+      await open(page, "en", true);
+      const doc = await context.newPage();
+      await openTestDocument(doc);
+      const box = await page.locator("canvas").boundingBox();
+      if (!box) throw new Error("no canvas");
+      const report: string[] = [];
+      for (const m of list) {
+        await press(page, "KeyN");
+        await expect(heading(page)).toHaveText(nameOf(m.id, "en"));
+        await settle(page);
+        if (!m.shaped) continue;
+        const pin = page.locator(".pin");
+        const dot = await page.locator(".pin-dot").boundingBox();
+        if (!dot) throw new Error("no dot");
+        const ghosts = await api(page, (v) =>
+          (v as unknown as { ghosts(): string[] }).ghosts(),
+        );
+        const x = dot.x + dot.width / 2 - box.x;
+        const y = dot.y + dot.height / 2 - box.y;
+        expect(await pin.getAttribute("data-on"), nameOf(m.id, "en")).toBe("1");
+        expect(await pin.getAttribute("data-behind"), nameOf(m.id, "en")).toBe(
+          "0",
+        );
+        const [under] = await underWithout(
+          doc,
+          await camera(page),
+          [{ x, y }],
+          ghosts,
+        );
+        expect(under, `${nameOf(m.id, "en")} under its pin`).toBe(m.id);
+        // The card lies inside the stage and clear of the text column.
+        const card = await page.locator(".pin-label").boundingBox();
+        const column = await page.locator("main").boundingBox();
+        if (!card || !column) throw new Error("no card");
+        expect(card.x).toBeGreaterThanOrEqual(box.x);
+        expect(card.x + card.width).toBeLessThanOrEqual(box.x + box.width);
+        expect(card.x).toBeGreaterThan(column.x + Math.min(column.width, 40));
+        // The card does not lie over the view controls.
+        const views = await page.locator(".views").boundingBox();
+        if (!views) throw new Error("no views");
+        const apart =
+          card.x + card.width <= views.x ||
+          card.y + card.height <= views.y ||
+          card.x >= views.x + views.width ||
+          card.y >= views.y + views.height;
+        expect(
+          apart,
+          `${nameOf(m.id, "en")}: the card is clear of the view controls`,
+        ).toBe(true);
+        // Text on the model
+        const contrast = await worstTextContrast(page);
+        expect(
+          contrast.ratio,
+          `${nameOf(m.id, "en")}: ${contrast.where}`,
+        ).toBeGreaterThanOrEqual(4.5);
+        report.push(`${m.id}${ghosts.length ? " (covered)" : ""}`);
+      }
+      test.info().annotations.push({
+        type: "pins",
+        description: `${report.length} muscles checked; ${report.filter((r) => r.includes("covered")).length} needed faint covers`,
+      });
+      await doc.close();
     });
-    await doc.close();
-  });
 });
 
 const sizes = [
@@ -1370,5 +1411,68 @@ test.describe("speed", () => {
     await page.keyboard.press("Enter");
     await expect(heading(page)).toHaveText(nameOf(noShape.id, "en"));
     await expect(page.locator(".pin")).toHaveAttribute("data-on", "0");
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// The title never breaks a word and never leaves its column: all 42 names in both languages, five widths.
+
+test.describe("titles", () => {
+  test("no word of any title is split over two lines and no title leaves its column, in both languages at five widths", async ({
+    page,
+  }) => {
+    test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
+    test.setTimeout(400_000);
+    for (const lang of ["ru", "en"] as const) {
+      await open(page, lang, true);
+      for (const width of [1024, 1180, 1280, 1440, 1920]) {
+        await page.setViewportSize({
+          width,
+          height: width === 1920 ? 1080 : 820,
+        });
+        await press(page, "Escape");
+        for (const m of list) {
+          await press(page, "KeyN");
+          await expect(heading(page)).toHaveText(nameOf(m.id, lang));
+          const check = () =>
+            page.evaluate(async () => {
+              await document.fonts.ready;
+              await new Promise((r) => setTimeout(r, 0));
+              const h1 = document.getElementById("atlas-h1");
+              const column = document.querySelector("main");
+              if (!h1 || !column) return "no title";
+              const box = h1.getBoundingClientRect();
+              const edge = column.getBoundingClientRect().right;
+              if (box.right > edge + 1 || h1.scrollWidth > h1.clientWidth + 1)
+                return `leaves its column (${h1.scrollWidth} in ${h1.clientWidth})`;
+              const text = [...h1.childNodes].find(
+                (n) => n.nodeType === 3 || n.firstChild?.nodeType === 3,
+              );
+              const node = (text?.nodeType === 3 ? text : text?.firstChild) as
+                | Text
+                | undefined;
+              if (!node) return "";
+              const value = node.textContent ?? "";
+              for (const word of value.matchAll(/[^\s-]+/g)) {
+                const range = document.createRange();
+                range.setStart(node, word.index ?? 0);
+                range.setEnd(node, (word.index ?? 0) + word[0].length);
+                const tops = new Set(
+                  [...range.getClientRects()].map((r) => Math.round(r.top / 4)),
+                );
+                if (tops.size > 1) return `word split: ${word[0]}`;
+              }
+              return "";
+            });
+          // The size is set within a frame or two of the new title (the face is measured in the page).
+          await expect
+            .poll(check, {
+              timeout: 3000,
+              message: `${lang} ${width}: ${nameOf(m.id, lang)}`,
+            })
+            .toBe("");
+        }
+      }
+    }
   });
 });
