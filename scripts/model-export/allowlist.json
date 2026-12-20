@@ -1,0 +1,1725 @@
+{
+  "schema": 1,
+  "region": "upper-limb",
+  "side": "l",
+  "muscles": [
+    {
+      "muscleId": "ta2-2452",
+      "objects": [
+        {
+          "name": "Clavicular part of deltoid muscle.l",
+          "part": "clavicular-part-of-deltoid-muscle",
+          "ta2Row": 2453
+        },
+        {
+          "name": "Acromial part of deltoid muscle.l",
+          "part": "acromial-part-of-deltoid-muscle",
+          "ta2Row": 2454
+        },
+        {
+          "name": "Scapular spinal part of deltoid muscle.l",
+          "part": "scapular-spinal-part-of-deltoid-muscle",
+          "ta2Row": 2455
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2457",
+      "objects": [
+        {
+          "name": "Supraspinatus muscle.l",
+          "part": null,
+          "ta2Row": 2457
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2458",
+      "objects": [
+        {
+          "name": "Infraspinatus muscle.l",
+          "part": null,
+          "ta2Row": 2458
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2459",
+      "objects": [
+        {
+          "name": "Teres minor muscle.l",
+          "part": null,
+          "ta2Row": 2459
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2460",
+      "objects": [
+        {
+          "name": "Subscapularis muscle.l",
+          "part": null,
+          "ta2Row": 2460
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2462",
+      "objects": [
+        {
+          "name": "Teres major muscle.l",
+          "part": null,
+          "ta2Row": 2462
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2464",
+      "objects": [
+        {
+          "name": "Long head of biceps brachii.l",
+          "part": "long-head-of-biceps-brachii",
+          "ta2Row": 2465
+        },
+        {
+          "name": "Short head of biceps brachii.l",
+          "part": "short-head-of-biceps-brachii",
+          "ta2Row": 2466
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2468",
+      "objects": [
+        {
+          "name": "Coracobrachialis muscle.l",
+          "part": null,
+          "ta2Row": 2468
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2469",
+      "objects": [
+        {
+          "name": "Brachialis muscle.l",
+          "part": null,
+          "ta2Row": 2469
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2471",
+      "objects": [
+        {
+          "name": "Long head of triceps brachii.l",
+          "part": "long-head-of-triceps-brachii",
+          "ta2Row": 2472
+        },
+        {
+          "name": "Lateral head of triceps brachii.l",
+          "part": "lateral-head-of-triceps-brachii",
+          "ta2Row": 2473
+        },
+        {
+          "name": "Medial head of triceps brachii.l",
+          "part": "medial-head-of-triceps-brachii",
+          "ta2Row": 2474
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2478",
+      "objects": [
+        {
+          "name": "Superficial head of pronator teres.l",
+          "part": "superficial-head-of-pronator-teres",
+          "ta2Row": 2479
+        },
+        {
+          "name": "Deep head of pronator teres.l",
+          "part": "deep-head-of-pronator-teres",
+          "ta2Row": 2480
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2481",
+      "objects": [
+        {
+          "name": "Flexor carpi radialis.l",
+          "part": null,
+          "ta2Row": 2481
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2482",
+      "objects": [
+        {
+          "name": "Palmaris longus muscle.l",
+          "part": null,
+          "ta2Row": 2482
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2483",
+      "objects": [
+        {
+          "name": "Humeral head of flexor carpi ulnaris.l",
+          "part": "humeral-head-of-flexor-carpi-ulnaris",
+          "ta2Row": 2484
+        },
+        {
+          "name": "Ulnar head of flexor carpi ulnaris.l",
+          "part": "ulnar-head-of-flexor-carpi-ulnaris",
+          "ta2Row": 2485
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2486",
+      "objects": [
+        {
+          "name": "Humero-ulnar head of flexor digitorum superficialis.l",
+          "part": "humero-ulnar-head-of-flexor-digitorum-superficialis",
+          "ta2Row": 2487
+        },
+        {
+          "name": "Radial head of flexor digitorum superficialis.l",
+          "part": "radial-head-of-flexor-digitorum-superficialis",
+          "ta2Row": 2488
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2491",
+      "objects": [
+        {
+          "name": "Flexor digitorum profundus.l",
+          "part": null,
+          "ta2Row": 2491
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2492",
+      "objects": [
+        {
+          "name": "Flexor pollicis longus.l",
+          "part": null,
+          "ta2Row": 2492
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2493",
+      "objects": [
+        {
+          "name": "Pronator quadratus.l",
+          "part": null,
+          "ta2Row": 2493
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2496",
+      "objects": [
+        {
+          "name": "Brachioradialis muscle.l",
+          "part": null,
+          "ta2Row": 2496
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2497",
+      "objects": [
+        {
+          "name": "Extensor carpi radialis longus.l",
+          "part": null,
+          "ta2Row": 2497
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2499",
+      "objects": [
+        {
+          "name": "Extensor carpi radialis brevis.l",
+          "part": null,
+          "ta2Row": 2499
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2500",
+      "objects": [
+        {
+          "name": "Extensor digitorum.l",
+          "part": null,
+          "ta2Row": 2500
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2506",
+      "objects": [
+        {
+          "name": "Extensor digiti minimi.l",
+          "part": null,
+          "ta2Row": 2506
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2507",
+      "objects": [
+        {
+          "name": "Humeral head of extensor carpi ulnaris.l",
+          "part": "humeral-head-of-extensor-carpi-ulnaris",
+          "ta2Row": 2508
+        },
+        {
+          "name": "Ulnar head of extensor carpi ulnaris.l",
+          "part": "ulnar-head-of-extensor-carpi-ulnaris",
+          "ta2Row": 2509
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2510",
+      "objects": [
+        {
+          "name": "Anconeus muscle.l",
+          "part": null,
+          "ta2Row": 2510
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2512",
+      "objects": [
+        {
+          "name": "Supinator.l",
+          "part": null,
+          "ta2Row": 2512
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2515",
+      "objects": [
+        {
+          "name": "Extensor indicis.l",
+          "part": null,
+          "ta2Row": 2515
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2516",
+      "objects": [
+        {
+          "name": "Extensor pollicis longus.l",
+          "part": null,
+          "ta2Row": 2516
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2517",
+      "objects": [
+        {
+          "name": "Abductor pollicis longus.l",
+          "part": null,
+          "ta2Row": 2517
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2518",
+      "objects": [
+        {
+          "name": "Extensor pollicis brevis.l",
+          "part": null,
+          "ta2Row": 2518
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2521",
+      "objects": [
+        {
+          "name": "Abductor pollicis brevis.l",
+          "part": null,
+          "ta2Row": 2521
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2522",
+      "objects": [
+        {
+          "name": "Superficial head of flexor pollicis brevis.l",
+          "part": "superficial-head-of-flexor-pollicis-brevis",
+          "ta2Row": 2523
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2525",
+      "objects": [
+        {
+          "name": "Opponens pollicis muscle.l",
+          "part": null,
+          "ta2Row": 2525
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2526",
+      "objects": [
+        {
+          "name": "Oblique head of adductor pollicis.l",
+          "part": "oblique-head-of-adductor-pollicis",
+          "ta2Row": 2527
+        },
+        {
+          "name": "Transverse head of adductor pollicis.l",
+          "part": "transverse-head-of-adductor-pollicis",
+          "ta2Row": 2528
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2529",
+      "objects": [
+        {
+          "name": "Abductor digiti minimi of hand.l",
+          "part": null,
+          "ta2Row": 2529
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2530",
+      "objects": [
+        {
+          "name": "Flexor digiti minimi of hand.l",
+          "part": null,
+          "ta2Row": 2530
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2531",
+      "objects": [
+        {
+          "name": "Opponens digiti minimi muscle of hand.l",
+          "part": null,
+          "ta2Row": 2531
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2532",
+      "objects": [
+        {
+          "name": "Lumbrical muscles of hand.l",
+          "part": null,
+          "ta2Row": 2532
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2533",
+      "objects": [
+        {
+          "name": "Dorsal interossei muscles of hand.l",
+          "part": null,
+          "ta2Row": 2533
+        }
+      ]
+    },
+    {
+      "muscleId": "ta2-2534",
+      "objects": [
+        {
+          "name": "Palmar interossei muscles.l",
+          "part": null,
+          "ta2Row": 2534
+        }
+      ]
+    }
+  ],
+  "missingMuscles": [
+    {
+      "muscleId": "ta2-2475",
+      "reason": "The model has no mesh for this muscle (docs/model-report/report.json)."
+    },
+    {
+      "muscleId": "ta2-2520",
+      "reason": "The model has no mesh for this muscle (docs/model-report/report.json)."
+    }
+  ],
+  "bones": [
+    {
+      "name": "Clavicle.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "clavicle",
+      "ta2Row": 1168,
+      "ta2Exact": true,
+      "ta2Term": "Clavicle"
+    },
+    {
+      "name": "Scapula.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "scapula",
+      "ta2Row": 1143,
+      "ta2Exact": true,
+      "ta2Term": "Scapula"
+    },
+    {
+      "name": "Humerus.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "humerus",
+      "ta2Row": 1180,
+      "ta2Exact": true,
+      "ta2Term": "Humerus"
+    },
+    {
+      "name": "Radius.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "radius",
+      "ta2Row": 1210,
+      "ta2Exact": true,
+      "ta2Term": "Radius"
+    },
+    {
+      "name": "Ulna.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "ulna",
+      "ta2Row": 1230,
+      "ta2Exact": true,
+      "ta2Term": "Ulna"
+    },
+    {
+      "name": "Scaphoid bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "scaphoid-bone",
+      "ta2Row": 1250,
+      "ta2Exact": true,
+      "ta2Term": "Scaphoid bone"
+    },
+    {
+      "name": "Lunate bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "lunate-bone",
+      "ta2Row": 1252,
+      "ta2Exact": true,
+      "ta2Term": "Lunate bone"
+    },
+    {
+      "name": "Triquetrum bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "triquetrum-bone",
+      "ta2Row": 1253,
+      "ta2Exact": true,
+      "ta2Term": "Triquetrum bone"
+    },
+    {
+      "name": "Pisiform bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "pisiform-bone",
+      "ta2Row": 1254,
+      "ta2Exact": true,
+      "ta2Term": "Pisiform bone"
+    },
+    {
+      "name": "Trapezium bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "trapezium-bone",
+      "ta2Row": 1255,
+      "ta2Exact": true,
+      "ta2Term": "Trapezium bone"
+    },
+    {
+      "name": "Trapezoid bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "trapezoid-bone",
+      "ta2Row": 1257,
+      "ta2Exact": true,
+      "ta2Term": "Trapezoid bone"
+    },
+    {
+      "name": "Capitate bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "capitate-bone",
+      "ta2Row": 1258,
+      "ta2Exact": true,
+      "ta2Term": "Capitate bone"
+    },
+    {
+      "name": "Hamate bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "hamate-bone",
+      "ta2Row": 1259,
+      "ta2Exact": true,
+      "ta2Term": "Hamate bone"
+    },
+    {
+      "name": "First metacarpal bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "first-metacarpal-bone",
+      "ta2Row": 1265,
+      "ta2Exact": false,
+      "ta2Term": "Metacarpal bone"
+    },
+    {
+      "name": "Second metacarpal bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "second-metacarpal-bone",
+      "ta2Row": 1265,
+      "ta2Exact": false,
+      "ta2Term": "Metacarpal bone"
+    },
+    {
+      "name": "Third metacarpal bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "third-metacarpal-bone",
+      "ta2Row": 1269,
+      "ta2Exact": true,
+      "ta2Term": "Third metacarpal bone"
+    },
+    {
+      "name": "Fourth metacarpal bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "fourth-metacarpal-bone",
+      "ta2Row": 1265,
+      "ta2Exact": false,
+      "ta2Term": "Metacarpal bone"
+    },
+    {
+      "name": "Fifth metacarpal bone.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "fifth-metacarpal-bone",
+      "ta2Row": 1265,
+      "ta2Exact": false,
+      "ta2Term": "Metacarpal bone"
+    },
+    {
+      "name": "Proximal phalanx of first finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "proximal-phalanx-of-first-finger-of-hand",
+      "ta2Row": 1277,
+      "ta2Exact": false,
+      "ta2Term": "Proximal phalanx of hand"
+    },
+    {
+      "name": "Distal phalanx of first finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "distal-phalanx-of-first-finger-of-hand",
+      "ta2Row": 1279,
+      "ta2Exact": false,
+      "ta2Term": "Distal phalanx of hand"
+    },
+    {
+      "name": "Proximal phalanx of second finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "proximal-phalanx-of-second-finger-of-hand",
+      "ta2Row": 1277,
+      "ta2Exact": false,
+      "ta2Term": "Proximal phalanx of hand"
+    },
+    {
+      "name": "Middle phalanx of second finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "middle-phalanx-of-second-finger-of-hand",
+      "ta2Row": 1278,
+      "ta2Exact": false,
+      "ta2Term": "Middle phalanx of hand"
+    },
+    {
+      "name": "Distal phalanx of second finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "distal-phalanx-of-second-finger-of-hand",
+      "ta2Row": 1279,
+      "ta2Exact": false,
+      "ta2Term": "Distal phalanx of hand"
+    },
+    {
+      "name": "Proximal phalanx of third finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "proximal-phalanx-of-third-finger-of-hand",
+      "ta2Row": 1277,
+      "ta2Exact": false,
+      "ta2Term": "Proximal phalanx of hand"
+    },
+    {
+      "name": "Middle phalanx of third finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "middle-phalanx-of-third-finger-of-hand",
+      "ta2Row": 1278,
+      "ta2Exact": false,
+      "ta2Term": "Middle phalanx of hand"
+    },
+    {
+      "name": "Distal phalanx of third finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "distal-phalanx-of-third-finger-of-hand",
+      "ta2Row": 1279,
+      "ta2Exact": false,
+      "ta2Term": "Distal phalanx of hand"
+    },
+    {
+      "name": "Proximal phalanx of fourth finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "proximal-phalanx-of-fourth-finger-of-hand",
+      "ta2Row": 1277,
+      "ta2Exact": false,
+      "ta2Term": "Proximal phalanx of hand"
+    },
+    {
+      "name": "Middle phalanx of fourth finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "middle-phalanx-of-fourth-finger-of-hand",
+      "ta2Row": 1278,
+      "ta2Exact": false,
+      "ta2Term": "Middle phalanx of hand"
+    },
+    {
+      "name": "Distal phalanx of fourth finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "distal-phalanx-of-fourth-finger-of-hand",
+      "ta2Row": 1279,
+      "ta2Exact": false,
+      "ta2Term": "Distal phalanx of hand"
+    },
+    {
+      "name": "Proximal phalanx of fifth finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "proximal-phalanx-of-fifth-finger-of-hand",
+      "ta2Row": 1277,
+      "ta2Exact": false,
+      "ta2Term": "Proximal phalanx of hand"
+    },
+    {
+      "name": "Middle phalanx of fifth finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "middle-phalanx-of-fifth-finger-of-hand",
+      "ta2Row": 1278,
+      "ta2Exact": false,
+      "ta2Term": "Middle phalanx of hand"
+    },
+    {
+      "name": "Distal phalanx of fifth finger of hand.l",
+      "layer": "bones",
+      "side": "l",
+      "slug": "distal-phalanx-of-fifth-finger-of-hand",
+      "ta2Row": 1279,
+      "ta2Exact": false,
+      "ta2Term": "Distal phalanx of hand"
+    },
+    {
+      "name": "Manubrium of sternum",
+      "layer": "context",
+      "side": "m",
+      "slug": "manubrium-of-sternum",
+      "ta2Row": 1130,
+      "ta2Exact": true,
+      "ta2Term": "Manubrium of sternum"
+    },
+    {
+      "name": "Body of sternum",
+      "layer": "context",
+      "side": "m",
+      "slug": "body-of-sternum",
+      "ta2Row": 1134,
+      "ta2Exact": true,
+      "ta2Term": "Body of sternum"
+    },
+    {
+      "name": "First rib.l",
+      "layer": "context",
+      "side": "l",
+      "slug": "first-rib",
+      "ta2Row": 1107,
+      "ta2Exact": true,
+      "ta2Term": "First rib"
+    },
+    {
+      "name": "Second rib.l",
+      "layer": "context",
+      "side": "l",
+      "slug": "second-rib",
+      "ta2Row": 1111,
+      "ta2Exact": true,
+      "ta2Term": "Second rib"
+    },
+    {
+      "name": "Third rib.l",
+      "layer": "context",
+      "side": "l",
+      "slug": "third-rib",
+      "ta2Row": 1106,
+      "ta2Exact": false,
+      "ta2Term": "True ribs"
+    },
+    {
+      "name": "Fourth rib.l",
+      "layer": "context",
+      "side": "l",
+      "slug": "fourth-rib",
+      "ta2Row": 1106,
+      "ta2Exact": false,
+      "ta2Term": "True ribs"
+    },
+    {
+      "name": "Fifth rib.l",
+      "layer": "context",
+      "side": "l",
+      "slug": "fifth-rib",
+      "ta2Row": 1106,
+      "ta2Exact": false,
+      "ta2Term": "True ribs"
+    },
+    {
+      "name": "Sixth rib.l",
+      "layer": "context",
+      "side": "l",
+      "slug": "sixth-rib",
+      "ta2Row": 1106,
+      "ta2Exact": false,
+      "ta2Term": "True ribs"
+    },
+    {
+      "name": "Seventh rib.l",
+      "layer": "context",
+      "side": "l",
+      "slug": "seventh-rib",
+      "ta2Row": 1106,
+      "ta2Exact": false,
+      "ta2Term": "True ribs"
+    },
+    {
+      "name": "Eighth rib.l",
+      "layer": "context",
+      "side": "l",
+      "slug": "eighth-rib",
+      "ta2Row": 1113,
+      "ta2Exact": false,
+      "ta2Term": "False ribs"
+    },
+    {
+      "name": "Ninth rib.l",
+      "layer": "context",
+      "side": "l",
+      "slug": "ninth-rib",
+      "ta2Row": 1113,
+      "ta2Exact": false,
+      "ta2Term": "False ribs"
+    },
+    {
+      "name": "Tenth rib.l",
+      "layer": "context",
+      "side": "l",
+      "slug": "tenth-rib",
+      "ta2Row": 1113,
+      "ta2Exact": false,
+      "ta2Term": "False ribs"
+    },
+    {
+      "name": "Eleventh rib.l",
+      "layer": "context",
+      "side": "l",
+      "slug": "eleventh-rib",
+      "ta2Row": 1114,
+      "ta2Exact": false,
+      "ta2Term": "Floating ribs"
+    },
+    {
+      "name": "Twelfth rib.l",
+      "layer": "context",
+      "side": "l",
+      "slug": "twelfth-rib",
+      "ta2Row": 1114,
+      "ta2Exact": false,
+      "ta2Term": "Floating ribs"
+    },
+    {
+      "name": "Vertebra C7",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-c7",
+      "ta2Row": 1057,
+      "ta2Exact": true,
+      "ta2Term": "Vertebra prominens",
+      "ta2Name": "Vertebra prominens",
+      "ta2Note": "Official TA2 Part 2 row 1057 \"Vertebra prominens\" lists the synonym \"Vertebra C7\" (part2.txt lines 1343-1345)."
+    },
+    {
+      "name": "Vertebra T1",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-t1",
+      "ta2Row": 1063,
+      "ta2Exact": true,
+      "ta2Term": "First thoracic vertebra",
+      "ta2Name": "First thoracic vertebra",
+      "ta2Note": "Official TA2 Part 2 row 1063 \"First thoracic vertebra\" lists the synonym \"Vertebra T1\"."
+    },
+    {
+      "name": "Vertebra T2",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-t2",
+      "ta2Row": 1059,
+      "ta2Exact": false,
+      "ta2Term": "Thoracic vertebra"
+    },
+    {
+      "name": "Vertebra T3",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-t3",
+      "ta2Row": 1059,
+      "ta2Exact": false,
+      "ta2Term": "Thoracic vertebra"
+    },
+    {
+      "name": "Vertebra T4",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-t4",
+      "ta2Row": 1059,
+      "ta2Exact": false,
+      "ta2Term": "Thoracic vertebra"
+    },
+    {
+      "name": "Vertebra T5",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-t5",
+      "ta2Row": 1059,
+      "ta2Exact": false,
+      "ta2Term": "Thoracic vertebra"
+    },
+    {
+      "name": "Vertebra T6",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-t6",
+      "ta2Row": 1059,
+      "ta2Exact": false,
+      "ta2Term": "Thoracic vertebra"
+    },
+    {
+      "name": "Vertebra T7",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-t7",
+      "ta2Row": 1065,
+      "ta2Exact": false,
+      "ta2Term": "Lower thoracic vertebra"
+    },
+    {
+      "name": "Vertebra T8",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-t8",
+      "ta2Row": 1065,
+      "ta2Exact": false,
+      "ta2Term": "Lower thoracic vertebra"
+    },
+    {
+      "name": "Vertebra T9",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-t9",
+      "ta2Row": 1065,
+      "ta2Exact": false,
+      "ta2Term": "Lower thoracic vertebra"
+    },
+    {
+      "name": "Vertebra T10",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-t10",
+      "ta2Row": 1065,
+      "ta2Exact": false,
+      "ta2Term": "Lower thoracic vertebra"
+    },
+    {
+      "name": "Vertebra T11",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-t11",
+      "ta2Row": 1065,
+      "ta2Exact": false,
+      "ta2Term": "Lower thoracic vertebra"
+    },
+    {
+      "name": "Vertebra T12",
+      "layer": "context",
+      "side": "m",
+      "slug": "vertebra-t12",
+      "ta2Row": 1065,
+      "ta2Exact": false,
+      "ta2Term": "Lower thoracic vertebra"
+    }
+  ],
+  "areas": [
+    {
+      "name": "Abductor digiti minimi of hand.el",
+      "muscleId": "ta2-2529",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Abductor digiti minimi of hand.ol",
+      "muscleId": "ta2-2529",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Abductor pollicis longus.el",
+      "muscleId": "ta2-2517",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Abductor pollicis longus.ol",
+      "muscleId": "ta2-2517",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Acromial part of deltoid muscle.ol",
+      "muscleId": "ta2-2452",
+      "part": "acromial-part-of-deltoid-muscle",
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Adductor pollicis.e1l",
+      "muscleId": "ta2-2526",
+      "part": null,
+      "kind": "e",
+      "index": "1"
+    },
+    {
+      "name": "Anconeus muscle.el",
+      "muscleId": "ta2-2510",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Biceps brachii muscle.el",
+      "muscleId": "ta2-2464",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Brachialis muscle.el",
+      "muscleId": "ta2-2469",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Brachialis muscle.ol",
+      "muscleId": "ta2-2469",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Brachioradialis muscle.el",
+      "muscleId": "ta2-2496",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Clavicular part of deltoid muscle.ol",
+      "muscleId": "ta2-2452",
+      "part": "clavicular-part-of-deltoid-muscle",
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Coracobrachialis muscle.ol",
+      "muscleId": "ta2-2468",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Deltoid muscle.el",
+      "muscleId": "ta2-2452",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Dorsal interossei muscles of hand.o1l",
+      "muscleId": "ta2-2533",
+      "part": null,
+      "kind": "o",
+      "index": "1"
+    },
+    {
+      "name": "Dorsal interossei muscles of hand.o2l",
+      "muscleId": "ta2-2533",
+      "part": null,
+      "kind": "o",
+      "index": "2"
+    },
+    {
+      "name": "Dorsal interossei muscles of hand.o3l",
+      "muscleId": "ta2-2533",
+      "part": null,
+      "kind": "o",
+      "index": "3"
+    },
+    {
+      "name": "Dorsal interossei muscles of hand.o4l",
+      "muscleId": "ta2-2533",
+      "part": null,
+      "kind": "o",
+      "index": "4"
+    },
+    {
+      "name": "Dorsal interossei muscles of hand.ol",
+      "muscleId": "ta2-2533",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Extensor carpi radialis brevis.el",
+      "muscleId": "ta2-2499",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Extensor carpi radialis longus.el",
+      "muscleId": "ta2-2497",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Extensor digitorum.e4l",
+      "muscleId": "ta2-2500",
+      "part": null,
+      "kind": "e",
+      "index": "4"
+    },
+    {
+      "name": "Extensor digitorum.e5l",
+      "muscleId": "ta2-2500",
+      "part": null,
+      "kind": "e",
+      "index": "5"
+    },
+    {
+      "name": "Extensor digitorum.e6l",
+      "muscleId": "ta2-2500",
+      "part": null,
+      "kind": "e",
+      "index": "6"
+    },
+    {
+      "name": "Extensor digitorum.e7l",
+      "muscleId": "ta2-2500",
+      "part": null,
+      "kind": "e",
+      "index": "7"
+    },
+    {
+      "name": "Extensor indicis.ol",
+      "muscleId": "ta2-2515",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Extensor pollicis longus.el",
+      "muscleId": "ta2-2516",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Extensor pollicis longus.ol",
+      "muscleId": "ta2-2516",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Flexor carpi ulnaris.el",
+      "muscleId": "ta2-2483",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Flexor digitorum profundus.e1l",
+      "muscleId": "ta2-2491",
+      "part": null,
+      "kind": "e",
+      "index": "1"
+    },
+    {
+      "name": "Flexor digitorum profundus.e2l",
+      "muscleId": "ta2-2491",
+      "part": null,
+      "kind": "e",
+      "index": "2"
+    },
+    {
+      "name": "Flexor digitorum profundus.e3l",
+      "muscleId": "ta2-2491",
+      "part": null,
+      "kind": "e",
+      "index": "3"
+    },
+    {
+      "name": "Flexor digitorum profundus.el",
+      "muscleId": "ta2-2491",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Flexor digitorum superficialis.e1l",
+      "muscleId": "ta2-2486",
+      "part": null,
+      "kind": "e",
+      "index": "1"
+    },
+    {
+      "name": "Flexor digitorum superficialis.e2l",
+      "muscleId": "ta2-2486",
+      "part": null,
+      "kind": "e",
+      "index": "2"
+    },
+    {
+      "name": "Flexor digitorum superficialis.e3l",
+      "muscleId": "ta2-2486",
+      "part": null,
+      "kind": "e",
+      "index": "3"
+    },
+    {
+      "name": "Flexor digitorum superficialis.el",
+      "muscleId": "ta2-2486",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Flexor digitorum superficialis.ol",
+      "muscleId": "ta2-2486",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Flexor pollicis longus.el",
+      "muscleId": "ta2-2492",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Flexor pollicis longus.o1l",
+      "muscleId": "ta2-2492",
+      "part": null,
+      "kind": "o",
+      "index": "1"
+    },
+    {
+      "name": "Infraspinatus muscle.el",
+      "muscleId": "ta2-2458",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Infraspinatus muscle.ol",
+      "muscleId": "ta2-2458",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Lateral head of triceps brachii.ol",
+      "muscleId": "ta2-2471",
+      "part": "lateral-head-of-triceps-brachii",
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Long head of biceps brachii.ol",
+      "muscleId": "ta2-2464",
+      "part": "long-head-of-biceps-brachii",
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Long head of triceps brachii.ol",
+      "muscleId": "ta2-2471",
+      "part": "long-head-of-triceps-brachii",
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Medial head of triceps brachii.ol",
+      "muscleId": "ta2-2471",
+      "part": "medial-head-of-triceps-brachii",
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Opponens digiti minimi muscle of hand.ol",
+      "muscleId": "ta2-2531",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Pronator quadratus.el",
+      "muscleId": "ta2-2493",
+      "part": null,
+      "kind": "e",
+      "index": "",
+      "repair": "mirror-of-misnamed-right"
+    },
+    {
+      "name": "Pronator quadratus.ol",
+      "muscleId": "ta2-2493",
+      "part": null,
+      "kind": "o",
+      "index": "",
+      "repair": "mirror-of-misnamed-right"
+    },
+    {
+      "name": "Pronator teres.el",
+      "muscleId": "ta2-2478",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Scapular spinal part of deltoid muscle.ol",
+      "muscleId": "ta2-2452",
+      "part": "scapular-spinal-part-of-deltoid-muscle",
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Short head of biceps brachii.ol",
+      "muscleId": "ta2-2464",
+      "part": "short-head-of-biceps-brachii",
+      "kind": "o",
+      "index": "",
+      "repair": "mirror-of-misnamed-right"
+    },
+    {
+      "name": "Subscapularis muscle.el",
+      "muscleId": "ta2-2460",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Subscapularis muscle.ol",
+      "muscleId": "ta2-2460",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Supinator.el",
+      "muscleId": "ta2-2512",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Supinator.ol",
+      "muscleId": "ta2-2512",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Supraspinatus muscle.ol",
+      "muscleId": "ta2-2457",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Teres major muscle.ol",
+      "muscleId": "ta2-2462",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Teres minor muscle.el",
+      "muscleId": "ta2-2459",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    },
+    {
+      "name": "Teres minor muscle.ol",
+      "muscleId": "ta2-2459",
+      "part": null,
+      "kind": "o",
+      "index": ""
+    },
+    {
+      "name": "Triceps brachii muscle.el",
+      "muscleId": "ta2-2471",
+      "part": null,
+      "kind": "e",
+      "index": ""
+    }
+  ],
+  "withheld": [
+    {
+      "name": "Deep head of flexor pollicis brevis.l",
+      "layer": "muscles",
+      "muscleId": "ta2-2522",
+      "part": "deep-head-of-flexor-pollicis-brevis",
+      "ta2Row": 2524,
+      "reason": "identity-unverified",
+      "source": {
+        "id": "gray-1918",
+        "page": "461",
+        "quote": "arises from the ulnar side of the first metacarpal bone between the Adductor pollicis (obliquus)"
+      },
+      "note": "The model gives the head two origin patches and no insertion patch. One patch (.o1l) lies on the first metacarpal, where Gray places the origin. The other (.ol) lies on the trapezium, which Gray does not name. The mesh stops 7.7 mm from the proximal phalanx of the thumb, where Gray ends the head. The model's head has not been seen by an anatomist, and a reviewer doubts its identity."
+    },
+    {
+      "name": "Deep head of flexor pollicis brevis.ol",
+      "layer": "attachments",
+      "muscleId": "ta2-2522",
+      "part": "deep-head-of-flexor-pollicis-brevis",
+      "kind": "o",
+      "index": "",
+      "reason": "head-withheld",
+      "source": {
+        "id": "gray-1918",
+        "page": "461",
+        "quote": "arises from the ulnar side of the first metacarpal bone between the Adductor pollicis (obliquus)"
+      },
+      "note": "The patch lies on the trapezium, which Gray does not name for this head."
+    },
+    {
+      "name": "Deep head of flexor pollicis brevis.o1l",
+      "layer": "attachments",
+      "muscleId": "ta2-2522",
+      "part": "deep-head-of-flexor-pollicis-brevis",
+      "kind": "o",
+      "index": "1",
+      "reason": "head-withheld",
+      "source": {
+        "id": "gray-1918",
+        "page": "461",
+        "quote": "arises from the ulnar side of the first metacarpal bone between the Adductor pollicis (obliquus)"
+      },
+      "note": "The patch lies on the first metacarpal, where Gray places the origin of this head."
+    },
+    {
+      "name": "Extensor carpi ulnaris.el",
+      "layer": "attachments",
+      "muscleId": "ta2-2507",
+      "part": null,
+      "kind": "e",
+      "index": "",
+      "reason": "wrong-bone",
+      "source": {
+        "id": "gray-1918",
+        "page": "454",
+        "quote": "inserted into the prominent tubercle on the ulnar side of the base of the fifth metacarpal bone"
+      },
+      "note": "The patch lies on the triquetrum. The muscle ends at the base of the fifth metacarpal, which the patch misses by 8.8 mm. No replacement is built."
+    },
+    {
+      "name": "Flexor pollicis longus.ol",
+      "layer": "attachments",
+      "muscleId": "ta2-2492",
+      "part": null,
+      "kind": "o",
+      "index": "",
+      "reason": "detached-from-muscle",
+      "source": {
+        "id": "gray-1918",
+        "page": "449",
+        "quote": "generally by a fleshy slip from the medial border of the coronoid process"
+      },
+      "note": "The patch lies on the ulna, 39 mm from the exported muscle. Some sources describe a variable extra head from the coronoid process of the ulna. Whether the model means that head is not decided here."
+    },
+    {
+      "name": "Extensor digitorum.el",
+      "layer": "attachments",
+      "muscleId": "ta2-2500",
+      "part": null,
+      "kind": "e",
+      "index": "",
+      "reason": "wrong-bone",
+      "source": {
+        "id": "gray-1918",
+        "page": "452",
+        "quote": "the former is inserted into the base of the second phalanx"
+      },
+      "note": "The patch lies on a proximal phalanx. Gray p. 452 puts the expansion that covers the first phalanx apart from the insertions on the middle and distal phalanges; this patch is on the covering expansion, not on an insertion."
+    },
+    {
+      "name": "Extensor digitorum.e1l",
+      "layer": "attachments",
+      "muscleId": "ta2-2500",
+      "part": null,
+      "kind": "e",
+      "index": "1",
+      "reason": "wrong-bone",
+      "source": {
+        "id": "gray-1918",
+        "page": "452",
+        "quote": "the former is inserted into the base of the second phalanx"
+      },
+      "note": "The patch lies on a proximal phalanx. Gray p. 452 puts the expansion that covers the first phalanx apart from the insertions on the middle and distal phalanges; this patch is on the covering expansion, not on an insertion."
+    },
+    {
+      "name": "Extensor digitorum.e2l",
+      "layer": "attachments",
+      "muscleId": "ta2-2500",
+      "part": null,
+      "kind": "e",
+      "index": "2",
+      "reason": "wrong-bone",
+      "source": {
+        "id": "gray-1918",
+        "page": "452",
+        "quote": "the former is inserted into the base of the second phalanx"
+      },
+      "note": "The patch lies on a proximal phalanx. Gray p. 452 puts the expansion that covers the first phalanx apart from the insertions on the middle and distal phalanges; this patch is on the covering expansion, not on an insertion."
+    },
+    {
+      "name": "Extensor digitorum.e3l",
+      "layer": "attachments",
+      "muscleId": "ta2-2500",
+      "part": null,
+      "kind": "e",
+      "index": "3",
+      "reason": "wrong-bone",
+      "source": {
+        "id": "gray-1918",
+        "page": "452",
+        "quote": "the former is inserted into the base of the second phalanx"
+      },
+      "note": "The patch lies on a proximal phalanx. Gray p. 452 puts the expansion that covers the first phalanx apart from the insertions on the middle and distal phalanges; this patch is on the covering expansion, not on an insertion."
+    },
+    {
+      "name": "Ulnar head of flexor carpi ulnaris.ol",
+      "layer": "attachments",
+      "muscleId": "ta2-2483",
+      "part": "ulnar-head-of-flexor-carpi-ulnaris",
+      "kind": "o",
+      "index": "",
+      "reason": "nearer-another-muscle"
+    },
+    {
+      "name": "Supraspinatus muscle.el",
+      "layer": "attachments",
+      "muscleId": "ta2-2457",
+      "part": null,
+      "kind": "e",
+      "index": "",
+      "reason": "nearer-another-muscle"
+    },
+    {
+      "name": "Anconeus muscle.ol",
+      "layer": "attachments",
+      "muscleId": "ta2-2510",
+      "part": null,
+      "kind": "o",
+      "index": "",
+      "reason": "nearer-another-muscle"
+    },
+    {
+      "name": "Extensor pollicis brevis.el",
+      "layer": "attachments",
+      "muscleId": "ta2-2518",
+      "part": null,
+      "kind": "e",
+      "index": "",
+      "reason": "nearer-another-muscle"
+    },
+    {
+      "name": "Flexor digiti minimi of hand.el",
+      "layer": "attachments",
+      "muscleId": "ta2-2530",
+      "part": null,
+      "kind": "e",
+      "index": "",
+      "reason": "nearer-another-muscle"
+    },
+    {
+      "name": "Extensor carpi ulnaris.ol",
+      "layer": "attachments",
+      "muscleId": "ta2-2507",
+      "part": null,
+      "kind": "o",
+      "index": "",
+      "reason": "nearer-another-muscle"
+    },
+    {
+      "name": "Flexor digiti minimi of hand.ol",
+      "layer": "attachments",
+      "muscleId": "ta2-2530",
+      "part": null,
+      "kind": "o",
+      "index": "",
+      "reason": "nearer-another-muscle"
+    },
+    {
+      "name": "Brachioradialis muscle.ol",
+      "layer": "attachments",
+      "muscleId": "ta2-2496",
+      "part": null,
+      "kind": "o",
+      "index": "",
+      "reason": "nearer-another-muscle"
+    },
+    {
+      "name": "Pronator teres.ol",
+      "layer": "attachments",
+      "muscleId": "ta2-2478",
+      "part": null,
+      "kind": "o",
+      "index": "",
+      "reason": "not-touching-owner"
+    },
+    {
+      "name": "Adductor pollicis.el",
+      "layer": "attachments",
+      "muscleId": "ta2-2526",
+      "part": null,
+      "kind": "e",
+      "index": "",
+      "reason": "nearer-another-muscle",
+      "note": "The model has a second, detached piece on the capitate cartilage, about 15 mm from both heads (96 source triangles, it fails all three tests). The piece that touches the muscle is nearer to another muscle for 0.369 of its vertices, which is above the limit, so the whole area is withheld."
+    },
+    {
+      "name": "Extensor carpi radialis longus.ol",
+      "layer": "attachments",
+      "muscleId": "ta2-2497",
+      "part": null,
+      "kind": "o",
+      "index": "",
+      "reason": "nearer-another-muscle"
+    },
+    {
+      "name": "Extensor pollicis brevis.ol",
+      "layer": "attachments",
+      "muscleId": "ta2-2518",
+      "part": null,
+      "kind": "o",
+      "index": "",
+      "reason": "nearer-another-muscle"
+    },
+    {
+      "name": "Extensor indicis.el",
+      "layer": "attachments",
+      "muscleId": "ta2-2515",
+      "part": null,
+      "kind": "e",
+      "index": "",
+      "reason": "identity-unverified",
+      "source": {
+        "id": "gray-1918",
+        "page": "456",
+        "quote": "joins the ulnar side of the tendon of the Extensor digitorum communis which belongs to the index finger"
+      },
+      "note": "Gray says the tendon joins another tendon and names no bone for it. The patch lies on a bone that no opened source gives for this end, so it is withheld until separate evidence names the bone."
+    }
+  ],
+  "partsExpected": [
+    {
+      "muscleId": "ta2-2532",
+      "count": 4,
+      "source": {
+        "id": "gray-1918",
+        "page": "464",
+        "quote": "are four small fleshy fasciculi, associated with the tendons of the Flexor digitorum profundus"
+      }
+    },
+    {
+      "muscleId": "ta2-2533",
+      "count": 4,
+      "source": {
+        "id": "gray-1918",
+        "page": "464",
+        "quote": "are four in number, and occupy the intervals between the metacarpal bones"
+      }
+    },
+    {
+      "muscleId": "ta2-2534",
+      "count": 3,
+      "source": {
+        "id": "gray-1918",
+        "page": "465",
+        "quote": "three in number, are smaller than the Interossei dorsales"
+      }
+    }
+  ]
+}
