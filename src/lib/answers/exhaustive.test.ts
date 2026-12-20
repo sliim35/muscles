@@ -135,13 +135,26 @@ test("the raw records give 986 forms, and the index size is reported", () => {
   assert.equal(raw.filter((x) => x.source === "printedLatin").length, 242 + 16);
   assert.equal(raw.filter(isShared).length, 12);
   assert.ok(raw.some((x) => x.text === "M. peroneus longus"));
-  const subset = JSON.stringify({
+  const bytes = (v: unknown) => Buffer.byteLength(JSON.stringify(v), "utf8");
+  const small = bytes({
     exact: [...index.exact.entries()],
     words: [...index.words],
   });
+  const all = bytes({
+    exact: [...index.exact.entries()],
+    sorted: [...index.sorted.entries()].map(([k, g]) => [
+      k,
+      g.hits,
+      [...g.keys],
+    ]),
+    words: [...index.words],
+    discriminators: [...index.discriminators],
+    postings: [...index.postings.entries()],
+    singles: index.singles,
+  });
   console.log(
     `index: ${index.stats.forms} forms, ${index.stats.keys} keys, ${index.stats.words} words; ` +
-      `exact table and word list as JSON: ${Buffer.byteLength(subset, "utf8")} UTF-8 bytes; ` +
+      `JSON.stringify of exact+words: ${small} UTF-8 bytes; of all six tables with sets as arrays: ${all} UTF-8 bytes; ` +
       `built in ${buildMs.toFixed(1)} ms`,
   );
   assert.equal(index.stats.forms, 986);
@@ -433,6 +446,247 @@ test("slips: nothing crosses to another muscle, results are consistent, and repa
   assert.ok(forgiven > total * 0.9, `${forgiven} of ${total} forgiven`);
 });
 
+// ---- An independent oracle, written without the code under test -------------------------------
+const GENERIC_ORACLE = new Set([
+  "musculus",
+  "musculi",
+  "m",
+  "mm",
+  "muscle",
+  "muscles",
+  "мышца",
+  "мышцы",
+]);
+const oracleWords = (t: string): string[] =>
+  (
+    t
+      .toLowerCase()
+      .replace(/ё/g, "е")
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  ).filter((w) => !GENERIC_ORACLE.has(w));
+/** Raw forms as lists of words: hyphens as breaks, with and without a bracketed part. */
+const oracleKeys: { words: string[]; id: string }[] = [];
+const oracleVocabulary = new Set<string>();
+for (const form of raw) {
+  const variants = new Set([form.text.replace(/[()]/g, " ")]);
+  if (/\(/.test(form.text)) variants.add(form.text.replace(/\([^)]*\)/g, " "));
+  for (const v of variants) {
+    const words = oracleWords(v.replace(/-/g, " "));
+    if (words.length > 0) oracleKeys.push({ words, id: form.id });
+    for (const w of oracleWords(v.replace(/-/g, " "))) oracleVocabulary.add(w);
+    for (const w of oracleWords(v.replace(/-/g, ""))) oracleVocabulary.add(w);
+    for (const w of v
+      .toLowerCase()
+      .replace(/ё/g, "е")
+      .split(/[^\p{L}\p{N}-]+/u)) {
+      if (w.includes("-"))
+        for (const part of w.split("-")) if (part) oracleVocabulary.add(part);
+    }
+  }
+}
+const oracleByLength = new Map<number, typeof oracleKeys>();
+const oracleExact = new Map<string, Set<string>>();
+const oracleSorted = new Map<string, Set<string>>();
+for (const k of oracleKeys) {
+  oracleByLength.set(k.words.length, [
+    ...(oracleByLength.get(k.words.length) ?? []),
+    k,
+  ]);
+  for (const [map, key] of [
+    [oracleExact, k.words.join(" ")],
+    [oracleSorted, [...k.words].sort().join(" ")],
+  ] as const)
+    map.set(key, (map.get(key) ?? new Set()).add(k.id));
+}
+/** Exactly one letter wrong, missing, extra or swapped; a plain scan, independent of the library. */
+function oneEdit(a: string, b: string): boolean {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length)
+    return (
+      a.slice(i + 1) === b.slice(i + 1) ||
+      (a[i] === b[i + 1] &&
+        a[i + 1] === b[i] &&
+        a.slice(i + 2) === b.slice(i + 2))
+    );
+  const [long, short] = a.length > b.length ? [a, b] : [b, a];
+  return long.slice(i + 1) === short.slice(i);
+}
+const letterCount = (ws: string[]) => ws.join("").replace(/\P{L}/gu, "").length;
+const oracleMasked = new Map<string, { id: string; word: string }[]>();
+const oracleRest = new Map<string, { id: string; word: string }[]>();
+for (const k of oracleKeys) {
+  if (letterCount(k.words) < 4) continue;
+  k.words.forEach((word, j) => {
+    const mask = `${k.words.length}|${j}|${k.words.map((w, m) => (m === j ? "*" : w)).join(" ")}`;
+    oracleMasked.set(mask, [
+      ...(oracleMasked.get(mask) ?? []),
+      { id: k.id, word },
+    ]);
+    const rest = k.words
+      .filter((_, m) => m !== j)
+      .sort()
+      .join(" ");
+    oracleRest.set(rest, [...(oracleRest.get(rest) ?? []), { id: k.id, word }]);
+  });
+}
+const oracleSingles = [...oracleVocabulary].filter(
+  (w) => [...w].length === 1 && /\p{L}/u.test(w),
+);
+
+/** The muscles a text names exactly, in any order, or by one repair of one word, by brute force. */
+function oracleNames(text: string): {
+  exact: Set<string>;
+  repaired: Set<string>;
+} {
+  const words = oracleWords(text.replace(/-/g, " "));
+  const exact = new Set<string>([
+    ...(oracleExact.get(words.join(" ")) ?? []),
+    ...(oracleSorted.get([...words].sort().join(" ")) ?? []),
+  ]);
+  const repaired = new Set<string>();
+  if (exact.size > 0 || words.length === 0 || words.length > 12)
+    return { exact, repaired };
+  const unknown = words
+    .map((w, i) => (oracleVocabulary.has(w) ? -1 : i))
+    .filter((i) => i >= 0);
+  if (unknown.length === 1) {
+    const i = unknown[0] as number;
+    const t = words[i] as string;
+    if (!/^\p{L}+$/u.test(t) || letterCount(words) < 4)
+      return { exact, repaired };
+    const mask = `${words.length}|${i}|${words.map((w, m) => (m === i ? "*" : w)).join(" ")}`;
+    for (const c of oracleMasked.get(mask) ?? [])
+      if (oneEdit(t, c.word)) repaired.add(c.id);
+    // A slip in the word for muscle: the word is dropped.
+    if (
+      words.length > 1 &&
+      ["musculus", "musculi", "muscle", "muscles", "мышца", "мышцы"].some((g) =>
+        oneEdit(t, g),
+      )
+    ) {
+      const left = words.filter((_, m) => m !== i);
+      if (letterCount(left) >= 4)
+        for (const id of [
+          ...(oracleExact.get(left.join(" ")) ?? []),
+          ...(oracleSorted.get([...left].sort().join(" ")) ?? []),
+        ])
+          repaired.add(id);
+    }
+    // The same repair, with the words in another order.
+    const rest = words
+      .filter((_, m) => m !== i)
+      .sort()
+      .join(" ");
+    for (const c of oracleRest.get(rest) ?? [])
+      if (oneEdit(t, c.word)) repaired.add(c.id);
+  } else if (unknown.length === 0 && letterCount(words) >= 4) {
+    for (const one of oracleSingles)
+      for (let p = 0; p <= words.length; p++) {
+        const next = [...words.slice(0, p), one, ...words.slice(p)];
+        for (const id of oracleExact.get(next.join(" ")) ?? [])
+          repaired.add(id);
+      }
+  }
+  return { exact, repaired };
+}
+
+/** Muscles that a muscle is easily mixed up with: one word apart in some name, and the hand/foot partner. */
+const rivals = new Map<string, Set<string>>();
+{
+  const masks = new Map<string, Set<string>>();
+  for (const k of oracleKeys.filter((x) => x.words.length > 1))
+    k.words.forEach((_, i) => {
+      const mask = k.words.map((w, j) => (j === i ? "*" : w)).join(" ");
+      masks.set(mask, (masks.get(mask) ?? new Set()).add(k.id));
+    });
+  for (const ids of masks.values())
+    for (const a of ids)
+      for (const b of ids)
+        if (a !== b) rivals.set(a, (rivals.get(a) ?? new Set()).add(b));
+  for (const g of SHARED_PAIRS)
+    for (const a of g)
+      for (const b of g)
+        if (a !== b) rivals.set(a, (rivals.get(a) ?? new Set()).add(b));
+}
+
+test("sweep: every single-letter slip of every name, graded for the muscle and its rivals", () => {
+  const timer = performance.now();
+  let total = 0;
+  let right = 0;
+  let nearlyAmbiguous = 0;
+  let wrongCredit = 0;
+  const wrongExamples: string[] = [];
+  const refused = new Map<string, string[]>();
+  let uniquelyRepairable = 0;
+  let compared = 0;
+  for (const form of raw) {
+    for (const text of new Set([form.text, bare(form.text)])) {
+      for (const slip of slips(text)) {
+        total++;
+        const names = oracleNames(slip.text);
+        const reach = new Set([...names.exact, ...names.repaired]);
+        const own = checkAnswer(index, form.id, slip.text);
+        const grade = gradeOf(own);
+        if (own.kind === "right") right++;
+        if (own.kind === "nearly" && own.reason === "typo-fits-several")
+          nearlyAmbiguous++;
+        // A grade above wrong needs the oracle to name the muscle.
+        const credit = (id: string, g: string) => {
+          compared++;
+          if (
+            g !== "wrong" &&
+            !reach.has(id) &&
+            !(
+              g === "nearly" &&
+              own.kind === "nearly" &&
+              own.reason.startsWith("part")
+            )
+          ) {
+            wrongCredit++;
+            if (wrongExamples.length < 10)
+              wrongExamples.push(
+                `${id} <- ${JSON.stringify(slip.text)} (${form.id}) ${JSON.stringify(own)}`,
+              );
+          }
+        };
+        credit(form.id, grade);
+        if (reach.size === 1 && reach.has(form.id) && names.exact.size === 0) {
+          uniquelyRepairable++;
+          if (own.kind !== "right") {
+            const key = `${form.lang}/${form.source}`;
+            refused.set(key, [
+              ...(refused.get(key) ?? []),
+              `${form.id} ${JSON.stringify(slip.text)} -> ${JSON.stringify(own)}`,
+            ]);
+          }
+        }
+        if (total % 3 === 0)
+          for (const other of rivals.get(form.id) ?? [])
+            credit(other, gradeOf(checkAnswer(index, other, slip.text)));
+      }
+    }
+  }
+  const refusedCount = [...refused.values()].reduce((a, b) => a + b.length, 0);
+  console.log(
+    `sweep: ${total} slips, ${right} right for their own muscle, ${nearlyAmbiguous} nearly (several muscles), ` +
+      `${uniquelyRepairable} uniquely repairable by the oracle, ${refusedCount} of those refused, ` +
+      `${compared} grades compared, ${wrongCredit} wrong credits, in ${(performance.now() - timer).toFixed(0)} ms`,
+  );
+  for (const [k, v] of refused)
+    console.log(
+      `  refused ${k}: ${v.length}, e.g. ${v.slice(0, 3).join(" | ")}`,
+    );
+  for (const e of wrongExamples) console.log(`  WRONG CREDIT ${e}`);
+  assert.equal(wrongCredit, 0, wrongExamples.join("\n"));
+  assert.equal(
+    refusedCount,
+    0,
+    [...refused.values()].flat().slice(0, 10).join("\n"),
+  );
+});
+
 test("brackets: a bracketed word is never thrown away, in all three languages", () => {
   const ask = (id: number, t: string) => checkAnswer(index, idOf(id), t);
   // The reviewer's cases.
@@ -542,37 +796,27 @@ test("the worst input within 200 characters gives at most two readings and is fa
   );
 });
 
-test("very short answers are never repaired, and become right only as a listed form", () => {
+test("very short answers are never repaired", () => {
   const short = new Set<string>();
   for (const w of index.words) {
-    if ([...w].length > 5) continue;
+    if ([...w].length > 4) continue;
     short.add(w);
     for (const s of slips(w)) short.add(s.text);
   }
   for (const c of "abcdefghijklmnopqrstuvwxyzабвгдежзийклмнопрстуфхцчшщыьэюя")
     short.add(c);
+  let repairedShort = 0;
   for (const t of short) {
     const named = identify(index, t);
-    // A typed answer of five letters or fewer is never repaired. A longer slip of a short word
-    // may reach a listed form of six letters or more, and nothing shorter.
-    if ([...t].length <= 5) assert.notEqual(named.stage, "typo", t);
-    if (named.stage === "exact")
-      assert.ok(index.exact.has(prepare(t)[0]?.join(" ") as string), t);
+    // Under four letters nothing is repaired; a four-letter slip may reach a listed name.
+    if ([...t].length <= 3) assert.notEqual(named.stage, "typo", t);
+    else if (named.stage === "typo") repairedShort++;
   }
-  // The only forms with fewer than six letters are listed ones, and a slip of them is refused.
-  const tiny = raw.filter(
-    (x) =>
-      [...x.text.replace(/\P{L}/gu, "")].length < 12 &&
-      prepare(x.text).every((w) => w.join("").length < 6),
-  );
-  assert.ok(tiny.length >= 1);
-  for (const t of tiny) {
-    assert.equal(gradeOf(checkAnswer(index, t.id, t.text)), "right");
-    for (const s of slips(t.text))
-      assert.notEqual(f(checkAnswer(index, t.id, s.text)).how, "typo", s.text);
-  }
+  // The shortest listed name has five letters; a four-letter slip of it is a clear typo.
+  assert.equal(gradeOf(checkAnswer(index, idOf(2078), "Мышца смех")), "right");
+  assert.equal(gradeOf(checkAnswer(index, idOf(2078), "смх")), "wrong");
   console.log(
-    `short answers tried: ${short.size}; listed forms under six letters: ${tiny.map((x) => x.text).join(", ")}`,
+    `short answers tried: ${short.size}, repaired (four letters): ${repairedShort}`,
   );
 });
 
@@ -763,6 +1007,7 @@ test("the words that tell muscles apart are derived, and no typo crosses a pair"
   const alphabet = "abcdefghijklmnopqrstuvwxyzабвгдежзийклмнопрстуфхцчшщъыьэюя";
   let pairs = 0;
   let exercised = 0;
+  const reaching = new Set<string>();
   for (let a = 0; a < vocab.length; a++) {
     const w1 = vocab[a] as string;
     for (let b = 0; b < vocab.length; b++) {
@@ -804,6 +1049,7 @@ test("the words that tell muscles apart are derived, and no typo crosses a pair"
             .split(" ")
             .map((w) => (w === w1 ? h : w))
             .join(" ");
+          reaching.add(`${w1}|${w2}`);
           for (const owner of owners) {
             exercised++;
             assert.notEqual(
@@ -825,7 +1071,7 @@ test("the words that tell muscles apart are derived, and no typo crosses a pair"
   }
   assert.ok(exercised > 0);
   console.log(
-    `derived words: ${index.discriminators.size}; word pairs within two edits: ${pairs}; exercised crossing checks: ${exercised}`,
+    `derived words: ${index.discriminators.size}; word pairs within two edits: ${pairs}; distinct ordered pairs that reached a check: ${reaching.size}; individual owner checks: ${exercised}`,
   );
 });
 
@@ -876,4 +1122,57 @@ test("one answer takes well under a millisecond", () => {
     `time per answer: ${(per * 1000).toFixed(1)} microseconds over ${sample.length} answers`,
   );
   assert.ok(per < 1, `${per} ms per answer`);
+});
+
+test("review round 2: repeated names, short names, hyphens, digits and a missing one-letter word", () => {
+  const ask = (id: number, t: string) =>
+    gradeOf(checkAnswer(index, idOf(id), t));
+  // 1. A repeated complete name is never partial credit.
+  for (const id of [2645, 2671, 2500])
+    assert.equal(
+      ask(id, "Extensor digitorum (Extensor digitorum)"),
+      "wrong",
+      String(id),
+    );
+  assert.equal(
+    ask(2679, "Мышца, отводящая мизинец (Мышца, отводящая мизинец)"),
+    "wrong",
+  );
+  assert.equal(ask(2452, "Musculus deltoideus Musculus deltoideus"), "wrong");
+  assert.equal(ask(2464, "Biceps brachii (Biceps brachii)"), "wrong");
+  // 2. Short names with one letter wrong are repaired.
+  assert.equal(ask(2660, "Soeus muscle"), "right");
+  assert.equal(ask(2130, "M. uvlae"), "right");
+  assert.equal(ask(2086, "Щёчня мышца"), "right");
+  assert.equal(ask(2078, "Мышца смеах"), "right");
+  // 3. A hyphen does not hide a known word.
+  assert.equal(ask(2418, "Луковично-зубчатая мышца"), "wrong");
+  assert.equal(ask(2058, "Височно-ременная мышца"), "wrong");
+  assert.equal(ask(2418, "Луковично-губчатая мышца"), "right");
+  assert.equal(ask(2418, "Луковично-губчтая мышца"), "right");
+  // 5. A digit is not a letter; a missing one-letter word is a missing letter.
+  assert.equal(
+    ask(2082, "Мышца, поднимающая верхнюю губу 2 крыло носа"),
+    "wrong",
+  );
+  assert.equal(ask(2685, "Lumbrical muscles 1f foot"), "wrong");
+  assert.equal(
+    ask(2082, "Мышца, поднимающая верхнюю губу крыло носа"),
+    "right",
+  );
+  assert.equal(
+    f(
+      checkAnswer(
+        index,
+        idOf(2082),
+        "Мышца, поднимающая верхнюю губу крыло носа",
+      ),
+    ).how,
+    "typo",
+  );
+});
+
+test("the telling words are derived without regard to word order", () => {
+  for (const w of ["pronator", "arytenoid", "teres", "oblique"])
+    assert.ok(index.discriminators.has(w), w);
 });

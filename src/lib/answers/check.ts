@@ -4,7 +4,7 @@ import { FUZZY_GENERICS, MAX_TEXT_LENGTH, readings } from "./fold.ts";
 import type { AnswerIndex, Hit, Lang } from "./index.ts";
 
 /** A repair is tried only when the typed answer and the repaired one have at least this many letters. */
-export const MIN_REPAIRED_LETTERS = 6;
+export const MIN_REPAIRED_LETTERS = 4;
 /** A single word is a part of a name only from this length... */
 export const MIN_PART_WORD = 4;
 /** ...and only when it appears in the names of no more than this many muscles. */
@@ -119,6 +119,10 @@ function lookup(index: AnswerIndex, words: string[]): Looked | null {
   };
 }
 
+function letters(words: string[]): number {
+  return words.join("").replace(/\P{L}/gu, "").length;
+}
+
 /** Which muscles a prepared text names. */
 function identifyPrepared(
   index: AnswerIndex,
@@ -146,30 +150,39 @@ function identifyPrepared(
     };
   }
 
-  // One word is not a word of any name: try every one-letter repair of it, and look at the
-  // whole answer each repair gives.
+  // A typo is repaired on the reading that keeps every hyphen part as a word, so a hyphen cannot
+  // hide a known word. One word is not a word of any name: try every one-letter repair of it
+  // and look at the whole answer each repair gives. With no unknown word, try a missing
+  // one-letter word.
   const reached: Looked[] = [];
-  for (const words of variants) {
-    const unknown: number[] = [];
-    words.forEach((w, i) => {
-      if (!index.words.has(w)) unknown.push(i);
-    });
-    if (unknown.length !== 1) continue;
-    if (words.join("").length < MIN_REPAIRED_LETTERS) continue;
-    const i = unknown[0] as number;
-    const typed = words[i] as string;
-    const candidates: (string | null)[] = index.near(typed);
-    if (words.length > 1 && FUZZY_GENERICS.some((g) => withinOneEdit(typed, g)))
-      candidates.push(null);
-    for (const c of candidates) {
-      const next =
-        c === null
-          ? words.filter((_, j) => j !== i)
-          : words.map((w, j) => (j === i ? c : w));
-      // The repaired answer must be long enough too: a short name is not reached by a slip.
-      if (next.join("").length < MIN_REPAIRED_LETTERS) continue;
-      const l = lookup(index, next);
-      if (l) reached.push(l);
+  const words = variants[0] as string[];
+  const unknown: number[] = [];
+  words.forEach((w, i) => {
+    if (!index.words.has(w)) unknown.push(i);
+  });
+  const reach = (next: string[]) => {
+    if (letters(next) < MIN_REPAIRED_LETTERS) return;
+    const l = lookup(index, next);
+    if (l) reached.push(l);
+  };
+  if (letters(words) >= MIN_REPAIRED_LETTERS) {
+    if (unknown.length === 1) {
+      const i = unknown[0] as number;
+      const typed = words[i] as string;
+      // Only letters are repaired: a digit or a sign is not a slip of a letter.
+      if (/^\p{L}+$/u.test(typed)) {
+        for (const c of index.near(typed))
+          reach(words.map((w, j) => (j === i ? c : w)));
+        if (
+          words.length > 1 &&
+          FUZZY_GENERICS.some((g) => withinOneEdit(typed, g))
+        )
+          reach(words.filter((_, j) => j !== i));
+      }
+    } else if (unknown.length === 0) {
+      for (const one of index.singles)
+        for (let p = 0; p <= words.length; p++)
+          reach([...words.slice(0, p), one, ...words.slice(p)]);
     }
   }
   if (reached.length === 0) return NONE;
@@ -201,6 +214,8 @@ export function identify(index: AnswerIndex, text: string): Identified {
 function part(index: AnswerIndex, variants: string[][]): string[] {
   for (const words of variants) {
     const typed = new Set(words);
+    // A word said twice is not a part of a name.
+    if (typed.size !== words.length) continue;
     if (typed.size === 0 || ![...typed].every((w) => index.words.has(w)))
       continue;
     const [only] = typed.size === 1 ? [...typed] : [undefined];

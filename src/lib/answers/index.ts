@@ -44,6 +44,8 @@ export interface AnswerIndex {
   near: (word: string) => string[];
   /** Words that are the only difference between two forms of different muscles. */
   discriminators: Set<string>;
+  /** The words of one letter, which a slip may leave out. */
+  singles: string[];
   /** Word to the ordered forms that hold it. */
   postings: Map<string, string[]>;
   stats: { forms: number; keys: number; words: number };
@@ -112,15 +114,22 @@ export function buildIndex(records: readonly MuscleRecord[]): AnswerIndex {
       if (list) list.push(key);
       else postings.set(word, [key]);
       if (parts.length > 1) {
-        const mask = parts.map((p, j) => (j === i ? "*" : p)).join(" ");
-        const group = groups.get(mask) ?? new Map<string, Set<number>>();
-        groups.set(mask, group);
+        // The other words, in any order, as the checker also accepts another order.
+        const rest = parts
+          .filter((_, j) => j !== i)
+          .sort()
+          .join(" ");
+        const group = groups.get(rest) ?? new Map<string, Set<number>>();
+        groups.set(rest, group);
         const owners = group.get(word) ?? new Set<number>();
         group.set(word, owners);
         for (const m of musclesOf(key)) owners.add(m);
-        const without = parts.filter((_, j) => j !== i).join(" ");
-        if (exact.has(without)) {
-          const both = new Set([...musclesOf(key), ...musclesOf(without)]);
+        const alone = sortedHits.get(rest);
+        if (alone) {
+          const both = new Set([
+            ...musclesOf(key),
+            ...alone.map((h) => h.muscle),
+          ]);
           if (both.size > 1) discriminators.add(word);
         }
       }
@@ -142,6 +151,7 @@ export function buildIndex(records: readonly MuscleRecord[]): AnswerIndex {
     words,
     near: makeNeighbours(words),
     discriminators,
+    singles: [...words].filter((w) => [...w].length === 1),
     postings,
     stats: { forms, keys: exact.size, words: words.size },
   };
