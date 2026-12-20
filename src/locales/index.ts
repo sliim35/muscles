@@ -12,6 +12,14 @@ export interface Messages {
   homeIntro: string;
   notice: string;
   startDescription: string;
+  viewerLabel: string;
+  viewerNoJs: string;
+  viewerNoWebgl: string;
+  viewerLost: string;
+  navHome: string;
+  navAbout: string;
+  aboutTitle: string;
+  aboutIntro: string;
   notFound: string;
 }
 
