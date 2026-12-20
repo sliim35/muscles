@@ -1,16 +1,10 @@
 // Decides what a typed answer names. See docs/specs/12-answers.md.
-
 import { withinOneEdit } from "./edit.ts";
-import {
-  FUZZY_GENERICS,
-  MAX_TEXT_LENGTH,
-  MAX_WORDS,
-  readings,
-} from "./fold.ts";
+import { FUZZY_GENERICS, MAX_TEXT_LENGTH, readings } from "./fold.ts";
 import type { AnswerIndex, Hit, Lang } from "./index.ts";
 
-/** A word must be this long to be repaired after a typo. */
-export const MIN_REPAIRED_WORD = 5;
+/** A repair is tried only when the typed answer and the repaired one have at least this many letters. */
+export const MIN_REPAIRED_LETTERS = 6;
 /** A single word is a part of a name only from this length... */
 export const MIN_PART_WORD = 4;
 /** ...and only when it appears in the names of no more than this many muscles. */
@@ -45,7 +39,9 @@ export type Result =
 export type Grade = "right" | "nearly" | "wrong";
 
 export interface Identified {
-  stage: "exact" | "order" | "typo" | "ambiguous" | "none";
+  stage: "exact" | "typo" | "ambiguous" | "none";
+  /** The words were in another order than a listed form. */
+  reordered: boolean;
   /** For `ambiguous`: why. */
   reason?: "typo-fits-several" | "order-fits-several";
   /** Muscles named, in the order of the records. */
@@ -53,7 +49,7 @@ export interface Identified {
   hits: Hit[];
 }
 
-const NONE: Identified = { stage: "none", ids: [], hits: [] };
+const NONE: Identified = { stage: "none", reordered: false, ids: [], hits: [] };
 const LANG_ORDER: Lang[] = ["ru", "la", "en"];
 
 function union(lists: Hit[][]): Hit[] {
@@ -81,90 +77,129 @@ function langsOf(hits: Hit[]): Lang[] {
 
 function found(
   index: AnswerIndex,
-  stage: "exact" | "order" | "typo",
+  stage: "exact" | "typo",
   hits: Hit[],
+  reordered: boolean,
 ): Identified {
-  return { stage, ids: idsOf(index, hits), hits };
+  return { stage, reordered, ids: idsOf(index, hits), hits };
 }
 
-function prepare(text: string): string[][] {
+/**
+ * The readings of a typed text, made once per answer. At most two, and none for a text that is
+ * too long or has too many words.
+ */
+export function prepare(text: string): string[][] {
   if (text.length > MAX_TEXT_LENGTH) return [];
-  return readings(text, false).filter((w) => w.length <= MAX_WORDS);
+  return readings(text, false);
 }
 
-/** Which muscles a text names, with no asked muscle. */
-export function identify(index: AnswerIndex, text: string): Identified {
-  const variants = prepare(text);
+interface Looked {
+  hits: Hit[];
+  reordered: boolean;
+  /** The same words in this order name several muscles that no listed form names together. */
+  several: boolean;
+}
+
+/** The muscles a list of words names, in its own order or in another. */
+function lookup(index: AnswerIndex, words: string[]): Looked | null {
+  const exact = index.exact.get(words.join(" "));
+  if (exact) return { hits: exact, reordered: false, several: false };
+  const group = index.sorted.get([...words].sort().join(" "));
+  if (!group) return null;
+  const muscles = new Set(group.hits.map((h) => h.muscle));
+  // Several muscles are fine when one ordered form names them all (a shared name).
+  const shared = [...group.keys].some((k) => {
+    const named = new Set((index.exact.get(k) ?? []).map((h) => h.muscle));
+    return [...muscles].every((m) => named.has(m));
+  });
+  return {
+    hits: group.hits,
+    reordered: true,
+    several: muscles.size > 1 && !shared,
+  };
+}
+
+/** Which muscles a prepared text names. */
+function identifyPrepared(
+  index: AnswerIndex,
+  variants: string[][],
+): Identified {
   if (variants.length === 0) return NONE;
 
-  const exact = union(variants.map((w) => index.exact.get(w.join(" ")) ?? []));
-  if (exact.length > 0) return found(index, "exact", exact);
-
-  const groups = variants
-    .map((w) => index.sorted.get([...w].sort().join(" ")))
-    .filter((g) => g !== undefined);
-  if (groups.length > 0) {
-    const hits = union(groups.map((g) => g.hits));
-    const muscles = new Set(hits.map((h) => h.muscle));
-    // Several muscles are fine when one ordered form names them all (a shared name).
-    const shared = groups.every((g) =>
-      [...g.keys].some((k) => {
-        const named = new Set((index.exact.get(k) ?? []).map((h) => h.muscle));
-        return [...muscles].every((m) => named.has(m));
-      }),
-    );
-    if (muscles.size > 1 && !shared)
-      return {
-        stage: "ambiguous",
-        reason: "order-fits-several",
-        ids: idsOf(index, hits),
-        hits,
-      };
-    return found(index, "order", hits);
+  const looked = variants
+    .map((w) => lookup(index, w))
+    .filter((l) => l !== null);
+  const direct = looked.filter((l) => !l.reordered);
+  if (direct.length > 0)
+    return found(index, "exact", union(direct.map((l) => l.hits)), false);
+  if (looked.length > 0) {
+    const fine = looked.filter((l) => !l.several);
+    if (fine.length > 0)
+      return found(index, "exact", union(fine.map((l) => l.hits)), true);
+    const hits = union(looked.map((l) => l.hits));
+    return {
+      stage: "ambiguous",
+      reordered: true,
+      reason: "order-fits-several",
+      ids: idsOf(index, hits),
+      hits,
+    };
   }
 
-  const accepted: Hit[][] = [];
-  const reached: Hit[][] = [];
+  // One word is not a word of any name: try every one-letter repair of it, and look at the
+  // whole answer each repair gives.
+  const reached: Looked[] = [];
   for (const words of variants) {
-    const unknown = words
-      .map((w, i) => (index.words.has(w) ? -1 : i))
-      .filter((i) => i >= 0);
+    const unknown: number[] = [];
+    words.forEach((w, i) => {
+      if (!index.words.has(w)) unknown.push(i);
+    });
     if (unknown.length !== 1) continue;
+    if (words.join("").length < MIN_REPAIRED_LETTERS) continue;
     const i = unknown[0] as number;
     const typed = words[i] as string;
     const candidates: (string | null)[] = index.near(typed);
-    if (FUZZY_GENERICS.some((g) => withinOneEdit(typed, g)) && words.length > 1)
+    if (words.length > 1 && FUZZY_GENERICS.some((g) => withinOneEdit(typed, g)))
       candidates.push(null);
-    const lookups = candidates.map((c) => {
+    for (const c of candidates) {
       const next =
         c === null
           ? words.filter((_, j) => j !== i)
           : words.map((w, j) => (j === i ? c : w));
-      return index.exact.get(next.join(" ")) ?? [];
-    });
-    const longEnough = candidates.every(
-      (c) => c === null || c.length >= MIN_REPAIRED_WORD,
-    );
-    if (candidates.length === 1 && longEnough)
-      accepted.push(lookups[0] as Hit[]);
-    else if (candidates.length > 1) reached.push(...lookups);
+      // The repaired answer must be long enough too: a short name is not reached by a slip.
+      if (next.join("").length < MIN_REPAIRED_LETTERS) continue;
+      const l = lookup(index, next);
+      if (l) reached.push(l);
+    }
   }
-  const typo = union(accepted);
-  if (typo.length > 0) return found(index, "typo", typo);
-  const several = union(reached);
-  if (several.length > 0)
-    return {
-      stage: "ambiguous",
-      reason: "typo-fits-several",
-      ids: idsOf(index, several),
-      hits: several,
-    };
-  return NONE;
+  if (reached.length === 0) return NONE;
+  const hits = union(reached.map((l) => l.hits));
+  const ids = idsOf(index, hits);
+  const onlyOne = reached.length === 1 && !(reached[0] as Looked).several;
+  if (onlyOne || (ids.length === 1 && reached.every((l) => !l.several)))
+    return found(
+      index,
+      "typo",
+      hits,
+      reached.every((l) => l.reordered),
+    );
+  return {
+    stage: "ambiguous",
+    reordered: false,
+    reason: "typo-fits-several",
+    ids,
+    hits,
+  };
+}
+
+/** Which muscles a text names, with no asked muscle. */
+export function identify(index: AnswerIndex, text: string): Identified {
+  return identifyPrepared(index, prepare(text));
 }
 
 /** The muscles whose forms hold all the typed words, and the typed words are only part of them. */
-function part(index: AnswerIndex, text: string): string[] {
-  for (const words of prepare(text)) {
+function part(index: AnswerIndex, variants: string[][]): string[] {
+  for (const words of variants) {
     const typed = new Set(words);
     if (typed.size === 0 || ![...typed].every((w) => index.words.has(w)))
       continue;
@@ -205,7 +240,8 @@ export function checkAnswer(
 ): Result {
   if (!index.position.has(askedId))
     throw new RangeError(`unknown muscle ${askedId}`);
-  const named = identify(index, text);
+  const variants = prepare(text);
+  const named = identifyPrepared(index, variants);
   const asked = named.ids.includes(askedId);
   if (named.stage === "ambiguous") {
     if (asked && named.reason)
@@ -233,10 +269,10 @@ export function checkAnswer(
       how: how(named.stage, own),
       lang: ownLangs[0] as Lang,
       langs: ownLangs,
-      reordered: named.stage === "order",
+      reordered: named.reordered,
     };
   }
-  const ids = part(index, text);
+  const ids = part(index, variants);
   if (ids.includes(askedId))
     return {
       kind: "nearly",

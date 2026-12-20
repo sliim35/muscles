@@ -1,7 +1,7 @@
 // Unit tests of the answer checker on small invented records. Written before the code.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkAnswer, gradeOf, identify } from "./check.ts";
+import { checkAnswer, gradeOf, identify, prepare } from "./check.ts";
 import { makeNeighbours, withinOneEdit } from "./edit.ts";
 import { fold } from "./fold.ts";
 import { buildIndex } from "./index.ts";
@@ -143,6 +143,21 @@ const records = [
     "Levator ani muscle",
     "Мышца, поднимающая задний проход",
     "M. levator ani",
+  ),
+  rec("bucc", "Bucinator", "Bucinator", "Щечная мышца", "M. buccinator"),
+  rec(
+    "teres-maj",
+    "Musculus teres major",
+    "Teres major muscle",
+    "Большая круглая мышца",
+    "M. teres major",
+  ),
+  rec(
+    "teres-min",
+    "Musculus teres minor",
+    "Teres minor muscle",
+    "Малая круглая мышца",
+    "M. teres minor",
   ),
   rec(
     "iliac-a",
@@ -334,7 +349,9 @@ test("not forgiven: two typos, a short word, a missing space", () => {
   assert.equal(ask("iliac-a", "iliocostalislumborum").kind, "unrecognised");
   assert.equal(ask("cremaster", "cremastr").kind, "right");
   assert.equal(ask("sternalis", "stern").kind, "unrecognised");
-  assert.equal(ask("ani", "levator anu").kind, "unrecognised");
+  assert.equal(ask("ani", "levator anu").kind, "right");
+  assert.equal(ask("ani", "an").kind, "unrecognised");
+  assert.equal(ask("ani", "ani").kind, "unrecognised");
   assert.equal(ask("ani", "levator ani").kind, "right");
 });
 
@@ -534,6 +551,87 @@ test("edit helpers: one-letter edits and neighbours", () => {
   assert.deepEqual(n("zz"), []);
   assert.deepEqual(n("abdactor"), ["abductor"]);
   assert.deepEqual(n("longus"), []);
+});
+
+test("brackets typed by the learner keep their words", () => {
+  assert.equal(ask("abd-long", "abductor pollicis (longus)").kind, "right");
+  assert.equal(ask("abd-long", "abductor pollicis (brevis)").kind, "other");
+  assert.equal(ask("abd-long", "abductor pollicis (longu)").kind, "right");
+  assert.equal(ask("abd-brev", "abductor pollicis (longu)").kind, "other");
+  assert.equal(
+    ask("biceps-arm", "biceps brachii (biceps femoris)").kind,
+    "unrecognised",
+  );
+  assert.equal(ask("sternalis", "(Musculus sternalis)").kind, "right");
+});
+
+test("a typo is repaired when every repair of the whole answer leads to one muscle", () => {
+  assert.deepEqual(ask("bucc", "buccnator"), {
+    kind: "right",
+    how: "typo",
+    lang: "la",
+    langs: ["la", "en"],
+    reordered: false,
+  });
+  assert.equal(ask("bucc", "bucinatr").kind, "right");
+  assert.equal(ask("teres-maj", "teres mijor").kind, "nearly");
+  assert.deepEqual((ask("teres-maj", "teres mijor") as { ids: string[] }).ids, [
+    "teres-maj",
+    "teres-min",
+  ]);
+  assert.equal(ask("deltoid", "teres mijor").kind, "unrecognised");
+  // Only one of two neighbours of the typed word makes a muscle: that is one muscle.
+  assert.equal(ask("abd-long", "abductor pollicis longos").kind, "right");
+});
+
+test("a repaired word also gets the word-order rule", () => {
+  assert.deepEqual(ask("fds", "digitorum flexro superficialis"), {
+    kind: "right",
+    how: "typo",
+    lang: "la",
+    langs: ["la", "en"],
+    reordered: true,
+  });
+  assert.equal(
+    (ask("fds", "flexro digitorum superficialis") as { reordered: boolean })
+      .reordered,
+    false,
+  );
+});
+
+test("invisible characters: U+200B breaks a word, the others are not there", () => {
+  assert.equal(ask("deltoid", "Musculus\u200bdeltoideus").kind, "right");
+  assert.equal(ask("biceps-arm", "biceps\u200bbrachii").kind, "right");
+  for (const m of ["\u00ad", "\u200c", "\u200d", "\u2060", "\ufeff"])
+    assert.equal(ask("deltoid", `delto${m}ideus`).kind, "right");
+  assert.equal(fold("a\u200bb"), "a b");
+  assert.equal(fold("a\u00adb"), "ab");
+});
+
+test("the number of readings is bounded before they are built", () => {
+  for (const t of ["a-b ".repeat(50), "a-".repeat(100), "x-y-z-".repeat(30)]) {
+    assert.ok(prepare(t).length <= 2);
+    assert.equal(ask("deltoid", t).kind, "unrecognised");
+  }
+  assert.equal(prepare("pubo-analis").length, 2);
+  assert.equal(prepare("Musculus deltoideus").length, 1);
+});
+
+test("the ids of a result agree with its reason", () => {
+  for (const t of [
+    "biceps",
+    "червеобразные",
+    "teres mijor",
+    "abductor longus",
+    "Червеобразные мышцы",
+    "lumbricales",
+  ])
+    for (const r of records) {
+      const x = ask(r.id, t);
+      if (x.kind !== "nearly") continue;
+      if (x.reason === "part-of-name") assert.equal(x.ids.length, 1);
+      else assert.ok(x.ids.length >= 2, `${t} ${JSON.stringify(x)}`);
+    }
 });
 
 test("the index states its size", () => {

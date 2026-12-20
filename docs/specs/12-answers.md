@@ -27,15 +27,15 @@ Every record gives these forms, each tagged with a language and with `main` or `
 | each part of `names.ru.printedLatin`, split at `;` (the older TA98 Latin form) | la | synonym |
 | each entry of `names.ru.alt` | ru | synonym |
 
-That is the whole list of synonyms. Each one is a listed form of a record with a source (`kolesnikov-ta-ru` or TA2), so each has a source someone opened. Nothing else is a synonym today; see "Gaps".
+That is the whole list of synonyms. Each one is a listed form of a record, and the record cites the source that was opened: the TA98 Latin form and the alternatives sit beside the Russian name and share its source, which is `kolesnikov-ta-ru` for all records except three. 2260 (iliocostalis thoracis) cites `paragraph-deep-back-muscles`, and 2471 (triceps brachii) and 2682 (flexor digiti minimi of the foot) cite `mkgtu-anatomy-helper`; their Russian name, printed Latin form and the note that explains the choice come from that source (see `3-muscle-data.md`). Nothing else is a synonym today; see "Gaps".
 
 A form is matched after these steps, in this order. A form and a typed answer go through the same steps, so a rule never applies to only one side.
 
 1. Unicode composed form. `и` + U+0306 becomes `й`. `ё` becomes `е`. All other combining marks are dropped.
 2. Lower case.
-3. All dashes (hyphen, non-breaking hyphen, en and em dash, minus) are one hyphen. Apostrophes and backticks are dropped. Full stops, commas, semicolons, slashes and any other punctuation, and every kind of space (including no-break and zero-width), are a word break. Letters and digits stay.
-4. Brackets. A name is matched twice when it has brackets: with the brackets taken off and the text kept ("sternalis", "cremaster male"), and with the bracketed text left out when something remains ("cremaster"). The two names that are wholly in brackets, "(Musculus sternalis)" and "(Psoas minor)", give the text inside.
-5. Hyphens. A hyphenated name is matched with each hyphen as a word break and as nothing ("pubo-analis", "pubo analis", "puboanalis"). The typed answer is treated the same way.
+3. All dashes (hyphen, non-breaking hyphen, en and em dash, minus) are one hyphen. Apostrophes and backticks are dropped. Full stops, commas, semicolons, slashes and any other punctuation, and every kind of space (including no-break spaces) are a word break. So is U+200B, the zero-width space. The other invisible marks that pasted text holds are not there: the soft hyphen U+00AD, the joiners U+200C and U+200D, the word joiner U+2060 and the byte order mark U+FEFF are removed and do not break a word, because in pasted text they sit inside words ("del\u00adtoideus" is "deltoideus"). Letters and digits stay.
+4. Brackets. Only the recorded forms have optional brackets. A recorded name with brackets is matched twice: with the brackets taken off and the text kept ("sternalis", "cremaster male"), and with the bracketed text left out when something remains ("cremaster"). The two names that are wholly in brackets, "(Musculus sternalis)" and "(Psoas minor)", give the text inside. In a typed answer a bracket is a word break and every word inside it is kept, so a bracketed word can never be thrown away: "Extensor digitorum (longu)" is read as "extensor digitorum longu", and "Biceps brachii (biceps femoris)" names nothing.
+5. Hyphens. A recorded name is matched with each hyphen as a word break and as nothing ("pubo-analis", "pubo analis", "puboanalis"). A typed answer has at most two readings: every hyphen as a break, and every hyphen as nothing. The readings are counted before they are built: a typed answer of more than 12 words, or of more than 200 characters, has none, so no input can grow the work beyond two readings of at most 12 words. The text is prepared once per answer.
 6. Words that may be left out, because they only say "muscle": `musculus`, `musculi`, `m`, `mm` (the full stops of "M." and "Mm." are already word breaks), `muscle`, `muscles`, `мышца`, `мышцы`. They are removed from forms and from the typed text alike, so a learner may add any of them or none. This is done on every form, in every language. Where the remainder is the same text for two muscles, the answer is a shared name (see "Ambiguities").
 7. Look-alike letters. Latin and Cyrillic letters that look alike are one letter: a/а, c/с, e/е, o/о, p/р, x/х, y/у, and k/к, m/м, t/т, h/н, b/в (the pairs that are alike in capitals). So "cгибатель" typed with a Latin c is accepted, and so is a Cyrillic "а" in a Latin word. The word keeps its own script otherwise, so a Russian and a Latin name can only meet if every letter is a look-alike; the exhaustive test finds no such pair.
 
@@ -56,17 +56,19 @@ Word order. The same words in another order are accepted when, as a set of words
 
 `how` is `main` when any matching form of the asked muscle is a main name, otherwise `synonym`, and `typo` when a typo had to be forgiven. `lang` is the first of `langs` in the order Russian, Latin, English. A name such as "Masseter" is both Latin and English, so `langs` lists both.
 
+`reordered` is true when the words had to be put in another order, with or without a typo; `how: "typo"` and `reordered: true` can both hold ("Digitorum flexro superficialis").
+
 Reasons of `nearly`:
 
 | `reason` | When |
 | --- | --- |
 | `shared-name` | The text exactly names the asked muscle and at least one other (the hand and foot cases). Also when this holds only after a typo or a change of order |
-| `typo-fits-several` | One changed letter would reach more than one word, and so more than one muscle, and the asked muscle is one of them. Nothing is guessed |
+| `typo-fits-several` | After one letter is repaired, the complete answer fits at least two different muscles, and the asked muscle is one of them. Nothing is guessed. `ids` always has at least two entries |
 | `order-fits-several` | The words in another order name several muscles |
 | `part-of-name` | The text holds some of the words of the asked name, and no other muscle has all those words |
-| `part-fits-several` | The same, but other muscles have those words too ("biceps", "rectus") |
+| `part-fits-several` | The same, but other muscles have those words too ("biceps", "двуглавая") |
 
-A part counts when it has two or more words, or one word of four letters or more that appears in the names of at most four muscles. So "biceps" (two muscles), "двуглавая" and "latissimus" are parts, and "longus", "major", "rectus" or "digitorum" alone are not. A part is checked only when nothing else matched, and only for the asked muscle: a part that fits other muscles but not the asked one is `unrecognised`.
+A part counts when it has two or more words, or one word of four letters or more that appears in the names of at most four muscles. So "biceps" (two muscles), "двуглавая" and "latissimus" are parts, and "longus", "major", "rectus" or "digitorum" alone are not. The number of `ids` always agrees with the reason: one for `part-of-name`, at least two for every other reason of `nearly`; a test asserts it over every result it makes. A part is checked only when nothing else matched, and only for the asked muscle: a part that fits other muscles but not the asked one is `unrecognised`.
 
 "I don't know" never reaches the checker.
 
@@ -93,14 +95,16 @@ Decisions and reasons:
 One wrong, missing, extra or swapped letter in the whole answer is forgiven, only when all of these hold:
 
 1. The text is not an exact match and not a match in another word order. Exact always wins.
-2. Exactly one word of the text is not a word of the vocabulary. The vocabulary is every word of every accepted form of the 242 muscles, in all three languages. Every other word of the text is a vocabulary word and is left alone. A real word is never changed into another real word, so "adductor" is never read as "abductor" and "brevis" is never read as "longus".
-3. That word has exactly one neighbour in the vocabulary: one deleted, added, changed or swapped letter away. If it has two, `typo-fits-several` is the result (if the asked muscle is one of the reachable ones), because nothing is guessed in the learner's favour.
-4. The neighbour has at least five letters. Short words such as "ani", "oris", "шеи" and "рта" are never repaired.
-5. With the word replaced, the text is an exact match. The muscles of that match are the answer; they must be the asked muscle alone for `right`.
+2. Exactly one word of the text is not a word of the vocabulary. The vocabulary is every word of every accepted form of the 242 muscles, in all three languages. Every other word is a vocabulary word and is left alone. A word that is already in the vocabulary is never repaired, so "adductor" is never read as "abductor", "brevis" is never read as "longus", and "foot" in "Lumbrical muscles of foot" stays foot.
+3. Every one-letter repair of that word (a vocabulary word one deleted, added, changed or swapped letter away) is put into the complete answer, and the answer is looked up exactly and in another word order. Repairs that give no muscle are ignored. If what is left reaches one muscle, the answer is a typo of that muscle (`right`, or `nearly` / `shared-name` when that one name is shared by a hand and a foot muscle). If it reaches two different muscles, nothing is guessed: `nearly` / `typo-fits-several` when the asked muscle is one of them, otherwise `unrecognised`. So "buccnator" (two spellings of one muscle) is right, and "teres mijor" (major and minor) is not.
+4. The typed answer and the repaired answer each have at least six letters, spaces not counted. This is the only length rule. It keeps a very short answer from becoming right by accident, and it means that "Мышца смеха" (risorius, the one listed form with five letters) is never reached by a slip: "смех" is refused, "ccмеха" is refused, and only the exact form is right. Everything else is repaired whatever the length of the word: "foot" typed "fooot", "шеи" typed "шеии", "oris" typed "ori".
+5. The same repaired text gets the word-order rule, so "Digitorum flexro superficialis" is right, with `how: "typo"` and `reordered: true`.
 
-Two letters wrong in one word, one letter wrong in each of two words, or a missing space are not forgiven. A typo inside one of the words `musculus`, `muscle` or `мышца` (five letters or more) counts as the one typo and the word is dropped.
+What stays refused, and why: two letters wrong in one word, one letter wrong in each of two words (the answer may not be tied to one repair), a missing or extra space (a space is not a letter), a repair of a word that is already a word (it may be what the learner meant), any repair of an answer under six letters, and every repair that reaches two muscles.
 
-The words that tell muscles apart are not a hand-made list. At build time the index finds every word that is the only difference between two accepted forms (same words except one, or the words of one form plus one more): longus and brevis, major and minor, superior and inferior, internus and externus, abductor and adductor, flexor and extensor, manus and pedis, первый and второй, and so on. They are `index.discriminators`. Rules 2 and 3 already stop a typo from crossing a pair at one-letter distance. The test over the data repeats this from the outside, for all pairs of the vocabulary that are at most two edits apart, so a change in the data that breaks it fails the test.
+A typo inside one of the words `musculus`, `muscle` or `мышца` (five letters or more) counts as the one typo and the word is dropped.
+
+The words that tell muscles apart are not a hand-made list. At build time the index finds every word that is the only difference between two accepted forms (same words except one, or the words of one form plus one more): longus and brevis, major and minor, superior and inferior, internus and externus, abductor and adductor, flexor and extensor, manus and pedis, первый and второй, and so on. They are `index.discriminators`. Rule 2 already stops a typo from crossing a pair at one-letter distance, and rule 3 stops it from crossing a pair at two. The test over the data repeats this from the outside, for all pairs of the vocabulary that are at most two edits apart, so a change in the data that breaks it fails the test.
 
 ## Ambiguities in the data
 
@@ -121,7 +125,7 @@ No other pair of muscles shares any form, in any language and any word order, al
 
 Other places where a short text fits several muscles, none of them exact: single words that appear in many names ("rectus", "digiti") are not parts at all, and words in few names ("biceps") give `part-fits-several`.
 
-Words one edit apart in the vocabulary, where a typo of one is a real word and so is never repaired: abductor and adductor, laterales and lateralis, mediales and medialis, palmares and palmaris, plantae and plantar, plantares and plantaris, magnus and manus, thoracic and thoracis, diaphragm and diaphragma, urethrae and urethral, linguae and lingual, and four Latin spelling pairs of one word: buccinator and bucinator, and thyreo- and thyro- in sternothyroideus, thyrohyoideus, cricothyroideus and thyroarytenoideus. Some of these are two words for one muscle in two records (buccinator is a TA2 spelling, bucinator is not; the TA98 form is "buccinator"); they are listed here for the reader, and the typo rule treats all of them the same way.
+Words one edit apart in the vocabulary, where a typo of one is a real word and so is never repaired (20 pairs): abductor and adductor, laterales and lateralis, mediales and medialis, palmares and palmaris, plantae and plantar, plantares and plantaris, magnus and manus, thoracic and thoracis, diaphragm and diaphragma, urethrae and urethral, linguae and lingual; and four pairs that are two spellings of one word: bucinator (the main spelling in the records, and in TA2 row 2086) and buccinator (the TA98 form, in printedLatin), and thyreo- and thyro- in sternothyroideus, thyrohyoideus, cricothyroideus and thyroarytenoideus. Only one of the pairs gives two different muscles with the same other words: abductor hallucis (2672) and adductor hallucis (2676). The test exercises it in both directions, so the answers "adductor hallucis" for 2672 and "abductor hallucis" for 2676 are wrong.
 
 ## Index size and speed
 
@@ -132,27 +136,38 @@ Measured on the 242 records with Node 24; the same code runs in a browser.
 | Forms read from the records | 986 (242 x 3 main names, 242 TA98 forms plus 16 second forms, 2 alt) |
 | Keys in the index (distinct word lists, after all readings) | 645 |
 | Words in the vocabulary | 505 |
-| The same index as JSON | about 64 KB |
+| The two tables that matter (`exact` and the word list) as JSON | 67,767 bytes UTF-8 |
+| All public tables of the index (exact, sorted, words, derived words, postings) as JSON | 199,254 bytes UTF-8 |
 | Memory held by the index | about 1.5 MB |
 | Time to build it, once | about 10 ms |
-| Code, minified | 6.9 KB, 3.0 KB gzipped |
-| Time per answer | about 5 microseconds on average, at most about 1 ms for the first call; with a typo, a reordered answer, or a part, the same |
+| Code, minified | 7.4 KB, 3.1 KB gzipped |
+| Time per answer | about 4 to 6 microseconds on average; the slowest answers in a run of 16,000 took 0.2 ms |
+| Worst input within 200 characters | at most two readings, 0.05 to 0.15 ms (see "Tests") |
 
 It is built at page load from the records the page already has. No server and no saved copy.
 
 ## Tests
 
-`answers.test.ts` shows each rule on invented records (27 tests). `exhaustive.test.ts` runs on the real records (10 tests, about 2 seconds in all):
+`answers.test.ts` shows each rule on invented records (33 tests). `exhaustive.test.ts` runs on the real records (17 tests, 3 to 4 seconds in all). Its expected forms are read straight from the raw records (`names.la`, `names.en`, `names.ru`, each part of `printedLatin`, `alt`), not through the code under test, and every grade comes from `checkAnswer` and `gradeOf`:
 
-- every accepted form of every muscle, in many spellings each (as printed, upper and lower case, without "Musculus", "M." or "muscle", with them added, ё for е, hyphens as space, nothing or an en dash, no-break spaces, no full stops, и + breve, and look-alike letters of the other script): 8,963 answers, every one `right` for its muscle (`nearly` with `shared-name` only for the six shared texts);
-- every main name that names one muscle is `right`, not `nearly`, in all three languages;
-- no form of one muscle is right for another, except the shared names (the clash list above must match exactly);
-- 218,164 one-letter slips of those forms, with and without "Musculus": every deletion, doubled letter, substitution by a neighbouring key (QWERTY and ЙЦУКЕН) and swap of neighbours. None names a muscle that the form does not name, none is another muscle's own name, and 97% are forgiven (the rest are in short words or in words with two neighbours);
-- 270 pairs of vocabulary words at most two edits apart: for every form that holds one of them and every word one edit from the first and at most one from the second, the text is never right for the first muscle, and never right for the other muscle (0 crossings);
-- the words that tell muscles apart are derived (239 of them): the test requires abductor, adductor, longus, brevis, major, minor, superior, inferior, internus, externus, manus, pedis, flexor, extensor, anterior, posterior, lateralis, medialis and ten Russian ones (длинный, короткий, большая, малая, сгибатель, разгибатель, отводящая, приводящая, верхняя, нижняя). "Первый" and "второй" are not among the names of the 242 muscles, so there is nothing to derive;
-- short words are never repaired, parts of names, and the time per answer (under 1 ms).
+- the raw records give 986 forms, and the test counts them (12 of them are the shared texts);
+- every one of the 986 forms is compared with every one of the 242 asked muscles, 238,612 comparisons: right for its own muscle, `nearly` only for the shared texts asked for either muscle of the pair (24 cases, always `shared-name` with both ids), `wrong` for every other muscle, which the answer names with the right ids;
+- synonyms keep their source: "M. peroneus longus" is `synonym` for 2652, "копчиковая мышца" and "добавочный сгибатель" are `synonym`, "Bucinator" is `main` and "M. buccinator" is `synonym`;
+- 10,895 spellings of every form (case, ё, и + breve, dashes, no-break and zero-width spaces, tabs, full stops, "Musculus" or "M." or "muscle" added or left out, look-alike letters of the other script) are right;
+- 220,321 one-letter slips (every deletion, doubled letter, substitution by a neighbouring key on QWERTY and ЙЦУКЕН, and swap of neighbours), of every form with and without "Musculus": none names a muscle the form does not name (zero crossings is an assertion), and every result has ids that agree with its reason. 218,525 are forgiven. Repairs are asserted for each of 20 groups, language by source by kind of slip (ru, la and en main names, printedLatin, alt, each for deletion, doubling, substitution and swap): at least 90% of the slips of a word of six letters or more are repaired in each group, and in fact 99.5% or more;
+- every form with each of its words in brackets, 8,637 answers, in all three languages and asked for three different muscles, answers like the unbracketed form (kind, reason, ids, how);
+- the reviewer's examples: "Extensor digitorum (longu)" and "(longus)" are wrong for 2500 and right for 2645, and "Biceps brachii (biceps femoris)" is wrong for 2464;
+- invisible characters, both ways;
+- adversarial input: 13 inputs within 200 characters, among them 50 hyphenated tokens, 100 brackets, 200 hyphens, 18 words and hyphenated Russian words: at most two readings each, at most 0.15 ms;
+- very short answers (1,858 of them: every word of five letters or fewer, every slip of it, every single letter) are never repaired;
+- short words inside a longer answer are repaired ("Lumbrical muscles of hadn", "of fooot", "Длинная мышца шеии"), a word that is already a word is not;
+- repaired words get the word-order rule;
+- both directions of every exact one-letter pair of words (20 pairs; one gives two different muscles in the same context, abductor and adductor hallucis, which makes two texts and four comparisons in both directions): each name is wrong for the other muscle and right or nearly for its own;
+- 270 ordered pairs of vocabulary words at most two edits apart, of which 210 reached a muscle in the same context: for each such text, every halfway word is never right for the first muscle and never right for the second (the 270 is the number enumerated, the 210 the checks that ran);
+- the words that tell muscles apart are derived (239 of them), among them the 18 Latin and ten Russian ones named in the issue's list as far as they exist in the names ("первый" and "второй" do not);
+- parts of names, and the time per answer.
 
-Each rule was also checked to fail: with the one-neighbour rule, the known-word rule, the length rule or the order rule taken out, the tests fail.
+Each rule was also checked to fail: with the one-candidate rule, the known-word rule, the length rule, the order rule or the typo repair for Cyrillic words taken out, with the three peroneus synonyms taken out, or with "adductor hallucis" accepted for 2672, the tests fail.
 
 ## Gaps
 

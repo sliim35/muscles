@@ -60,6 +60,9 @@ export function fold(text: string): string {
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .replace(new RegExp(BREVE_PLACEHOLDER, "g"), "й")
+    // U+200B is a word break. The other invisible marks (soft hyphen, joiners, word joiner,
+    // byte order mark) are not there: they sit inside words in pasted text.
+    .replace(/\u200b/g, " ")
     .replace(/\p{Cf}/gu, "")
     .replace(/[\u2010-\u2015\u2212\u2043\uFE58\uFE63\uFF0D]/g, "-")
     .replace(/['\u2018\u2019\u201B\u02BC`\u00B4\u2032]/g, "")
@@ -96,44 +99,65 @@ function bracketVariants(text: string): string[] {
   return fold(left) !== "" && left !== kept ? [kept, left] : [kept];
 }
 
-/** Every way to read each hyphen as a break or as nothing, capped for safety. */
-function hyphenReadings(word: string, all: boolean): string[] {
+/** Every way to read each hyphen of a printed word as a break or as nothing. */
+function hyphenReadings(word: string): string[] {
   if (!word.includes("-")) return [word];
   const parts = word.split("-");
-  if (!all || parts.length > 5) return [parts.join(" "), parts.join("")];
+  if (parts.length > 5) return [parts.join(" "), parts.join("")];
   let out = [parts[0] ?? ""];
   for (const part of parts.slice(1))
     out = out.flatMap((o) => [`${o} ${part}`, `${o}${part}`]);
   return out;
 }
 
+function clean(list: string[]): string[] {
+  return list
+    .join(" ")
+    .split(" ")
+    .map(skeleton)
+    .filter((w) => w !== "" && !isGeneric(w));
+}
+
 /**
- * All readings of a text as lists of words: look-alike letters folded, the generic words
- * removed. A printed form gets every hyphen reading; a typed answer gets two (all breaks, no
- * breaks), which meets any of them because a typed hyphen can also be typed as a space.
+ * All readings of a text as lists of words: look-alike letters folded, the generic words removed.
+ *
+ * A printed form (`printed`) is read with its optional brackets (kept, and left out when it has
+ * any) and with every hyphen as a break and as nothing. A typed answer keeps every word it has,
+ * brackets included, so a bracketed word can never be thrown away. It has at most two readings:
+ * hyphens all as breaks, and hyphens all as nothing. A typed answer with more than MAX_WORDS
+ * words has none, and that is decided before any reading is built.
  */
 export function readings(text: string, printed: boolean): string[][] {
   const seen = new Set<string>();
   const out: string[][] = [];
+  const keep = (words: string[]) => {
+    const key = words.join(" ");
+    if (words.length === 0 || seen.has(key)) return;
+    seen.add(key);
+    out.push(words);
+  };
+  if (!printed) {
+    const folded = fold(text.replace(/[()[\]]/g, " "));
+    if (folded === "") return out;
+    const spaced = folded
+      .replace(/-/g, " ")
+      .split(" ")
+      .filter((w) => w !== "");
+    if (spaced.length > MAX_WORDS) return out;
+    keep(clean(spaced));
+    if (folded.includes("-"))
+      keep(clean(folded.split(" ").map((w) => w.replace(/-/g, ""))));
+    return out;
+  }
   for (const variant of bracketVariants(text)) {
     const folded = fold(variant);
     if (folded === "") continue;
     let lists: string[][] = [[]];
     for (const word of folded.split(" ")) {
-      const forms = hyphenReadings(word, printed);
-      lists = lists.flatMap((l) => forms.map((f) => [...l, f]));
+      const forms = hyphenReadings(word);
+      lists = lists.flatMap((l) => forms.map((x) => [...l, x]));
     }
-    for (const list of lists) {
-      const words = list
-        .join(" ")
-        .split(" ")
-        .map(skeleton)
-        .filter((w) => w !== "" && !isGeneric(w));
-      const key = words.join(" ");
-      if (words.length === 0 || seen.has(key)) continue;
-      seen.add(key);
-      out.push(words);
-    }
+    for (const list of lists) keep(clean(list));
   }
   return out;
 }
