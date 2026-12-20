@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ru" data-m="arrive" data-view="front">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0e0c0b" />
+    <title>Мышцы</title>
+    <link rel="icon" href="../logo/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="../logo/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="stage.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main" data-t="skip">К содержанию</a>
+
+    <header class="top">
+      <a class="brand" href="?m=arrive" data-go="arrive" aria-label="Мышцы" data-t-aria="brand">
+        <svg class="mark" viewBox="0 0 61 30" aria-hidden="true">
+          <path d="M0 0.5h7.6V29.5h-7.6ZM21 14.3h7.6V29.5h-7.6ZM42 14.3h7.6V29.5h-7.6ZM0 14.3A14.3 14.3 0 0 1 28.6 14.3h-7.6A6.7 7.2 0 0 0 7.6 14.3ZM21 14.3A14.3 14.3 0 0 1 49.6 14.3h-7.6A6.7 7.2 0 0 0 28.6 14.3Z" />
+          <path class="mark-dot" d="M52.6 25.8a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0Z" />
+        </svg>
+        <span data-t="brand">Мышцы</span>
+      </a>
+
+      <nav class="nav" aria-label="Разделы" data-t-aria="navLabel">
+        <a href="?m=arrive" data-go="arrive" data-nav="today" data-t="navToday">Сегодня</a>
+        <a href="?m=explore" data-go="explore" data-nav="atlas" data-t="navAtlas">Атлас</a>
+        <a href="#progress" data-nav="progress" data-t="navProgress">Прогресс</a>
+      </nav>
+
+      <div class="tools">
+        <search class="search">
+          <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.6" /><path d="m13.2 13.2 3.6 3.6" /></svg>
+          <input
+            id="q"
+            type="search"
+            role="combobox"
+            aria-expanded="false"
+            aria-controls="q-list"
+            aria-autocomplete="list"
+            aria-label="Найти мышцу"
+            data-t-aria="searchLabel"
+            placeholder="Найти мышцу"
+          />
+          <kbd class="key" aria-hidden="true">/</kbd>
+          <label class="region" id="region-box">
+            <span class="sr" data-t="regionLabel">Область</span>
+            <select id="region">
+              <option value="all" data-t="regionAll">Все области</option>
+              <option value="head" data-t="regionHead">Голова и шея</option>
+              <option value="trunk" data-t="regionTrunk">Туловище</option>
+              <option value="upper" data-t="regionUpper">Верхняя конечность</option>
+              <option value="lower" data-t="regionLower">Нижняя конечность</option>
+            </select>
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 8 4.5 4.5L14.5 8" /></svg>
+          </label>
+          <div class="results" id="q-list" role="listbox" hidden></div>
+        </search>
+
+        <fieldset class="lang">
+          <legend class="sr" data-t="langLabel">Язык</legend>
+          <button type="button" data-lang="ru" lang="ru" aria-pressed="true" aria-label="Русский">RU</button>
+          <span aria-hidden="true"></span>
+          <button type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+        </fieldset>
+      </div>
+    </header>
+
+    <!-- The stage: one body, drawn here from still renders. The app draws the same thing live. -->
+    <div class="stage" id="stage">
+     <div class="stage-picture" role="img" aria-label="Тело человека, мышцы." id="picture">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="glow glow-lit" aria-hidden="true"></div>
+      <!-- Each picture is a cut of one 2:3 camera frame; stage.js puts it in its place from img/pictures.js. -->
+      <div class="cam cam-a" aria-hidden="true">
+        <div class="floor"></div>
+        <img class="pic pic-refl" alt="" />
+        <img class="pic pic-rest" alt="" />
+        <img class="pic pic-lit" alt="" />
+        <img class="pic pic-detail" alt="" />
+        <img class="pic pic-limb" alt="" />
+      </div>
+      <div class="cam cam-b" aria-hidden="true">
+        <img class="pic pic-other" alt="" />
+      </div>
+      <div class="shade" aria-hidden="true"></div>
+
+      <div class="pins" aria-hidden="true">
+        <div class="pin pin-explore" id="pin-explore">
+          <i class="pin-dot"></i><i class="pin-line"></i>
+          <span class="pin-label">
+            <b data-name="asked.page"></b>
+            <em class="latin" lang="la" data-name="asked.short"></em>
+          </span>
+        </div>
+        <div class="pin pin-question">
+          <i class="pin-dot"></i><i class="pin-line"></i>
+          <span class="pin-q">?</span>
+        </div>
+        <div class="pin pin-right">
+          <span class="pin-label pin-cap">
+            <span class="pin-kind">
+              <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.6 3.6 7.4-8" /></svg>
+              <span data-t="capRight">Правильный ответ</span>
+            </span>
+            <b data-name="asked.page"></b>
+            <em class="latin" lang="la" data-name="asked.short"></em>
+            <small class="pin-unseen" id="unseen-right" hidden></small>
+          </span>
+          <i class="pin-line"></i><i class="pin-dot"></i>
+        </div>
+        <div class="pin pin-yours">
+          <span class="pin-label pin-cap">
+            <span class="pin-kind">
+              <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9" /></svg>
+              <span data-t="capYours">Ваш ответ</span>
+            </span>
+            <b data-name="named.page"></b>
+            <em class="latin" lang="la" data-name="named.short"></em>
+            <small data-t="capHidden">двуглавая убрана</small>
+            <small class="pin-unseen" id="unseen-named" hidden></small>
+          </span>
+          <i class="pin-line"></i><i class="pin-ring"></i>
+        </div>
+        <div class="pin pin-region">
+          <i class="pin-ring"></i><i class="pin-line"></i>
+          <span class="pin-label"><b data-t="regionPin">Левое плечо и рука</b></span>
+        </div>
+      </div>
+
+     </div>
+      <!-- A type sample: the three cards with the longest names. They point at nothing. -->
+      <div class="type-sample" id="type-sample">
+        <p class="type-sample-h" data-t="sampleCaption">Образец набора</p>
+        <span class="pin-label">
+          <b data-name="shown.page"></b>
+          <em class="latin" lang="la" data-name="shown.short"></em>
+        </span>
+        <span class="pin-label pin-cap">
+          <span class="pin-kind">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.6 3.6 7.4-8" /></svg>
+            <span data-t="capRight">Правильный ответ</span>
+          </span>
+          <b data-name="shown.page"></b>
+          <em class="latin" lang="la" data-name="shown.short"></em>
+          <small data-t="unseenHardly">с этой стороны почти не видна</small>
+        </span>
+        <span class="pin-label pin-cap">
+          <span class="pin-kind">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9" /></svg>
+            <span data-t="capYours">Ваш ответ</span>
+          </span>
+          <b data-name="shown.page"></b>
+          <em class="latin" lang="la" data-name="shown.short"></em>
+          <small data-t="capHidden">двуглавая убрана</small>
+        </span>
+      </div>
+      <p class="stage-note" id="stage-note" role="status"></p>
+    </div>
+
+    <div class="views" id="views">
+      <p class="views-note" id="views-note" role="status"></p>
+      <fieldset class="views-set">
+        <legend class="sr" data-t="viewLabel">Вид</legend>
+        <label><input class="sr" type="radio" name="view" value="front" checked /><span data-t="viewFront">Спереди</span><kbd>1</kbd></label>
+        <label><input class="sr" type="radio" name="view" value="back" /><span data-t="viewBack">Сзади</span><kbd>2</kbd></label>
+        <label><input class="sr" type="radio" name="view" value="left" /><span data-t="viewLeft">Слева</span><kbd>3</kbd></label>
+        <label><input class="sr" type="radio" name="view" value="right" /><span data-t="viewRight">Справа</span><kbd>4</kbd></label>
+      </fieldset>
+      <div class="views-more">
+        <button type="button" id="bright" aria-pressed="false"><span data-t="bright">Ярче</span><kbd>L</kbd></button>
+        <button type="button" id="reset"><span data-t="reset">Сбросить вид</span><kbd>R</kbd></button>
+      </div>
+      <p class="views-hint" data-t="viewsHint">Потяните модель, чтобы повернуть.</p>
+    </div>
+
+    <div class="column">
+    <main id="main" tabindex="-1">
+      <!-- 1. Arriving -->
+      <section class="panel" data-panel="arrive" aria-labelledby="h-arrive">
+        <h1 id="h-arrive" tabindex="-1" class="display">
+          <span data-t="arriveH1a">Сегодня</span>
+          <span class="accent" data-t="arriveH1b">18 мышц</span>
+        </h1>
+        <p class="lead"><strong data-t="arriveLeadStrong">14 на повторение и 4 новые.</strong> <span data-t="arriveLead">Около 20 минут. Сначала вспоминаете, потом смотрите.</span></p>
+        <dl class="pairs">
+          <div><dt data-t="pairRegion">Новые из области</dt><dd data-t="pairRegionV">Верхняя конечность</dd></div>
+          <div><dt data-t="pairLearned">Выучено</dt><dd data-t="pairLearnedV">38 из 242</dd></div>
+        </dl>
+        <div class="actions">
+          <button type="button" class="btn btn-solid" data-go="question">
+            <span data-t="start">Начать занятие</span>
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5" /></svg>
+          </button>
+          <button type="button" class="btn btn-line" data-go="explore"><span data-t="openAtlas">Открыть атлас</span></button>
+        </div>
+        <p class="sample scope-note" data-t="scopeNote">Пока готова одна область: левое плечо и рука, 40 мышц. Остальное тело добавим позже.</p>
+        <p class="sample" data-t="sampleNumbers">Числа на этом экране — образец.</p>
+      </section>
+
+      <!-- 1b. Nothing is due -->
+      <section class="panel" data-panel="empty" aria-labelledby="h-empty">
+        <h1 id="h-empty" tabindex="-1" class="display"><span data-t="emptyH1a">На сегодня</span> <span data-t="emptyH1b">всё</span></h1>
+        <p class="lead"><strong data-t="emptyStrong">Повторять сегодня нечего.</strong> <span data-t="emptyLead">Завтра вернутся 9 мышц. Новые можно посмотреть в атласе.</span></p>
+        <div class="actions">
+          <button type="button" class="btn btn-solid" data-go="explore"><span data-t="openAtlas">Открыть атлас</span></button>
+        </div>
+        <p class="sample" data-t="sampleNumbers">Числа на этом экране — образец.</p>
+      </section>
+
+      <!-- 2. Exploring one muscle -->
+      <section class="panel" data-panel="explore" aria-labelledby="h-explore">
+        <p class="where">
+          <button type="button" class="back" data-go="arrive">
+            <span class="oi" aria-hidden="true"><i></i><i></i></span>
+            <span data-t="wholeBody">Всё тело</span><kbd>Esc</kbd>
+          </button>
+        </p>
+        <div class="names">
+          <h1 id="h-explore" tabindex="-1" class="display name" data-name="shown.page">Двуглавая мышца плеча</h1>
+          <p class="name-latin"><em class="latin" lang="la" data-name="shown.la"></em></p>
+          <p class="name-also" id="name-also" hidden><span class="tag" data-t="alsoTag">также</span><em class="latin" lang="la" id="also"></em></p>
+          <p class="name-other"><span class="tag" data-t="otherTag">EN</span><span data-name="shown.other"></span></p>
+        </div>
+        <p class="noshape" data-t="noShapeText">У этой мышцы пока нет 3D-формы. Её учат по тексту, и она открыто стоит в списке пробелов.</p>
+        <p class="sample-type" data-t="sampleType">Образец набора: самые длинные названия из записей. Карточки ни на что не указывают, вопроса здесь нет.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-solid" data-go="question" id="test">
+            <span data-t="test">Проверить себя</span><kbd>T</kbd>
+          </button>
+          <button type="button" class="btn btn-line" data-step="next" id="step-next">
+            <span data-t="nextMuscle">Следующая мышца</span>
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5" /></svg>
+            <kbd>N</kbd>
+          </button>
+          <button type="button" class="btn btn-line btn-round" data-step="prev" aria-label="Предыдущая мышца" data-t-aria="prevMuscle">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m4.5-4.5L4 10l4.5 4.5" /></svg>
+            <kbd>P</kbd>
+          </button>
+        </div>
+        <dl class="facts">
+          <div><dt data-t="fOrigin">Начало</dt><dd data-t="fOriginV">Здесь будет: где мышца начинается.</dd></div>
+          <div><dt data-t="fInsertion">Прикрепление</dt><dd data-t="fInsertionV">Здесь будет: куда она прикрепляется.</dd></div>
+          <div><dt data-t="fAction">Функция</dt><dd data-t="fActionV">Здесь будет: какие движения она выполняет.</dd></div>
+          <div><dt data-t="fNerve">Иннервация</dt><dd data-t="fNerveV">Здесь будет: какой нерв к ней идёт.</dd></div>
+          <div><dt data-t="fBlood">Кровоснабжение</dt><dd data-t="fBloodV">Здесь будет: какие артерии её питают.</dd></div>
+        </dl>
+        <p class="sample sample-facts" data-t="sampleFacts">Образец. Факты появятся после проверки по источникам, каждый со ссылкой.</p>
+      </section>
+
+      <!-- 3. The question -->
+      <section class="panel" data-panel="question" aria-labelledby="h-question">
+        <p class="where">
+          <span class="progress" role="img" data-progress>
+            <span class="oi oi-progress" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span aria-hidden="true" data-progress-text></span>
+          </span>
+          <button type="button" class="quiet" data-end="early" data-t="endSession">Закончить</button>
+        </p>
+        <h1 id="h-question" tabindex="-1" class="display display-2" data-t="questionH1">Назовите подсвеченную мышцу</h1>
+        <form class="answer" id="answer-form" novalidate>
+          <label for="answer" data-t="answerLabel">Ваш ответ</label>
+          <input id="answer" name="answer" type="text" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="answer-hint answer-need" />
+          <p id="answer-hint" class="hint"><span data-t="answerHint">На русском, латыни или английском.</span> <span class="with-keys" data-t="answerHintKeys">Клавиши 1–4 покажут мышцу с другой стороны.</span></p>
+          <p id="answer-need" class="hint answer-need" role="status"></p>
+          <div class="actions">
+            <button type="submit" class="btn btn-solid"><span data-t="answer">Ответить</span><kbd>Enter</kbd></button>
+            <button type="button" class="btn btn-line" data-answer="skip"><span data-t="dontKnow">Не помню</span></button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 4. Feedback: correct, nearly, another muscle, a name we do not know, "I don't remember" -->
+      <section class="panel" data-panel="feedback" aria-labelledby="h-feedback">
+        <p class="where">
+          <span class="progress" role="img" data-progress>
+            <span class="oi oi-progress" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span aria-hidden="true" data-progress-text></span>
+          </span>
+          <button type="button" class="quiet" data-end="early" data-t="endSession">Закончить</button>
+        </p>
+        <div class="verdict" id="verdict">
+          <p class="verdict-line">
+            <svg class="ico ico-right" viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.6 3.6 7.4-8" /></svg>
+            <svg class="ico ico-nearly" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 8.3c1.6-1.5 3-1.5 5.4 0s3.8 1.5 5.4 0M4.6 12.7c1.6-1.5 3-1.5 5.4 0s3.8 1.5 5.4 0" /></svg>
+            <svg class="ico ico-other" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9" /></svg>
+            <svg class="ico ico-unknown" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.3 7.7a2.8 2.8 0 1 1 4 2.5c-.8.5-1.3 1-1.3 2M10 15v.1" /></svg>
+            <svg class="ico ico-skip" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10h9" /></svg>
+            <strong id="verdict-word"></strong>
+          </p>
+          <p class="verdict-said" id="verdict-said"><span data-t="youSaid">Вы ответили:</span> <q id="said"></q></p>
+          <p class="verdict-more" id="verdict-more"></p>
+        </div>
+        <div class="names">
+          <h1 id="h-feedback" tabindex="-1" class="display name" data-name="asked.page">Двуглавая мышца плеча</h1>
+          <p class="name-latin"><em class="latin" lang="la" data-name="asked.la"></em></p>
+          <p class="name-other"><span class="tag" data-t="otherTag">EN</span><span data-name="asked.other"></span></p>
+        </div>
+        <dl class="facts facts-mix">
+          <div>
+            <dt data-t="youNamed">Вы назвали</dt>
+            <dd>
+              <span class="mix-name" data-name="named.page"></span>
+              <em class="latin" lang="la" data-name="named.la"></em>
+              <span class="mix-other" data-name="named.other"></span>
+              <span class="mix-note" id="mix-note"></span>
+            </dd>
+          </div>
+          <div class="tell"><dt data-t="tellApart">Как отличить</dt><dd data-t="tellApartV">Здесь будет: чем эти две мышцы отличаются. Образец.</dd></div>
+        </dl>
+        <div class="actions">
+          <button type="button" class="btn btn-solid" data-next id="next-q">
+            <span data-t="next">Дальше</span><kbd>Enter</kbd>
+          </button>
+          <button type="button" class="btn btn-line" data-go="explore"><span data-t="openInAtlas">Открыть в атласе</span></button>
+        </div>
+        <p class="again" id="again"></p>
+      </section>
+
+      <!-- 5. The end of a session: the result, what to look at again, and the coming reviews -->
+      <section class="panel" data-panel="end" aria-labelledby="h-end">
+        <h1 id="h-end" tabindex="-1" class="display display-2"><span id="end-h1a">Занятие</span> <span id="end-h1b">окончено</span></h1>
+        <p class="lead end-lead" id="end-lead"><strong id="end-strong"></strong> <span id="end-text"></span></p>
+        <dl class="pairs tally" id="tally">
+          <div>
+            <dt><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.6 3.6 7.4-8" /></svg><span data-t="tallyRight">Верно</span></dt>
+            <dd data-tally="right"></dd>
+          </div>
+          <div>
+            <dt><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 8.3c1.6-1.5 3-1.5 5.4 0s3.8 1.5 5.4 0M4.6 12.7c1.6-1.5 3-1.5 5.4 0s3.8 1.5 5.4 0" /></svg><span data-t="tallyNearly">Почти</span></dt>
+            <dd data-tally="nearly"></dd>
+          </div>
+          <div>
+            <dt><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9" /></svg><span data-t="tallyWrong">Не то</span></dt>
+            <dd data-tally="wrong"></dd>
+          </div>
+          <div>
+            <dt><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10h9" /></svg><span data-t="tallySkip">Не помню</span></dt>
+            <dd data-tally="skip"></dd>
+          </div>
+        </dl>
+        <!-- the way on stands before the lists, so that it is on the first screen of a short window -->
+        <div class="actions">
+          <button type="button" class="btn btn-solid" id="end-main"><span id="end-main-text"></span><kbd>Enter</kbd></button>
+          <button type="button" class="btn btn-line" id="end-done"><span data-t="endDone">Готово</span></button>
+        </div>
+        <p class="end-over" id="end-over" hidden></p>
+        <div class="missed">
+          <h2 class="list-h" id="missed-h" data-t="endMissed">Стоит повторить</h2>
+          <ul class="missed-list" id="missed" aria-labelledby="missed-h"></ul>
+        </div>
+        <div class="coming">
+          <h2 class="list-h" id="coming-h" data-t="endComing">Ближайшие повторения</h2>
+          <dl class="week" id="week" aria-labelledby="coming-h"></dl>
+        </div>
+        <p class="sample" data-t="sampleEnd">Числа и мышцы на этом экране — образец.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p><span data-t="aiNote">Содержание проверил ИИ, а не врач.</span> <a href="#report" data-t="report">Сообщить об ошибке</a></p>
+      <p><a href="#credits" data-t="credit">Авторы модели: Z-Anatomy / BodyParts3D, CC BY-SA 4.0, с изменениями</a></p>
+    </footer>
+    </div>
+
+    <script src="img/pictures.js"></script>
+    <script src="names.js"></script>
+    <script src="stage.js"></script>
+  </body>
+</html>

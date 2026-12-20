@@ -17,7 +17,7 @@ Help medical students learn every human skeletal muscle, and remember it, throug
 | Viewer code licence | GPL-3.0                                                                                            |
 | V1 scope            | Whole body in full detail: attachments, innervation, blood supply, action, clinical notes, quizzes |
 | Progress            | Stored on the device, no accounts, with export and import                                          |
-| Devices             | Desktop first. Phones must work, with reduced 3D detail                                            |
+| Devices             | Desktop and tablets held sideways, from 1024 px wide. Phones are postponed, not dropped            |
 | Hosting             | Cloudflare                                                                                         |
 | Backlog             | GitHub Issues                                                                                      |
 | Agent autonomy      | Agents may take an issue as far as an open pull request. Only a human merges                       |
