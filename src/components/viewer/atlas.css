@@ -1287,6 +1287,19 @@ main button {
   .views-set button[aria-checked="true"]::before {
     background: Highlight;
   }
+  .pin-dot {
+    background: Highlight;
+    border: 2px solid CanvasText;
+    forced-color-adjust: none;
+  }
+  .pin-line,
+  .pin-label::before {
+    background: CanvasText;
+    opacity: 1;
+  }
+  .pin-label {
+    border: 1px solid CanvasText;
+  }
 }
 
 .pin[data-behind="1"] .pin-dot {
