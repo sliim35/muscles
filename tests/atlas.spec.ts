@@ -1022,7 +1022,12 @@ async function worstTextContrast(page: Page) {
   );
   await hidden.evaluate((el) => (el as unknown as Element).remove());
   expect(Number.isFinite(worst.ratio), "something was measured").toBe(true);
-  for (const g of sampledGroups)
+  // A group that lies wholly below the screen (the notice at 1024x768) cannot be measured on the screenshot.
+  const viewHeight = page.viewportSize()?.height ?? 0;
+  const onScreen = new Set(
+    boxes.filter((b) => b.y < viewHeight && b.y + b.h > 0).map((b) => b.group),
+  );
+  for (const g of onScreen)
     expect(worst.measured[g] ?? 0, `${g} gave measured pixels`).toBeGreaterThan(
       0,
     );
