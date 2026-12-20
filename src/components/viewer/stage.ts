@@ -9,10 +9,12 @@ import {
   DirectionalLight,
   Group,
   HemisphereLight,
+  LinearSRGBColorSpace,
   type Material,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  NearestFilter,
   type Object3D,
   PCFShadowMap,
   type PerspectiveCamera,
@@ -26,6 +28,7 @@ import {
   Vector2,
   Vector3,
   type WebGLRenderer,
+  WebGLRenderTarget,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -678,7 +681,7 @@ export class Stage {
   }
 
   get busy(): boolean {
-    return this.goal !== null;
+    return this.goal !== null || this.pinPending;
   }
 
   private step(dt: number, snap = false) {
@@ -793,63 +796,180 @@ export class Stage {
   }
 
   /**
-   * Where the label of a muscle points: a vertex near the middle of the muscle that the learner can really see, so
-   * that the dot lies on the muscle and not on whatever stands in front of it. A point counts when the first thing
-   * under it and under four points 4 px around it is the muscle. If the muscle is hidden behind others from this
-   * side, the middle of its box is used and `behind` is true.
+   * Where the label of a muscle points. While the camera moves nothing is searched: one 3D point on the muscle is
+   * only projected. When the view has stood still for 120 ms, the point is looked for once: the scene is drawn into
+   * a small off-screen picture with one flat colour for each mesh, and the pixels are read back. Those of this
+   * muscle are the points the learner can really see; the dot goes on the one nearest to the middle of them, with
+   * a margin around it. One ray then turns that pixel into a point of the model. If no pixel of the muscle can be
+   * seen, the middle of its box is used and `behind` is true.
    */
   anchor(id: string): { x: number; y: number; behind: boolean } | null {
     if (!this.isVisible(id)) return null;
-    const points = this.pointsOf(id);
-    if (!points) return null;
-    const centre = this.boxOf({ kind: "muscle", id }).getCenter(new Vector3());
-    const ndc = new Vector3();
-    const toNdc = (p: Vector3) => ndc.copy(p).project(this.camera);
-    const near = new Vector2();
-    const isIt = (x: number, y: number) => {
-      near.set(x, y);
-      return this.firstHit(near)?.userData.muscleId === id;
+    if (this.pinId !== id) {
+      this.pinId = id;
+      this.pinPoint = null;
+      this.touchPin();
+    }
+    const sig = this.signature();
+    if (sig !== this.pinSig) {
+      this.pinSig = sig;
+      this.touchPin();
+    }
+    if (this.pinDirty) {
+      const rested =
+        this.goal === null && performance.now() - this.pinChanged >= 120;
+      if (rested) this.findPin(id);
+      else if (this.pinTimer === null) {
+        this.pinTimer = setTimeout(() => {
+          this.pinTimer = null;
+          this.opts.invalidate();
+        }, 130);
+      }
+    }
+    if (!this.pinPoint) return null;
+    const ndc = this.pinPoint.clone().project(this.camera);
+    return {
+      x: ((ndc.x + 1) / 2) * this.width,
+      y: ((1 - ndc.y) / 2) * this.height,
+      behind: this.pinBehind,
     };
-    // Up to 500 vertices spread over the muscle. Those the learner can see, with a margin around them, are the
-    // candidates; the dot goes on the one nearest to the middle of what is visible. A thin muscle gets a narrower margin.
-    const count = points.length / 6;
-    const step = Math.max(1, Math.floor(count / 500));
-    for (const margin of [8, 4, 2, 0]) {
-      const px = margin / this.width;
-      const py = margin / this.height;
-      const seen: { x: number; y: number }[] = [];
-      for (let k = 0; k < count; k += step) {
-        toNdc(
-          new Vector3(
-            points[k * 6] as number,
-            points[k * 6 + 1] as number,
-            points[k * 6 + 2] as number,
-          ),
+  }
+
+  /** The camera and the size, as a string: it changes when the picture does. */
+  private signature(): string {
+    const e = this.camera.matrixWorldInverse.elements;
+    return `${e[0]?.toFixed(4)}${e[5]?.toFixed(4)}${e[10]?.toFixed(4)}${e[12]?.toFixed(4)}${e[13]?.toFixed(4)}${e[14]?.toFixed(4)}${this.width}${this.height}`;
+  }
+
+  private touchPin() {
+    this.pinDirty = true;
+    this.pinChanged = performance.now();
+  }
+
+  /** True while the pin waits for the view to come to rest. */
+  get pinPending(): boolean {
+    return (
+      this.pinDirty &&
+      this.selected !== null &&
+      this.isVisible(this.selected) &&
+      this.loaded
+    );
+  }
+
+  private idMaterials = new Map<Mesh, MeshBasicMaterial>();
+  private idTarget: WebGLRenderTarget | null = null;
+
+  /** Draws the scene with a flat colour for each mesh into a small picture and returns the id of each pixel. */
+  private drawIds(): { ids: Uint32Array; w: number; h: number; of: Mesh[] } {
+    const renderer = this.opts.renderer;
+    const w = Math.max(32, Math.round(this.width / 2));
+    const h = Math.max(32, Math.round(this.height / 2));
+    if (!this.idTarget) {
+      this.idTarget = new WebGLRenderTarget(w, h, {
+        minFilter: NearestFilter,
+        magFilter: NearestFilter,
+        depthBuffer: true,
+      });
+    }
+    this.idTarget.setSize(w, h);
+    const of: Mesh[] = [];
+    const saved: {
+      mesh: Mesh;
+      material: Material | Material[];
+      visible: boolean;
+    }[] = [];
+    this.allMeshes.forEach((mesh, i) => {
+      of[i + 1] = mesh;
+      let m = this.idMaterials.get(mesh);
+      if (!m) {
+        m = new MeshBasicMaterial({ toneMapped: false });
+        m.color.setRGB(
+          ((i + 1) & 255) / 255,
+          ((i + 1) >> 8) / 255,
+          0,
+          LinearSRGBColorSpace,
         );
-        const { x, y } = ndc;
-        if (Math.abs(x) > 1 || Math.abs(y) > 1) continue;
-        if (!isIt(x, y)) continue;
-        if (
-          margin > 0 &&
-          !(
-            isIt(x - px, y) &&
-            isIt(x + px, y) &&
-            isIt(x, y - py) &&
-            isIt(x, y + py)
+        this.idMaterials.set(mesh, m);
+      }
+      saved.push({ mesh, material: mesh.material, visible: mesh.visible });
+      mesh.material = m;
+      mesh.visible = mesh.visible && !this.isGhost(mesh) && !this.isFaded(mesh);
+      const line = this.outlines.get(mesh);
+      if (line)
+        saved.push({
+          mesh: line,
+          material: line.material,
+          visible: line.visible,
+        });
+      if (line) line.visible = false;
+    });
+    const scene = this.opts.scene;
+    const background = scene.background;
+    const clear = new Color();
+    renderer.getClearColor(clear);
+    const alpha = renderer.getClearAlpha();
+    const target = renderer.getRenderTarget();
+    const auto = renderer.shadowMap.autoUpdate;
+    const rig = this.rig.visible;
+    scene.background = null;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.setClearColor(0x000000, 1);
+    renderer.setRenderTarget(this.idTarget);
+    renderer.clear();
+    renderer.render(scene, this.camera);
+    const bytes = new Uint8Array(w * h * 4);
+    renderer.readRenderTargetPixels(this.idTarget, 0, 0, w, h, bytes);
+    renderer.setRenderTarget(target);
+    renderer.setClearColor(clear, alpha);
+    renderer.shadowMap.autoUpdate = auto;
+    this.rig.visible = rig;
+    scene.background = background;
+    for (const s of saved) {
+      s.mesh.material = s.material as Material;
+      s.mesh.visible = s.visible;
+    }
+    const ids = new Uint32Array(w * h);
+    for (let i = 0; i < ids.length; i++)
+      ids[i] = (bytes[i * 4] as number) + ((bytes[i * 4 + 1] as number) << 8);
+    return { ids, w, h, of };
+  }
+
+  private findPin(id: string) {
+    const t0 = performance.now();
+    this.pinDirty = false;
+    this.stats.pinSearches++;
+    const meshes = this.muscleMeshes.get(id);
+    const { ids, w, h, of } = this.drawIds();
+    const mine = new Set<number>();
+    of.forEach((mesh, k) => {
+      if (mesh && meshes?.includes(mesh)) mine.add(k);
+    });
+    const at = (x: number, y: number) =>
+      x >= 0 && y >= 0 && x < w && y < h && mine.has(ids[y * w + x] as number);
+    for (const margin of [4, 2, 1, 0]) {
+      const seen: { x: number; y: number }[] = [];
+      let sx = 0;
+      let sy = 0;
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          if (!at(x, y)) continue;
+          if (
+            margin > 0 &&
+            !(
+              at(x - margin, y) &&
+              at(x + margin, y) &&
+              at(x, y - margin) &&
+              at(x, y + margin)
+            )
           )
-        )
-          continue;
-        seen.push({ x, y });
-      }
+            continue;
+          seen.push({ x, y });
+          sx += x;
+          sy += y;
+        }
       if (seen.length === 0) continue;
-      let mx = 0;
-      let my = 0;
-      for (const p of seen) {
-        mx += p.x;
-        my += p.y;
-      }
-      mx /= seen.length;
-      my /= seen.length;
+      const mx = sx / seen.length;
+      const my = sy / seen.length;
       let pick = seen[0] as { x: number; y: number };
       let best = Number.POSITIVE_INFINITY;
       for (const p of seen) {
@@ -859,27 +979,61 @@ export class Stage {
           pick = p;
         }
       }
-      return {
-        x: ((pick.x + 1) / 2) * this.width,
-        y: ((1 - pick.y) / 2) * this.height,
-        behind: false,
-      };
+      // One ray turns the pixel into a point of the model.
+      this.stats.pinRays++;
+      this.raycaster.setFromCamera(
+        new Vector2(((pick.x + 0.5) / w) * 2 - 1, ((pick.y + 0.5) / h) * 2 - 1),
+        this.camera,
+      );
+      const hit = this.raycaster.intersectObjects(meshes ?? [], false)[0];
+      if (hit) {
+        this.pinPoint = hit.point.clone();
+        this.pinBehind = false;
+        this.stats.pinMs = performance.now() - t0;
+        return;
+      }
     }
-    toNdc(centre);
-    return {
-      x: ((ndc.x + 1) / 2) * this.width,
-      y: ((1 - ndc.y) / 2) * this.height,
-      behind: true,
-    };
+    this.pinPoint = this.boxOf({ kind: "muscle", id }).getCenter(new Vector3());
+    this.pinBehind = true;
+    this.stats.pinMs = performance.now() - t0;
   }
+
+  /** Counters for the tests: how many searches and rays each job has made. */
+  readonly stats = { pinSearches: 0, pinRays: 0, fadeRays: 0, pinMs: 0 };
+  private pinId: string | null = null;
+  private pinPoint: Vector3 | null = null;
+  private pinBehind = false;
+  private pinDirty = false;
+  private pinChanged = 0;
+  private pinSig = "";
+  private pinTimer: ReturnType<typeof setTimeout> | null = null;
+  private fadeSet = new Set<Mesh>();
+  private fadeSig = "";
+  private fadeFor: string | null = null;
+  private fadeAt = 0;
+  private fadeTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Ribs and spine that stand between the camera and the chosen muscle fade out, the others stay. */
   private fade(dt: number): boolean {
     const id = this.selected;
     const shown = id !== null && this.isVisible(id);
     const points = shown ? this.pointsOf(id as string) : null;
-    const blocking = new Set<Mesh>();
-    if (points) {
+    const sig = `${id}${this.signature()}${this.ghostFor}`;
+    const due = performance.now() - this.fadeAt >= 250;
+    const stale = sig !== this.fadeSig || id !== this.fadeFor;
+    if (stale && !due && this.fadeTimer === null) {
+      this.fadeTimer = setTimeout(() => {
+        this.fadeTimer = null;
+        this.opts.invalidate();
+      }, 260);
+    }
+    const compute = !!points && stale && due;
+    const blocking = compute ? new Set<Mesh>() : this.fadeSet;
+    if (!points) blocking.clear();
+    if (compute) {
+      this.fadeSig = sig;
+      this.fadeFor = id;
+      this.fadeAt = performance.now();
       const centre = this.boxOf({ kind: "muscle", id: id as string }).getCenter(
         new Vector3(),
       );
@@ -902,10 +1056,12 @@ export class Stage {
         const dir = target.clone().sub(this.camera.position);
         const far = dir.length();
         this.raycaster.set(this.camera.position, dir.normalize());
+        this.stats.fadeRays++;
         for (const hit of this.raycaster.intersectObjects(context, false))
           if (hit.distance < far - 0.003) blocking.add(hit.object as Mesh);
       }
     }
+    if (compute) this.fadeSet = blocking;
     let more = false;
     for (const mesh of this.allMeshes) {
       if (mesh.userData.layer !== "context") continue;
