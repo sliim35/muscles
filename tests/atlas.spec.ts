@@ -1656,6 +1656,7 @@ test.describe("speed", () => {
       pinSearches: number;
       pinRays: number;
       fadeRays: number;
+      fadeWork: number;
       pinMs: number;
     };
     const stats = () =>
@@ -1664,6 +1665,30 @@ test.describe("speed", () => {
           window as unknown as { __viewer: { stats(): Stats } }
         ).__viewer.stats(),
       );
+    // With no muscle chosen nothing fades: turning the camera visits no mesh for the fade.
+    const idle = await stats();
+    const home = await page.locator("canvas").boundingBox();
+    if (!home) throw new Error("no canvas");
+    await page.mouse.move(
+      home.x + home.width * 0.7,
+      home.y + home.height * 0.5,
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      home.x + home.width * 0.7 + 90,
+      home.y + home.height * 0.5 + 20,
+      {
+        steps: 12,
+      },
+    );
+    await page.mouse.up();
+    await settle(page);
+    expect(
+      (await stats()).fadeWork - idle.fadeWork,
+      "no work for the fade while nothing fades",
+    ).toBe(0);
+    await press(page, "Digit1");
+    await settle(page);
     await press(page, "KeyN");
     await settle(page);
     const rested = await stats();
