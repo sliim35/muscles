@@ -215,6 +215,8 @@ function Scene(props: SceneProps) {
       loaded: () => s.loaded,
       moving: () => s.busy,
       visibleMuscles: () => s.visibleMuscles(),
+      drawnMuscles: () => s.drawnMuscles(),
+      inventory: () => s.inventory(),
       ghosts: () => s.ghosts(),
       viewScores: (id: string) => s.viewScores(id),
       stats: () => ({ ...s.stats }),

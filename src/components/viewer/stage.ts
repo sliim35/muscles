@@ -464,11 +464,18 @@ export class Stage {
   // ---- what is shown ----
 
   setState(selected: string | null, hidden: Set<string>, isolate: boolean) {
+    // Every change of what is visible starts a new search for the pin, though the camera stands still.
+    const shownBefore = this.shownKey;
     this.selected = selected;
     this.hidden = hidden;
     this.isolate = isolate;
     this.applyState();
+    if (this.shownKey !== shownBefore) this.touchPin();
     this.opts.invalidate();
+  }
+
+  private get shownKey(): string {
+    return `${this.selected}|${this.isolate}|${[...this.hidden].sort()}`;
   }
 
   /** Bones too can lie in front of a deep muscle. */
@@ -487,6 +494,30 @@ export class Stage {
 
   visibleMuscles(): string[] {
     return [...this.muscleMeshes.keys()].filter((id) => this.isVisible(id));
+  }
+
+  /** Muscles with a mesh that is really switched on in the scene (not the intended state; for the tests). */
+  drawnMuscles(): string[] {
+    return [...this.muscleMeshes]
+      .filter(([, meshes]) => meshes.some((m) => m.visible))
+      .map(([id]) => id);
+  }
+
+  /** What the scene holds: lights, groups under the scene and the allocated resources (for the tests). */
+  inventory() {
+    const scene = this.opts.scene;
+    let lights = 0;
+    scene.traverse((o: Object3D) => {
+      if ((o as { isLight?: boolean }).isLight) lights++;
+    });
+    const info = this.opts.renderer.info;
+    return {
+      lights,
+      groups: scene.children.filter((c: Object3D) => c.type === "Group").length,
+      children: scene.children.length,
+      geometries: info.memory.geometries,
+      textures: info.memory.textures,
+    };
   }
 
   /** How much of a muscle can be seen from each side, 0 to 1 (worked out when it was first chosen). */
@@ -1067,7 +1098,13 @@ export class Stage {
   }
 
   /** Counters for the tests: how many searches and rays each job has made. */
-  readonly stats = { pinSearches: 0, pinRays: 0, fadeRays: 0, pinMs: 0 };
+  readonly stats = {
+    pinSearches: 0,
+    pinRays: 0,
+    fadeRays: 0,
+    fadeWork: 0,
+    pinMs: 0,
+  };
   private pinId: string | null = null;
   private pinPoint: Vector3 | null = null;
   private pinBehind = false;
@@ -1143,6 +1180,7 @@ export class Stage {
     let more = false;
     // Only the meshes that still move are visited; with nothing to fade this loop has nothing to do.
     for (const mesh of this.fadeTodo) {
+      this.stats.fadeWork++;
       const material = mesh.material as MeshStandardMaterial;
       const goal = blocking.has(mesh) ? 0.1 : 1;
       const next = damp(material.opacity, goal, 14, dt);

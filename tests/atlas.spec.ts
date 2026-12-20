@@ -1133,6 +1133,73 @@ test.describe("pins and text", () => {
     });
 });
 
+test.describe("pin after a change of what is visible", () => {
+  test("isolating a muscle and bringing the others back, with the camera standing still, leaves the pin on a visible point of that muscle", async ({
+    page,
+    context,
+  }) => {
+    test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
+    test.setTimeout(300_000);
+    await open(page, "en", true);
+    const doc = await context.newPage();
+    await openTestDocument(doc);
+    const box = await page.locator("canvas").boundingBox();
+    if (!box) throw new Error("no canvas");
+    const wrong: string[] = [];
+    const searches = () =>
+      api(
+        page,
+        (v) =>
+          (v as unknown as { stats(): { pinSearches: number } }).stats()
+            .pinSearches,
+      );
+    let every = 0;
+    for (const m of list) {
+      await press(page, "KeyN");
+      await expect(heading(page)).toHaveText(nameOf(m.id, "en"));
+      if (!m.shaped || every++ % 7 !== 0) continue;
+      await settle(page);
+      const n0 = await searches();
+      await press(page, "KeyI");
+      await settle(page);
+      // Every change of what is visible starts a new search for the pin, though the camera stands still.
+      expect(
+        await searches(),
+        `${nameOf(m.id, "en")}: isolating`,
+      ).toBeGreaterThan(n0);
+      const n1 = await searches();
+      await press(page, "KeyI");
+      await expect
+        .poll(async () => (await visible(page)).length)
+        .toBeGreaterThan(1);
+      await settle(page);
+      expect(
+        await searches(),
+        `${nameOf(m.id, "en")}: bringing back`,
+      ).toBeGreaterThan(n1);
+      const dot = await page.locator(".pin-dot").boundingBox();
+      if (!dot) throw new Error("no dot");
+      const ghosts = await api(page, (v) =>
+        (v as unknown as { ghosts(): string[] }).ghosts(),
+      );
+      const [under] = await underWithout(
+        doc,
+        await camera(page),
+        [
+          {
+            x: dot.x + dot.width / 2 - box.x,
+            y: dot.y + dot.height / 2 - box.y,
+          },
+        ],
+        ghosts,
+      );
+      if (under !== m.id) wrong.push(`${nameOf(m.id, "en")} (under: ${under})`);
+    }
+    expect(wrong).toEqual([]);
+    await doc.close();
+  });
+});
+
 const sizes = [
   { width: 1024, height: 768 },
   { width: 1180, height: 820 },
