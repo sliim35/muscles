@@ -958,6 +958,7 @@ test("a correction answered wrong goes to the back, and right takes the item off
   for (const x of [id(0), id(1), id(2)]) state = review(state, x, "unknown", T);
   const [a, b, c] = correctionItems(state, T, ALL);
   assert.ok(a && b && c);
+  assertRotationOf([id(0), id(1), id(2)], [a, b, c], "the day's list");
   state = correct(state, a, "wrong", T);
   assert.deepEqual(correctionItems(state, T, ALL), [b, c, a]);
   state = correct(state, b, "nearly", T);

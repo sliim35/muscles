@@ -28,7 +28,7 @@
 
 ### Size
 
-Measured with esbuild on the scheduler entry (our code and the library, minified, browser, tree-shaken): 41.8 kB, **13.6 kB gzip** (12.3 kB brotli). Most of it is the library. Nothing in the site imports the scheduler yet, so the build does not contain it. Measure again with the site's own bundler when the first screen imports it. 
+Measured with esbuild 0.28.2 on the scheduler entry (our code and the library, minified, browser, tree-shaken), on the last commit of issue 37: 41,976 bytes (42.0 kB), **13,695 bytes gzip (13.7 kB)** and 12,411 bytes brotli (12.4 kB). On `main` before issue 37 it was 41,757, 13,616 and 12,326. Most of it is the library. Nothing in the site imports the scheduler yet, so the build does not contain it. Measure again with the site's own bundler when the first screen imports it. 
 
 ### What the evidence says and does not say
 
@@ -62,7 +62,7 @@ The target is **90%**: the library default, and inside the 70% to 97% the ABC pa
 
 ### Same session
 
-A missed item returns once in the error correction phase of decision 0001: at most 12 attempts a day (2 minutes at 10 seconds). The list is the day's missed items in the order of the first miss, but it starts at a different place each day (the day number picks the start, spread evenly). Without that, a learner who keeps failing met the same first 12 items every day: in the run of 180 days with every answer wrong, 36 items were missed each day, 12 of them had all the attempts (180 each) and 24 had none. With the rotating start each of the 36 had 59 to 62 (`correctionQueue` in `review.ts`, and the test "when every answer is wrong for 180 days"). Once the first attempt of the day is made, the stored list is the queue. A right or nearly right answer takes the item off the list. A miss puts it at the back. Items that no catalogue lists any more are never offered and take no place in the 12. The item is already due tomorrow, so the phase changes no date.
+A missed item returns once in the error correction phase of decision 0001: at most 12 attempts a day (2 minutes at 10 seconds). The list is the day's missed items in the order of the first miss, but it starts at a different place each day (the day number picks the start, spread evenly). Without that, a learner who keeps failing met the same first 12 items every day: in the run of 180 days with every answer wrong, 18 items were missed on the first day and 36 on each day after it, and on those days 12 of them had all the attempts (180 each) and 24 had none. With the rotating start each of the 36 had 59 to 62 (`correctionQueue` in `review.ts`, and the test "when every answer is wrong for 180 days"). Once the first attempt of the day is made, the stored list is the queue. A right or nearly right answer takes the item off the list. A miss puts it at the back. Items that no catalogue lists any more are never offered and take no place in the 12. The item is already due tomorrow, so the phase changes no date.
 
 ### The day's limits hold for the day
 
@@ -160,8 +160,8 @@ How to read it:
 
 - **Full coverage in six months needs high accuracy or longer reviews.** The session length is a product decision. We did not change the session plan.
 - **Failed items are due tomorrow, all of them.** After a bad day they join the pile, and the older items go first, so a miss may be offered a day or more later. The cap holds.
-- **`nearly` costs a little.** It changes the item's difficulty in the model and gives a shorter interval than `right`. Issue 12 should keep it for correct recall with a slip, never for a real error.
-- **Page weight:** the scheduler entry measures 41.8 kB minified, 13.6 kB gzip (12.3 kB brotli) with esbuild, library included. Nothing imports it yet. Measure again with the site's bundler when a screen does.
+- **`nearly` costs a little.** It changes the item's difficulty in the model and gives an interval equal to or shorter than `right`: after one right answer and a miss, both gave 2 days. Issue 12 should keep it for correct recall with a slip, never for a real error.
+- **Page weight:** the scheduler entry measures 42.0 kB minified, 13.7 kB gzip (12.4 kB brotli) with esbuild, library included (see "Size"). Nothing imports it yet. Measure again with the site's bundler when a screen does.
 - **Licences to show:** MIT for `ts-fsrs` and BSD-3-Clause for `srs-kit` must appear on the credits page when the code ships.
 
 ## What would change this
