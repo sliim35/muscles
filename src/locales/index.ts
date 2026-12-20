@@ -46,6 +46,8 @@ export interface AtlasMessages {
   viewRight: string;
   reset: string;
   viewsHint: string;
+  zoomIn: string;
+  zoomOut: string;
   loadingTitle: string;
   loadingText: string;
   errorTitle: string;

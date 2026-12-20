@@ -13,6 +13,13 @@ import {
   useState,
 } from "react";
 import type { AtlasMessages } from "../../locales";
+import {
+  type Action,
+  initial as initialUi,
+  reduce as reduceUi,
+  type Say,
+  type UiState,
+} from "./state";
 import "./atlas.css";
 import {
   fill,
@@ -122,13 +129,20 @@ function Scene(props: SceneProps) {
     canvas.addEventListener("webglcontextrestored", restore);
 
     // A tap or a click is a press and a release that stay put. A drag is the camera's.
-    let down: { x: number; y: number; t: number; id: number } | null = null;
+    let down: {
+      x: number;
+      y: number;
+      t: number;
+      id: number;
+      far: number;
+    } | null = null;
     let fingers = 0;
     const onDown = (e: PointerEvent) => {
       fingers++;
       down =
-        fingers === 1
+        fingers === 1 && e.button === 0
           ? {
+              far: 0,
               x: e.clientX,
               y: e.clientY,
               t: performance.now(),
@@ -136,13 +150,34 @@ function Scene(props: SceneProps) {
             }
           : null;
     };
+    const onMove = (e: PointerEvent) => {
+      // The largest distance from the press counts, even if the pointer comes back.
+      if (down && down.id === e.pointerId)
+        down.far = Math.max(
+          down.far,
+          Math.hypot(e.clientX - down.x, e.clientY - down.y),
+        );
+    };
     const onUp = (e: PointerEvent) => {
       fingers = Math.max(0, fingers - 1);
       if (!down || down.id !== e.pointerId) return;
-      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+      const moved = Math.max(
+        down.far,
+        Math.hypot(e.clientX - down.x, e.clientY - down.y),
+      );
       const quick = performance.now() - down.t < 600;
       down = null;
       if (moved > 6 || !quick) return;
+      // The model fades out under the edges of its mask: what is not drawn there is not picked either.
+      const box = canvas.getBoundingClientRect();
+      const css = getComputedStyle(canvas.closest(".stage") ?? canvas);
+      const left = Number.parseFloat(css.getPropertyValue("--fl"));
+      const right = Number.parseFloat(css.getPropertyValue("--fr"));
+      if (!Number.isNaN(left) && !Number.isNaN(right)) {
+        const x = e.clientX - box.left;
+        const w = right - left;
+        if (x < left + 0.045 * w || x > right - 0.045 * w) return;
+      }
       const hit = s.pick(e.clientX, e.clientY);
       latest.current.onPick(hit?.muscleId ?? null, hit?.layer ?? null);
     };
@@ -151,6 +186,7 @@ function Scene(props: SceneProps) {
       down = null;
     };
     canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
     canvas.addEventListener("pointercancel", onCancel);
 
@@ -192,6 +228,7 @@ function Scene(props: SceneProps) {
       canvas.removeEventListener("webglcontextlost", lose);
       canvas.removeEventListener("webglcontextrestored", restore);
       canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onCancel);
       delete (window as unknown as { __viewer?: unknown }).__viewer;
@@ -271,11 +308,17 @@ export default function Viewer(props: ViewerProps) {
     | { state: "error" }
   >({ state: "loading", loaded: 0, total: 0 });
   const [attempt, setAttempt] = useState(0);
-  const [current, setCurrent] = useState<string | null>(null);
-  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
-  const [isolate, setIsolate] = useState(false);
-  const [view, setView] = useState<ViewName | null>("front");
-  const [announce, setAnnounce] = useState("");
+  // What the learner chose lives in one state, changed only by the pure function in state.ts.
+  const [ui, setUi] = useState<UiState>(initialUi);
+  const uiRef = useRef(ui);
+  const current = ui.current;
+  const isolate = ui.isolate;
+  const view = ui.view;
+  const hidden = useMemo(
+    () => new Set(ui.hidden) as ReadonlySet<string>,
+    [ui.hidden],
+  );
+  const [announce, setAnnounce] = useState({ text: "", n: 0 });
   const stageRef = useRef<Stage | null>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const stageEl = useRef<HTMLElement>(null);
@@ -333,54 +376,112 @@ export default function Viewer(props: ViewerProps) {
     stageRef.current?.setState(shaped, hidden as Set<string>, isolate);
   }, [shaped, hidden, isolate, load.state]);
 
-  const say = useCallback((s: string) => setAnnounce(s), []);
+  // A new object each time, so that the same words said again are read again.
+  // What the learner chose while the model was loading is applied when it is there.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once when the model becomes ready
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (load.state !== "ready" || !stage) return;
+    const u = uiRef.current;
+    const m = u.current ? byIdRef.current.get(u.current) : undefined;
+    if (m?.state === "from-model") {
+      const looked = stage.focusMuscle(m.id, u.view);
+      if (looked && looked !== u.view)
+        act({ type: "seen", view: looked }, true);
+    } else if (u.view && u.view !== "front") stage.look(u.view, true);
+  }, [load.state]);
+
+  const say = useCallback(
+    (s: string) => setAnnounce((a) => ({ text: s, n: a.n + 1 })),
+    [],
+  );
+
+  const byIdRef = useRef(byId);
+  byIdRef.current = byId;
+  const sayText = useCallback(
+    (say: Say) => {
+      if (!say) return "";
+      const name = (id: string) => byIdRef.current.get(id)?.names[lang] ?? "";
+      switch (say.key) {
+        case "selected":
+          return fill(t.announceSelected, { name: name(say.id) });
+        case "noShape":
+          return fill(t.announceNoShape, { name: name(say.id) });
+        case "hidden":
+          return fill(t.announceHidden, { name: name(say.id) });
+        case "shown":
+          return fill(t.announceShown, { name: name(say.id) });
+        case "isolated":
+          return t.announceIsolated;
+        case "region":
+          return t.announceRegion;
+        case "all":
+          return t.announceAll;
+        case "someHidden":
+          return fill(t.hiddenNote, { n: say.n });
+        case "view":
+          return fill(t.announceView, {
+            view: {
+              front: t.viewFront,
+              back: t.viewBack,
+              left: t.viewLeft,
+              right: t.viewRight,
+            }[say.view].toLowerCase(),
+          });
+      }
+    },
+    [t, lang],
+  );
+  /** Every button and every key goes through here. */
+  const act = useCallback(
+    (action: Action, quiet = false) => {
+      const r = reduceUi(
+        uiRef.current,
+        action,
+        (id) => byIdRef.current.get(id)?.state === "from-model",
+      );
+      uiRef.current = r.state;
+      setUi(r.state);
+      if (!quiet && r.say) say(sayText(r.say));
+      return r.state;
+    },
+    [say, sayText],
+  );
 
   const select = useCallback(
     (id: string | null, opts: { announce?: boolean } = {}) => {
       const m = id ? byId.get(id) : undefined;
-      setCurrent(id);
       if (!m) {
-        stageRef.current?.frame({ kind: "region" });
-        say(t.announceRegion);
+        const next = act({ type: "region" }, opts.announce === false);
+        stageRef.current?.frame(
+          { kind: "region" },
+          next.view ? { view: next.view } : { keepAngles: true },
+        );
         return;
       }
-      // A muscle chosen on purpose is shown, even if it was hidden before.
-      setHidden((h) => {
-        if (!h.has(m.id)) return h;
-        const n = new Set(h);
-        n.delete(m.id);
-        return n;
-      });
+      const next = act({ type: "select", id: m.id }, opts.announce === false);
+      const stage = stageRef.current;
       if (m.state === "from-model") {
-        const looked = stageRef.current?.focusMuscle(m.id, view);
-        if (looked !== undefined && looked !== view) setView(looked);
-      } else stageRef.current?.frame({ kind: "region" });
-      if (opts.announce !== false)
-        say(
-          fill(
-            m.state === "from-model" ? t.announceSelected : t.announceNoShape,
-            { name: m.names[lang] },
-          ),
+        const looked = stage?.focusMuscle(m.id, next.view);
+        if (looked && looked !== next.view)
+          act({ type: "seen", view: looked }, true);
+      } else
+        stage?.frame(
+          { kind: "region" },
+          next.view ? { view: next.view } : { keepAngles: true },
         );
     },
-    [byId, lang, say, t, view],
+    [byId, act],
   );
 
-  const toRegion = useCallback(() => {
-    setCurrent(null);
-    setView((v) => v);
-    stageRef.current?.frame({ kind: "region" });
-    say(t.announceRegion);
-  }, [say, t]);
+  const toRegion = useCallback(() => select(null), [select]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: viewName reads t and the view only; the view is passed in.
   const goView = useCallback(
     (v: ViewName) => {
-      setView(v);
+      act({ type: "view", view: v });
       stageRef.current?.look(v);
-      say(fill(t.announceView, { view: viewName(v).toLowerCase() }));
     },
-    [say, t],
+    [act],
   );
 
   const reset = useCallback(() => goView("front"), [goView]);
@@ -393,41 +494,19 @@ export default function Viewer(props: ViewerProps) {
     [muscles, current, select],
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: nameOf reads the page language only.
-  const toggleHide = useCallback(() => {
-    if (!shaped || !entry) return;
-    const wasHidden = hidden.has(shaped);
-    setHidden((h) => {
-      const n = new Set(h);
-      if (n.has(shaped)) n.delete(shaped);
-      else n.add(shaped);
-      return n;
-    });
-    say(
-      fill(wasHidden ? t.announceShown : t.announceHidden, {
-        name: nameOf(entry),
-      }),
-    );
-  }, [shaped, entry, hidden, say, t, lang]);
-
-  const toggleIsolate = useCallback(() => {
-    say(isolate ? t.announceAll : t.announceIsolated);
-    // Showing only this muscle shows it, even if it was hidden before.
-    if (!isolate && shaped)
-      setHidden((h) => {
-        if (!h.has(shaped)) return h;
-        const n = new Set(h);
-        n.delete(shaped);
-        return n;
-      });
-    setIsolate(!isolate);
-  }, [say, t, isolate, shaped]);
-
-  const showAll = useCallback(() => {
-    setHidden(new Set());
-    setIsolate(false);
-    say(t.announceAll);
-  }, [say, t]);
+  const toggleHide = useCallback(
+    () => act({ type: "hide", shaped }),
+    [act, shaped],
+  );
+  const toggleIsolate = useCallback(
+    () => act({ type: "isolate", shaped }),
+    [act, shaped],
+  );
+  const showAll = useCallback(() => act({ type: "showAll" }), [act]);
+  const zoom = useCallback(
+    (factor: number) => stageRef.current?.zoom(factor),
+    [],
+  );
 
   // ---- the keyboard ----
   useEffect(() => {
@@ -448,12 +527,24 @@ export default function Viewer(props: ViewerProps) {
       else if (e.code === "Escape") toRegion();
       else if (e.code === "KeyN") step(1);
       else if (e.code === "KeyP") step(-1);
+      else if (e.code === "Equal" || e.code === "NumpadAdd") zoom(0.8);
+      else if (e.code === "Minus" || e.code === "NumpadSubtract") zoom(1.25);
       else if (e.code === "KeyH") toggleHide();
       else if (e.code === "KeyI" && shaped) toggleIsolate();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [page, goView, reset, toRegion, step, toggleHide, toggleIsolate, shaped]);
+  }, [
+    page,
+    goView,
+    reset,
+    toRegion,
+    step,
+    toggleHide,
+    toggleIsolate,
+    shaped,
+    zoom,
+  ]);
 
   // ---- the label beside the muscle ----
   const onFrame = useCallback(
@@ -586,11 +677,13 @@ export default function Viewer(props: ViewerProps) {
     [muscles, query],
   );
   const focusHeading = useRef(false);
+  const [choice, setChoice] = useState(0);
   const choose = (m: MuscleEntry) => {
     setOpen(false);
     setQuery("");
     // The name is announced by the live region, and the keyboard goes on from the name.
     focusHeading.current = true;
+    setChoice((c) => c + 1);
     select(m.id);
   };
   // biome-ignore lint/correctness/useExhaustiveDependencies: The heading takes focus when a muscle is chosen, not when the list of muscles changes.
@@ -598,7 +691,7 @@ export default function Viewer(props: ViewerProps) {
     if (!focusHeading.current) return;
     focusHeading.current = false;
     document.getElementById("atlas-h1")?.focus();
-  }, [current]);
+  }, [choice]);
   const onSearchKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -855,7 +948,7 @@ export default function Viewer(props: ViewerProps) {
                 layout={layout}
                 attempt={attempt}
                 onLost={setLost}
-                onFree={() => setView(null)}
+                onFree={() => act({ type: "freeTurn" }, true)}
                 onProgress={(loaded, total) =>
                   setLoad({ state: "loading", loaded, total })
                 }
@@ -886,8 +979,14 @@ export default function Viewer(props: ViewerProps) {
         <p className="stage-lost" role="status">
           {lost ? text.lost : ""}
         </p>
-        <p className="sr" role="status" aria-live="polite" data-announce>
-          {announce}
+        <p
+          className="sr"
+          role="status"
+          aria-live="polite"
+          data-announce
+          key={announce.n % 2}
+        >
+          {announce.text}
         </p>
         <p className="sr" role="status" aria-live="polite">
           {stageStatus}
@@ -929,6 +1028,18 @@ export default function Viewer(props: ViewerProps) {
           ))}
         </div>
         <div className="views-more">
+          <button type="button" onClick={() => zoom(0.8)} aria-keyshortcuts="+">
+            <span>{t.zoomIn}</span>
+            <kbd>+</kbd>
+          </button>
+          <button
+            type="button"
+            onClick={() => zoom(1.25)}
+            aria-keyshortcuts="-"
+          >
+            <span>{t.zoomOut}</span>
+            <kbd>-</kbd>
+          </button>
           <button type="button" onClick={reset}>
             <span>{t.reset}</span>
             <kbd>R</kbd>

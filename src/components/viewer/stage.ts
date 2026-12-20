@@ -298,16 +298,38 @@ export class Stage {
     c.maxDistance = 4;
     c.minPolarAngle = 0.2;
     c.maxPolarAngle = Math.PI - 0.2;
+    // A press alone changes nothing: the named side and a move in progress end only when the learner really turns
+    // the camera (or zooms, for the move in progress).
+    let from = new Spherical();
+    let turned = false;
+    const angles = () =>
+      new Spherical().setFromVector3(
+        this.camera.position.clone().sub(this.controls.target),
+      );
     c.addEventListener("start", () => {
-      this.goal = null;
       this.held = true;
-      this.opts.onFree();
+      turned = false;
+      from = angles();
     });
     c.addEventListener("end", () => {
       this.held = false;
       this.opts.invalidate();
     });
-    c.addEventListener("change", () => this.opts.invalidate());
+    c.addEventListener("change", () => {
+      if (this.held && !turned) {
+        const now = angles();
+        const moved =
+          Math.abs(angleDelta(now.theta, from.theta)) > 0.004 ||
+          Math.abs(now.phi - from.phi) > 0.004;
+        const zoomed = Math.abs(now.radius - from.radius) > 1e-4;
+        if (moved || zoomed) this.goal = null;
+        if (moved) {
+          turned = true;
+          this.opts.onFree();
+        }
+      }
+      this.opts.invalidate();
+    });
     c.target.set(0.19, 1.06, 0);
     c.update();
   }
@@ -508,9 +530,11 @@ export class Stage {
   }
 
   private isGhost(mesh: Mesh): boolean {
+    // Covers are drawn faint only while the muscle they cover is on the stage.
     return (
       this.ghostFor !== null &&
       this.ghostFor === this.selected &&
+      this.isVisible(this.ghostFor) &&
       this.ghost.has(mesh)
     );
   }
@@ -688,6 +712,20 @@ export class Stage {
     return view;
   }
 
+  /** Moves the camera along its line of sight, within the limits of the controls. */
+  zoom(factor: number) {
+    const c = this.controls;
+    const offset = this.camera.position.clone().sub(c.target);
+    const length = Math.min(
+      c.maxDistance,
+      Math.max(c.minDistance, offset.length() * factor),
+    );
+    this.goal = null;
+    this.camera.position.copy(c.target).add(offset.setLength(length));
+    c.update();
+    this.opts.invalidate();
+  }
+
   /** Looks from a side at the same subject. */
   look(view: ViewName, instant = false) {
     this.frame(this.subject, { view, instant });
@@ -771,6 +809,9 @@ export class Stage {
       -(((clientY - rect.top) / rect.height) * 2 - 1),
     );
     this.raycaster.setFromCamera(ndc, this.camera);
+    // Nothing in front of the near plane is picked: the learner cannot see it.
+    this.raycaster.near = this.camera.near;
+    this.raycaster.far = this.camera.far;
     const live = this.allMeshes.filter(
       (m) => m.visible && !this.isGhost(m) && !this.isFaded(m),
     );
@@ -1037,7 +1078,7 @@ export class Stage {
     const id = this.selected;
     const shown = id !== null && this.isVisible(id);
     const points = shown ? this.pointsOf(id as string) : null;
-    const sig = `${id}${this.signature()}${this.ghostFor}`;
+    const sig = `${id}${this.signature()}${this.ghostFor}${[...this.hidden]}${this.isolate}`;
     const due = performance.now() - this.fadeAt >= 250;
     const stale = sig !== this.fadeSig || id !== this.fadeFor;
     if (stale && !due && this.fadeTimer === null) {
