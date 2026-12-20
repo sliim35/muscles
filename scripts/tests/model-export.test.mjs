@@ -1641,9 +1641,6 @@ test("every quote of the source table is in the opened text (when the text is on
     ),
     ...ctx.anatomy.exceptions.map((e) => e.source),
     ...ctx.allowlist.withheld.filter((w) => w.source).map((w) => w.source),
-    ...ctx.allowlist.areas
-      .filter((a) => a.kindOverride)
-      .map((a) => a.kindOverride.source),
     ...ctx.allowlist.partsExpected.map((p) => p.source),
     ...Object.values(ctx.anatomy.reach).flatMap((o) =>
       Object.values(o).map((r) => r.source),
@@ -2666,13 +2663,40 @@ test("allowlist: the kind and the index of a withheld area come from its name, a
       /does not match its kind and index/,
     ),
   );
-  // a deliberate correction needs a source
+  // there is no way to change a kind on purpose, with or without a source
+  const source = { id: "gray-1918", page: "440", quote: "x" };
+  for (const [name, kindOverride] of [
+    ["Supraspinatus muscle.el", { kind: "o", reason: "x" }],
+    ["Supraspinatus muscle.el", { kind: "o", source: {} }],
+    ["Anconeus muscle.ol", { kind: "e", source: {} }],
+    ["Supraspinatus muscle.el", { kind: "o", reason: "x", source }],
+  ])
+    assert.ok(
+      has(
+        mutate(name, (w) => {
+          w.kindOverride = kindOverride;
+        }),
+        /the kind comes from the name/,
+      ),
+      name,
+    );
+  const exported = clone(allow);
+  exported.areas[0].kindOverride = { kind: "o", reason: "x", source };
+  assert.ok(
+    has(checkAllowlist(exported, c), /the kind comes from the name/),
+    "an exported area",
+  );
   assert.ok(
     has(
-      mutate("Supraspinatus muscle.el", (w) => {
-        w.kindOverride = { kind: "o", reason: "x" };
+      await run((x) => {
+        x.meshes.find((m) => m.layer === "attachments").correction = {
+          field: "kind",
+          from: "end",
+          to: "origin",
+          source,
+        };
       }),
-      /a changed kind needs a source/,
+      /has no correction/,
     ),
   );
   // the committed record says end, and the manifest is compared with the allowlist (kind and part)

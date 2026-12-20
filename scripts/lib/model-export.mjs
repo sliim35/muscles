@@ -243,8 +243,6 @@ export function reachMeasured(reachRows, notMeasuredRows) {
   return out;
 }
 
-export const areaKind = (a) => a.kindOverride?.kind ?? a.kind;
-
 // The reasons a part can be withheld, and the coverage states of a muscle. They are codes for a viewer, not text.
 export const WITHHELD_REASONS = [
   "wrong-bone",
@@ -432,11 +430,11 @@ export function checkAllowlist(
       const p = parseAreaName(w.name);
       if (!p || p.side !== allow.side)
         problems.push(`${w.name} is not an area of side ${allow.side}`);
-      // The kind and the index come from the name; a deliberate correction needs a sourced exception.
+      // The kind and the index come from the name, and nothing can change them.
       if (p && (p.kind !== w.kind || p.index !== (w.index ?? "")))
         problems.push(`${w.name} does not match its kind and index`);
-      if (w.kindOverride && !w.kindOverride.source)
-        problems.push(`${w.name}: a changed kind needs a source`);
+      if ("kindOverride" in w)
+        problems.push(`${w.name}: the kind comes from the name`);
       const d = p ? owner(p.base, `withheld ${w.muscleId}`) : null;
       if (d) {
         if (idOfRow.get(d.muscleRow) !== w.muscleId)
@@ -457,8 +455,8 @@ export function checkAllowlist(
       problems.push(`${a.name} is not an area of side ${allow.side}`);
     else if (p.kind !== a.kind || p.index !== a.index)
       problems.push(`${a.name} does not match its kind and index`);
-    if (a.kindOverride && !a.kindOverride.source)
-      problems.push(`${a.name}: a changed kind needs a source`);
+    if ("kindOverride" in a)
+      problems.push(`${a.name}: the kind comes from the name`);
     if (!partsOf.has(a.muscleId))
       problems.push(`${a.name}: muscle ${a.muscleId} has no mesh`);
     else if (a.part !== null && !partsOf.get(a.muscleId).has(a.part))
