@@ -40,6 +40,6 @@ const t = messages[lang];
     <Viewer client:only="react" transition:persist text={{ label: t.viewerLabel, noWebgl: t.viewerNoWebgl, lost: t.viewerLost }} />
     <noscript><p>{t.viewerNoJs}</p></noscript>
     <main><slot /></main>
-    <footer><p>{t.notice}</p></footer>
+    <footer><p>{t.notice}</p><p><a href={getRelativeLocaleUrl(lang, "credits/")}>{t.navCredits}</a></p></footer>
   </body>
 </html>
