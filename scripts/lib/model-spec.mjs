@@ -1,7 +1,6 @@
 // The numbers of the build that the spec quotes, generated from the committed files so that none is typed by hand.
 // docs/specs/6-arm-export.md holds them between two marker lines; `pnpm model:build` rewrites that block and a
 // unit test fails when it is out of date.
-import { brotliCompressSync, gzipSync } from "node:zlib";
 import { PIECE_LIMITS, REACH_TOLERANCE_MM } from "./model-attach.mjs";
 
 export const SPEC_START =
@@ -17,7 +16,7 @@ const table = (head, rows) =>
   ].join("\n");
 
 // read(path) -> bytes of a committed file; manifestText is the text of manifest.json
-export function specNumbers(manifest, read, manifestText) {
+export function specNumbers(manifest, _read, manifestText) {
   const out = [];
   const meshes = manifest.meshes;
   const layer = (l) => meshes.filter((m) => m.layer === l);
@@ -72,11 +71,8 @@ export function specNumbers(manifest, read, manifestText) {
     "",
   );
   const rows = [];
-  let first = { bytes: 0, gzip: 0, brotli: 0, triangles: 0, meshes: 0 };
+  let first = { bytes: 0, triangles: 0, meshes: 0 };
   for (const f of manifest.files) {
-    const bytes = read(f.path);
-    const gzip = gzipSync(bytes, { level: 9 }).length;
-    const brotli = brotliCompressSync(bytes).length;
     const own = meshes.filter((m) => m.layer === f.layer);
     const source = own.reduce((s, m) => s + m.sourceTriangles, 0);
     const worst = own.reduce((a, b) =>
@@ -87,15 +83,11 @@ export function specNumbers(manifest, read, manifestText) {
       n(own.length),
       `${n(source)} to ${n(f.triangles)}`,
       n(f.bytes),
-      n(gzip),
-      n(brotli),
       `${worst.maxDeviationMm} mm (${worst.limitMm})`,
     ]);
     if (f.layer !== "attachments") {
       first = {
         bytes: first.bytes + f.bytes,
-        gzip: first.gzip + gzip,
-        brotli: first.brotli + brotli,
         triangles: first.triangles + f.triangles,
         meshes: first.meshes + own.length,
       };
@@ -107,12 +99,10 @@ export function specNumbers(manifest, read, manifestText) {
     n(first.meshes),
     n(first.triangles),
     n(first.bytes),
-    n(first.gzip),
-    n(first.brotli),
     "",
   ]);
   out.push(
-    "**Files** (bytes; deviation is the largest of the layer, with its limit)",
+    "**Files** (raw bytes, which do not depend on the machine; compressed sizes are a hand-run measurement in the section Results; deviation is the largest of the layer, with its limit)",
     "",
   );
   out.push(
@@ -122,8 +112,6 @@ export function specNumbers(manifest, read, manifestText) {
         "Meshes",
         "Triangles (source to output)",
         "Bytes",
-        "gzip",
-        "Brotli",
         "Largest deviation (limit)",
       ],
       rows,
@@ -151,6 +139,44 @@ export function specNumbers(manifest, read, manifestText) {
         r.mode,
         r.gapMm.toFixed(2),
         r.ok ? "reaches" : "**stops short**",
+      ]),
+    ),
+    "",
+  );
+  const variableRows = reach.filter((r) => (r.variable ?? []).length > 0);
+  if (variableRows.length) {
+    out.push(
+      "**Occasional slips that the book names** (measured, not required; they never change `ok`)",
+      "",
+      table(
+        ["Muscle or part", "End", "Bone", "Gap (mm)"],
+        variableRows.flatMap((r) =>
+          r.variable.map((v) => [
+            `\`${r.key}\``,
+            r.kind,
+            `\`${v.id}\``,
+            v.gapMm.toFixed(2),
+          ]),
+        ),
+      ),
+      "",
+    );
+  }
+  const unmeasured = manifest.muscles.filter(
+    (m) =>
+      m.state !== "missing" &&
+      (m.reachMeasured.origin !== "measured" ||
+        m.reachMeasured.end !== "measured"),
+  );
+  out.push(
+    "**Muscles with an end that is not measured or only partly** (`reachMeasured` in the manifest)",
+    "",
+    table(
+      ["Muscle", "Origin", "End"],
+      unmeasured.map((m) => [
+        `\`${m.id}\``,
+        m.reachMeasured.origin,
+        m.reachMeasured.end,
       ]),
     ),
     "",
@@ -202,7 +228,7 @@ export function specNumbers(manifest, read, manifestText) {
   const held = manifest.withheld.flatMap((w) => w.pieces ?? []);
   const maxOf = (list, k) => Math.max(...list.map((p) => p[k]));
   out.push(
-    `**The three tests on every piece of an area** (limits: own muscle within ${PIECE_LIMITS.ownerMinMm} mm, at most ${PIECE_LIMITS.otherShare} of the vertices nearer to another muscle, at most ${PIECE_LIMITS.cartilageShare} on cartilage). ${n(kept.length)} pieces of the shipped areas and ${n(held.length)} of the withheld ones were measured on the source.`,
+    `**The three tests on every piece of an area** (a piece passes with its nearest point closer than ${PIECE_LIMITS.ownerMinMm} mm to the owner, less than ${PIECE_LIMITS.otherShare} of its vertices nearer to another muscle and less than ${PIECE_LIMITS.cartilageShare} on cartilage; at a limit exactly it is withheld). ${n(kept.length)} pieces of the shipped areas and ${n(held.length)} of the withheld ones were measured on the source.`,
     "",
   );
   out.push(
@@ -229,6 +255,25 @@ export function specNumbers(manifest, read, manifestText) {
           maxOf(held, "cartilageShare").toFixed(3),
         ],
       ],
+    ),
+    "",
+  );
+  out.push(
+    "**The areas that are shipped, and the bone each lies on** (all `unreviewed`)",
+    "",
+  );
+  const boneName = new Map(
+    meshes.map((m) => [m.id, m.originalName.replace(/\.[lrm]$/, "")]),
+  );
+  out.push(
+    table(
+      ["Area", "Kind", "Bone it lies on", "Mean distance (mm)"],
+      layer("attachments").map((m) => [
+        `\`${m.id}\``,
+        m.kind,
+        boneName.get(m.bone),
+        m.boneMeanMm.toFixed(2),
+      ]),
     ),
     "",
   );

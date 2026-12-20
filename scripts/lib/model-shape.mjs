@@ -9,6 +9,7 @@ import {
   COVERAGE_REASONS,
   GEOMETRY_REASONS,
   LAYERS,
+  REACH_MEASURED,
   WITHHELD_REASONS,
 } from "./model-export.mjs";
 
@@ -234,11 +235,32 @@ export function manifestShapeProblems(m) {
           typeof r.ok === "boolean" &&
           Array.isArray(r.bones) &&
           r.bones.length > 0 &&
-          r.bones.every((b) => isStr(b.id) && isNonNeg(b.gapMm)),
+          r.bones.every((b) => isStr(b.id) && isNonNeg(b.gapMm)) &&
+          Array.isArray(r.inferred) &&
+          r.inferred.every((id) => r.bones.some((b) => b.id === id)) &&
+          (r.variable === undefined ||
+            (Array.isArray(r.variable) &&
+              r.variable.every((b) => isStr(b.id) && isNonNeg(b.gapMm)))),
         at,
         "a reach row is malformed",
       );
     }
+    need(
+      Array.isArray(x.reachNotMeasured) &&
+        x.reachNotMeasured.every(
+          (n) => isStr(n.key) && ["origin", "end"].includes(n.kind),
+        ),
+      at,
+      "reachNotMeasured is malformed",
+    );
+    need(
+      isObj(x.reachMeasured) &&
+        ["origin", "end"].every((k) =>
+          REACH_MEASURED.includes(x.reachMeasured[k]),
+        ),
+      at,
+      "reachMeasured is missing or is not a code",
+    );
     if (x.partsExpected !== undefined)
       need(
         isPosInt(x.partsExpected) &&
@@ -340,9 +362,9 @@ export function manifestShapeProblems(m) {
           isObj(r.mirrored) &&
           isObj(r.original) &&
           isStr(r.mirrored.bone) &&
-          isNonNeg(r.mirrored.meanMm) &&
-          isObj(r.original) &&
-          Object.values(r.original).some((v) => v !== undefined),
+          ["meanMm", "maxMm", "minMm"].every((k) => isNonNeg(r.mirrored[k])) &&
+          isStr(r.original.bone) &&
+          ["meanMm", "maxMm"].every((k) => isNonNeg(r.original[k])),
         "evidence",
         `the repair of ${r.area ?? "an area"} has no evidence`,
       );
@@ -365,10 +387,39 @@ const pieceShape = (p) =>
   p.cartilageShare <= 1;
 
 const failsFor = (p, reason) =>
-  (reason === "not-touching-owner" && p.minOwnMm > PIECE_LIMITS.ownerMinMm) ||
+  (reason === "not-touching-owner" && p.minOwnMm >= PIECE_LIMITS.ownerMinMm) ||
   (reason === "nearer-another-muscle" &&
-    p.otherShare > PIECE_LIMITS.otherShare) ||
-  (reason === "on-cartilage" && p.cartilageShare > PIECE_LIMITS.cartilageShare);
+    p.otherShare >= PIECE_LIMITS.otherShare) ||
+  (reason === "on-cartilage" &&
+    p.cartilageShare >= PIECE_LIMITS.cartilageShare);
+
+const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// Does every present muscle, and every part of it that has its own row, account for both ends: measured, or
+// listed as not measured with a source and a reason? An end with neither is a silent gap.
+export function reachAccountProblems(allow, a) {
+  const out = [];
+  const reach = a?.reach ?? {};
+  const not = new Set((a?.notMeasured ?? []).map((n) => `${n.key} ${n.kind}`));
+  const has = (key, kind) =>
+    reach[key]?.[kind] !== undefined || not.has(`${key} ${kind}`);
+  for (const m of allow.muscles ?? []) {
+    const parts = [...new Set(m.objects.map((o) => o.part).filter(Boolean))];
+    for (const kind of ["origin", "end"]) {
+      if (has(m.muscleId, kind)) continue;
+      const missing = parts.filter((p) => !has(`${m.muscleId}/${p}`, kind));
+      if (parts.length === 0 || missing.length > 0)
+        out.push(
+          `${m.muscleId}: the ${kind} is neither measured nor listed as not measured${parts.length ? ` (${missing.join(", ")})` : ""}`,
+        );
+    }
+  }
+  return out;
+}
+
+// Do the words stand in the quote? A quote may have parts joined by " [...] ".
+const quoteHas = (source, words) =>
+  source.quote.split(" [...] ").some((part) => part.includes(words));
 
 // The anatomy table: every record names a known source with a page and a quote, and every list is filled.
 export function anatomyShapeProblems(a) {
@@ -419,6 +470,90 @@ export function anatomyShapeProblems(a) {
         at,
         "is malformed",
       );
+      need(known(r.source), at, "has no known source with page and quote");
+      need(
+        r.sameSentence === undefined ||
+          (isStr(r.sameSentence) && r.sameSentence.trim() !== ""),
+        at,
+        "its sameSentence is empty",
+      );
+      const variable = r.variable ?? [];
+      need(
+        isStrList(variable) &&
+          variable.every((id) => !r.bones.includes(id)) &&
+          (variable.length === 0 ||
+            (isStr(r.variableWords) &&
+              isSource(r.source) &&
+              quoteHas(r.source, r.variableWords))),
+        at,
+        "its variable targets are required ones, or the words of the book that call them occasional are not in the quote",
+      );
+      if (r.mode === "any")
+        need(
+          isStr(r.anyWords) && quoteHas(r.source, r.anyWords),
+          at,
+          "is 'any' without the words of the source that give the alternatives",
+        );
+      const inferred = r.inferred ?? [];
+      need(
+        isStrList(inferred) &&
+          inferred.every((id) => r.bones?.includes(id)) &&
+          (inferred.length === 0 || isStr(r.inferredReason)),
+        at,
+        "its inferred targets are not bones of the row or have no reason",
+      );
     }
+  for (const n of a?.notMeasured ?? []) {
+    const at = `notMeasured ${n.key} ${n.kind}`;
+    need(
+      isStr(n.key) &&
+        ["origin", "end"].includes(n.kind) &&
+        isStr(n.reason) &&
+        n.reason.trim() !== "",
+      at,
+      "is incomplete",
+    );
+    need(known(n.source), at, "has no known source with page and quote");
+    need(!a.reach?.[n.key]?.[n.kind], at, "is also measured");
+  }
+  // The bones the book names for each end are written a second time, apart from the rows that are measured, so
+  // that losing a target from a row is seen.
+  const required = a?.reachRequired ?? {};
+  const measured = new Set();
+  for (const [key, kinds] of Object.entries(a?.reach ?? {}))
+    for (const [kind, r] of Object.entries(kinds)) {
+      measured.add(`${key} ${kind}`);
+      const want = required[`${key} ${kind}`];
+      need(
+        isStrList(want) &&
+          sameJson([...want].sort(), [...(r.bones ?? [])].sort()),
+        `reach ${key} ${kind}`,
+        "has other targets than the list of required bones of the table",
+      );
+    }
+  for (const k of Object.keys(required))
+    need(
+      measured.has(k),
+      `reachRequired ${k}`,
+      "has no row in the reach table",
+    );
+  // One passage may not stand for the origin and the end of a muscle unless the rows say why.
+  const byMuscle = new Map();
+  for (const [key, kinds] of Object.entries(a?.reach ?? {}))
+    for (const [kind, r] of Object.entries(kinds)) {
+      const id = key.split("/")[0];
+      if (!byMuscle.has(id)) byMuscle.set(id, { origin: [], end: [] });
+      byMuscle.get(id)[kind]?.push({ key, r });
+    }
+  for (const [id, ends] of byMuscle)
+    for (const o of ends.origin)
+      for (const e of ends.end)
+        if (
+          o.r.source?.quote === e.r.source?.quote &&
+          !(isStr(o.r.sameSentence) && isStr(e.r.sameSentence))
+        )
+          out.push(
+            `anatomy reach ${id}: the origin and the end quote the same passage and the rows do not say why`,
+          );
   return out;
 }

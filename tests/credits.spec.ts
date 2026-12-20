@@ -11,12 +11,14 @@ const pages = {
     heading: "Авторы и лицензия 3D-модели",
     author: "Kousaku Okubo",
     changes: "Что мы изменили",
+    conditions: "Условия лицензии CC BY-SA 4.0",
   },
   en: {
     link: "Credits",
     heading: "Credits and licence of the 3D model",
     author: "Kousaku Okubo",
     changes: "What we changed",
+    conditions: "Conditions of CC BY-SA 4.0",
   },
 } as const;
 const notice =
@@ -47,6 +49,13 @@ for (const lang of ["ru", "en"] as const) {
     await expect(
       main.locator('a[href="https://creativecommons.org/licenses/by-sa/4.0/"]'),
     ).toBeVisible();
+    // the intro sends the learner to the conditions of the licence, in the language of the page
+    await expect(
+      main.getByRole("link", { name: t.conditions }),
+    ).toHaveAttribute(
+      "href",
+      "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    );
     await expect(
       main.locator(
         'a[href="https://creativecommons.org/licenses/by/4.0/deed.en"]',

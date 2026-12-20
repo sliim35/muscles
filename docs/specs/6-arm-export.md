@@ -77,7 +77,7 @@ Packages added at exact versions (install scripts stay blocked): `@gltf-transfor
 
 ### Transforms and face direction
 
-Blender is Z up with the front towards -Y, in metres. glTF is Y up with the front towards +Z. The conversion `(x, y, z)` to `(x, z, -y)` is a rotation; it turns the model's left (+X) into glTF's +X, which is the left of a body that faces +Z. Checked on the files: the sternum is at Z 0.03 to 0.08 m and vertebra T1 at Z -0.08 to -0.01 m. The origin stays where the model has it: X = 0 on the midline, Y = 0 at the sole of the foot. Nothing is re-centred, so region files and later body-wide files line up with no offset. The manifest says this in `coordinates`.
+Blender is Z up with the front towards -Y, in metres. glTF is Y up with the front towards +Z. The conversion `(x, y, z)` to `(x, z, -y)` is a rotation; it turns the model's left (+X) into glTF's +X, which is the left of a body that faces +Z. Checked on the files: the sternum lies at positive Z (in front) and vertebra T1 at negative Z (behind), as for a body that faces +Z; the bounds of every mesh are in the manifest. The origin stays where the model has it: X = 0 on the midline, Y = 0 at the sole of the foot. Nothing is re-centred, so region files and later body-wide files line up with no offset. The manifest says this in `coordinates`.
 
 World matrices are baked into the vertices. All `.l` objects in the model have a mirrored (negative) scale (determinant -1; a few others scale by 10), which reverses the face direction when baked, so the triangle order is reversed for them. After that every closed mesh has a positive signed volume, and no mesh needed a second turn (`flipped` is never set). Two meshes are open in the source: the humerus (`ta2-1180-l`) and vertebra T8; their `closed` is `false` and their face direction follows the same rule. The model's own errors are not repaired.
 
@@ -183,9 +183,9 @@ Two reviews of the first versions found mistakes in the model's attachment areas
 
 For every area the build measures its distance to the surface of its owner (the muscle, or the head its name gives): `muscleMinMm`, `muscleMeanMm`. It measures the bone it touches (`bone`, `boneMeanMm`) and compares that bone with the opened source in `scripts/model-export/attachment-sources.json` (Gray, *Anatomy of the Human Body*, 1918, public domain, SHA-256 in the file; each entry has the printed page and the words of the book). It then cuts every area into its connected pieces and runs three tests on **each piece on its own** (`scripts/lib/model-attach.mjs`; the measured values are `pieces` in the manifest):
 
-1. **Nearest point to the owner**, at most the limit in `limits.piece.ownerMinMm`. The second review found a detached piece of 22 vertices on cartilage that a minimum over the whole area hid.
-2. **Share of the piece's vertices that are nearer to another muscle than to the owner**, at most `otherShare`. The minimum alone passes an area that touches its owner at one edge and lies on a neighbour (the ulnar head of the flexor carpi ulnaris: 618 of 621 vertices nearer to the deep flexor).
-3. **Share of the piece's vertices whose nearest bone surface is cartilage**, at most `cartilageShare`.
+1. **Nearest point to the owner**, closer than `limits.piece.ownerMinMm`. The second review found a detached piece of 22 vertices on cartilage that a minimum over the whole area hid.
+2. **Share of the piece's vertices that are nearer to another muscle than to the owner**, below `otherShare`. The minimum alone passes an area that touches its owner at one edge and lies on a neighbour (the ulnar head of the flexor carpi ulnaris: nearly all of its vertices are nearer to the deep flexor; the shares are in the `pieces` of its withheld record).
+3. **Share of the piece's vertices whose nearest bone surface is cartilage**, below `cartilageShare`.
 
 The build stops, and `pnpm check:models` fails, if an area lies on a bone that the source does not name for that muscle (or head) and kind, if a piece fails a test, or if it lies on average more than 1 mm from its bone and has no exception with a quote. A failing area is **withheld**: read, measured and listed in `manifest.withheld` with a reason code and its numbers, and not exported.
 
@@ -206,11 +206,12 @@ The numbers block lists every withheld object with its code. The cases that need
 
 | Object | Code | What was measured | Source |
 | --- | --- | --- | --- |
-| `Extensor digitorum.el`, `.e1l`, `.e2l`, `.e3l` | `wrong-bone` | The four patches lie on the proximal phalanges of fingers 5 to 2. Gray p. 452 separates the expansion that covers the first phalanx from the insertions: "the former is inserted into the base of the second phalanx" and the other slips "are inserted into the dorsal surface of the last phalanx". The table of expected bones for the end of the muscle is now the middle and distal phalanges, and a proximal-phalanx patch is refused (unit test). | Gray p. 452. The patches `e4` to `e7` stay: they are on the middle and distal phalanges, and unreviewed |
-| `Ulnar head of flexor carpi ulnaris.ol` | `nearer-another-muscle` | All 621 vertices lie in front of the ulna's centre, nearly all are nearer to the deep flexor of the fingers than to the head, and the distribution of distances (not only the nearest vertex) is far from the head. | Gray p. 448: the ulnar head arises from the medial margin of the olecranon and the upper two-thirds of the dorsal border of the ulna, by an aponeurosis |
-| `Adductor pollicis.el` | `nearer-another-muscle` | The area has two pieces. The small one (22 vertices) is detached from both heads by about 15 mm and lies on the capitate cartilage; it fails all three tests. The piece that touches the muscle has more of its vertices nearer to another muscle than the limit allows. The first round exported this area as an origin with ID `ta2-2526-l-o`; that ID, and the correction of its kind, are gone | Gray p. 462 lists the capitate bone among the origins of the muscle, and says nothing about this patch |
-| `Extensor carpi ulnaris.el` | `wrong-bone` | The patch lies on the triquetrum (0.25 mm). The ulnar head of the muscle reaches the fifth metacarpal (0.03 mm), and the patch is 8.8 mm from that bone. | Gray p. 454: inserted into the tubercle at the base of the fifth metacarpal. No replacement is built |
-| `Flexor pollicis longus.ol` | `detached-from-muscle` | The patch lies on the ulna (0.22 mm) and its nearest point is 39 mm from the exported muscle. The other origin patch (`.o1l`, radius) touches the muscle | Gray p. 449: the muscle arises from the radius and the interosseous membrane, "and generally by a fleshy slip from the medial border of the coronoid process". Whether the model means that variable slip is not decided here |
+| `Extensor digitorum.el`, `.e1l`, `.e2l`, `.e3l` | `wrong-bone` | The four patches lie on the proximal phalanges of fingers 5 to 2. Gray p. 452 separates the expansion that covers the first phalanx from the insertions: "the former is inserted into the base of the second phalanx" and the other slips "are inserted into the dorsal surface of the last phalanx". The table of expected bones for the end of the muscle is now the middle and distal phalanges, and a proximal-phalanx patch is refused (unit test). | Gray p. 452. The patches `e4` to `e7` stay: each lies on the middle phalanx of one finger, fifth to second (the table of shipped areas in the numbers block). The muscle reaches those four bones and stops short of the four distal ones (reach table), so it is partial. The patches are unreviewed |
+| `Ulnar head of flexor carpi ulnaris.ol` | `nearer-another-muscle` | Nearly all of its vertices lie in front of the ulna's centre and are nearer to the deep flexor of the fingers than to the head, and the distribution of distances (not only the nearest vertex) is far from the head. The counts are in the `pieces` and `evidence` of the withheld record. | Gray p. 448: the ulnar head arises from the medial margin of the olecranon and the upper two-thirds of the dorsal border of the ulna, by an aponeurosis |
+| `Adductor pollicis.el` | `nearer-another-muscle` | The area has two pieces. The small one is detached from both heads and lies on the capitate cartilage; it fails all three tests. The piece that touches the muscle has more of its vertices nearer to another muscle than the limit allows. The first round exported this area as an origin with ID `ta2-2526-l-o`. The name says end (`.el`) and the allowlist derives the kind from the name, so that ID and the correction are gone | Gray p. 462 lists the capitate bone among the origins of the muscle, and says nothing about this patch |
+| `Extensor carpi ulnaris.el` | `wrong-bone` | The patch lies on the triquetrum, close to it (`evidence`). The muscle itself reaches the fifth metacarpal (reach table), and the patch lies several millimetres from that bone. | Gray p. 454: inserted into the tubercle at the base of the fifth metacarpal. No replacement is built |
+| `Flexor pollicis longus.ol` | `detached-from-muscle` | The patch lies on the ulna, and its nearest point is far from the exported muscle (`evidence`). The other origin patch (`.o1l`, radius) touches the muscle | Gray p. 449: the muscle arises from the radius and the interosseous membrane, "and generally by a fleshy slip from the medial border of the coronoid process". Whether the model means that variable slip is not decided here. The reach table records the slip as variable and not required, and measures its bones (numbers block) |
+| `Extensor indicis.el` | `identity-unverified` | The patch lies on the distal phalanx of the index finger, and no opened source gives that bone for this end. | Gray p. 456: the tendon "joins the ulnar side of the tendon of the Extensor digitorum communis which belongs to the index finger"; no bone is named. It stays withheld until separate evidence names the bone |
 | `Deep head of flexor pollicis brevis.l` and its patches `.ol`, `.o1l` | `identity-unverified`, `head-withheld` | The head has two origin patches and no end patch. One (`.o1l`) lies on the first metacarpal, where Gray places the origin. The other (`.ol`) lies on the trapezium, which Gray does not name. The head stops short of the proximal phalanx of the thumb, where Gray ends it. A reviewer found the head's landmarks like those of the opponens pollicis; the measurement does not show that, so the head is not proved wrong, but no anatomist has looked at it | Gray p. 461. Withheld by decision until an anatomist has looked |
 
 ### Coverage of the muscle's shape
@@ -219,11 +220,21 @@ The numbers block lists every withheld object with its code. The cases that need
 
 ### Reach: the gap to the bones the source names
 
-For every muscle mesh, including those with no area, the build measures the gap between the muscle (the nearest vertex of its meshes) and each bone that the opened source names for that end (`reach` in `attachment-sources.json`, each tied to an entry with its page and quote; `muscles[].reach` in the manifest). A row says "all" when the source names several bones that all must be reached (the four distal phalanges, for example) and "any" when it names alternatives. `check:models` measures the gaps again from the decoded meshes and bones. The source's words for the ends are Gray (1918); where the book names a bone group and not a bone ("the base of the first phalanges"), the row lists the bones of the model that the words cover.
+For every muscle mesh, including those with no area, the build measures the gap between the muscle (the nearest vertex of its meshes) and each bone that the opened source names for that end. The table is `reach` in `attachment-sources.json`; `muscles[].reach` in the manifest has the measured rows. Each row of the table has:
 
-The table, the tolerance and what stops short are in the numbers block. **The tolerance is 2 mm, chosen from the data**: the gaps of the muscles that reach are all about a millimetre or less (the model's muscles touch their bone, or stop a hair from it), and the gaps of those that stop short start above 3 mm, so a tolerance anywhere between them gives the same result; 2 mm is in the middle of that empty stretch. The extensor digitorum is 11 to 23 mm short of its four distal phalanges, and the book says it ends there; the abductor pollicis brevis and the superficial head of the flexor pollicis brevis stop short of the proximal phalanx of the thumb, and the superficial head also stops short of the trapezium at its origin. No other end in the table stops short. Ends for which the opened text names no bone (for example an insertion into a fascia or a common tendon) are not measured; they are listed as not measured in "Limits and open questions".
+- the **targets** (`bones`, ids of the bones of the model) and a **mode**. `all` is the rule: when the book names several bones for one end together (the second and third metacarpals for the flexor carpi radialis, the capitate and two metacarpals for the oblique head of the adductor pollicis, humerus and ulna for the supinator), every one is required. `any` is allowed only where the book itself gives alternatives, and the row must then carry `anyWords`, the words of the book that say so. No row uses `any` now;
+- the **source**: the page and the whole passage of Gray (1918) about that end, one or more complete sentences joined by `[...]` where a figure caption or a running head cuts the text. A unit test finds every part in the opened text;
+- **`inferred`**: the targets that the book does not name for that part. They happen where the TA2 chapter names a head or a portion that Gray describes differently (the deltoid parts, the heads of the pronator teres, the extensor carpi ulnaris, the superficial head of the flexor pollicis brevis) or where the book says "the adjacent sides of the metacarpal bones" and names only some (the dorsal interossei). Each carries its reason. They are measured and counted all the same, and the manifest row repeats `inferred`.
 
-**What `complete` still does not say.** It says nothing about the colour, the smoothness or the anatomy of the mesh, only the two facts above. A mesh that reaches the bone can still be the wrong shape.
+- **`variable`**: bones of a slip that the book calls occasional or variable ("generally", "occasionally"), with `variableWords` that stand in the quote. They are measured and listed, and never change `ok`, so a muscle is not partial because it lacks a slip that many bodies lack;
+- **`sameSentence`**: set on both rows when one passage of the book gives the origin and the end of a muscle. A row that quotes the same passage for both ends without it fails the check;
+- **`reachRequired`**: the bones of each row written a second time, apart from the rows. The two must agree, so a target that is dropped from a row is seen.
+
+Every present muscle, and each of its exported parts that has a row of its own, must account for **both ends**: a measured row, or an entry of `notMeasured` with a source and a reason. A muscle with neither fails the build (`reachAccountProblems`, run on the inputs of the build and again by `check:models`). A row that the book does not settle is not measured, with the reason: **`notMeasured`** in the table and `reachNotMeasured` in the manifest. They are the ends where Gray gives a fascia or a common tendon and no bone (the origin of the extensor digiti minimi, the end of the palmaris longus), where the tendon joins another tendon (the extensor digiti minimi and the extensor indicis, which join the expansion of the extensor digitorum), the lumbricals (Gray gives the tendons of the deep flexor as the origin and the extensor expansion as the insertion), the end of the palmaris longus (a fascia), and the palmar interossei, of which the model has one of the three and the book describes each separately. The patch for the end of the extensor indicis is withheld for the same reason. `check:models` measures the gaps again from the decoded meshes and bones and finds each part of every quote in the opened text.
+
+The table, the tolerance and what stops short are in the numbers block. **The tolerance is 2 mm, chosen from the data**: the gaps of the rows that reach are all about a millimetre or less (the model's muscles touch their bone, or stop a hair from it), and the gaps of those that stop short start above 3 mm, so a tolerance anywhere between them gives the same result; 2 mm is in the middle of that empty stretch. The extensor digitorum reaches the four middle phalanges and stops 11 to 23 mm short of the four distal ones, where the book says the collateral slips end; the flexor carpi radialis reaches the second metacarpal and stops about 6 mm short of the third, to which the book says it sends a slip; the abductor pollicis brevis and the superficial head of the flexor pollicis brevis stop short of the proximal phalanx of the thumb, and the superficial head also stops short of the trapezium at its origin.
+
+**What `complete` still does not say.** It says nothing about the colour, the smoothness or the anatomy of the mesh, only the two facts above. A mesh that reaches the bone can still be the wrong shape. And "each far end reaches the bone" holds only for the ends that were measured: `reachMeasured` in the manifest says, for the origin and for the end of every muscle, `measured`, `partly` (some of its parts are not measured) or `not-measured`. A muscle whose far end is `not-measured` can be `complete` and say nothing about that end. A viewer must not turn `complete` into "the whole muscle is checked" for such a muscle.
 
 **Suspicious, and kept.** Nothing else fails a rule, and an anatomist should still look at these:
 
@@ -239,78 +250,78 @@ The table, the tolerance and what stops short are in the numbers block. **The to
 
 | What | Number |
 | --- | ---: |
-| Meshes in the four files | 171 |
+| Meshes in the four files | 170 |
 | Meshes of the layer `muscles` | 50 |
 | Meshes of the layer `bones` | 32 |
 | Meshes of the layer `context` | 27 |
-| Meshes of the layer `attachments` | 62 |
+| Meshes of the layer `attachments` | 61 |
 | Muscles of the region in the manifest | 42 |
 | Muscles with a mesh | 40 |
-| Coverage `complete` | 36 |
-| Coverage `partial` | 4 |
+| Coverage `complete` | 35 |
+| Coverage `partial` | 5 |
 | Coverage `missing` | 2 |
-| Withheld objects (muscle heads, areas) | 1, 20 |
-| Areas that are `unreviewed` | 62 |
+| Withheld objects (muscle heads, areas) | 1, 21 |
+| Areas that are `unreviewed` | 61 |
 | Areas mirrored from the right | 3 |
 | Tendon triangles, in how many muscle meshes | 39,023 in 44 of 50 |
 | Mirror evidence: pairs, largest distance | 94, 0.0455 mm |
 | Source model commit | `4a317a3b` |
 
-**Files** (bytes; deviation is the largest of the layer, with its limit)
+**Files** (raw bytes, which do not depend on the machine; compressed sizes are a hand-run measurement in the section Results; deviation is the largest of the layer, with its limit)
 
-| File (hash) | Meshes | Triangles (source to output) | Bytes | gzip | Brotli | Largest deviation (limit) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `muscles` (`7d32556c39e3`) | 50 | 122,000 to 116,632 | 648,356 | 451,720 | 422,014 | 0.165 mm (0.197) |
-| `bones` (`dbd6e98dfaa6`) | 32 | 46,856 to 24,774 | 192,260 | 114,455 | 106,669 | 0.148 mm (0.15) |
-| `context` (`59ca7e776efe`) | 27 | 121,413 to 13,977 | 111,840 | 67,852 | 62,981 | 0.962 mm (1) |
-| `attachments` (`e6035d366c15`) | 62 | 112,120 to 21,996 | 202,828 | 104,351 | 96,904 | 0.147 mm (0.15) |
-| First view (muscles, bones, context) | 109 | 155,383 | 952,456 | 634,027 | 591,664 |  |
+| File (hash) | Meshes | Triangles (source to output) | Bytes | Largest deviation (limit) |
+| --- | ---: | ---: | ---: | ---: |
+| `muscles` (`7d32556c39e3`) | 50 | 122,000 to 116,632 | 648,356 | 0.165 mm (0.197) |
+| `bones` (`dbd6e98dfaa6`) | 32 | 46,856 to 24,774 | 192,260 | 0.148 mm (0.15) |
+| `context` (`59ca7e776efe`) | 27 | 121,413 to 13,977 | 111,840 | 0.962 mm (1) |
+| `attachments` (`aac11f490dfa`) | 61 | 111,896 to 21,944 | 201,044 | 0.147 mm (0.15) |
+| First view (muscles, bones, context) | 109 | 155,383 | 952,456 |  |
 
-Manifest: 138,811 bytes. Budget: first view at most 3,145,728 bytes, attachments at most 2,097,152.
+Manifest: 142,758 bytes. Budget: first view at most 3,145,728 bytes, attachments at most 2,097,152.
 
 **How far the end of every muscle stops short of the bone the opened source names** (millimetres, from the source meshes; tolerance 2 mm; "all" means every listed bone, "any" the nearest of them)
 
 | Muscle or part | End | Mode | Gap (mm) | Result |
 | --- | ---: | ---: | ---: | ---: |
 | `ta2-2500` | end | all | 23.15 | **stops short** |
+| `ta2-2481` | end | all | 6.10 | **stops short** |
 | `ta2-2522/superficial-head-of-flexor-pollicis-brevis` | origin | all | 5.63 | **stops short** |
 | `ta2-2521` | end | all | 4.85 | **stops short** |
 | `ta2-2522` | end | all | 3.35 | **stops short** |
 | `ta2-2481` | origin | all | 1.07 | reaches |
 | `ta2-2482` | origin | all | 1.07 | reaches |
+| `ta2-2486/humero-ulnar-head-of-flexor-digitorum-superficialis` | origin | all | 0.74 | reaches |
 | `ta2-2478/superficial-head-of-pronator-teres` | origin | all | 0.53 | reaches |
 | `ta2-2478/deep-head-of-pronator-teres` | origin | all | 0.20 | reaches |
-| `ta2-2534` | end | any | 0.14 | reaches |
 | `ta2-2464/long-head-of-biceps-brachii` | origin | all | 0.11 | reaches |
 | `ta2-2530` | origin | all | 0.09 | reaches |
 | `ta2-2533` | end | all | 0.07 | reaches |
 | `ta2-2493` | origin | all | 0.06 | reaches |
-| `ta2-2506` | end | all | 0.05 | reaches |
 | `ta2-2496` | origin | all | 0.05 | reaches |
 | `ta2-2483/ulnar-head-of-flexor-carpi-ulnaris` | origin | all | 0.03 | reaches |
 | `ta2-2531` | origin | all | 0.03 | reaches |
 | `ta2-2497` | end | all | 0.03 | reaches |
+| `ta2-2521` | origin | all | 0.03 | reaches |
 | `ta2-2486` | end | all | 0.03 | reaches |
 | `ta2-2491` | end | all | 0.03 | reaches |
 | `ta2-2471/long-head-of-triceps-brachii` | origin | all | 0.03 | reaches |
-| `ta2-2486/humero-ulnar-head-of-flexor-digitorum-superficialis` | origin | any | 0.03 | reaches |
 | `ta2-2507` | end | all | 0.02 | reaches |
 | `ta2-2510` | origin | all | 0.02 | reaches |
-| `ta2-2521` | origin | any | 0.01 | reaches |
+| `ta2-2517` | origin | all | 0.02 | reaches |
 | `ta2-2464` | end | all | 0.01 | reaches |
 | `ta2-2515` | origin | all | 0.01 | reaches |
 | `ta2-2491` | origin | all | 0.01 | reaches |
 | `ta2-2507/humeral-head-of-extensor-carpi-ulnaris` | origin | all | 0.01 | reaches |
+| `ta2-2512` | origin | all | 0.01 | reaches |
 | `ta2-2452/clavicular-part-of-deltoid-muscle` | origin | all | 0.01 | reaches |
-| `ta2-2517` | origin | any | 0.01 | reaches |
 | `ta2-2530` | end | all | 0.01 | reaches |
 | `ta2-2483` | end | all | 0.01 | reaches |
 | `ta2-2492` | origin | all | 0.01 | reaches |
 | `ta2-2518` | end | all | 0.01 | reaches |
-| `ta2-2534` | origin | any | 0.01 | reaches |
-| `ta2-2515` | end | all | 0.01 | reaches |
+| `ta2-2533` | origin | all | 0.01 | reaches |
 | `ta2-2468` | origin | all | 0.01 | reaches |
 | `ta2-2500` | origin | all | 0.01 | reaches |
+| `ta2-2526/oblique-head-of-adductor-pollicis` | origin | all | 0.01 | reaches |
 | `ta2-2469` | end | all | 0.01 | reaches |
 | `ta2-2496` | end | all | 0.01 | reaches |
 | `ta2-2518` | origin | all | 0.01 | reaches |
@@ -319,7 +330,6 @@ Manifest: 138,811 bytes. Budget: first view at most 3,145,728 bytes, attachments
 | `ta2-2510` | end | all | 0.01 | reaches |
 | `ta2-2462` | origin | all | 0.01 | reaches |
 | `ta2-2471` | end | all | 0.01 | reaches |
-| `ta2-2481` | end | all | 0.01 | reaches |
 | `ta2-2499` | end | all | 0.01 | reaches |
 | `ta2-2516` | end | all | 0.01 | reaches |
 | `ta2-2526` | end | all | 0.01 | reaches |
@@ -336,7 +346,6 @@ Manifest: 138,811 bytes. Budget: first view at most 3,145,728 bytes, attachments
 | `ta2-2486/radial-head-of-flexor-digitorum-superficialis` | origin | all | 0.00 | reaches |
 | `ta2-2492` | end | all | 0.00 | reaches |
 | `ta2-2493` | end | all | 0.00 | reaches |
-| `ta2-2512` | origin | any | 0.00 | reaches |
 | `ta2-2517` | end | all | 0.00 | reaches |
 | `ta2-2525` | origin | all | 0.00 | reaches |
 | `ta2-2459` | origin | all | 0.00 | reaches |
@@ -344,14 +353,12 @@ Manifest: 138,811 bytes. Budget: first view at most 3,145,728 bytes, attachments
 | `ta2-2471/lateral-head-of-triceps-brachii` | origin | all | 0.00 | reaches |
 | `ta2-2507/ulnar-head-of-extensor-carpi-ulnaris` | origin | all | 0.00 | reaches |
 | `ta2-2526/transverse-head-of-adductor-pollicis` | origin | all | 0.00 | reaches |
-| `ta2-2533` | origin | any | 0.00 | reaches |
 | `ta2-2460` | origin | all | 0.00 | reaches |
 | `ta2-2471/medial-head-of-triceps-brachii` | origin | all | 0.00 | reaches |
 | `ta2-2483/humeral-head-of-flexor-carpi-ulnaris` | origin | all | 0.00 | reaches |
 | `ta2-2499` | origin | all | 0.00 | reaches |
 | `ta2-2512` | end | all | 0.00 | reaches |
 | `ta2-2525` | end | all | 0.00 | reaches |
-| `ta2-2526/oblique-head-of-adductor-pollicis` | origin | any | 0.00 | reaches |
 | `ta2-2531` | end | all | 0.00 | reaches |
 | `ta2-2452/scapular-spinal-part-of-deltoid-muscle` | origin | all | 0.00 | reaches |
 | `ta2-2458` | origin | all | 0.00 | reaches |
@@ -359,12 +366,31 @@ Manifest: 138,811 bytes. Budget: first view at most 3,145,728 bytes, attachments
 | `ta2-2497` | origin | all | 0.00 | reaches |
 | `ta2-2516` | origin | all | 0.00 | reaches |
 
+**Occasional slips that the book names** (measured, not required; they never change `ok`)
+
+| Muscle or part | End | Bone | Gap (mm) |
+| --- | ---: | ---: | ---: |
+| `ta2-2492` | origin | `ta2-1230-l` | 9.80 |
+| `ta2-2492` | origin | `ta2-1180-l` | 77.44 |
+| `ta2-2517` | end | `ta2-1255-l` | 4.37 |
+
+**Muscles with an end that is not measured or only partly** (`reachMeasured` in the manifest)
+
+| Muscle | Origin | End |
+| --- | ---: | ---: |
+| `ta2-2482` | measured | not-measured |
+| `ta2-2506` | not-measured | not-measured |
+| `ta2-2515` | measured | not-measured |
+| `ta2-2532` | not-measured | not-measured |
+| `ta2-2534` | not-measured | not-measured |
+
 The largest gap that reaches is 1.07 mm and the smallest that stops short is 3.35 mm. The tolerance of 2 mm lies in that gap of the data: the muscles that reach do so within about a millimetre of surface (the model's meshes touch the bone or stop a hair from it), and nothing lies between a hair and 3 mm.
 
 **Partial muscles**
 
 | Muscle | Code | Why |
 | --- | ---: | ---: |
+| `ta2-2481` | `stops-short-of-insertion` | stops short: ta2-2481 end 6.1 mm |
 | `ta2-2500` | `stops-short-of-insertion` | stops short: ta2-2500 end 23.2 mm |
 | `ta2-2521` | `stops-short-of-insertion` | stops short: ta2-2521 end 4.8 mm |
 | `ta2-2522` | `part-withheld` | stops short: ta2-2522/superficial-head-of-flexor-pollicis-brevis origin 5.6 mm; ta2-2522 end 3.4 mm |
@@ -395,14 +421,81 @@ The largest gap that reaches is 1.07 mm and the smallest that stops short is 3.3
 | `Adductor pollicis.el` | attachments | `nearer-another-muscle` |
 | `Extensor carpi radialis longus.ol` | attachments | `nearer-another-muscle` |
 | `Extensor pollicis brevis.ol` | attachments | `nearer-another-muscle` |
+| `Extensor indicis.el` | attachments | `identity-unverified` |
 
-**The three tests on every piece of an area** (limits: own muscle within 0.5 mm, at most 0.3 of the vertices nearer to another muscle, at most 0.5 on cartilage). 69 pieces of the shipped areas and 21 of the withheld ones were measured on the source.
+**The three tests on every piece of an area** (a piece passes with its nearest point closer than 0.5 mm to the owner, less than 0.3 of its vertices nearer to another muscle and less than 0.5 on cartilage; at a limit exactly it is withheld). 68 pieces of the shipped areas and 22 of the withheld ones were measured on the source.
 
 | Test | Largest of the shipped pieces | Largest of the withheld pieces |
 | --- | ---: | ---: |
 | Nearest point to the owner (mm) | 0.228 | 39.128 |
 | Share nearer to another muscle | 0.234 | 1.000 |
 | Share on cartilage | 0.000 | 1.000 |
+
+**The areas that are shipped, and the bone each lies on** (all `unreviewed`)
+
+| Area | Kind | Bone it lies on | Mean distance (mm) |
+| --- | ---: | ---: | ---: |
+| `ta2-2452-l-acromial-part-of-deltoid-muscle-o` | origin | Scapula | 0.25 |
+| `ta2-2452-l-clavicular-part-of-deltoid-muscle-o` | origin | Clavicle | 0.25 |
+| `ta2-2452-l-e` | end | Humerus | 0.23 |
+| `ta2-2452-l-scapular-spinal-part-of-deltoid-muscle-o` | origin | Scapula | 0.25 |
+| `ta2-2457-l-o` | origin | Scapula | 0.26 |
+| `ta2-2458-l-e` | end | Humerus | 0.24 |
+| `ta2-2458-l-o` | origin | Scapula | 0.25 |
+| `ta2-2459-l-e` | end | Humerus | 0.25 |
+| `ta2-2459-l-o` | origin | Scapula | 0.25 |
+| `ta2-2460-l-e` | end | Humerus | 0.24 |
+| `ta2-2460-l-o` | origin | Scapula | 0.26 |
+| `ta2-2462-l-o` | origin | Scapula | 0.25 |
+| `ta2-2464-l-e` | end | Radius | 0.26 |
+| `ta2-2464-l-long-head-of-biceps-brachii-o` | origin | Scapula | 0.25 |
+| `ta2-2464-l-short-head-of-biceps-brachii-o` | origin | Scapula | 0.25 |
+| `ta2-2468-l-o` | origin | Scapula | 0.25 |
+| `ta2-2469-l-e` | end | Ulna | 0.25 |
+| `ta2-2469-l-o` | origin | Humerus | 0.25 |
+| `ta2-2471-l-e` | end | Ulna | 0.44 |
+| `ta2-2471-l-lateral-head-of-triceps-brachii-o` | origin | Humerus | 0.24 |
+| `ta2-2471-l-long-head-of-triceps-brachii-o` | origin | Scapula | 0.25 |
+| `ta2-2471-l-medial-head-of-triceps-brachii-o` | origin | Humerus | 0.25 |
+| `ta2-2478-l-e` | end | Radius | 0.23 |
+| `ta2-2483-l-e` | end | Pisiform bone | 0.25 |
+| `ta2-2486-l-e` | end | Middle phalanx of fifth finger of hand | 0.25 |
+| `ta2-2486-l-e1` | end | Middle phalanx of fourth finger of hand | 0.25 |
+| `ta2-2486-l-e2` | end | Middle phalanx of third finger of hand | 0.25 |
+| `ta2-2486-l-e3` | end | Middle phalanx of second finger of hand | 0.25 |
+| `ta2-2486-l-o` | origin | Radius | 0.24 |
+| `ta2-2491-l-e` | end | Distal phalanx of fifth finger of hand | 0.24 |
+| `ta2-2491-l-e1` | end | Distal phalanx of fourth finger of hand | 0.24 |
+| `ta2-2491-l-e2` | end | Distal phalanx of third finger of hand | 0.24 |
+| `ta2-2491-l-e3` | end | Distal phalanx of second finger of hand | 0.24 |
+| `ta2-2492-l-e` | end | Distal phalanx of first finger of hand | 0.25 |
+| `ta2-2492-l-o1` | origin | Radius | 0.38 |
+| `ta2-2493-l-e` | end | Radius | 0.29 |
+| `ta2-2493-l-o` | origin | Ulna | 0.24 |
+| `ta2-2496-l-e` | end | Radius | 0.24 |
+| `ta2-2497-l-e` | end | Second metacarpal bone | 0.23 |
+| `ta2-2499-l-e` | end | Third metacarpal bone | 0.24 |
+| `ta2-2500-l-e4` | end | Middle phalanx of fifth finger of hand | 0.23 |
+| `ta2-2500-l-e5` | end | Middle phalanx of fourth finger of hand | 0.24 |
+| `ta2-2500-l-e6` | end | Middle phalanx of third finger of hand | 0.25 |
+| `ta2-2500-l-e7` | end | Middle phalanx of second finger of hand | 0.24 |
+| `ta2-2510-l-e` | end | Ulna | 0.23 |
+| `ta2-2512-l-e` | end | Radius | 0.26 |
+| `ta2-2512-l-o` | origin | Ulna | 0.25 |
+| `ta2-2515-l-o` | origin | Ulna | 0.79 |
+| `ta2-2516-l-e` | end | Distal phalanx of first finger of hand | 0.24 |
+| `ta2-2516-l-o` | origin | Ulna | 1.17 |
+| `ta2-2517-l-e` | end | First metacarpal bone | 0.24 |
+| `ta2-2517-l-o` | origin | Radius | 4.48 |
+| `ta2-2526-l-e1` | end | Proximal phalanx of first finger of hand | 0.23 |
+| `ta2-2529-l-e` | end | Proximal phalanx of fifth finger of hand | 0.24 |
+| `ta2-2529-l-o` | origin | Pisiform bone | 0.25 |
+| `ta2-2531-l-o` | origin | Hamate bone | 0.24 |
+| `ta2-2533-l-o` | origin | Fifth metacarpal bone | 0.23 |
+| `ta2-2533-l-o1` | origin | Fourth metacarpal bone | 0.24 |
+| `ta2-2533-l-o2` | origin | Third metacarpal bone | 0.24 |
+| `ta2-2533-l-o3` | origin | Second metacarpal bone | 0.24 |
+| `ta2-2533-l-o4` | origin | First metacarpal bone | 0.24 |
 
 Areas with a reviewed exception for the distance to their bone: `ta2-2516-l-o` (1.17 mm), `ta2-2517-l-o` (4.481 mm).
 
@@ -420,6 +513,11 @@ Areas with a reviewed exception for the distance to their bone: `ta2-2516-l-o` (
 - a deny rule hits a name, a material or a collection recorded in the manifest;
 - a mesh named left is not on the left by more than 2 mm;
 - a mesh deviates from its source by more than its limit;
+- an accessor does not belong to its own mesh (the builder names each accessor after its mesh, so two meshes that swap their normals are found though each accessor is still used once);
+- a muscle does not account for both ends in the table of sources (neither a measured row nor a `notMeasured` entry), a row has other targets than `reachRequired`, one passage stands for the origin and the end without `sameSentence`, or the manifest's `inferred`, `variable` or `reachMeasured` differ from the table;
+- the evidence of a repair is wrong: not exactly one record for each mirrored area, a distance that is missing or negative, a record that `judgeRepair` refuses again, a record that names another area or other bones than the repaired mesh and its bone, or a `boneException` that differs from the entry of the table of sources;
+- a withheld object has a row, an owner, a part, a kind or an index that its name does not give (a deliberate change of kind needs a sourced `kindOverride`), or the manifest says another part or kind than the allowlist (derived from the TA2 chapter as for an exported object);
+- a piece of an area lies at a limit exactly (a limit is a withheld value: a piece passes only below `ownerMinMm`, `otherShare` and `cartilageShare`);
 - the size limits are broken: the first view (muscles, bones, context) at most 3 MB, attachments at most 2 MB;
 - the credits text of either language lacks the authors, the BodyParts3D notice word for word, the licence, the link to its conditions or the list of changes;
 - the manifest contains the path of a computer.
@@ -472,6 +570,7 @@ Measured on the pinned model (Blender 5.3.1, glTF-Transform 4.5.1, meshoptimizer
 
 - **Budget.** The first view is far below its limit and the attachments are far below theirs (numbers block). The muscles keep almost all their triangles because the limit of 0.15 to 0.2 mm is tight against meshes that are already coarse; the bones, the context and the areas lose most.
 - **Deviation.** Every mesh is within its limit, measured on the decoded files; the largest of each layer is in the numbers block.
+- **Compressed sizes** (hand-run on 2026-12-20, Node 24.14.1 with zlib 1.3.1, on the three files of the first view; they depend on the zlib of the Node that runs them, so the numbers block does not generate them): gzip level 9 gives 634,027 bytes and Brotli 591,664 bytes.
 - **Output twice.** `pnpm model:build` run twice, and `shasum -a 256` of the four files and the manifest identical both times; the file names carry the first 12 digits (numbers block). `node scripts/model-build.mjs --check` rebuilds in memory and agrees.
 - **Meshopt against Draco** (`node scripts/model-compare-draco.mjs`, run on the files of this build). The script makes one float document from the committed files (dequantised, every extension removed), encodes it once with meshopt and twice with Draco (both with 14-bit positions; normals at 8 bits like the shipped files, and at 10), stops if an output uses the wrong codec, and decodes each in Node. Size in KB, raw / gzip / Brotli; decode time in Node for one file on one computer, so only the order counts:
 
@@ -485,8 +584,8 @@ Measured on the pinned model (Blender 5.3.1, glTF-Transform 4.5.1, meshoptimizer
   **Draco is smaller on every layer.** For the first view it is 478 KB in Brotli (345 + 81 + 52) against 577 KB for meshopt, 99 KB or 17 % less. It decodes about 3 to 7 times slower in Node (36 ms against 6 ms for the first view).
 
   **Is meshopt still the right choice?** Yes, for now, and the reasons are not the size. (1) The first view is a third of its budget, and a gain of about 100 KB on the wire is small. (2) Draco needs its decoder in the page: three.js ships a wasm decoder of about 63 KB gzip (49 KB Brotli) plus a wrapper, against 8 KB for the meshopt decoder, which takes back about half of the gain on the first visit and all of it for a learner who loads only the muscles. (3) Decoding Draco is tens of milliseconds on a fast computer and has to run in a worker on a phone, where it may be several times slower (not measured); meshopt decodes in a few milliseconds on the main thread. (4) The tendon border (duplicated border vertices and a normalised 8-bit attribute) has been proved to survive only with meshopt; Draco reorders and may re-merge vertices, and that has not been tested. (5) The pipeline, the checks and the browser tests are built on meshopt. This should be looked at again when the whole body (242 muscles, four to five times the muscles file) approaches the budget: Draco would then save about 270 KB in Brotli on the muscles alone.
-- **Crossing** (`node scripts/model-compare-crossing.mjs`, on the muscles file, which this round did not change): of 1,098 ordered pairs of muscle meshes with overlapping boxes, 237 have vertices inside another muscle in the source. Vertices inside another muscle: 6,796 in the source and 6,891 in the output. Deepest crossing: 7.322 mm in the source and 7.325 mm in the output. Largest increase in depth for any pair: 0.063 mm (oblique head of the adductor pollicis inside the opponens pollicis). So the output crosses no more than the source.
-- **Pictures** (source on the left, output on the right, three.js with studio light on a dark stage, tendon in pale, drawn with a one-off page that is not in the repository): made with the first version of the export; the muscle meshes are the same bytes now. Front, back and both sides at region level, and close-ups of the short head of the biceps, the flexor digitorum superficialis, the supraspinatus, the abductor pollicis brevis and the opponens digiti minimi. The silhouettes and the tendon borders are the same. The tendon border is sharp and has no seam. The abductor pollicis brevis and the other small hand muscles are coarse in the model itself (300 to 700 vertices), and the output is as coarse as the source and no coarser. Pictures of the muscles that stop short of their bone were drawn for the review of this round (not in the repository): the extensor digitorum ends on the proximal phalanges without reaching the last ones, and the abductor and the flexor of the thumb end in the air before the proximal phalanx.
+- **Crossing** (`node scripts/model-compare-crossing.mjs`, on the muscles file, which this round did not change): of 1,098 ordered pairs of muscle meshes with overlapping boxes, 237 have vertices inside another muscle in the source. The output crosses a little more than the source: 6,891 vertices inside another muscle against 6,796 (95 more), and the deepest crossing is 7.325 mm against 7.322 mm. The largest increase in depth for any pair is 0.063 mm (oblique head of the adductor pollicis inside the opponens pollicis). Simplifying moves vertices, so a small increase is expected; nothing in the build removes crossings.
+- **Pictures** (source on the left, output on the right, three.js with studio light on a dark stage, tendon in pale, drawn with a one-off page that is not in the repository): made with the first version of the export; the muscle meshes are the same bytes now. Front, back and both sides at region level, and close-ups of the short head of the biceps, the flexor digitorum superficialis, the supraspinatus, the abductor pollicis brevis and the opponens digiti minimi. The silhouettes and the tendon borders are the same. The tendon border is sharp and has no seam. The abductor pollicis brevis and the other small hand muscles are coarse in the model itself (300 to 700 vertices), and the output is as coarse as the source and no coarser. Pictures of the muscles that stop short of their bone were drawn for the review of this round (not in the repository): the extensor digitorum ends on the middle phalanges and its tendons stop before the distal ones, and the abductor and the flexor of the thumb end in the air before the proximal phalanx.
 - **Sides.** Every mesh is on the correct side by the 2 mm rule. Three areas were repaired (above).
 - **Browser.** The Playwright runs of `model-files.spec.ts` and `credits.spec.ts`, each on desktop and phone, pass. Loading all four files and decoding them took under a second in headless Chromium here.
 
@@ -495,7 +594,7 @@ Measured on the pinned model (Blender 5.3.1, glTF-Transform 4.5.1, meshoptimizer
 - Names, shapes and placement of the muscles are the model's. The model report says that nobody has checked them against an anatomy source, and this issue does not change that. The meshes are `from-model`, not reviewed by an anatomist.
 - **No area is reviewed.** All areas are `unreviewed`; the review that turns one into `reviewed` is a later issue, against an opened source, by someone who looked at the area on the bone. Until then a viewer shows none.
 - The anatomist's list: the one area whose material disagrees with its name (`ta2-2471-l-long-head-of-triceps-brachii-o`), the exceptions for the distance to the bone, the withheld objects, the muscles that stop short of their bone, the palmar interossei (one of three), the small separate pieces of three muscle meshes, and the two areas named "Common ..." that belong to no muscle. Withheld objects need a decision before they return.
-- **Ends not measured.** The reach is measured only where the opened text names a bone for the end. Ends that Gray gives as a fascia, a common tendon or a general region (the origin of the extensor digiti minimi "from the common Extensor tendon", for example), and the muscles with no row in the reach table, have no measure. The distal extent of several muscles is therefore as the model has it.
+- **Ends not measured.** The reach is measured only where the opened text names a bone for the end, and `inferred` targets rest on a match of names that no anatomist has checked. The ends listed under `notMeasured` have no measure, so the extent of those muscles is as the model has it.
 - **Tests on areas are a screen, not a proof.** A piece can pass all three tests and still be on the wrong spot of the right bone. The tolerances were chosen from this model's measurements and may need a second look when the right side is added.
 - The table of expected attachments lists bones by TA2 term from one text (Gray, 1918), whose terms are older than TA2. It does not say which metacarpal or which finger. A second text should confirm what the first says before the teaching texts rely on it.
 - The measure of deviation uses vertices, not interior points. One mesh is kept unsimplified because the simplifier's estimate missed a spike.

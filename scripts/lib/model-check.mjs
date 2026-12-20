@@ -28,12 +28,14 @@ import {
   GEOMETRY_REASONS,
   ID_PATTERN,
   inRanges,
+  judgeRepair,
   LAYERS,
   LICENCE,
   MUSCLE_MIN_LIMIT_MM,
   muscleMeshId,
   nameOverrideProblems,
   REGION,
+  reachMeasured,
   SOURCE,
   STATES,
   sideProblem,
@@ -42,7 +44,11 @@ import {
 } from "./model-export.mjs";
 import { buildTree, surfaceDistance } from "./model-geometry.mjs";
 import { readGlb } from "./model-gltf.mjs";
-import { anatomyShapeProblems, manifestShapeProblems } from "./model-shape.mjs";
+import {
+  anatomyShapeProblems,
+  manifestShapeProblems,
+  reachAccountProblems,
+} from "./model-shape.mjs";
 
 // What is measured again from the decoded files differs a little from what was measured on the source, because the
 // files are simplified (by at most the limit of each mesh) and quantised. These are the tolerances.
@@ -131,6 +137,7 @@ export async function checkModels(manifest, io, context, options = {}) {
   const shape = [
     ...manifestShapeProblems(manifest),
     ...anatomyShapeProblems(context.anatomy),
+    ...reachAccountProblems(context.allowlist, context.anatomy),
   ];
   let rest;
   try {
@@ -390,7 +397,12 @@ async function checkModelsBody(
             bad(
               `${at}: it lies ${m.boneMeanMm} mm from its bone on average with no reviewed exception`,
             );
-        }
+          else if (m.boneException !== ex.reason)
+            bad(
+              `${at}: its exception is "${m.boneException}", the table of sources says "${ex.reason}"`,
+            );
+        } else if (m.boneException !== undefined)
+          bad(`${at}: it records an exception though it touches its bone`);
       }
       if (
         m.repair !== undefined &&
@@ -431,6 +443,51 @@ async function checkModelsBody(
         bad(`${at}: no count of cartilage triangles`);
     }
   }
+  // The repairs: one evidence record for each reconstructed area, and the rule judges the record again.
+  const mirrored = manifest.meshes.filter((m) => m.repair !== undefined);
+  const repairRecords = manifest.evidence?.repairs ?? [];
+  const wantRepaired = allowlist.areas.filter(
+    (a) => a.repair === "mirror-of-misnamed-right",
+  ).length;
+  if (mirrored.length !== wantRepaired)
+    bad(`${mirrored.length} repaired areas, the allowlist has ${wantRepaired}`);
+  if (repairRecords.length !== mirrored.length)
+    bad(
+      `${repairRecords.length} repair records for ${mirrored.length} repaired areas`,
+    );
+  for (const m of mirrored) {
+    const found = repairRecords.filter((r) => r.id === m.id);
+    if (found.length !== 1) {
+      bad(`${m.id}: it has ${found.length} repair records, not one`);
+      continue;
+    }
+    const { mirrored: a, original: b } = found[0];
+    // The record names this mesh, its bone, and the same bone on the right side.
+    const boneName = manifest.meshes.find((x) => x.id === m.bone)?.originalName;
+    if (found[0].area !== m.originalName)
+      bad(`${m.id}: its repair record is for "${found[0].area}"`);
+    if (
+      !boneName ||
+      a?.bone !== boneName ||
+      b?.bone !== boneName?.replace(/\.l$/, ".r")
+    )
+      bad(
+        `${m.id}: its repair record names the bones "${a?.bone}" and "${b?.bone}", the area lies on "${boneName}"`,
+      );
+    if (
+      ![a?.meanMm, a?.maxMm, a?.minMm, b?.meanMm, b?.maxMm].every(
+        (v) => finite(v) && v >= 0,
+      )
+    )
+      bad(
+        `${m.id}: its repair record has a distance that is missing or negative`,
+      );
+    else {
+      const verdict = judgeRepair({ mirrored: a, original: b });
+      if (!verdict.ok)
+        bad(`${m.id}: the repair rule refuses it (${verdict.reason})`);
+    }
+  }
   const exportedNames = new Set(manifest.meshes.map((m) => m.originalName));
 
   // ---- what is withheld
@@ -464,7 +521,10 @@ async function checkModelsBody(
       (got.reason !== w.reason ||
         got.muscleId !== w.muscleId ||
         got.layer !== w.layer ||
-        (w.layer === "muscles" && got.ta2Id !== w.ta2Row))
+        (got.part ?? null) !== (w.part ?? null) ||
+        (w.layer === "muscles" && got.ta2Id !== w.ta2Row) ||
+        (w.layer === "attachments" &&
+          got.kind !== (areaKind(w) === "o" ? "origin" : "end")))
     )
       bad(`${w.name}: the manifest says something else than the allowlist`);
   }
@@ -571,10 +631,15 @@ async function checkModelsBody(
           r.bones.map((b) => b.id),
           spec.bones,
         ) ||
-        r.mode !== spec.mode
+        r.mode !== spec.mode ||
+        !sameJson(r.inferred, spec.inferred ?? []) ||
+        !sameJson(
+          (r.variable ?? []).map((b) => b.id),
+          spec.variable ?? [],
+        )
       )
         bad(
-          `${m.id}: the reach of ${r.key} (${r.kind}) names other bones than the table`,
+          `${m.id}: the reach of ${r.key} (${r.kind}) names other bones, inferred or variable targets than the table`,
         );
       const stated = reachBoneTerms(spec.bones, manifest);
       const listed = (
@@ -596,6 +661,28 @@ async function checkModelsBody(
           `${m.id}: the reach of ${r.key} (${r.kind}) is ok=${r.ok} at ${r.gapMm} mm, the tolerance is ${REACH_TOLERANCE_MM} mm`,
         );
     }
+    const wantNot = (anatomy.notMeasured ?? [])
+      .filter((x) => x.key.split("/")[0] === m.id)
+      .map((x) => `${x.key} ${x.kind}`)
+      .sort();
+    if (
+      m.state !== "missing" &&
+      !sameJson(
+        (m.reachNotMeasured ?? []).map((x) => `${x.key} ${x.kind}`).sort(),
+        wantNot,
+      )
+    )
+      bad(
+        `${m.id}: its list of ends that are not measured differs from the table of the sources`,
+      );
+    if (
+      m.state !== "missing" &&
+      !sameJson(
+        m.reachMeasured,
+        reachMeasured(reachRows, m.reachNotMeasured ?? []),
+      )
+    )
+      bad(`${m.id}: reachMeasured does not follow from its rows`);
     const want = coverageOf({
       stopsShort: reachRows.some((r) => !r.ok),
       meshes: own.length,
@@ -679,6 +766,12 @@ async function checkModelsBody(
         bad(
           `${n.name}: it uses ${n.distinctAccessors} different accessors, ${wantAcc} are expected`,
         );
+      // Each accessor belongs to its own mesh: the writer names it after the mesh, so a swap shows.
+      for (const [sem, got] of Object.entries(n.accessorNames)) {
+        const want = `${n.name}-${sem === "POSITION" || sem === "NORMAL" ? sem.toLowerCase() : sem === "indices" ? "indices" : sem}`;
+        if (got !== want)
+          bad(`${n.name}: its ${sem} accessor is "${got}", not "${want}"`);
+      }
       if (n.mode !== 4)
         bad(`${n.name}: its primitive mode is ${n.mode}, not triangles`);
       if (n.material !== LAYERS[f.layer]?.material.name)
@@ -941,6 +1034,23 @@ async function checkModelsBody(
           `${fileKey}|reach|${r.key}|${r.kind}|${r.bones.map((b) => b.id).join(",")}|${r.mode}`,
           () => reachGap(shapes, trees, r.mode),
         );
+        for (const v of r.variable ?? []) {
+          const vt = decoded.has(v.id) ? treeOfMesh(v.id) : null;
+          if (!vt) {
+            bad(
+              `${mu.id}: ${r.key} (${r.kind}) names the variable bone ${v.id}, which the files do not have`,
+            );
+            continue;
+          }
+          const vg = cached(
+            `${fileKey}|reachv|${r.key}|${r.kind}|${v.id}`,
+            () => reachGap(shapes, [vt], "all"),
+          );
+          if (Math.abs(vg.gapMm - v.gapMm) > DECODED_TOLERANCE.mm)
+            bad(
+              `${mu.id}: ${r.key} (${r.kind}) stops ${vg.gapMm.toFixed(2)} mm from the variable bone ${v.id} in the file, the manifest says ${v.gapMm}`,
+            );
+        }
         r.bones.forEach((b, i) => {
           if (Math.abs(got.gaps[i] - b.gapMm) > DECODED_TOLERANCE.mm)
             bad(

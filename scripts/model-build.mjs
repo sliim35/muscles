@@ -51,6 +51,7 @@ import {
   muscleMeshId,
   nameOverrideProblems,
   REGION,
+  reachMeasured,
   SIDE_TOLERANCE_M,
   SOURCE,
   sideProblem,
@@ -75,6 +76,10 @@ import {
   windForDeterminant,
 } from "./lib/model-geometry.mjs";
 import { COMPRESSION, readGlb, writeGlb } from "./lib/model-gltf.mjs";
+import {
+  anatomyShapeProblems,
+  reachAccountProblems,
+} from "./lib/model-shape.mjs";
 import { specNumbers, withNumbers } from "./lib/model-spec.mjs";
 import { PINS } from "./model-report.mjs";
 
@@ -144,6 +149,15 @@ export function loadInputs() {
   });
   if (problems.length)
     throw new Error(`The allowlist is wrong:\n  ${problems.join("\n  ")}`);
+  // The table of the sources must be whole, and every present muscle must account for both of its ends.
+  const anatomyProblems = [
+    ...anatomyShapeProblems(anatomy),
+    ...reachAccountProblems(allow, anatomy),
+  ];
+  if (anatomyProblems.length)
+    throw new Error(
+      `The table of the sources is wrong:\n  ${anatomyProblems.join("\n  ")}`,
+    );
   return { allow, muscles, rowIndex, chapter, anatomy };
 }
 
@@ -599,7 +613,7 @@ export async function build({ log = () => {}, sourceSink } = {}) {
       const tested = testsOf(shapeOf(rec, false), w.muscleId, w.part ?? null);
       return {
         ...base,
-        kind: w.kind === "o" ? "origin" : "end",
+        kind: areaKind(w) === "o" ? "origin" : "end",
         pieces: publicStats(tested),
         evidence: {
           bone: c.nearest[0].bone,
@@ -790,11 +804,18 @@ export async function build({ log = () => {}, sourceSink } = {}) {
             `${key}: ${spec.bones.join(", ")} is no bone of the limb`,
           );
         const r = reachGap(shapes, names.map(treeOf), spec.mode);
+        const variable = (spec.variable ?? []).map((id) => {
+          const n = boneObjectOfId.get(id);
+          if (!n) throw new Error(`${key}: ${id} is no bone of the limb`);
+          return { id, gapMm: reachGap(shapes, [treeOf(n)], "all").gapMm };
+        });
         rows.push({
           key,
           kind,
           mode: spec.mode,
           bones: spec.bones.map((b, i) => ({ id: b, gapMm: r.gaps[i] })),
+          inferred: spec.inferred ?? [],
+          ...(variable.length ? { variable } : {}),
           gapMm: r.gapMm,
           ok: r.gapMm <= REACH_TOLERANCE_MM,
         });
@@ -818,6 +839,9 @@ export async function build({ log = () => {}, sourceSink } = {}) {
       .filter((x) => x.layer === "muscles" && x.muscleId === m.id)
       .reduce((n, x) => n + x.components, 0);
     const reach = reachOf(m.id);
+    const reachNotMeasured = (anatomy.notMeasured ?? [])
+      .filter((x) => x.key.split("/")[0] === m.id)
+      .map((x) => ({ key: x.key, kind: x.kind }));
     const cover = coverageOf({
       stopsShort: reach.some((r) => !r.ok),
       meshes: meshes.length,
@@ -853,6 +877,8 @@ export async function build({ log = () => {}, sourceSink } = {}) {
               }
             : {}),
           reach,
+          reachNotMeasured,
+          reachMeasured: reachMeasured(reach, reachNotMeasured),
           meshes,
           attachments,
         };

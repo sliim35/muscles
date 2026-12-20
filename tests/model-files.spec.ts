@@ -169,7 +169,7 @@ test.describe("model files in a browser", () => {
         framed: corners.every((c) => frustum.containsPoint(c)),
       };
     });
-    expect(result.meshes).toBe(171);
+    expect(result.meshes).toBe(170);
     expect(result.worst).toEqual([]);
     expect(result.maxMm).toBeLessThan(0.05);
     expect(result.framed).toBe(true);
@@ -408,7 +408,7 @@ test.describe("model files in a browser", () => {
         inScene,
       };
     });
-    expect(result.count).toBe(62);
+    expect(result.count).toBe(61);
     expect(result.wrong).toEqual([]);
     expect(result.present).toEqual([]);
     // no area is reviewed yet, so a viewer must not show any to a learner

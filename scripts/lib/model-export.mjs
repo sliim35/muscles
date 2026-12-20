@@ -229,6 +229,20 @@ export const inRanges = (n, ranges) =>
   ranges.some(([a, b]) => n >= a && n <= b);
 
 // The kind of an area: the one in its name, unless the allowlist overrides it with a source.
+// For each end of a muscle: were its bones measured (every row of it), only some of them, or not at all?
+// A viewer reads this to know whether "complete" says anything about the far end.
+export const REACH_MEASURED = ["measured", "partly", "not-measured"];
+export function reachMeasured(reachRows, notMeasuredRows) {
+  const out = {};
+  for (const kind of ["origin", "end"]) {
+    const m = reachRows.filter((r) => r.kind === kind).length;
+    const n = notMeasuredRows.filter((r) => r.kind === kind).length;
+    out[kind] =
+      m > 0 && n === 0 ? "measured" : m > 0 ? "partly" : "not-measured";
+  }
+  return out;
+}
+
 export const areaKind = (a) => a.kindOverride?.kind ?? a.kind;
 
 // The reasons a part can be withheld, and the coverage states of a muscle. They are codes for a viewer, not text.
@@ -397,6 +411,44 @@ export function checkAllowlist(
       !GEOMETRY_REASONS.includes(w.reason)
     )
       problems.push(`${w.name}: a withheld object needs a source`);
+    // The row, the owner and the part of a withheld object come from its name, as for every exported object.
+    if (w.layer === "muscles") {
+      const d = owner(w.name, `withheld ${w.muscleId}`);
+      if (d) {
+        if (idOfRow.get(d.muscleRow) !== w.muscleId)
+          problems.push(
+            `${w.name} is a part of ${idOfRow.get(d.muscleRow)}, not of ${w.muscleId}`,
+          );
+        if (d.row !== w.ta2Row)
+          problems.push(
+            `${w.name}: TA2 row ${w.ta2Row}, the table has ${d.row}`,
+          );
+        if (d.part !== (w.part ?? null))
+          problems.push(
+            `${w.name}: part "${w.part ?? null}", the name gives "${d.part}"`,
+          );
+      }
+    } else if (w.layer === "attachments") {
+      const p = parseAreaName(w.name);
+      if (!p || p.side !== allow.side)
+        problems.push(`${w.name} is not an area of side ${allow.side}`);
+      // The kind and the index come from the name; a deliberate correction needs a sourced exception.
+      if (p && (p.kind !== w.kind || p.index !== (w.index ?? "")))
+        problems.push(`${w.name} does not match its kind and index`);
+      if (w.kindOverride && !w.kindOverride.source)
+        problems.push(`${w.name}: a changed kind needs a source`);
+      const d = p ? owner(p.base, `withheld ${w.muscleId}`) : null;
+      if (d) {
+        if (idOfRow.get(d.muscleRow) !== w.muscleId)
+          problems.push(
+            `${w.name}: its name belongs to ${idOfRow.get(d.muscleRow)}, the allowlist gives ${w.muscleId}`,
+          );
+        if (d.part !== (w.part ?? null))
+          problems.push(
+            `${w.name}: the name gives part "${d.part}", the allowlist "${w.part ?? null}"`,
+          );
+      }
+    }
   }
   for (const a of allow.areas) {
     take(a.name, "areas");
@@ -532,6 +584,8 @@ export function creditProblems(texts) {
       "creditsConditions",
       "creditsSourcesTitle",
       "creditsZAnatomy",
+      "creditsZAnatomyLink",
+      "creditsBodyPartsLicenceLink",
       "creditsAuthors",
       "creditsBodyParts",
       "creditsNotice",
