@@ -7,6 +7,7 @@ const dir = dirname(fileURLToPath(import.meta.url));
 const read = (name) => JSON.parse(readFileSync(join(dir, name), "utf8"));
 
 export function loadAll() {
+  const index = read("ta2-row-index.json");
   return {
     muscles: read("muscles.json"),
     unresolved: read("unresolved.json"),
@@ -15,5 +16,9 @@ export function loadAll() {
     expected: read("expected-counts.json"),
     approved: read("approved-muscles.json"),
     corrections: read("ta2-corrections.json"),
+    rowIndex: {
+      official: index.official.ranges,
+      zAnatomy: index.zAnatomy.ranges,
+    },
   };
 }

@@ -40,6 +40,26 @@
     "reason": "The Z-Anatomy table repeats a word."
   },
   {
+    "ta2Id": 2596,
+    "lang": "la",
+    "text": "(Psoas minor)",
+    "source": {
+      "source": "fipat-ta2",
+      "locator": "2596"
+    },
+    "reason": "The official TA2 prints the name in brackets (a muscle that not everyone has); the Z-Anatomy table drops them. Checked on the rendered page."
+  },
+  {
+    "ta2Id": 2596,
+    "lang": "en",
+    "text": "(Psoas minor)",
+    "source": {
+      "source": "fipat-ta2",
+      "locator": "2596"
+    },
+    "reason": "The official TA2 prints the name in brackets (a muscle that not everyone has); the Z-Anatomy table drops them. Checked on the rendered page."
+  },
+  {
     "ta2Id": 2682,
     "lang": "la",
     "text": "Flexor digiti minimi pedis",

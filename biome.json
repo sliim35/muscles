@@ -6,6 +6,7 @@
       "**",
       "!**/*.astro",
       "!**/*.md",
+      "!src/data/ta2-row-index.json",
       "!docs/research/judging",
       "!.agents/skills",
       "!.claude/skills"

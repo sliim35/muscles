@@ -123,7 +123,7 @@ Nearest names are computed by a script from every mesh name in the file, as a pr
 | added-puborectalis | Puborectalis | pelvic-floor-perineum | none | - | no |
 | ta2-2475 | Articularis cubiti muscle | upper-limb | none | - | no |
 | ta2-2520 | Palmaris brevis muscle | upper-limb | `Palmar` | - | no |
-| ta2-2596 | Psoas minor | lower-limb | none | - | no |
+| ta2-2596 | (Psoas minor) | lower-limb | none | - | no |
 | ta2-2625 | Articularis genus muscle | lower-limb | `Articularis genus muscle.ol`, `Articularis genus muscle.or` | - | no |
 
 ## Present only as parts (24)
@@ -632,7 +632,7 @@ Units: METRIC, scale length 1, so one Blender unit is one metre. The skeleton sp
 | ta2-2534 | Palmar interossei muscles | upper-limb | present | exact | `Palmar interossei muscles` (l r) |
 | ta2-2594 | Iliacus muscle | lower-limb | present | exact | `Iliacus muscle` (l r) |
 | ta2-2595 | Psoas major | lower-limb | present | exact | `Psoas major` (l r) |
-| ta2-2596 | Psoas minor | lower-limb | missing | none | - |
+| ta2-2596 | (Psoas minor) | lower-limb | missing | none | - |
 | ta2-2598 | Gluteus maximus muscle | lower-limb | present | exact | `Gluteus maximus muscle` (l r) |
 | ta2-2599 | Gluteus medius muscle | lower-limb | present | exact | `Gluteus medius muscle` (l r) |
 | ta2-2600 | Gluteus minimus muscle | lower-limb | present | exact | `Gluteus minimus muscle` (l r) |

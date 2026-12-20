@@ -6076,8 +6076,8 @@
     {
       "id": "ta2-2596",
       "region": "lower-limb",
-      "en": "Psoas minor",
-      "la": "Psoas minor",
+      "en": "(Psoas minor)",
+      "la": "(Psoas minor)",
       "match": "none",
       "judgement": false,
       "note": "No mesh in the muscle system or in any other collection has this muscle's name.",
