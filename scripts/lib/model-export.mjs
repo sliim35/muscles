@@ -238,12 +238,33 @@ export const WITHHELD_REASONS = [
   "identity-unverified",
   "head-withheld",
   "no-single-owner",
+  // found by the tests on every area (scripts/lib/model-attach.mjs); they need no source
+  "nearer-another-muscle",
+  "not-touching-owner",
+  "on-cartilage",
+];
+export const GEOMETRY_REASONS = [
+  "nearer-another-muscle",
+  "not-touching-owner",
+  "on-cartilage",
+];
+
+// A viewer must not show an area to a learner until it is "reviewed" against an opened source. Nothing is
+// reviewed yet, so this is the only value `check:models` accepts for now.
+export const AREA_REVIEW = ["unreviewed"];
+
+// The names the build may look up in the TA2 table under another term, each checked against the official Part 2:
+// the object name of the model is a synonym of the term in the row. Nothing else may override a name.
+export const NAME_OVERRIDES = [
+  { object: "Vertebra C7", ta2Name: "Vertebra prominens", row: 1057 },
+  { object: "Vertebra T1", ta2Name: "First thoracic vertebra", row: 1063 },
 ];
 export const COVERAGE = ["complete", "partial", "missing"];
 export const COVERAGE_REASONS = [
   "no-mesh-in-model",
   "part-withheld",
   "parts-missing-in-model",
+  "stops-short-of-insertion",
 ];
 
 // The name of an object without its side: "Long head of biceps brachii.l" -> "Long head of biceps brachii".
@@ -343,6 +364,7 @@ export function checkAllowlist(
       problems.push(
         `muscle ${id} of ${allow.region} is neither listed nor missing`,
       );
+  problems.push(...nameOverrideProblems(allow));
   for (const b of allow.bones) {
     take(b.name, "bones");
     if (!LAYERS[b.layer] || LAYERS[b.layer].collection !== "1: Skeletal system")
@@ -371,7 +393,8 @@ export function checkAllowlist(
     if (
       w.reason !== "head-withheld" &&
       !w.source &&
-      w.reason !== "no-single-owner"
+      w.reason !== "no-single-owner" &&
+      !GEOMETRY_REASONS.includes(w.reason)
     )
       problems.push(`${w.name}: a withheld object needs a source`);
   }
@@ -403,6 +426,23 @@ export function checkAllowlist(
   for (const p of allow.partsExpected ?? [])
     if (!byId.has(p.muscleId))
       problems.push(`parts expected of ${p.muscleId}, which is not a muscle`);
+  return problems;
+}
+
+// The bones whose TA2 term is looked up under another name must be in the fixed list above.
+export function nameOverrideProblems(allow) {
+  const problems = [];
+  for (const b of allow.bones)
+    if (
+      b.ta2Name !== undefined &&
+      !NAME_OVERRIDES.some(
+        (o) =>
+          o.object === b.name && o.ta2Name === b.ta2Name && o.row === b.ta2Row,
+      )
+    )
+      problems.push(
+        `${b.name}: the TA2 name "${b.ta2Name}" with row ${b.ta2Row} is not in the list of verified name overrides`,
+      );
   return problems;
 }
 
@@ -443,19 +483,24 @@ export function attachmentProblem(area, boneTerm, anatomy) {
   return null;
 }
 
-// The coverage of a muscle: complete, partial (a part is withheld or the model has fewer parts than the muscle)
-// or missing. Returns { coverage, reason }.
+// The coverage of a muscle describes its shape in the model and nothing else: complete means every named part is
+// present and the far ends reach the bones the opened source names (within REACH_TOLERANCE_MM). It says nothing
+// about attachment areas. Partial: a part is withheld, the model has fewer parts, or an end stops short of its
+// bone. Missing: no mesh. Returns { coverage, reason }.
 export function coverageOf({
   meshes,
   withheld,
   expectedParts,
   foundParts,
   missing,
+  stopsShort = false,
 }) {
   if (missing) return { coverage: "missing", reason: "no-mesh-in-model" };
   if (withheld > 0) return { coverage: "partial", reason: "part-withheld" };
   if (expectedParts !== undefined && foundParts < expectedParts)
     return { coverage: "partial", reason: "parts-missing-in-model" };
+  if (stopsShort)
+    return { coverage: "partial", reason: "stops-short-of-insertion" };
   if (meshes === 0) return { coverage: "missing", reason: "no-mesh-in-model" };
   return { coverage: "complete", reason: null };
 }

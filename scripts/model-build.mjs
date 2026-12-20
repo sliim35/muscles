@@ -23,6 +23,14 @@ import { fileURLToPath } from "node:url";
 import { loadAll } from "../src/data/load.mjs";
 import { findPinned } from "./lib/find-ta2.mjs";
 import {
+  PIECE_LIMITS,
+  pieceFailures,
+  pieceStats,
+  publicStats,
+  REACH_TOLERANCE_MM,
+  reachGap,
+} from "./lib/model-attach.mjs";
+import {
   allowlistObjects,
   areaId,
   areaKind,
@@ -41,6 +49,7 @@ import {
   MUSCLE_MIN_LIMIT_MM,
   materialKind,
   muscleMeshId,
+  nameOverrideProblems,
   REGION,
   SIDE_TOLERANCE_M,
   SOURCE,
@@ -162,7 +171,7 @@ async function locateSource() {
 
 // Checks the bone rows of the allowlist against the Z-Anatomy table.
 export function checkBoneRows(allow, ta2) {
-  const problems = [];
+  const problems = nameOverrideProblems(allow);
   for (const b of allow.bones) {
     const base = b.ta2Name ?? (b.side === "m" ? b.name : b.name.slice(0, -2));
     const id = ta2.byName.get(base);
@@ -464,18 +473,43 @@ export async function build({ log = () => {}, sourceSink } = {}) {
     ]
       .filter((o) => !part || o.part === part)
       .map((o) => o.name);
-  const measureArea = (name, muscleId, part, mirror) => {
-    const rec = byName.get(name);
+  const shapeOf = (rec, mirror) => {
     let pos = rec.pos;
     if (mirror) {
       pos = Float32Array.from(pos);
       for (let i = 0; i < pos.length; i += 3) pos[i] = -pos[i];
     }
-    return surfaceDistance(
-      pos,
-      rec.tri,
+    return { pos, tri: rec.tri };
+  };
+  const measureShape = (shape, muscleId, part) =>
+    surfaceDistance(
+      shape.pos,
+      shape.tri,
       ownerNames(muscleId, part).map(treeOf),
     );
+  const measureArea = (name, muscleId, part, mirror) =>
+    measureShape(shapeOf(byName.get(name), mirror), muscleId, part);
+  // The tests on every connected piece: against the owner, against the other muscles, against cartilage.
+  const limbBones = allow.bones.filter((b) => b.layer === "bones");
+  const boneContext = limbBones.map((b) => {
+    const rec = byName.get(b.name);
+    const slot = rec.materials.indexOf(LAYERS.bones.flagSlot);
+    return {
+      tree: treeOf(b.name),
+      cartilage: (t) => slot >= 0 && rec.mat[t] === slot,
+    };
+  });
+  const allMuscleNames = [
+    ...allow.muscles.flatMap((m) => m.objects),
+    ...(allow.withheld ?? []).filter((w) => w.layer === "muscles"),
+  ].map((o) => o.name);
+  const testsOf = (shape, muscleId, part) => {
+    const own = ownerNames(muscleId, part);
+    return pieceStats(shape.pos, shape.tri, {
+      owners: own.map(treeOf),
+      others: allMuscleNames.filter((n) => !own.includes(n)).map(treeOf),
+      bones: boneContext,
+    });
   };
   for (const e of entries.filter((x) => x.layer === "attachments")) {
     const rec = byName.get(e.name);
@@ -497,7 +531,18 @@ export async function build({ log = () => {}, sourceSink } = {}) {
       throw new Error(
         `${problem}. Withhold the area in the allowlist, with its reason, or correct it from a source.`,
       );
-    const near = measureArea(e.name, e.muscleId, e.part, e.mirror);
+    // The three tests on each piece. A piece that fails means the area is withheld in the allowlist.
+    const shape = shapeOf(rec, e.mirror);
+    const tested = testsOf(shape, e.muscleId, e.part);
+    for (const p of tested) {
+      const reasons = pieceFailures(p);
+      if (reasons.length)
+        throw new Error(
+          `${e.id}: a piece of ${p.triangles} triangles fails (${reasons.join(", ")}). Withhold the area, with the reason, in the allowlist.`,
+        );
+    }
+    e.pieces = publicStats(tested);
+    const near = measureShape(shape, e.muscleId, e.part);
     e.muscleMinMm = near.minMm;
     e.muscleMeanMm = near.meanMm;
     if (near.minMm > MUSCLE_MIN_LIMIT_MM)
@@ -550,9 +595,11 @@ export async function build({ log = () => {}, sourceSink } = {}) {
     if (w.layer === "attachments") {
       const c = contactOf.get(w.name);
       const near = measureArea(w.name, w.muscleId, w.part ?? null, false);
+      const tested = testsOf(shapeOf(rec, false), w.muscleId, w.part ?? null);
       return {
         ...base,
         kind: w.kind === "o" ? "origin" : "end",
+        pieces: publicStats(tested),
         evidence: {
           bone: c.nearest[0].bone,
           boneMeanMm: round(c.nearest[0].meanMm, 3),
@@ -675,6 +722,12 @@ export async function build({ log = () => {}, sourceSink } = {}) {
               muscleMeanMm: round(e.muscleMeanMm, 3),
             }
           : {}),
+        ...(e.kind
+          ? {
+              review: "unreviewed",
+              pieces: e.pieces,
+            }
+          : {}),
         ...(e.boneException ? { boneException: e.boneException } : {}),
         ...(e.correction ? { correction: e.correction } : {}),
         ...(e.kindConflict ? { kindConflict: e.kindConflict } : {}),
@@ -714,6 +767,41 @@ export async function build({ log = () => {}, sourceSink } = {}) {
       `The attachments are ${attachmentsBytes} bytes, above ${BUDGET.attachments}`,
     );
 
+  // How far the ends of every muscle stop short of the bones the opened source names for them.
+  const boneObjectOfId = new Map(
+    entries.filter((x) => x.layer === "bones").map((x) => [x.id, x.name]),
+  );
+  const reachOf = (muscleId) => {
+    const rows = [];
+    for (const [key, kinds] of Object.entries(anatomy.reach ?? {})) {
+      const [id, part] = key.split("/");
+      if (id !== muscleId) continue;
+      for (const [kind, spec] of Object.entries(kinds)) {
+        const shapes = allow.muscles
+          .filter((m) => m.muscleId === id)
+          .flatMap((m) => m.objects)
+          .filter((o) => !part || o.part === part)
+          .map((o) => byName.get(o.name));
+        if (!shapes.length) continue;
+        const names = spec.bones.map((b) => boneObjectOfId.get(b));
+        if (names.some((n) => !n))
+          throw new Error(
+            `${key}: ${spec.bones.join(", ")} is no bone of the limb`,
+          );
+        const r = reachGap(shapes, names.map(treeOf), spec.mode);
+        rows.push({
+          key,
+          kind,
+          mode: spec.mode,
+          bones: spec.bones.map((b, i) => ({ id: b, gapMm: r.gaps[i] })),
+          gapMm: r.gapMm,
+          ok: r.gapMm <= REACH_TOLERANCE_MM,
+        });
+      }
+    }
+    return rows;
+  };
+
   // The muscles of the region, with their meshes.
   const regionMuscles = muscles.filter((m) => m.region === REGION);
   const musclesOut = regionMuscles.map((m) => {
@@ -728,7 +816,9 @@ export async function build({ log = () => {}, sourceSink } = {}) {
     const found = meshesOut
       .filter((x) => x.layer === "muscles" && x.muscleId === m.id)
       .reduce((n, x) => n + x.components, 0);
+    const reach = reachOf(m.id);
     const cover = coverageOf({
+      stopsShort: reach.some((r) => !r.ok),
       meshes: meshes.length,
       withheld: (allow.withheld ?? []).filter(
         (w) => w.layer === "muscles" && w.muscleId === m.id,
@@ -761,6 +851,7 @@ export async function build({ log = () => {}, sourceSink } = {}) {
                 partsSource: parts.source,
               }
             : {}),
+          reach,
           meshes,
           attachments,
         };
@@ -798,6 +889,7 @@ export async function build({ log = () => {}, sourceSink } = {}) {
       fromModel: "(x, y, z) -> (x, z, -y)",
       sideToleranceM: SIDE_TOLERANCE_M,
     },
+    limits: { piece: PIECE_LIMITS, reachToleranceMm: REACH_TOLERANCE_MM },
     compression: { ...COMPRESSION, textures: 0, materialPerLayer: true },
     budget: {
       firstViewBytes: BUDGET.firstView,

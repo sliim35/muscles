@@ -3,6 +3,15 @@
 // The rules are written down in docs/specs/6-arm-export.md ("the checks of pnpm verify").
 import { createHash } from "node:crypto";
 import {
+  meshPieces,
+  PIECE_LIMITS,
+  pieceFailures,
+  pieceStats,
+  REACH_TOLERANCE_MM,
+  reachGap,
+} from "./model-attach.mjs";
+import {
+  AREA_REVIEW,
   areaId,
   areaKind,
   attachmentProblem,
@@ -16,12 +25,14 @@ import {
   creditProblems,
   DENY,
   denyHits,
+  GEOMETRY_REASONS,
   ID_PATTERN,
   inRanges,
   LAYERS,
   LICENCE,
   MUSCLE_MIN_LIMIT_MM,
   muscleMeshId,
+  nameOverrideProblems,
   REGION,
   SOURCE,
   STATES,
@@ -31,6 +42,17 @@ import {
 } from "./model-export.mjs";
 import { buildTree, surfaceDistance } from "./model-geometry.mjs";
 import { readGlb } from "./model-gltf.mjs";
+import { anatomyShapeProblems, manifestShapeProblems } from "./model-shape.mjs";
+
+// What is measured again from the decoded files differs a little from what was measured on the source, because the
+// files are simplified (by at most the limit of each mesh) and quantised. These are the tolerances.
+export const DECODED_TOLERANCE = { mm: 1.0, share: 0.15 };
+// The expensive measurements depend only on the bytes of the files and on the names asked for.
+const geoCache = new Map();
+const cached = (key, make) => {
+  if (!geoCache.has(key)) geoCache.set(key, make());
+  return geoCache.get(key);
+};
 
 const FILE_NAME = /^([a-z-]+)\.([lrm])\.([a-z]+)\.([0-9a-f]{12})\.glb$/;
 const BOUNDS_TOLERANCE_M = 2e-5;
@@ -92,6 +114,13 @@ export function expectedMeshes(allow, musclesById) {
   return rows;
 }
 
+// The TA2 terms of the bones a reach row names.
+const reachBoneTerms = (ids, manifest) =>
+  ids.map(
+    (id) =>
+      manifest.meshes.find((x) => x.id === id)?.ta2Term ?? `(no bone ${id})`,
+  );
+
 // io: { read(name) -> Uint8Array|null, list() -> every file name in the folder }
 // ctx: { muscles, officialRanges, chapter, allowlist, anatomy, credits }
 //   muscles: the muscle records. officialRanges: the rows of the official TA2 Part 2. chapter: the TA2 muscle
@@ -106,6 +135,13 @@ export async function checkModels(
   const bad = (msg) => problems.push(msg);
 
   // ---- the manifest itself
+  for (const p of [
+    ...manifestShapeProblems(manifest),
+    ...anatomyShapeProblems(anatomy),
+  ])
+    bad(p);
+  if (problems.length) return problems;
+  for (const p of nameOverrideProblems(allowlist)) bad(p);
   if (manifest.schema !== 1) bad("the manifest schema is not 1");
   for (const key of [
     "generator",
@@ -328,6 +364,9 @@ export async function checkModels(
         const problem = attachmentProblem(m, bone.ta2Term, anatomy);
         if (problem) bad(problem);
       }
+      for (const p of m.pieces ?? [])
+        for (const r of pieceFailures(p))
+          bad(`${at}: a piece of ${p.triangles} triangles fails "${r}"`);
       if (!finite(m.boneMeanMm) || !finite(m.muscleMinMm))
         bad(`${at}: no distances to its bone and its muscle`);
       else {
@@ -395,7 +434,11 @@ export async function checkModels(
       bad(`${at}: the reason "${w.reason}" is not a reason code`);
     if (w.source && !knownSource(w.source))
       bad(`${at}: its source is not a source of the table`);
-    if (!w.source && w.reason !== "head-withheld")
+    if (
+      !w.source &&
+      w.reason !== "head-withheld" &&
+      !GEOMETRY_REASONS.includes(w.reason)
+    )
       bad(`${at}: withheld with no source`);
     if (!records.has(w.muscleId)) bad(`${at}: ${w.muscleId} is not a muscle`);
     for (const hit of denyHits({ name: w.name }))
@@ -498,7 +541,52 @@ export async function checkModels(
     const found = manifest.meshes
       .filter((x) => x.layer === "muscles" && x.muscleId === m.id)
       .reduce((n, x) => n + (x.components ?? 0), 0);
+    // Where the ends of the muscle stop short of the bones the source names.
+    const reachRows = m.reach ?? [];
+    const wantKeys = Object.entries(anatomy.reach ?? {})
+      .filter(([k]) => k.split("/")[0] === m.id)
+      .flatMap(([k, kinds]) => Object.keys(kinds).map((kind) => `${k} ${kind}`))
+      .sort();
+    if (
+      m.state !== "missing" &&
+      !sameJson(reachRows.map((r) => `${r.key} ${r.kind}`).sort(), wantKeys)
+    )
+      bad(`${m.id}: its reach rows differ from the table of the sources`);
+    for (const r of reachRows) {
+      const spec = anatomy.reach?.[r.key]?.[r.kind];
+      if (!spec) continue;
+      if (
+        !sameJson(
+          r.bones.map((b) => b.id),
+          spec.bones,
+        ) ||
+        r.mode !== spec.mode
+      )
+        bad(
+          `${m.id}: the reach of ${r.key} (${r.kind}) names other bones than the table`,
+        );
+      const stated = reachBoneTerms(spec.bones, manifest);
+      const listed = (
+        anatomy.expected[r.key]?.[r.kind] ??
+        anatomy.expected[r.key.split("/")[0]]?.[r.kind]
+      )?.bones;
+      if (!listed || stated.some((t) => !listed.includes(t)))
+        bad(
+          `${m.id}: the reach of ${r.key} (${r.kind}) names a bone that the opened source does not`,
+        );
+      const gaps = r.bones.map((b) => b.gapMm);
+      const gap = r.mode === "any" ? Math.min(...gaps) : Math.max(...gaps);
+      if (Math.abs(gap - r.gapMm) > 0.0005)
+        bad(
+          `${m.id}: the reach of ${r.key} (${r.kind}) is ${r.gapMm} mm, its bones give ${gap} mm`,
+        );
+      if (r.ok !== r.gapMm <= REACH_TOLERANCE_MM)
+        bad(
+          `${m.id}: the reach of ${r.key} (${r.kind}) is ok=${r.ok} at ${r.gapMm} mm, the tolerance is ${REACH_TOLERANCE_MM} mm`,
+        );
+    }
     const want = coverageOf({
+      stopsShort: reachRows.some((r) => !r.ok),
       meshes: own.length,
       withheld: manifest.withheld.filter(
         (w) => w.layer === "muscles" && w.muscleId === m.id,
@@ -569,14 +657,26 @@ export async function checkModels(
       for (const hit of denyHits({ name: n.name }))
         bad(`${n.name}: excluded part (${hit.group}) as node name`);
     }
-    const accessors = glb.nodes.reduce(
-      (n, x) => n + 3 + Object.keys(x.attributes).length,
-      0,
-    );
-    if (glb.accessorCount !== accessors)
+    // Every accessor is used by a mesh, and each mesh uses its own (indices, POSITION, NORMAL and its flag).
+    if (glb.unreferencedAccessors !== 0)
       bad(
-        `${f.path}: ${glb.accessorCount} accessors, ${accessors} are used by meshes`,
+        `${f.path}: ${glb.unreferencedAccessors} accessors that no mesh uses`,
       );
+    for (const n of glb.nodes) {
+      const wantAcc = 3 + Object.keys(n.attributes).length;
+      if (n.referencedAccessors !== wantAcc || n.distinctAccessors !== wantAcc)
+        bad(
+          `${n.name}: it uses ${n.distinctAccessors} different accessors, ${wantAcc} are expected`,
+        );
+      if (n.mode !== 4)
+        bad(`${n.name}: its primitive mode is ${n.mode}, not triangles`);
+      if (n.material !== LAYERS[f.layer]?.material.name)
+        bad(`${n.name}: its material is ${JSON.stringify(n.material)}`);
+    }
+    if (
+      !sameJson([...glb.sceneNodes].sort(), glb.nodes.map((n) => n.name).sort())
+    )
+      bad(`${f.path}: the scene holds other nodes than the meshes`);
     if (glb.textures) bad(`${f.path}: it has textures`);
     if (glb.scenes !== 1) bad(`${f.path}: it has ${glb.scenes} scenes`);
     if (
@@ -701,6 +801,141 @@ export async function checkModels(
         bad(
           `${m.id}: it lies ${best.d.toFixed(2)} mm from its bone, the manifest says ${m.boneMeanMm}`,
         );
+    }
+
+    // ---- distances and pieces, measured again from the decoded meshes
+    const fileKey = manifest.files.map((x) => x.sha256).join("|");
+    const muscleMeshes = manifest.meshes.filter(
+      (x) => x.layer === "muscles" && decoded.has(x.id),
+    );
+    const treeOfMesh = (id) =>
+      cached(`${fileKey}|tree|${id}`, () => {
+        const d = decoded.get(id);
+        return buildTree(d.pos, d.tri);
+      });
+    const ownersOf = (m) =>
+      muscleMeshes.filter(
+        (x) => x.muscleId === m.muscleId && (!m.part || x.part === m.part),
+      );
+    // the welded pieces of every muscle mesh
+    for (const m of muscleMeshes) {
+      const d = decoded.get(m.id);
+      const n = cached(
+        `${fileKey}|pieces|${m.id}`,
+        () => meshPieces(d.pos, d.tri).length,
+      );
+      if (n !== m.components)
+        bad(
+          `${m.id}: it has ${n} connected parts in the file, the manifest says ${m.components}`,
+        );
+      if (m.components > m.triangles)
+        bad(
+          `${m.id}: ${m.components} parts cannot come from ${m.triangles} triangles`,
+        );
+    }
+    // the limb bones with their cartilage, for the cartilage test
+    const boneContext = manifest.meshes
+      .filter((x) => x.layer === "bones" && decoded.has(x.id))
+      .map((x) => {
+        const d = decoded.get(x.id);
+        const flag = d.attributes[LAYERS.bones.attribute];
+        return {
+          tree: treeOfMesh(x.id),
+          cartilage: (t) => Boolean(flag?.[d.tri[t * 3]]),
+        };
+      });
+    for (const m of manifest.meshes.filter((x) => x.layer === "attachments")) {
+      const area = decoded.get(m.id);
+      const owners = ownersOf(m);
+      if (!area || owners.length === 0) {
+        if (area) bad(`${m.id}: no mesh of its muscle to measure against`);
+        continue;
+      }
+      const key = `${fileKey}|area|${m.id}|${m.muscleId}|${m.part ?? ""}`;
+      const got = cached(key, () => {
+        const near = surfaceDistance(
+          area.pos,
+          area.tri,
+          owners.map((o) => treeOfMesh(o.id)),
+        );
+        const others = muscleMeshes.filter((x) => !owners.includes(x));
+        const pieces = pieceStats(area.pos, area.tri, {
+          owners: owners.map((o) => treeOfMesh(o.id)),
+          others: others.map((o) => treeOfMesh(o.id)),
+          bones: boneContext,
+        });
+        return { near, pieces };
+      });
+      const tol = DECODED_TOLERANCE;
+      if (got.near.minMm > MUSCLE_MIN_LIMIT_MM + tol.mm)
+        bad(
+          `${m.id}: in the file it lies ${got.near.minMm.toFixed(2)} mm from its muscle, above ${MUSCLE_MIN_LIMIT_MM} mm`,
+        );
+      if (Math.abs(got.near.minMm - m.muscleMinMm) > tol.mm)
+        bad(
+          `${m.id}: it lies ${got.near.minMm.toFixed(2)} mm from its muscle in the file, the manifest says ${m.muscleMinMm}`,
+        );
+      if (Math.abs(got.near.meanMm - m.muscleMeanMm) > tol.mm)
+        bad(
+          `${m.id}: its mean distance to its muscle is ${got.near.meanMm.toFixed(2)} mm in the file, the manifest says ${m.muscleMeanMm}`,
+        );
+      if (got.pieces.length !== m.pieces.length)
+        bad(
+          `${m.id}: it has ${got.pieces.length} connected pieces in the file, the manifest says ${m.pieces.length}`,
+        );
+      for (const [i, p] of got.pieces.entries()) {
+        const want = m.pieces[i];
+        if (p.minOwnMm > PIECE_LIMITS.ownerMinMm + tol.mm)
+          bad(
+            `${m.id}: a piece lies ${p.minOwnMm} mm from its own muscle in the file`,
+          );
+        if (p.otherShare > PIECE_LIMITS.otherShare + tol.share)
+          bad(
+            `${m.id}: ${p.otherShare} of a piece is nearer to another muscle in the file`,
+          );
+        if (p.cartilageShare > PIECE_LIMITS.cartilageShare + tol.share)
+          bad(
+            `${m.id}: ${p.cartilageShare} of a piece lies on cartilage in the file`,
+          );
+        if (
+          want &&
+          (Math.abs(p.minOwnMm - want.minOwnMm) > tol.mm ||
+            Math.abs(p.otherShare - want.otherShare) > tol.share ||
+            Math.abs(p.cartilageShare - want.cartilageShare) > tol.share)
+        )
+          bad(
+            `${m.id}: piece ${i} measures differently in the file than in the manifest`,
+          );
+      }
+    }
+
+    // how far the ends of each muscle stop short of the bones named by the source
+    for (const mu of manifest.muscles) {
+      for (const r of mu.reach ?? []) {
+        const [id, part] = r.key.split("/");
+        const shapes = muscleMeshes
+          .filter((x) => x.muscleId === id && (!part || x.part === part))
+          .map((x) => decoded.get(x.id));
+        const trees = r.bones.map((b) =>
+          decoded.has(b.id) ? treeOfMesh(b.id) : null,
+        );
+        if (shapes.length === 0 || trees.some((t) => !t)) {
+          bad(
+            `${mu.id}: the reach of ${r.key} (${r.kind}) names a mesh or a bone that the files do not have`,
+          );
+          continue;
+        }
+        const got = cached(
+          `${fileKey}|reach|${r.key}|${r.kind}|${r.bones.map((b) => b.id).join(",")}|${r.mode}`,
+          () => reachGap(shapes, trees, r.mode),
+        );
+        r.bones.forEach((b, i) => {
+          if (Math.abs(got.gaps[i] - b.gapMm) > DECODED_TOLERANCE.mm)
+            bad(
+              `${mu.id}: ${r.key} (${r.kind}) stops ${got.gaps[i].toFixed(2)} mm from ${b.id} in the file, the manifest says ${b.gapMm}`,
+            );
+        });
+      }
     }
   }
   return problems;

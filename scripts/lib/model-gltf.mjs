@@ -106,6 +106,7 @@ export async function readGlb(bytes) {
   await MeshoptDecoder.ready;
   const doc = await makeIo().readBinary(bytes);
   const nodes = [];
+  const usedAccessors = new Set();
   for (const node of doc.getRoot().listNodes()) {
     const mesh = node.getMesh();
     if (!mesh) continue;
@@ -134,7 +135,17 @@ export async function readGlb(bytes) {
         );
       }
       const nAcc = prim.getAttribute("NORMAL");
+      const used = new Set(
+        [prim.getIndices(), ...prim.listAttributes()].filter(Boolean),
+      );
+      for (const a of used) usedAccessors.add(a);
       nodes.push({
+        mode: prim.getMode(),
+        distinctAccessors: used.size,
+        referencedAccessors: [
+          prim.getIndices(),
+          ...prim.listAttributes(),
+        ].filter(Boolean).length,
         name: node.getName(),
         meshName: mesh.getName(),
         extras: node.getExtras(),
@@ -155,6 +166,12 @@ export async function readGlb(bytes) {
     nodeCount: root.listNodes().length,
     meshNames: root.listMeshes().map((m) => m.getName()),
     accessorCount: root.listAccessors().length,
+    unreferencedAccessors: root
+      .listAccessors()
+      .filter((a) => !usedAccessors.has(a)).length,
+    sceneNodes: root
+      .listScenes()
+      .flatMap((sc) => sc.listChildren().map((n) => n.getName())),
     extensionsUsed: root.listExtensionsUsed().map((e) => e.extensionName),
     textures: root.listTextures().length,
     materials: root.listMaterials().map((m) => m.getName()),

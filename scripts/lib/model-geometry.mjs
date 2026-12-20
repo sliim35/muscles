@@ -334,6 +334,42 @@ export function nearestDistance(tree, p) {
   return Math.sqrt(best);
 }
 
+// The nearest triangle to a point: { dist (metres), tri (triangle index) }.
+export function nearestTriangle(tree, p) {
+  let best = Infinity;
+  let bestTri = -1;
+  const { pos, tri, order, nodes } = tree;
+  const stack = [0];
+  while (stack.length) {
+    const node = nodes[stack.pop()];
+    if (boxDistSq(p, node) >= best) continue;
+    if (node.left < 0) {
+      for (let i = node.start; i < node.start + node.count; i++) {
+        const t = order[i];
+        const a = tri[t * 3] * 3;
+        const b = tri[t * 3 + 1] * 3;
+        const c = tri[t * 3 + 2] * 3;
+        const d = pointTriangleSq(
+          p,
+          [pos[a], pos[a + 1], pos[a + 2]],
+          [pos[b], pos[b + 1], pos[b + 2]],
+          [pos[c], pos[c + 1], pos[c + 2]],
+        );
+        if (d < best) {
+          best = d;
+          bestTri = t;
+        }
+      }
+    } else {
+      const l = nodes[node.left];
+      const r = nodes[node.right];
+      if (boxDistSq(p, l) < boxDistSq(p, r)) stack.push(node.right, node.left);
+      else stack.push(node.left, node.right);
+    }
+  }
+  return { dist: Math.sqrt(best), tri: bestTri };
+}
+
 // Largest distance in either direction between two meshes, in metres: the farthest vertex of A from the surface
 // of B, and the farthest vertex of B from the surface of A. A tree of each mesh may be passed to save time.
 export function maxDeviation(a, b) {
