@@ -24,7 +24,14 @@ class FakeElement extends EventTarget {
     return true;
   }
   getBoundingClientRect() {
-    return { left: 0, top: 0, right: 1024, bottom: 768, width: 1024, height: 768 };
+    return {
+      left: 0,
+      top: 0,
+      right: 1024,
+      bottom: 768,
+      width: 1024,
+      height: 768,
+    };
   }
 }
 
@@ -52,7 +59,13 @@ export function fire(el, type, props = {}) {
  */
 export function makeRig(model, options = {}) {
   const el = new FakeElement();
-  const calls = { render: [], compile: 0, readPixels: 0, targets: 0, onFree: 0 };
+  const calls = {
+    render: [],
+    compile: 0,
+    readPixels: 0,
+    targets: 0,
+    onFree: 0,
+  };
   let reduced = options.reduced ?? false;
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1024 / 768, 0.05, 12);
@@ -63,7 +76,11 @@ export function makeRig(model, options = {}) {
     shadowMap: { enabled: false, type: 0, autoUpdate: true },
     info: { memory: { geometries: 0, textures: 0 } },
     getPixelRatio: () => 1,
-    compileAsync: options.compile ?? (async () => { calls.compile++; }),
+    compileAsync:
+      options.compile ??
+      (async () => {
+        calls.compile++;
+      }),
     getClearColor: (c) => c,
     getClearAlpha: () => 0,
     getRenderTarget: () => null,
@@ -74,7 +91,8 @@ export function makeRig(model, options = {}) {
       // What the id picture would draw: the meshes that are switched on at the moment of drawing.
       const drawn = [];
       sc.traverseVisible((o) => {
-        if (o.isMesh && o.userData.layer) drawn.push({ name: o.name, opacity: o.__opacityAtDraw });
+        if (o.isMesh && o.userData.layer)
+          drawn.push({ name: o.name, opacity: o.__opacityAtDraw });
       });
       calls.render.push(drawn.map((d) => d.name));
     },
@@ -84,7 +102,9 @@ export function makeRig(model, options = {}) {
     },
   };
   const meshesOf = (layer) => model.filter((m) => m.layer === layer);
-  const layers = ["muscles", "bones", "context"].filter((l) => meshesOf(l).length);
+  const layers = ["muscles", "bones", "context"].filter(
+    (l) => meshesOf(l).length,
+  );
   const manifest = {
     files: layers.map((l) => ({ path: `${l}.glb`, layer: l, bytes: 100 })),
     meshes: model.map((m) => ({
@@ -97,10 +117,14 @@ export function makeRig(model, options = {}) {
         max: m.at.map((v, i) => v + m.size[i] / 2),
       },
     })),
-    muscles: [...new Set(meshesOf("muscles").map((m) => m.muscleId ?? m.id))].map((id) => ({
+    muscles: [
+      ...new Set(meshesOf("muscles").map((m) => m.muscleId ?? m.id)),
+    ].map((id) => ({
       id,
       state: "from-model",
-      meshes: meshesOf("muscles").filter((m) => (m.muscleId ?? m.id) === id).map((m) => m.id),
+      meshes: meshesOf("muscles")
+        .filter((m) => (m.muscleId ?? m.id) === id)
+        .map((m) => m.id),
     })),
   };
   const stage = new Stage({
@@ -117,7 +141,10 @@ export function makeRig(model, options = {}) {
       const layer = url.split("/").pop().replace(".glb", "");
       const g = new Group();
       for (const m of meshesOf(layer)) {
-        const mesh = new Mesh(new BoxGeometry(...m.size), new MeshStandardMaterial());
+        const mesh = new Mesh(
+          new BoxGeometry(...m.size),
+          new MeshStandardMaterial(),
+        );
         mesh.name = m.id;
         mesh.position.set(...m.at);
         if (m.layer === "muscles") mesh.userData.muscleId = m.muscleId ?? m.id;

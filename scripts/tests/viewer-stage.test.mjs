@@ -5,13 +5,17 @@ import { fire, makeRig, sleep } from "./lib/stage-harness.mjs";
 const arm = [
   { id: "m1", layer: "muscles", at: [0.19, 1.06, 0], size: [0.1, 0.3, 0.1] },
   { id: "m2", layer: "muscles", at: [0.19, 1.06, -0.3], size: [0.5, 0.6, 0.1] },
-  { id: "rib", layer: "context", at: [0.19, 1.06, 0.4], size: [0.4, 0.4, 0.02] },
+  {
+    id: "rib",
+    layer: "context",
+    at: [0.19, 1.06, 0.4],
+    size: [0.4, 0.4, 0.02],
+  },
   { id: "bone", layer: "bones", at: [0.4, 1.0, 0], size: [0.04, 0.4, 0.04] },
 ];
 const near = (a, b, e = 0.02) => Math.abs(a - b) < e;
 const back = Math.PI;
-const turnedTo = (rig, az) =>
-  near(Math.abs(rig.azimuth()), Math.abs(az), 0.03);
+const turnedTo = (rig, az) => near(Math.abs(rig.azimuth()), Math.abs(az), 0.03);
 
 test("the rig loads a synthetic model and gets ready", async () => {
   const rig = makeRig(arm);
@@ -60,7 +64,10 @@ test("zooming by key during a move to the back keeps the back as the goal and ch
   await plain.load();
   plain.stage.look("back");
   plain.run();
-  assert.ok(rig.distance() < plain.distance() - 0.01, "closer than without the zoom");
+  assert.ok(
+    rig.distance() < plain.distance() - 0.01,
+    "closer than without the zoom",
+  );
 });
 
 test("the wheel during a move keeps the side as the goal too", async () => {
@@ -156,14 +163,23 @@ test("a rib that becomes faint starts a new search for the pin, with the camera 
   await sleep(150);
   rig.stage.anchor("m1");
   const first = rig.stage.stats.pinSearches;
-  assert.ok(rig.calls.render.at(-1).includes("rib"), "that search saw a solid rib");
+  assert.ok(
+    rig.calls.render.at(-1).includes("rib"),
+    "that search saw a solid rib",
+  );
   for (let i = 0; i < 120; i++) rig.stage.tick(1 / 60);
   assert.ok(rib.material.opacity < 0.5);
   rig.stage.anchor("m1");
   await sleep(150);
   rig.stage.anchor("m1");
-  assert.ok(rig.stage.stats.pinSearches > first, "a new search after the rib became faint");
-  assert.ok(!rig.calls.render.at(-1).includes("rib"), "which does not count the faint rib as cover");
+  assert.ok(
+    rig.stage.stats.pinSearches > first,
+    "a new search after the rib became faint",
+  );
+  assert.ok(
+    !rig.calls.render.at(-1).includes("rib"),
+    "which does not count the faint rib as cover",
+  );
 });
 
 test("hiding the chosen muscle, then showing it again at the same camera position, brings the rib's fade back", async () => {
@@ -175,14 +191,20 @@ test("hiding the chosen muscle, then showing it again at the same camera positio
   await sleep(300);
   rig.run();
   const rib = mesh(rig, "rib");
-  assert.ok(rib.material.opacity < 0.5, `faded first (${rib.material.opacity})`);
+  assert.ok(
+    rib.material.opacity < 0.5,
+    `faded first (${rib.material.opacity})`,
+  );
   rig.stage.setState("m1", new Set(["m1"]), false);
   rig.run();
   assert.ok(rib.material.opacity > 0.9, "solid while the muscle is hidden");
   rig.stage.setState("m1", new Set(), false);
   await sleep(300);
   rig.run();
-  assert.ok(rib.material.opacity < 0.5, `faded again (${rib.material.opacity})`);
+  assert.ok(
+    rib.material.opacity < 0.5,
+    `faded again (${rib.material.opacity})`,
+  );
 });
 
 test("hiding with Show all, and isolation, also work out the fade again", async () => {
@@ -259,12 +281,23 @@ test("ready comes only after the compile: while it is held open the stage is not
 
 test("an empty, malformed or incomplete manifest is a failure", async () => {
   const rig = makeRig(arm);
-  await assert.rejects(rig.stage.load({ files: [], meshes: [], muscles: [] }, () => {}));
+  await assert.rejects(
+    rig.stage.load({ files: [], meshes: [], muscles: [] }, () => {}),
+  );
   await assert.rejects(rig.stage.load(null, () => {}));
   // The files lack a mesh that the manifest promises.
   const lacking = makeRig(arm);
-  const m = { ...lacking.manifest, meshes: [...lacking.manifest.meshes, { ...lacking.manifest.meshes[0], id: "ghost" }] };
-  await assert.rejects(lacking.stage.load(m, () => {}), /lack/);
+  const m = {
+    ...lacking.manifest,
+    meshes: [
+      ...lacking.manifest.meshes,
+      { ...lacking.manifest.meshes[0], id: "ghost" },
+    ],
+  };
+  await assert.rejects(
+    lacking.stage.load(m, () => {}),
+    /lack/,
+  );
   assert.equal(lacking.stage.ready, false);
 });
 
@@ -273,8 +306,18 @@ test("an empty, malformed or incomplete manifest is a failure", async () => {
 test("a surface in front of the near plane away from the middle of the picture is not picked; the visible one behind is", async () => {
   // The camera stands at z = 2 looking along -z. A wide plane 0.049 in front of it (clipped) and one at 0.2.
   const model = [
-    { id: "clipped", layer: "muscles", at: [0, 0, 2 - 0.049], size: [20, 20, 0.0001] },
-    { id: "seen", layer: "muscles", at: [0, 0, 2 - 0.2], size: [20, 20, 0.0001] },
+    {
+      id: "clipped",
+      layer: "muscles",
+      at: [0, 0, 2 - 0.049],
+      size: [20, 20, 0.0001],
+    },
+    {
+      id: "seen",
+      layer: "muscles",
+      at: [0, 0, 2 - 0.2],
+      size: [20, 20, 0.0001],
+    },
     { id: "b", layer: "bones", at: [0, 0, -3], size: [0.1, 0.1, 0.1] },
     { id: "c", layer: "context", at: [0, 0, -3], size: [0.1, 0.1, 0.1] },
   ];
@@ -300,5 +343,8 @@ test("less motion asked for during a move ends the move and the fade at once", a
   rig.setReduced(true);
   rig.stage.tick(1 / 60);
   assert.ok(turnedTo(rig, back), "at the back at once");
-  assert.equal(rig.stage.busy && rig.stage.pinPending === false ? true : true, true);
+  assert.equal(
+    rig.stage.busy && rig.stage.pinPending === false ? true : true,
+    true,
+  );
 });

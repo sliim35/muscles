@@ -594,28 +594,49 @@ test.describe("keyboard rules", () => {
         ...c.position.map((v: number, i: number) => v - (c.target[i] ?? 0)),
       );
     };
-    const d0 = await distance();
-    await press(page, "Equal");
-    await settle(page);
-    const d1 = await distance();
-    expect(d1).toBeLessThan(d0 * 0.9);
-    await press(page, "NumpadSubtract");
-    await settle(page);
-    await press(page, "Minus");
-    await settle(page);
-    expect(await distance()).toBeGreaterThan(d1);
-    await page.getByRole("button", { name: "Zoom in" }).click();
-    await settle(page);
-    const box = await page
-      .getByRole("button", { name: "Zoom out" })
-      .boundingBox();
-    expect(box?.height).toBeGreaterThanOrEqual(44);
+    // Each key and each button on its own: the distance changes by the same factor in the right direction.
+    const factor = async (act: () => Promise<unknown>) => {
+      await settle(page);
+      const before = await distance();
+      await act();
+      await settle(page);
+      return (await distance()) / before;
+    };
+    const near = (value: number, expected: number) =>
+      expect(Math.abs(value - expected)).toBeLessThan(0.02);
+    near(await factor(() => press(page, "Equal")), 0.8);
+    near(await factor(() => press(page, "NumpadAdd")), 0.8);
+    near(await factor(() => press(page, "Minus")), 1.25);
+    near(await factor(() => press(page, "NumpadSubtract")), 1.25);
+    near(
+      await factor(() => page.getByRole("button", { name: "Zoom in" }).click()),
+      0.8,
+    );
+    near(
+      await factor(() =>
+        page.getByRole("button", { name: "Zoom out" }).click(),
+      ),
+      1.25,
+    );
+    for (const name of ["Zoom in", "Zoom out"]) {
+      const box = await page.getByRole("button", { name }).boundingBox();
+      expect(box?.height, name).toBeGreaterThanOrEqual(44);
+    }
+    // The limits are reached, not only respected, and more input cannot pass them.
     for (let i = 0; i < 40; i++) await press(page, "Equal");
     await settle(page);
-    expect(await distance()).toBeGreaterThanOrEqual(0.12 - 1e-6);
+    expect(Math.abs((await distance()) - 0.12)).toBeLessThan(1e-3);
+    await press(page, "Equal");
+    await settle(page);
+    expect(Math.abs((await distance()) - 0.12)).toBeLessThan(1e-3);
     for (let i = 0; i < 60; i++) await press(page, "Minus");
     await settle(page);
-    expect(await distance()).toBeLessThanOrEqual(4 + 1e-6);
+    expect(Math.abs((await distance()) - 4)).toBeLessThan(1e-3);
+    await press(page, "Minus");
+    await settle(page);
+    expect(Math.abs((await distance()) - 4)).toBeLessThan(1e-3);
+    await press(page, "Digit1");
+    await settle(page);
 
     // H on an isolated muscle leaves isolation and hides it: other muscles are on the stage.
     const all = (await drawn(page)).length;
