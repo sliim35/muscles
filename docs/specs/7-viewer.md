@@ -54,7 +54,23 @@ No poster image; no region select (one region); no "Test yourself" (a later issu
 
 ## Gaps
 
-- The versions and download sources of the two fonts were not recorded in the prototype; the OFL texts are with them.
+- Fonts (all under the SIL Open Font License 1.1; the licence texts are in `public/fonts/`):
+  - Onest, version 2.001 (name table of the files), authors "The Onest Project Authors", upstream https://github.com/simpals/onest. The four files `onest-wght-{cyrillic-ext,cyrillic,latin-ext,latin}.woff2` are the files `onest-<subset>-wght-normal.woff2` of the npm package `@fontsource-variable/onest` 5.3.2 (https://www.npmjs.com/package/@fontsource-variable/onest), copied byte for byte. Variable weight 100 to 900.
+  - Source Serif 4 italic, version 4.004 (name table of the file), Adobe, with Reserved Font Name "Source", upstream https://github.com/adobe-fonts/source-serif. The file `source-serif-4-italic-opsz-wght-latin.woff2` is `source-serif-4-latin-opsz-italic.woff2` of the npm package `@fontsource-variable/source-serif-4` 5.3.2, copied byte for byte. Variable weight 200 to 900 and optical size 8 to 60. Its licence text is that of the upstream release 4.005R (the same licence; the copyright line names Adobe and the reserved name).
+  - There is no subset command of ours: the subsets (latin, latin-ext, cyrillic, cyrillic-ext) are those of the Fontsource package, whose ranges are in its `unicode.json`. The earlier files of the prototype could not be traced to a source, so they were replaced by these; the versions and axes are the same, so the look is the same.
 - The model is not checked by an anatomist, and the screen says so.
 - The report-an-error link points to the repository's issue form; the owner decides where reports should go.
 - The owner's phone check (acceptance line 4) is postponed.
+
+## Rules of choosing (repair 1)
+
+- All rules of selection, hiding, isolating, views and the announcements live in one pure function, `src/components/viewer/state.ts`, with unit tests (`scripts/tests/viewer-state.test.mjs`). Buttons and keys both call it.
+- H on an isolated muscle leaves isolation and hides it. Escape goes to the whole region and ends isolation; hidden muscles stay hidden. Choosing a muscle shows it. "Show all" appears whenever something is hidden or isolated. Hiding the chosen muscle ends the faint drawing of what covers it.
+- A named view is cleared only by a real turn of the camera, not by a press; choosing a muscle or Escape keeps the named side as the goal.
+- Keyboard zoom: + and - by key code (also on the number pad), and two buttons in the view controls of at least 44 px; the limits are those of the controls (0.12 to 4).
+- A click picks only with the primary button, only when the pointer stayed within 6 px for the whole press, only in front of the near plane and not in the faded edges of the mask.
+- The search on About and Credits opens the Atlas with the muscle, in the same language, and the focus goes to its title. View controls, hide, isolate and their keys exist only in the Atlas.
+- Without JavaScript every page keeps the navigation, the language links, its text, the AI-review notice and the credits; with JavaScript these are not in the page twice.
+- A failed load ends the attempt at its first failure, late progress is ignored, and a discarded stage frees its lights, groups, materials, targets and timers.
+- The glide takes the same time at any frame rate (the share per frame follows the elapsed time); a frame of no length takes nothing; the motion preference is read at every frame.
+- The name card keeps one safe area of 12 px on every side (header, text column, view controls, window edge); a lifted card stays joined to its dot by a line along its edge.
