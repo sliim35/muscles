@@ -982,9 +982,9 @@ export default function Viewer(props: ViewerProps) {
                       onClick={() => step(1)}
                     >
                       <span>{t.nextMuscle}</span>
-                      <kbd className="key" aria-hidden="true">
-                        N
-                      </kbd>
+                      <span className="hint-key" aria-hidden="true">
+                        <kbd>N</kbd>
+                      </span>
                       <svg
                         className="ico"
                         viewBox="0 0 20 20"
@@ -1007,9 +1007,9 @@ export default function Viewer(props: ViewerProps) {
                       >
                         <path d="M16 10H4m4.5-4.5L4 10l4.5 4.5" />
                       </svg>
-                      <kbd className="key" aria-hidden="true">
-                        P
-                      </kbd>
+                      <span className="hint-key" aria-hidden="true">
+                        <kbd>P</kbd>
+                      </span>
                     </button>
                   </div>
                   {shaped && (

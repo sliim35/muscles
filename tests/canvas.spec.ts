@@ -94,6 +94,34 @@ async function ready(page: Page) {
   );
 }
 
+/**
+ * The 3D picture alone. The canvas fills the window, so a plain screenshot of it also holds the words, the card and the
+ * buttons that lie over it, and those change with every page.
+ */
+async function picture(page: Page): Promise<Buffer> {
+  const shot = await page.locator("canvas").screenshot({
+    style:
+      "body * { visibility: hidden !important } body canvas { visibility: visible !important }",
+  });
+  // Playwright can return before this style is gone, and a hidden field cannot take the focus.
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector("header") as Element)
+        .visibility === "visible",
+  );
+  return shot;
+}
+
+/**
+ * The same camera, at the same place. A restored view recomputes the place from its angles, which can change the last
+ * digit of a number, so a billionth of a metre is allowed.
+ */
+function expectSameCamera(now: Cam, then: Cam) {
+  expect(now.id).toBe(then.id);
+  expect(distance(now.position, then.position)).toBeLessThan(1e-9);
+  expect(distance(now.target, then.target)).toBeLessThan(1e-9);
+}
+
 /** Counts the model's lit pixels in a screenshot, so that a blank view cannot pass. */
 const cubePixels = (page: Page, shot: Buffer) =>
   page.evaluate(async (base64) => {
@@ -122,26 +150,28 @@ async function startAndMove(page: Page, url: string) {
       "same-canvas";
   });
   const initial = await camera(page);
-  const initialShot = await page.locator("canvas").screenshot();
+  const initialShot = await picture(page);
   await orbit(page);
   // The camera glides on after the finger or the mouse is gone (damping): wait until it has stopped.
+  // The glide is counted in frames, so it takes longer where frames are slow.
   await expect
-    .poll(async () => {
-      const a = await camera(page);
-      await page.waitForTimeout(300);
-      return JSON.stringify(a) === JSON.stringify(await camera(page));
-    })
+    .poll(
+      async () => {
+        const a = await camera(page);
+        await page.waitForTimeout(300);
+        return JSON.stringify(a) === JSON.stringify(await camera(page));
+      },
+      { timeout: 15_000 },
+    )
     .toBe(true);
   const moved = await camera(page);
   expect(moved.id).toBe(initial.id);
   expect(distance(moved.position, initial.position)).toBeGreaterThan(0.5);
   // The picture changes too, and nothing but the learner's drag asked for it.
   await expect
-    .poll(async () =>
-      (await page.locator("canvas").screenshot()).equals(initialShot),
-    )
+    .poll(async () => (await picture(page)).equals(initialShot))
     .toBe(false);
-  const shot = await page.locator("canvas").screenshot();
+  const shot = await picture(page);
   expect(await cubePixels(page, shot)).toBeGreaterThan(1000);
   return { initial, moved, shot };
 }
@@ -155,13 +185,14 @@ test("the canvas still shows the cube after zooming as far as possible", async (
   await page.locator("canvas").hover();
   for (const direction of [-1, 1]) {
     const before = await camera(page);
-    for (let i = 0; i < 60; i++) await page.mouse.wheel(0, direction * 100);
+    // The same way as 60 notches of the wheel, in a fifth of the frames.
+    for (let i = 0; i < 12; i++) await page.mouse.wheel(0, direction * 500);
     await expect
       .poll(async () =>
         distance((await camera(page)).position, before.position),
       )
       .toBeGreaterThan(0.5);
-    const shot = await page.locator("canvas").screenshot();
+    const shot = await picture(page);
     expect(await cubePixels(page, shot)).toBeGreaterThan(1000);
   }
 });
@@ -169,6 +200,7 @@ test("the canvas still shows the cube after zooming as far as possible", async (
 test("one canvas and its camera survive 20 page and language changes", async ({
   page,
 }) => {
+  test.setTimeout(120_000); // Forty pictures of the stage, each drawn without a graphics chip.
   const { moved, shot } = await startAndMove(page, "/ru/");
 
   let current: Route = { lang: "ru", where: "home" };
@@ -191,14 +223,12 @@ test("one canvas and its camera survive 20 page and language changes", async ({
             .__mark,
       ),
     ).toBe("same-canvas");
-    expect(await camera(page)).toEqual(moved);
+    expectSameCamera(await camera(page), moved);
     await expect(
       page.getByRole("region", { name: words[route.lang].region }),
     ).toBeVisible();
     await expect
-      .poll(async () =>
-        (await page.locator("canvas").screenshot()).equals(shot),
-      )
+      .poll(async () => (await picture(page)).equals(shot))
       .toBe(true);
     confirmed++;
   };
@@ -260,6 +290,35 @@ test("one canvas and its camera survive 20 page and language changes", async ({
   expect(confirmed).toBe(20);
 });
 
+test("a page change never shows the titles of two pages at once", async ({
+  page,
+}) => {
+  await page.goto("/ru/");
+  await ready(page);
+  // Looks after every change of the page, also in the moment between two drawn frames.
+  await page.evaluate(() => {
+    const seen = window as unknown as { __titles: number };
+    seen.__titles = 0;
+    new MutationObserver(() => {
+      const shown = [...document.querySelectorAll("h1")].filter((h) =>
+        h.checkVisibility(),
+      );
+      seen.__titles = Math.max(seen.__titles, shown.length);
+    }).observe(document, { childList: true, subtree: true, attributes: true });
+  });
+  for (const where of ["about", "home", "about"] as const) {
+    await press(page.getByRole("link", { name: words.ru[where], exact: true }));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      words.ru.h1[where],
+    );
+  }
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __titles: number }).__titles,
+    ),
+  ).toBe(1);
+});
+
 test("context loss: the view comes back by itself with the same camera", async ({
   page,
 }) => {
@@ -282,11 +341,9 @@ test("context loss: the view comes back by itself with the same camera", async (
     ).__viewer.restoreContext(),
   );
   await expect(page.getByText(words.en.lost)).toBeHidden();
-  expect(await camera(page)).toEqual(moved);
+  expectSameCamera(await camera(page), moved);
   // The test asks for no render: the app must redraw by itself.
-  await expect
-    .poll(async () => (await page.locator("canvas").screenshot()).equals(shot))
-    .toBe(true);
+  await expect.poll(async () => (await picture(page)).equals(shot)).toBe(true);
 });
 
 test("context loss during a page change: the view comes back by itself", async ({
@@ -309,10 +366,8 @@ test("context loss during a page change: the view comes back by itself", async (
     ).__viewer.restoreContext(),
   );
   await expect(page.getByText(words.ru.lost)).toBeHidden();
-  expect(await camera(page)).toEqual(moved);
-  await expect
-    .poll(async () => (await page.locator("canvas").screenshot()).equals(shot))
-    .toBe(true);
+  expectSameCamera(await camera(page), moved);
+  await expect.poll(async () => (await picture(page)).equals(shot)).toBe(true);
   expect(
     await page.evaluate(
       () =>

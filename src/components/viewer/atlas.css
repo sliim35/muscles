@@ -676,6 +676,10 @@ main,
 .btn-solid:hover {
   background: #fffaf2;
 }
+/* Hides the key from screen readers (the button names it) and takes no part in the layout itself. */
+.hint-key {
+  display: contents;
+}
 .btn-solid kbd {
   color: #4b423b;
   border-color: rgb(21 17 15 / 0.3);
@@ -845,6 +849,11 @@ main,
 
 .atlas {
   display: contents;
+}
+/* The viewer stays alive across pages and draws its text a moment after the new page is there. Until then the old text
+   of the atlas must not stand beside the text of the new page. */
+html:not([data-page="atlas"]) .atlas .column {
+  display: none;
 }
 .stage {
   position: fixed;

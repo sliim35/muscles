@@ -18,7 +18,7 @@ const { lang, title, description, path = "", page = "about" } = Astro.props;
 const t = messages[lang];
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-page={page}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

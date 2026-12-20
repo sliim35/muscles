@@ -102,7 +102,25 @@ async function settle(page: Page) {
 
 const press = (page: Page, key: string) => page.keyboard.press(key);
 
-/** Pixels that are clearly red: the chosen muscle. The rest of the stage is brown and grey. */
+/**
+ * The 3D picture alone. The canvas fills the window, so a plain screenshot of it also holds the words, the card and the
+ * buttons that lie over it, and those change with every page.
+ */
+async function picture(page: Page): Promise<Buffer> {
+  const shot = await page.locator("canvas").screenshot({
+    style:
+      "body * { visibility: hidden !important } body canvas { visibility: visible !important }",
+  });
+  // Playwright can return before this style is gone, and a hidden field cannot take the focus.
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector("header") as Element)
+        .visibility === "visible",
+  );
+  return shot;
+}
+
+/** Pixels of the chosen muscle: bright and warm. The rest of the stage is dark brown and grey. */
 const redPixels = (page: Page, shot: Buffer) =>
   page.evaluate(async (base64) => {
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
@@ -117,7 +135,7 @@ const redPixels = (page: Page, shot: Buffer) =>
     for (let i = 0; i < data.length; i += 4) {
       const r = data[i] ?? 0;
       const g = data[i + 1] ?? 0;
-      if (r > 100 && r > 2 * g) red++;
+      if (r > 120 && r > 1.5 * g) red++;
     }
     return red;
   }, shot.toString("base64"));
@@ -366,10 +384,7 @@ test.describe("keyboard", () => {
     }) => {
       test.skip(isTouch(), "uses the keyboard");
       await open(page, lang, true);
-      const before = await redPixels(
-        page,
-        await page.locator("canvas").screenshot(),
-      );
+      const before = await redPixels(page, await picture(page));
       expect(before).toBeLessThan(200);
 
       await press(page, "Slash");
@@ -392,10 +407,7 @@ test.describe("keyboard", () => {
       // Some muscles lie under others in this view. Showing only this one makes the highlight plain.
       await press(page, "KeyI");
       await settle(page);
-      const alone = await redPixels(
-        page,
-        await page.locator("canvas").screenshot(),
-      );
+      const alone = await redPixels(page, await picture(page));
       expect(alone - before).toBeGreaterThan(1000);
       expect(await visible(page)).toContain(second);
     });
@@ -1193,17 +1205,20 @@ test.describe("chosen without colour", () => {
             );
           };
           const isChosen = grid.map((_, i) => what[i] === id);
-          // Neighbours: other tissue within 12 px (3 cells) of the chosen muscle.
+          // Neighbours: other tissue 8 to 12 px (2 or 3 cells) from the chosen muscle. The first cell is left out: on
+          // the edge a pixel is often the chosen muscle itself or its pale outline, although the ray passes beside it.
           const at = new Map(grid.map((p, i) => [`${p.x},${p.y}`, i]));
-          const near = (i: number) => {
+          const chosenWithin = (i: number, reach: number) => {
             const p = grid[i] as { x: number; y: number };
-            for (let dy = -12; dy <= 12; dy += 4)
-              for (let dx = -12; dx <= 12; dx += 4) {
+            for (let dy = -reach; dy <= reach; dy += 4)
+              for (let dx = -reach; dx <= reach; dx += 4) {
                 const j = at.get(`${p.x + dx},${p.y + dy}`);
                 if (j !== undefined && isChosen[j]) return true;
               }
             return false;
           };
+          const near = (i: number) =>
+            chosenWithin(i, 12) && !chosenWithin(i, 4);
           const sums = {
             normal: [0, 0, 0, 0],
             protan: [0, 0, 0, 0],
@@ -1392,7 +1407,9 @@ test.describe("speed", () => {
     const after = await stats();
     // Two changes (a muscle, a view) cause a few searches at rest (one for the state, one for the camera), never one for each frame.
     expect(after.pinSearches - during.pinSearches).toBeLessThanOrEqual(6);
-    expect(after.pinRays - during.pinRays).toBe(
+    // At most one ray for each search: from a side where the muscle cannot be seen there is no pixel to send one to.
+    expect(after.pinRays - during.pinRays).toBeGreaterThan(0);
+    expect(after.pinRays - during.pinRays).toBeLessThanOrEqual(
       after.pinSearches - during.pinSearches,
     );
     // A muscle with no shape has no pin at all.
@@ -1416,8 +1433,13 @@ test.describe("titles", () => {
   }) => {
     test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
     test.setTimeout(400_000);
+    // Only words are measured here. Without the model files nothing has to be drawn for the 420 titles.
+    await page.route("**/models/*.glb", (route) => route.abort());
+    await page.emulateMedia({ reducedMotion: "reduce" });
     for (const lang of ["ru", "en"] as const) {
-      await open(page, lang, true);
+      await page.goto(`/${lang}/`);
+      await expect(heading(page)).toHaveText(words[lang].region);
+      await page.waitForFunction(() => "__viewer" in window);
       for (const width of [1024, 1180, 1280, 1440, 1920]) {
         await page.setViewportSize({
           width,
