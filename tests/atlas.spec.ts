@@ -1843,3 +1843,186 @@ test.describe("titles", () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// Repair 2: the chosen muscle on its own points, filtering in three languages, a click on the model on other pages,
+// the search field, the live regions, the label of the isolation button and the title after a page change.
+
+/** The colour of the picture at points of the canvas (a 3x3 average), for the highlight check. */
+const coloursAt = (
+  page: Page,
+  shot: Buffer,
+  points: { x: number; y: number }[],
+  cssWidth: number,
+) =>
+  page.evaluate(
+    async ({ base64, points, cssWidth }) => {
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const image = await createImageBitmap(new Blob([bytes]));
+      const scale = image.width / cssWidth;
+      const context = new OffscreenCanvas(image.width, image.height).getContext(
+        "2d",
+      );
+      if (!context) throw new Error("no 2D context");
+      context.drawImage(image, 0, 0);
+      return points.map((p) => {
+        const { data } = context.getImageData(
+          Math.max(0, Math.round(p.x * scale) - 1),
+          Math.max(0, Math.round(p.y * scale) - 1),
+          3,
+          3,
+        );
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          r += data[i] ?? 0;
+          g += data[i + 1] ?? 0;
+          b += data[i + 2] ?? 0;
+        }
+        const n = data.length / 4;
+        return { r: r / n, g: g / n, b: b / n };
+      });
+    },
+    { base64: shot.toString("base64"), points, cssWidth },
+  );
+const isRed = (c: { r: number; g: number }) => c.r > 120 && c.r > 1.5 * c.g;
+
+test.describe("the chosen muscle", () => {
+  for (const lang of ["ru", "en"] as const)
+    test(`a muscle picked from the list is red on its own points and the other muscles stay dim (${lang})`, async ({
+      page,
+      context,
+    }) => {
+      test.skip(isTouch(), "uses the keyboard");
+      test.setTimeout(120_000);
+      await open(page, lang, true);
+      const doc = await context.newPage();
+      await openTestDocument(doc);
+      const target = list.filter((m) => m.shaped)[5]?.id as string;
+      await press(page, "Slash");
+      await page.keyboard.type(nameOf(target, lang));
+      await press(page, "Enter");
+      await expect(heading(page)).toHaveText(nameOf(target, lang));
+      await settle(page);
+      const cam = await camera(page);
+      const box = await page.locator("canvas").boundingBox();
+      if (!box) throw new Error("no canvas");
+      const grid: { x: number; y: number }[] = [];
+      for (let y = 8; y < cam.height; y += 7)
+        for (let x = 8; x < cam.width; x += 7) grid.push({ x, y });
+      const reach = await page.evaluate(
+        ({ grid, left, top }) => {
+          const c = document.querySelector("canvas");
+          return grid.map(
+            (p) => document.elementFromPoint(left + p.x, top + p.y) === c,
+          );
+        },
+        { grid, left: box.x, top: box.y },
+      );
+      const free = grid.filter((_, i) => reach[i]);
+      const ghosts = await api(page, (v) =>
+        (v as unknown as { ghosts(): string[] }).ghosts(),
+      );
+      const first = await underWithout(doc, cam, free, ghosts);
+      const around = await underWithout(
+        doc,
+        cam,
+        free.flatMap((p) => [
+          { x: p.x - 4, y: p.y },
+          { x: p.x + 4, y: p.y },
+          { x: p.x, y: p.y - 4 },
+          { x: p.x, y: p.y + 4 },
+        ]),
+        ghosts,
+      );
+      const stable = free
+        .map((p, i) => ({ ...p, what: first[i] as string }))
+        .filter((p, i) =>
+          around.slice(i * 4, i * 4 + 4).every((q) => q === p.what),
+        );
+      const mine = stable.filter((p) => p.what === target);
+      const others = stable
+        .filter((p) => p.what !== target && p.what.startsWith("ta2-"))
+        .filter((_, i) => i % 3 === 0)
+        .slice(0, 120);
+      expect(mine.length, "points of the chosen muscle").toBeGreaterThanOrEqual(
+        10,
+      );
+      expect(others.length, "points of other muscles").toBeGreaterThanOrEqual(
+        10,
+      );
+      const shot = await picture(page);
+      const red = (await coloursAt(page, shot, mine, cam.width)).filter(isRed);
+      const wrong = (await coloursAt(page, shot, others, cam.width)).filter(
+        isRed,
+      );
+      expect(red.length / mine.length, "chosen muscle is red").toBeGreaterThan(
+        0.8,
+      );
+      expect(wrong.length / others.length, "others are dim").toBeLessThan(0.1);
+      await doc.close();
+    });
+
+  test("keyboard: typing a word of a muscle's name in Russian, English or Latin keeps that muscle, drops the unrelated ones, and a wrong word finds nothing", async ({
+    page,
+  }) => {
+    test.skip(isTouch(), "uses the keyboard");
+    await open(page, "en", true);
+    const all = (
+      muscles as {
+        id: string;
+        names: Record<"ru" | "en" | "la", { text: string }>;
+      }[]
+    ).filter((m) => list.some((l) => l.id === m.id));
+    const options = page.getByRole("option");
+    const listed = list.length;
+    for (const index of [5, 20, list.length - 1]) {
+      const m = all.find((x) => x.id === list[index]?.id);
+      if (!m) throw new Error("no muscle");
+      for (const lang of ["ru", "en", "la"] as const) {
+        const words = m.names[lang].text.split(/\s+/);
+        const word = (lang === "la" ? words[1] : words[0]) as string;
+        await press(page, "Slash");
+        await page.getByRole("combobox").fill(word.slice(0, 6));
+        await expect(options.first()).toBeVisible();
+        const texts = await options.allTextContents();
+        expect(
+          texts.some((t) => t.includes(m.names.en.text)),
+          `${lang} "${word}" keeps ${m.names.en.text}`,
+        ).toBe(true);
+        expect(texts.length, `${lang} "${word}" is a filter`).toBeLessThan(
+          listed,
+        );
+        // Entries that do not share the word with it are gone.
+        const first = all[0];
+        if (first && !normaliseForTest(first, word.slice(0, 6)))
+          expect(
+            texts.some((t) => t.includes(first.names.en.text)),
+            `${lang} "${word}" drops ${first.names.en.text}`,
+          ).toBe(false);
+        await page.keyboard.press("Escape");
+        await page.getByRole("combobox").fill("");
+        await page.keyboard.press("Escape");
+        await page.locator("body").click({ position: { x: 5, y: 400 } });
+      }
+    }
+    await press(page, "Slash");
+    await page.getByRole("combobox").fill("zzqxw");
+    await expect(options).toHaveCount(0);
+    await expect(page.getByText("Nothing found. Check the spelling.")).toBeVisible();
+  });
+});
+
+/** Whether any of the three names of an entry has a word starting with the query (lower case, no accents). */
+function normaliseForTest(
+  m: { names: Record<"ru" | "en" | "la", { text: string }> },
+  q: string,
+) {
+  const n = (t: string) => t.toLowerCase().replaceAll("ё", "е");
+  return Object.values(m.names).some((v) =>
+    n(v.text)
+      .split(/[^\p{L}\p{N}]+/u)
+      .some((w) => w.startsWith(n(q))),
+  );
+}
