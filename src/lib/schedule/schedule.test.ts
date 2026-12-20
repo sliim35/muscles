@@ -806,6 +806,150 @@ test("a queue of two or three items starts at each of its places on some day", (
   }
 });
 
+test("bad example: one claimed correction attempt on states made by review() is refused", () => {
+  const claimOne = (state: ScheduleState) =>
+    JSON.parse(
+      JSON.stringify({ ...state, daily: { ...state.daily, corrections: 1 } }),
+    ) as unknown;
+  // A first "nearly" has a one-day interval and no failure. Wrong then right, and unknown then
+  // nearly, on the next day: the mistake is from yesterday and today's answer was a success.
+  const made: Array<[string, ScheduleState]> = [
+    ["a first nearly", review(emptyState(), id(0), "nearly", T)],
+    [
+      "wrong, then right the next day",
+      review(review(emptyState(), id(0), "wrong", T), id(0), "right", T + 1),
+    ],
+    [
+      "unknown, then nearly the next day",
+      review(review(emptyState(), id(0), "unknown", T), id(0), "nearly", T + 1),
+    ],
+  ];
+  assert.equal(at(made[0]?.[1] as ScheduleState, id(0)).interval, 1);
+  assert.equal(at(made[1]?.[1] as ScheduleState, id(0)).interval, 2);
+  for (const [name, state] of made) {
+    assert.doesNotThrow(() => roundTrip(state), `${name} without a claim`);
+    assert.throws(() => parseState(claimOne(state)), Error, name);
+  }
+});
+
+/**
+ * The queue of one day worked out here, not by the code: the missed items in the order of the
+ * first miss, started at the item that `correctionItems` shows first (any start is allowed,
+ * assertRotationOf checks it), then a right or nearly right answer takes an item off and a miss
+ * puts it at the back.
+ */
+function expectedQueue(order: string[], first: string) {
+  const start = order.indexOf(first);
+  assert.ok(start >= 0);
+  return [...order.slice(start), ...order.slice(0, start)];
+}
+
+test("the queue after each correction attempt: wrong or unknown first, 1, 3 and 20 misses, several days, saved and loaded", () => {
+  const orders: Record<number, string[]> = {
+    1: [id(4)],
+    3: [id(4), id(1), id(3)],
+    20: Array.from({ length: 20 }, (_, i) => id((i * 7 + 3) % 20)),
+  };
+  const grades: Grade[] = ["wrong", "nearly", "unknown", "right"];
+  for (const size of [1, 3, 20]) {
+    const order = orders[size] as string[];
+    assert.equal(new Set(order).size, size);
+    for (const day of [0, 1, 2, T, T + 1]) {
+      for (const firstGrade of ["wrong", "unknown"] as Grade[]) {
+        let state = emptyState();
+        for (const x of order) state = review(state, x, "wrong", day);
+        assert.deepEqual(state.daily.missed, order);
+        const shown = correctionItems(state, day, ALL);
+        assertRotationOf(order, shown, `${size} items, day ${day}`);
+        let queue = expectedQueue(order, shown[0] as string);
+        for (let attempt = 0; attempt < 12; attempt++) {
+          if (queue.length === 0) {
+            assert.deepEqual(correctionItems(state, day, ALL), []);
+            break;
+          }
+          const x = correctionItems(state, day, ALL)[0] as string;
+          const grade =
+            attempt === 0 ? firstGrade : (grades[attempt % 4] as Grade);
+          assert.equal(
+            x,
+            queue[0],
+            `${size} items, day ${day}, attempt ${attempt}`,
+          );
+          state = roundTrip(correct(state, x, grade, day));
+          queue =
+            grade === "right" || grade === "nearly"
+              ? queue.slice(1)
+              : [...queue.slice(1), x];
+          const label = `${size} items, day ${day}, ${firstGrade} first, attempt ${attempt + 1}`;
+          assert.deepEqual(state.daily.missed, queue, `stored: ${label}`);
+          assert.deepEqual(
+            correctionItems(state, day, ALL),
+            queue.slice(0, 12 - (attempt + 1)),
+            `shown: ${label}`,
+          );
+        }
+      }
+    }
+  }
+});
+
+test("a correction keeps the active items that sit behind retired ones", () => {
+  const retired = Array.from(
+    { length: 12 },
+    (_, i) => `added-gone-a/origin-${i + 1}`,
+  );
+  const active = [id(0), id(1)];
+  for (const day of [0, 1, 2, 3, T]) {
+    let state = emptyState();
+    for (const x of [id(0), ...retired, id(1)])
+      state = review(state, x, "wrong", day);
+    const shown = correctionItems(state, day, active);
+    assert.deepEqual([...shown].sort(), [...active].sort(), `day ${day}`);
+    state = roundTrip(correct(state, shown[0] as string, "right", day));
+    assert.deepEqual(
+      correctionItems(state, day, active),
+      [shown[1]],
+      `day ${day}: the second item is still offered`,
+    );
+    assert.equal(state.daily.missed.length, 13, "the other records are kept");
+    for (const x of retired) assert.ok(state.daily.missed.includes(x));
+  }
+});
+
+test("the session and correctionItems show the same list under every correction limit", () => {
+  const order = Array.from({ length: 20 }, (_, i) => id((i * 7 + 3) % 20));
+  for (const day of [0, 1, T]) {
+    let state = emptyState();
+    for (const x of order) state = review(state, x, "wrong", day);
+    // The start of the day's rotation, read with a limit large enough to show it.
+    const queue = expectedQueue(
+      order,
+      correctionItems(state, day, ALL)[0] as string,
+    );
+    for (const correctionCap of [0, 1, 3, 12]) {
+      const limits = { ...STANDARD_LIMITS, correctionCap };
+      const both = (st: ScheduleState, left: number, what: string) => {
+        const want =
+          st.daily.corrections === 0 ? queue : (st.daily.missed as string[]);
+        assert.deepEqual(
+          correctionItems(st, day, ALL, limits),
+          want.slice(0, left),
+          `items, cap ${correctionCap}, ${what}`,
+        );
+        assert.deepEqual(
+          buildSession({ state: st, catalogue: ALL, today: day, limits })
+            .correction,
+          want.slice(0, left),
+          `session, cap ${correctionCap}, ${what}`,
+        );
+      };
+      both(state, correctionCap, "before");
+      const after = roundTrip(correct(state, queue[0] as string, "wrong", day));
+      both(after, Math.max(0, correctionCap - 1), "after one wrong attempt");
+    }
+  }
+});
+
 const item0Path = (field: string) => ["items", id(0), field];
 
 test("a stability at the model's minimum and maximum is accepted and can be reviewed", () => {
