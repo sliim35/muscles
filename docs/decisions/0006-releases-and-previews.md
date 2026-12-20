@@ -33,10 +33,10 @@
 - **What a failed build does to the live version depends on which command failed.** The configuration page lists the build command and the deploy command as two steps ([configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)). No opened page says what happens to the live version in each case, so the rest comes from the installed Wrangler 4.176.0 (`node_modules/wrangler/wrangler-dist/cli.js`), which we read:
   - **The build command fails** (`pnpm run build`: the check of the muscle data, then the Astro build; types are checked only in `pnpm verify`). Nothing is deployed and the live version stays.
   - **The deploy command fails.** It may fail before or after the new version goes live. Wrangler uploads the version and creates a deployment with 100% of the traffic (around lines 71661 to 71665), and only afterwards sets the `workers.dev` address and the other triggers (around lines 71844 and 62036 to 62052). A failure in that later part leaves the new version live while the build is marked failed. So a failed deploy command does not prove that the old version is still live. Open Deployments, read which version is active and what share of the traffic it has, and only then decide on a rollback.
-- **Whether a merge into `main` goes live by itself.** The settings in Cloudflare were read on 2026-12-20 and are right, but the only release so far was started by hand. The first merge settles this.
 
 ## Settled from the owner's settings
 
+- **A merge into `main` goes live by itself.** The merge of pull request 45 (commit 658a9ae6) on 2026-12-20 started the release without a person starting it, and the release succeeded.
 - **A push to a pull request starts a preview.** On 2026-12-20 the first one ran for pull request 45: Cloudflare posted the comment with the link, and its check on GitHub passed. Before that, pushes started nothing until the GitHub app "Cloudflare Workers and Pages" had access to this repository.
 - **Previews are behind the same sign-in as the site.** The Access rule was read on 2026-12-20. It protects this Worker with the scope "production and preview deployments for one Worker" ([Access for Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/)). The launch (issue 29) has to change it.
 
