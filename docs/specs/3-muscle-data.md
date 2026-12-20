@@ -7,7 +7,7 @@ One stable record per muscle. The 3D model, lessons and quizzes read the same re
 | File | Owner | Content |
 | --- | --- | --- |
 | `src/data/muscles.json` | tool-builder | The records, one array, sorted by region order then TA2 ID |
-| `src/data/unresolved.json` | tool-builder | Muscles that are counted but have no record because no Russian name with a source exists yet. Must be empty before the issue is done |
+| `src/data/unresolved.json` | tool-builder | Muscles that are counted but have no record because no Russian name with a source exists yet. Empty now, and the build fails if it is not |
 | `src/data/sources.json` | tool-builder | Every source a record may cite: ID, title, URL, date opened, licence |
 | `src/data/ta2-muscle-chapter.json` | generated | TA2 rows 2040 to 2687 (ID, English, Latin) with commit and licence of the table |
 | `src/data/expected-counts.json` | tool-builder | 242 in total and the count per region, from `docs/research/05-coverage-gaps.md` section 2.2 |
@@ -60,7 +60,7 @@ Registered sources: `ta2-z-anatomy` (Latin and English names) and `kolesnikov-ta
 
 `scripts/tests/muscles.test.mjs` shows each failure with a bad record.
 
-`pnpm check:muscles:complete` also fails while `unresolved.json` has entries. Use it as the gate for closing issue 3; the plain check only warns, so work on other issues is not blocked while names are missing.
+`pnpm check:muscles`, which the build and `pnpm verify` run, also fails while `unresolved.json` has entries.
 
 ## Russian names
 
@@ -68,7 +68,7 @@ All Russian names come from one source, `kolesnikov-ta-ru`: the Russian edition 
 
 - A Russian name is stored as printed (the first letter's case may change). Its record also keeps the TA98 code, the Latin form printed in the source and the PDF page (`names.ru.ta98`, `printedLatin`, `page`). A second form in the source goes to `alt`. Where TA2 and TA98 differ and a match needed judgement, `note` says why.
 - Terms the source prints in brackets are variants; the brackets are dropped.
-- A term that exists in TA2 but has no usable Russian term in the source stays in `unresolved.json` with the reason. Nobody translates it by hand.
+- A term that exists in TA2 but has no usable Russian term in the source needs another source that someone opened, with a locator and a note. Two names do: 2260 and 2682. Nobody translates a name by hand.
 - The Russian column was read from page images, not from the OCR text layer, and checked in a second pass.
 
 ## Not in scope

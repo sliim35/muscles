@@ -14,5 +14,20 @@
     "accessed": "2026-12-20",
     "licence": "No open licence stated. Only individual terms are cited, with TA98 code and PDF page.",
     "note": "Editor: Kolesnikov (as named in the file). Published by the Pirogov Russian National Research Medical University (RSMU), Department of Latin. The file has no title page; the Russian column was read from page images, not from its OCR text. File SHA-256 4b609072c41f076c88f37d1a9561464d0e1a7b60eb5b97768005556ae20e31b9. Printed page numbers differ from PDF page numbers by one after about PDF page 64; records give PDF pages. Entries printed in brackets in the source are variants; the brackets are dropped."
+  },
+  {
+    "id": "mkgtu-anatomy-helper",
+    "title": "Анатомический помощник: Соматология. Остеология. Краниология. Артросиндесмология. Миология + Латинский лексический минимум (Майкопский государственный технологический университет, Медицинский институт, 2016)",
+    "url": "https://mkgtu.ru/vikon/sveden/files/Anatomicheskiy_pomoschnik_-_uchebnoe_posobie(1).pdf",
+    "accessed": "2026-12-20",
+    "licence": "No open licence stated. Only individual terms are cited."
+  },
+  {
+    "id": "paragraph-deep-back-muscles",
+    "title": "Глубокие мышцы спины (online medical reference, ИС Параграф)",
+    "url": "https://online.zakon.kz/Document/?doc_id=30128799",
+    "accessed": "2026-12-20",
+    "licence": "No open licence stated. Only individual terms are cited.",
+    "note": "The page names no author. Weaker than a textbook; replace when one is opened."
   }
 ]

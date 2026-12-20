@@ -2861,6 +2861,38 @@
     "facts": []
   },
   {
+    "id": "ta2-2260",
+    "ta2Id": 2260,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus iliocostalis thoracis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2260"
+        }
+      },
+      "en": {
+        "text": "Iliocostalis thoracis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2260"
+        }
+      },
+      "ru": {
+        "text": "Подвздошно-реберная мышца груди",
+        "source": {
+          "source": "paragraph-deep-back-muscles",
+          "locator": "item б) under m. iliocostalis"
+        },
+        "ta98": "A04.3.02.008",
+        "printedLatin": "m. iliocostalis thoracis",
+        "note": "The Russian TA98 list has only \"Pars thoracica\" here (PDF page 46). Taken from an online medical reference; replace with a textbook when one is opened."
+      }
+    },
+    "facts": []
+  },
+  {
     "id": "ta2-2295",
     "ta2Id": 2295,
     "region": "back",
@@ -7316,6 +7348,38 @@
         "printedLatin": "M. abductor digiti minimi",
         "page": 56,
         "note": "TA2 adds \"of foot\""
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2682",
+    "ta2Id": 2682,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Flexor digiti minimi pedis pedis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2682"
+        }
+      },
+      "en": {
+        "text": "Flexor digiti minimi of foot",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2682"
+        }
+      },
+      "ru": {
+        "text": "Короткий сгибатель мизинца стопы",
+        "source": {
+          "source": "mkgtu-anatomy-helper",
+          "locator": "PDF pages 43-44, table of muscles of the sole"
+        },
+        "ta98": "A04.7.02.066",
+        "printedLatin": "M. flexor digiti minimi brevis",
+        "note": "The Russian TA98 list prints \"Короткий сгибатель большого пальца стопы\" for this term (PDF page 56), which is the name of flexor hallucis brevis, so a misprint."
       }
     },
     "facts": []

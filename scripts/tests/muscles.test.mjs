@@ -14,7 +14,7 @@ const sources = [
     licence: "CC BY-SA 4.0",
   },
   {
-    id: "ru-src",
+    id: "kolesnikov-ta-ru",
     title: "RU",
     url: "https://example.org/ru",
     accessed: "2026-12-20",
@@ -54,7 +54,7 @@ const rec = (n, region, la, en) => ({
     en: { text: en, source: ref("ta2") },
     ru: {
       text: `ру ${n}`,
-      source: ref("ru-src"),
+      source: ref("kolesnikov-ta-ru"),
       ta98: "A04.1.03.001",
       printedLatin: `M. ${n}`,
       page: 44,
@@ -95,7 +95,8 @@ for (const lang of ["ru", "en", "la"]) {
   });
   test(`${lang} name from an unregistered source fails`, () => {
     const m = good();
-    m[0].names[lang].source = ref("nowhere");
+    m[0].names[lang].source = ref("nowhere", "p. 1");
+    m[0].names[lang].note = "why";
     fails(m, /unknown source nowhere/);
   });
 }
@@ -133,7 +134,7 @@ test("a sourced fact passes and keeps the ID", () => {
       kind: "action",
       ru: "а",
       en: "a",
-      sources: [ref("ru-src", "p. 3")],
+      sources: [ref("kolesnikov-ta-ru", "p. 3")],
     },
   ];
   assert.deepEqual(run(m), []);
@@ -144,7 +145,7 @@ test("two facts with one ID fail", () => {
     kind: "action",
     ru: "а",
     en: "a",
-    sources: [ref("ru-src")],
+    sources: [ref("kolesnikov-ta-ru")],
   };
   const m = good();
   m[0].facts = [f, f];
@@ -180,7 +181,7 @@ test("a missing TA2 ID needs a reason", () => {
   m[2].ta2Id = null;
   m[2].id = "added-c";
   fails(m, /addedBecause is required/);
-  m[2].addedBecause = { reason: "not in TA2", source: ref("ru-src") };
+  m[2].addedBecause = { reason: "not in TA2", source: ref("kolesnikov-ta-ru") };
   assert.deepEqual(run(m), []);
 });
 test("an unknown region fails", () => {
@@ -231,6 +232,20 @@ test("an unresolved muscle that also has a record fails", () => {
 test("the real list passes: 242 entries with the expected region counts", () => {
   const problems = checkMuscles(loadAll());
   assert.deepEqual(problems, []);
+});
+
+test("a Russian name from another source needs a locator and a note", () => {
+  const m = good();
+  const { page: _, ...ru } = m[0].names.ru;
+  const use = (extra, source) => {
+    m[0].names.ru = { ...ru, ...extra, source: { source: "ta2", ...source } };
+  };
+  use({ note: "why" }, { locator: "page 4" });
+  assert.deepEqual(run(m), []);
+  use({}, { locator: "page 4" });
+  fails(m, /names.ru.note/);
+  use({ note: "why" }, {});
+  fails(m, /names.ru.source.locator/);
 });
 
 test("a Russian name needs its TA98 code, printed Latin form and page", () => {

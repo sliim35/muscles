@@ -1,18 +1,1 @@
-[
-  {
-    "id": "ta2-2260",
-    "ta2Id": 2260,
-    "region": "back",
-    "en": "Iliocostalis thoracis muscle",
-    "la": "Musculus iliocostalis thoracis",
-    "reason": "The source has no standalone term for the thoracic iliocostalis: A04.3.02.008 \"Pars thoracica\" (\"Грудная часть\") is listed only as a part under M. iliocostalis lumborum on PDF p. 46. Not translated by us."
-  },
-  {
-    "id": "ta2-2682",
-    "ta2Id": 2682,
-    "region": "lower-limb",
-    "en": "Flexor digiti minimi of foot",
-    "la": "Flexor digiti minimi pedis pedis",
-    "reason": "The source row A04.7.02.066 \"M. flexor digiti minimi brevis\" (PDF p. 56) prints the Russian \"Короткий сгибатель большого пальца стопы\", which is the name of flexor hallucis brevis. Apparent misprint in the source; not corrected by us."
-  }
-]
+[]

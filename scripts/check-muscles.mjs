@@ -1,4 +1,4 @@
-// Fails (exit 1) when the muscle list breaks a rule. Run by `pnpm build` and `pnpm verify`.
+// Fails (exit 1) when the muscle list breaks a rule. Run with --complete by `pnpm build` and `pnpm verify`.
 import { loadAll } from "../src/data/load.mjs";
 import { checkMuscles, REGIONS } from "../src/data/muscle-schema.mjs";
 

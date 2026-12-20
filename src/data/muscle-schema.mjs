@@ -33,17 +33,35 @@ const sourceRef = z.object({
 /** A name in one language and the source it was taken from. */
 const name = z.object({ text, source: sourceRef });
 
+export const RU_LIST = "kolesnikov-ta-ru";
+
 /**
- * The Russian name. It is quoted from the Russian TA98 list, so it also records where:
- * the TA98 code, the Latin form printed there and the PDF page. Only the name itself is stored.
+ * The Russian name, as printed beside `printedLatin`. Names come from the Russian TA98 list, with
+ * its PDF page. A name from another source needs a locator there and a note saying why.
  */
-const ruName = name.extend({
-  ta98: z.string().regex(/^A\d\d\.\d\.\d\d\.\d{3}$/),
-  printedLatin: text,
-  page: z.number().int().positive(),
-  alt: z.array(text).optional(),
-  note: text.optional(),
-});
+const ruName = name
+  .extend({
+    ta98: z.string().regex(/^A\d\d\.\d\.\d\d\.\d{3}$/),
+    printedLatin: text,
+    page: z.number().int().positive().optional(),
+    alt: z.array(text).optional(),
+    note: text.optional(),
+  })
+  .superRefine((ru, ctx) => {
+    const need = (ok, path, message) => {
+      if (!ok) ctx.addIssue({ code: "custom", path, message });
+    };
+    if (ru.source.source === RU_LIST) {
+      need(ru.page, ["page"], "is required for the Russian TA98 list");
+      return;
+    }
+    need(
+      ru.source.locator,
+      ["source", "locator"],
+      "is required for another source",
+    );
+    need(ru.note, ["note"], "is required for another source");
+  });
 
 /** One fact. It always names a source; there is no way to write a fact without one. */
 const fact = z.object({
