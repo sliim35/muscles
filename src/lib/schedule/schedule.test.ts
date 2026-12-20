@@ -614,33 +614,42 @@ test("bad example: damaged, inconsistent or unknown-field state is refused", () 
 });
 
 test("bad example: an import that claims correction attempts on a day without a mistake is refused", () => {
-  const claim = (items: Record<string, ItemState>, corrections = 3) =>
+  const claim = (items: Record<string, ItemState>, corrections: number) =>
     JSON.parse(
       JSON.stringify(stateOf(items, { day: T + 9, corrections, missed: [] })),
     ) as unknown;
-  // Right answers only.
-  assert.throws(() => parseState(claim({ [id(0)]: item(5, T + 9) })));
-  // An old mistake: the counter is 1, but the item was answered right today and its interval is 5.
   const old = item(5, T + 9, { first: T, wrong: 1 });
-  assert.throws(() => parseState(claim({ [id(0)]: old })));
-  assert.throws(() =>
-    parseState(claim({ [id(0)]: { ...old, unknown: 1, wrong: 0 } })),
-  );
-  // The same with an item that was missed today (interval 1, counter set) is a real day.
-  const today = item(1, T + 9, { first: T, wrong: 1 });
-  assert.doesNotThrow(() => parseState(claim({ [id(0)]: today })));
-  // Yesterday's failed item does not show a mistake today: another item was answered right today.
   const yesterday = item(1, T + 8, { first: T, wrong: 1 });
-  assert.throws(() =>
-    parseState(
-      claim({ [id(0)]: yesterday, [id(1)]: item(5, T + 9, { first: T }) }),
-    ),
-  );
-  assert.throws(() =>
-    parseState(
-      claim({ [id(0)]: yesterday, [id(1)]: item(5, T + 9, { first: T + 9 }) }),
-    ),
-  );
+  const today = item(1, T + 9, { first: T, wrong: 1 });
+  // One attempt is refused as well as several. Each state has no mistake made today.
+  const refused: Array<[string, Record<string, ItemState>]> = [
+    ["right answers only", { [id(0)]: item(5, T + 9) }],
+    ["an old wrong counter, answered right today", { [id(0)]: old }],
+    [
+      "an old unknown counter, answered right today",
+      { [id(0)]: { ...old, unknown: 1, wrong: 0 } },
+    ],
+    [
+      "yesterday's miss and an item right today",
+      { [id(0)]: yesterday, [id(1)]: item(5, T + 9, { first: T }) },
+    ],
+    [
+      "yesterday's miss and a new item right today",
+      { [id(0)]: yesterday, [id(1)]: item(5, T + 9, { first: T + 9 }) },
+    ],
+  ];
+  for (const [name, items] of refused)
+    for (const corrections of [1, 3])
+      assert.throws(
+        () => parseState(claim(items, corrections)),
+        Error,
+        `${name}, ${corrections} attempts`,
+      );
+  for (const corrections of [1, 3])
+    assert.doesNotThrow(
+      () => parseState(claim({ [id(0)]: today }, corrections)),
+      `an item missed today, ${corrections} attempts`,
+    );
   // A new item missed today, corrected, then answered right again the same day: its first answer
   // was today, so the mistake was too, and the state parses back.
   let again = emptyState();
@@ -681,6 +690,11 @@ test("bad example: a missed item must have a one-day interval and must have been
         ),
       ),
     /not reviewed on the recorded day/,
+  );
+  // A one-day interval and the right day, but neither failed counter set (a first "nearly").
+  assert.throws(
+    () => parseState(listed({ [id(0)]: item(1, T) }, [id(0)])),
+    /failed today/,
   );
   // The same two states without the fault are accepted.
   assert.doesNotThrow(() =>
@@ -917,6 +931,31 @@ test("when every answer is wrong for 180 days, the correction attempts rotate ov
   assert.ok(Math.max(...counts) <= 75, `most attempts: ${Math.max(...counts)}`);
 });
 
+test("rotation reaches every item for queues above the cap, 48 and sizes 12 does not divide", () => {
+  for (const n of [13, 20, 30, 36, 48]) {
+    const cat = catalogue(n);
+    let state = pile(n, 1, 0, T);
+    const attempts = new Map<string, number>();
+    for (let day = 0; day < 180; day++) {
+      const r = answerSession(state, cat, T + day, () => "wrong", "wrong");
+      for (const x of r.corrections)
+        attempts.set(x, (attempts.get(x) ?? 0) + 1);
+      state = r.state;
+    }
+    const counts = cat.map((x) => attempts.get(x) ?? 0);
+    const fair = (180 * 12) / n;
+    assert.equal(
+      counts.reduce((a, b) => a + b, 0),
+      180 * 12,
+      `${n} items: every day uses its 12 attempts`,
+    );
+    assert.ok(
+      Math.min(...counts) >= 0.7 * fair && Math.max(...counts) <= 1.3 * fair,
+      `${n} items: ${Math.min(...counts)} to ${Math.max(...counts)} attempts, fair is ${fair}`,
+    );
+  }
+});
+
 test("the rotation of corrections changes no date and keeps the order within a day", () => {
   const cat = catalogue(60);
   let state = emptyState();
@@ -979,7 +1018,8 @@ test("an item that was right and later wrong is corrected in the order of its fi
   const seenStarts = new Set<string | undefined>();
   for (let day = T; day < T + 14; day++) {
     let state = emptyState();
-    state = review(state, id(2), "right", day);
+    // id(0) is answered right first and missed third: the first answer is not the first miss.
+    state = review(state, id(0), "right", day);
     for (const x of order) state = review(state, x, "wrong", day);
     assert.deepEqual(state.daily.missed, order);
     const shown = correctionItems(state, day, ALL);
