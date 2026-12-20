@@ -1,3 +1,4 @@
+import { navigate } from "astro:transitions/client";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Component,
@@ -48,7 +49,7 @@ export interface Links {
 }
 
 export interface ViewerProps {
-  page: "atlas" | "about";
+  page: "atlas" | "about" | "credits";
   lang: Lang;
   text: ViewerText;
   atlas: AtlasMessages;
@@ -261,12 +262,15 @@ function Scene(props: SceneProps) {
 
 /** Shows the fallback when the renderer cannot be created. */
 class Guard extends Component<
-  { fallback: ReactNode; children: ReactNode },
+  { fallback: ReactNode; children: ReactNode; onFail?: () => void },
   { failed: boolean }
 > {
   override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  override componentDidCatch() {
+    this.props.onFail?.();
   }
   override render() {
     return this.state.failed ? this.props.fallback : this.props.children;
@@ -683,10 +687,26 @@ export default function Viewer(props: ViewerProps) {
     setOpen(false);
     setQuery("");
     // The name is announced by the live region, and the keyboard goes on from the name.
+    if (page !== "atlas") {
+      // The search is on every page; the muscle is shown in the Atlas, in the same language.
+      pendingChoice.current = m.id;
+      navigate(links.home);
+      return;
+    }
     focusHeading.current = true;
     setChoice((c) => c + 1);
     select(m.id);
   };
+  const pendingChoice = useRef<string | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the page changes to the Atlas
+  useEffect(() => {
+    const id = pendingChoice.current;
+    if (page !== "atlas" || !id) return;
+    pendingChoice.current = null;
+    focusHeading.current = true;
+    setChoice((c) => c + 1);
+    select(id);
+  }, [page]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: The heading takes focus when a muscle is chosen, not when the list of muscles changes.
   useEffect(() => {
     if (!focusHeading.current) return;
@@ -931,7 +951,10 @@ export default function Viewer(props: ViewerProps) {
       >
         <div className="glow" aria-hidden="true" />
         {status === "ready" && (
-          <Guard fallback={<p className="stage-note">{text.noWebgl}</p>}>
+          <Guard
+            fallback={<p className="stage-note">{text.noWebgl}</p>}
+            onFail={() => setStatus("none")}
+          >
             <Canvas
               frameloop="demand"
               dpr={desktop ? [1, 2] : [1, 1.5]}
@@ -996,65 +1019,71 @@ export default function Viewer(props: ViewerProps) {
         </p>
       </section>
 
-      <aside className="views" ref={viewsEl} aria-label={t.viewLabel}>
-        <div className="views-set" role="radiogroup" aria-label={t.viewLabel}>
-          {VIEWS.map((v, i) => (
-            // biome-ignore lint/a11y/useSemanticElements: the design's row holds more than a native radio can
+      {page === "atlas" && (
+        <aside className="views" ref={viewsEl} aria-label={t.viewLabel}>
+          <div className="views-set" role="radiogroup" aria-label={t.viewLabel}>
+            {VIEWS.map((v, i) => (
+              // biome-ignore lint/a11y/useSemanticElements: the design's row holds more than a native radio can
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={view === v}
+                tabIndex={view === v || (view === null && i === 0) ? 0 : -1}
+                onClick={() => goView(v)}
+                onKeyDown={(e) => {
+                  const d =
+                    e.key === "ArrowDown" || e.key === "ArrowRight"
+                      ? 1
+                      : e.key === "ArrowUp" || e.key === "ArrowLeft"
+                        ? -1
+                        : 0;
+                  if (!d) return;
+                  e.preventDefault();
+                  const next = VIEWS[(i + d + 4) % 4] as ViewName;
+                  goView(next);
+                  (
+                    e.currentTarget.parentElement?.children[(i + d + 4) % 4] as
+                      | HTMLElement
+                      | undefined
+                  )?.focus();
+                }}
+              >
+                <span>{viewName(v)}</span>
+                <kbd>{i + 1}</kbd>
+              </button>
+            ))}
+          </div>
+          <div className="views-more">
             <button
-              key={v}
               type="button"
-              role="radio"
-              aria-checked={view === v}
-              tabIndex={view === v || (view === null && i === 0) ? 0 : -1}
-              onClick={() => goView(v)}
-              onKeyDown={(e) => {
-                const d =
-                  e.key === "ArrowDown" || e.key === "ArrowRight"
-                    ? 1
-                    : e.key === "ArrowUp" || e.key === "ArrowLeft"
-                      ? -1
-                      : 0;
-                if (!d) return;
-                e.preventDefault();
-                const next = VIEWS[(i + d + 4) % 4] as ViewName;
-                goView(next);
-                (
-                  e.currentTarget.parentElement?.children[(i + d + 4) % 4] as
-                    | HTMLElement
-                    | undefined
-                )?.focus();
-              }}
+              onClick={() => zoom(0.8)}
+              aria-keyshortcuts="+"
             >
-              <span>{viewName(v)}</span>
-              <kbd>{i + 1}</kbd>
+              <span>{t.zoomIn}</span>
+              <kbd>+</kbd>
             </button>
-          ))}
-        </div>
-        <div className="views-more">
-          <button type="button" onClick={() => zoom(0.8)} aria-keyshortcuts="+">
-            <span>{t.zoomIn}</span>
-            <kbd>+</kbd>
-          </button>
-          <button
-            type="button"
-            onClick={() => zoom(1.25)}
-            aria-keyshortcuts="-"
-          >
-            <span>{t.zoomOut}</span>
-            <kbd>-</kbd>
-          </button>
-          <button type="button" onClick={reset}>
-            <span>{t.reset}</span>
-            <kbd>R</kbd>
-          </button>
-          {dirty && (
-            <button type="button" onClick={showAll}>
-              <span>{t.showAll}</span>
+            <button
+              type="button"
+              onClick={() => zoom(1.25)}
+              aria-keyshortcuts="-"
+            >
+              <span>{t.zoomOut}</span>
+              <kbd>-</kbd>
             </button>
-          )}
-        </div>
-        <p className="views-hint">{t.viewsHint}</p>
-      </aside>
+            <button type="button" onClick={reset}>
+              <span>{t.reset}</span>
+              <kbd>R</kbd>
+            </button>
+            {dirty && (
+              <button type="button" onClick={showAll}>
+                <span>{t.showAll}</span>
+              </button>
+            )}
+          </div>
+          <p className="views-hint">{t.viewsHint}</p>
+        </aside>
+      )}
 
       {page === "atlas" && (
         <div className="column">

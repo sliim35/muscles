@@ -11,7 +11,7 @@ const { lang } = Astro.props;
 const t = messages[lang];
 const kb = (bytes: number) => Math.round(bytes / 1024);
 ---
-<Base lang={lang} title={t.creditsTitle} description={t.creditsIntro} path="credits/">
+<Base lang={lang} title={t.creditsTitle} description={t.creditsIntro} path="credits/" page="credits">
   <h1 class="display display-2">{t.creditsTitle}</h1>
   <p>{t.creditsIntro} <a href={CREDIT_LINKS.licenceDeed}>{t.creditsConditions}</a>.</p>
 

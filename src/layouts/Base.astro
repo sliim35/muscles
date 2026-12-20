@@ -12,7 +12,7 @@ interface Props {
   /** Page path without the language, for example "" or "muscles/". */
   path?: string;
   /** The atlas draws its own text next to the model. Other pages give a main element through the slot. */
-  page?: "atlas" | "about";
+  page?: "atlas" | "about" | "credits";
 }
 const { lang, title, description, path = "", page = "about" } = Astro.props;
 const t = messages[lang];
@@ -51,9 +51,24 @@ const t = messages[lang];
         report: "https://github.com/sliim35/muscles/issues/new",
       }}
     />
-    {page === "atlas" && <noscript><h1>{t.atlas.regionTitle}</h1></noscript>}
-    <noscript><p>{t.viewerNoJs}</p></noscript>
-    {page !== "atlas" && <main><slot /></main>}
-    {page !== "atlas" && <footer class="foot"><p>{t.notice}</p><p><a href={getRelativeLocaleUrl(lang, "credits/")}>{t.navCredits}</a></p></footer>}
+    <noscript>
+      <header class="static-head">
+        <a href={getRelativeLocaleUrl(lang)}>{t.atlas.brand}</a>
+        <nav aria-label={t.atlas.navLabel}>
+          <a href={getRelativeLocaleUrl(lang)} aria-current={page === "atlas" ? "page" : undefined}>{t.atlas.navAtlas}</a>
+          <a href={getRelativeLocaleUrl(lang, "about/")} aria-current={page === "about" ? "page" : undefined}>{t.atlas.navAbout}</a>
+        </nav>
+        <nav aria-label={t.languageNav}>
+          <a href={getRelativeLocaleUrl("ru", path)} lang="ru" hreflang="ru" aria-current={lang === "ru" ? "page" : undefined}>Русский</a>
+          <a href={getRelativeLocaleUrl("en", path)} lang="en" hreflang="en" aria-current={lang === "en" ? "page" : undefined}>English</a>
+        </nav>
+      </header>
+      <p>{t.viewerNoJs}</p>
+    </noscript>
+    {page === "atlas" && <noscript><main id="main"><h1>{t.atlas.regionTitle}</h1><p>{t.homeIntro}</p></main></noscript>}
+    {page !== "atlas" && <main id="main"><slot /></main>}
+    {page === "atlas"
+      ? <noscript><footer class="foot"><p>{t.notice}</p><p><a href={getRelativeLocaleUrl(lang, "credits/")}>{t.navCredits}</a></p></footer></noscript>
+      : <footer class="foot"><p>{t.notice}</p><p><a href={getRelativeLocaleUrl(lang, "credits/")} aria-current={page === "credits" ? "page" : undefined}>{t.navCredits}</a></p></footer>}
   </body>
 </html>
