@@ -348,6 +348,43 @@ test("after a miss the next right answer grows from the reduced memory, not from
   assert.ok(v.interval > 1 && v.interval < 180, `interval ${v.interval}`);
 });
 
+test("the worked examples of decision 0005 come out as written there", () => {
+  /** Answers on the due day, every time, and returns the item after the last answer. */
+  const after = (grades: Grade[]) => {
+    let state = emptyState();
+    let day = T;
+    for (const g of grades) {
+      state = review(state, id(0), g, day);
+      day = at(state, id(0)).due;
+    }
+    return at(state, id(0));
+  };
+  const right = (n: number): Grade[] => Array(n).fill("right");
+  // Five right answers, a miss and a right answer: 8 days, not 9.
+  assert.equal(after([...right(5), "wrong", "right"]).interval, 8);
+  assert.equal(after([...right(5), "unknown", "right"]).interval, 8);
+  // The miss itself is a forced one day, whatever the item had reached.
+  assert.equal(after([...right(5), "wrong"]).interval, 1);
+  assert.equal(after([...right(5)]).interval, 180);
+  // "Nearly" is never longer than "right".
+  assert.equal(after([...right(5), "wrong", "nearly"]).interval, 7);
+  // After 500 right answers, a miss and a right answer: 24 days.
+  assert.equal(after([...right(500), "wrong", "right"]).interval, 24);
+  // Eight misses in a row: stability 0.0087, still due tomorrow.
+  const eight = after(Array(8).fill("wrong"));
+  assert.equal(eight.stability.toFixed(4), "0.0087");
+  assert.equal(eight.interval, 1);
+  // "Nearly" moves difficulty from 2.118 up to 4.753 in the middle, and from 9.978 down to 9.971.
+  const middle = after(["right", "nearly"]);
+  assert.equal(
+    at(review(emptyState(), id(0), "right", T), id(0)).difficulty.toFixed(3),
+    "2.118",
+  );
+  assert.equal(middle.difficulty.toFixed(3), "4.753");
+  const top = after([...Array(10).fill("wrong"), "nearly"]);
+  assert.equal(top.difficulty.toFixed(3), "9.971");
+});
+
 test("review returns a new state, and leaves the old one and other items alone", () => {
   const before = stateOf({ [id(1)]: item(5, T), [id(2)]: item(7, T) });
   const frozen = JSON.stringify(before);

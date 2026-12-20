@@ -13,7 +13,7 @@ The app decides what to ask next. Intervals come from FSRS-6 with its default pa
 | `src/lib/schedule/review.ts` | State types, `emptyState`, `review`, `correct`, `parseState` |
 | `src/lib/schedule/session.ts` | `buildSession`, `correctionItems` |
 | `src/lib/schedule/index.ts` | The public functions |
-| `src/lib/schedule/simulate.ts` | A seeded learner for 180 days, `limitsForReviewMinutes` for the 12 and 15 minute runs, and the lost-item check. Used by a test and by `node src/lib/schedule/simulate.ts` |
+| `src/lib/schedule/simulate.ts` | A seeded learner for 180 days, `limitsForReviewMinutes` for the 12 and 15 minute runs, and the lost-item check. A recovery time is a number of days, 0 for no break, or "not recovered". Used by a test and by `node src/lib/schedule/simulate.ts` |
 | `src/lib/schedule/schedule.test.ts` | Unit tests, run by `pnpm test:unit` |
 
 Issue 15 saves, exports and imports the state. Issue 12 judges answers and passes a grade. Issue 14 adds spotter stations. Screens come later.
@@ -62,7 +62,7 @@ Plain JSON, version 1 (nothing was saved before it):
 
 `stability` and `difficulty` are the library's memory of the item, inside the model's bounds (0.001 to 36,500 and 1 to 10, read from the model). `interval` is in days, 1 to 180, `due` is always `last + interval`. `first` is the day of the first answer and never changes. The reviews and new items of a day are counted from the items, never stored: a new item has `first` equal to the day, a review has `last` equal to the day and an earlier `first`. `daily.day` is the day of the latest review. `daily.corrections` counts attempts in the error correction phase that day, and `daily.missed` holds the items missed and not yet corrected, in the order of the first miss. It resets when the day changes.
 
-`parseState` accepts only this shape. It refuses a field that is not listed (at either level), a number outside what the model accepts, `due` not equal to `last + interval`, `first` after `last`, a `daily.day` that is not the day of the latest review, a missed item that is not in the state, was not failed today (`wrong` and `unknown` both zero) or has an interval other than 1, and correction attempts when no item was failed today. Every state it accepts can be reviewed with every grade on every later day and the result parsed again. A later version number gets a migration, never a silent read.
+`parseState` accepts only this shape. It refuses a field that is not listed (at either level), a number outside what the model accepts, `due` not equal to `last + interval`, `first` after `last`, a `daily.day` that is not the day of the latest review, a missed item that is not in the state, was not failed today (`wrong` and `unknown` both zero) or has an interval other than 1, and correction attempts when no item shows a mistake made today: an item reviewed today with a failed counter and either an interval of 1 or its first answer today. An old mistake answered right today does not count. Every state it accepts can be reviewed with every grade on every later day and the result parsed again. A later version number gets a migration, never a silent read.
 
 What an edited file can still fake: the check protects against damage, not against a learner who cheats. Someone who edits it with care can lower `corrections`, move a `first` day back, or write a whole consistent item. The schedule trusts the file as the learner's own.
 
@@ -74,7 +74,7 @@ What an edited file can still fake: the check protects against damage, not again
 - `wrong` and `unknown`: interval 1 whatever it was, the library lowers its stability, one counter goes up.
 - Stability and difficulty are kept inside the model's bounds, counters at 1,000,000.
 
-`correct(state, itemId, grade, day)` records one attempt in the error correction phase for an item missed today. A right or nearly right answer takes it off the list, a miss puts it at the back. No date changes. An item not missed today is left alone.
+`correct(state, itemId, grade, day)` records one attempt in the error correction phase for an item missed today. A right or nearly right answer takes it off the list, a miss puts it at the back. No date changes. Before the first attempt of a day the list starts at a place picked by the day number (`correctionQueue`), so that with more misses than attempts no item is left out every day; after it the stored list is the queue. An item not missed today is left alone.
 
 ## Today's session
 
@@ -106,7 +106,7 @@ If a screen passes the clock's day for an answer to an old plan, the recorded da
 
 Waiting bound, while the learner studies every day, answers all the day's offered reviews, and the catalogue of `n` items is unchanged: an item due on day `d` is offered by day `max(today, d + 14) + ceil((n - 1) / reviewCap)`. A due date is not an offer: a miss is due tomorrow, and is offered tomorrow only if older items leave room. Nothing is dropped: an item not offered today is still due.
 
-`correctionItems(state, today, catalogue, limits?)` returns the items of the catalogue that were missed today and not yet corrected, in the order of the first miss, within `correctionCap` attempts a day. Items that no catalogue lists take no place. Every function that selects items takes the catalogue.
+`correctionItems(state, today, catalogue, limits?)` returns the items of the catalogue that were missed today and not yet corrected, in the order of the first miss from the day's starting place, within `correctionCap` attempts a day. Items that no catalogue lists take no place. Every function that selects items takes the catalogue.
 
 ## The numbers
 
@@ -130,6 +130,11 @@ Nothing is reset and nothing is deleted. Overdue items return at most one day's 
 - retired items: never offered for correction, never take a place there, kept in the state; an empty catalogue;
 - a bad example per rule: invalid time, offset, grade, day and item IDs at every entry point, the largest accepted values, and damaged, inconsistent and unknown-field state (an in-range `due` that disagrees, a day record that contradicts the items, a missed item that was not failed, a stability below the model's minimum);
 - by hand: every state `parseState` accepts, including the edges of the model, can be reviewed with every grade on later days and parsed again; no item twice in a session; due plus backlog equals the number due; no item lost; the state survives `JSON.stringify` and `parseState`;
+- when every answer is wrong for 180 days, the 12 attempts a day rotate over the 36 missed items (59 to 62 each, not 180 and 0);
+- an import with correction attempts and no mistake made today is refused, and the interval and last-day checks of missed items each have a test that fails without them;
+- the waiting bound of 14 days plus the others ahead, also with the day's corrections answered;
+- the worked examples of decision 0005 (8 days after five right answers, a miss and a right answer; 24 after 500; stability 0.0087 after 8 misses);
+- the simulation says "not recovered" when a break is not recovered from in the run;
 - the 180-day simulation stays at or under 48 reviews a day in every pattern, loses no item (counted from the IDs offered, separately from the final state), and no item is more than 2 days overdue under daily study.
 
-Mutations tried and caught: removing the `due === last + interval` check, loosening the stability bound, the recorded-day check, the missed-item checks, the retired filter, `URGENCY_DAYS` set to 0 or 40, wrong no longer shrinking above 40 days, the pause set to 299, the day's review and new-item budgets not taken off, the count from `first` and `last` broken, `first` overwritten, the clock clamp removed, `unknown` scheduled differently, `nearly` not guaranteed to grow, correction order by latest answer, and the plan day taken from the clock.
+Mutations tried and caught: removing the interval check or the last-day check for missed items, removing the `due === last + interval` check, loosening the stability bound, the recorded-day check, the missed-item checks, the retired filter, `URGENCY_DAYS` set to 0 or 40, wrong no longer shrinking above 40 days, the pause set to 299, the day's review and new-item budgets not taken off, the count from `first` and `last` broken, `first` overwritten, the clock clamp removed, `unknown` scheduled differently, `nearly` not guaranteed to grow, correction order by latest answer, and the plan day taken from the clock.
