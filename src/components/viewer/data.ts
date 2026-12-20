@@ -91,3 +91,13 @@ export function reviewedAreas<T extends { layer: string; review?: string }>(
     (m) => m.layer === "attachments" && m.review === "reviewed",
   );
 }
+
+/** The layers of the model the screen loads. The attachment files are never loaded (see `reviewedAreas`). */
+export const LOADED_LAYERS = ["muscles", "bones", "context"] as const;
+
+/** The files of the manifest the stage downloads. */
+export function filesToLoad<T extends { layer: string }>(files: T[]): T[] {
+  return files.filter((f) =>
+    (LOADED_LAYERS as readonly string[]).includes(f.layer),
+  );
+}

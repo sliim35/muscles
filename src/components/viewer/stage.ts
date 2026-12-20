@@ -33,7 +33,7 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import type { Manifest } from "./data";
+import { filesToLoad, type Manifest } from "./data";
 import { angleDelta, corners, damp, fitDistance, glideShare } from "./framing";
 import { inFrustum } from "./pick";
 
@@ -75,7 +75,6 @@ export interface Layout {
 }
 
 type Layer = "muscles" | "bones" | "context";
-const LAYERS: Layer[] = ["muscles", "bones", "context"];
 
 const COLOURS = {
   // Dark neutral stone, so that one living muscle is the only warm thing on the stage.
@@ -377,9 +376,10 @@ export class Stage {
   ) {
     this.manifest = manifest;
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const keep = new Set(filesToLoad(manifest.files));
     const wanted = manifest.files
       .map((f, i) => ({ f, i }))
-      .filter(({ f }) => (LAYERS as string[]).includes(f.layer));
+      .filter(({ f }) => keep.has(f));
     const total = wanted.reduce((sum, { f }) => sum + f.bytes, 0);
     const got = new Map<number, number>();
     const gltfs = await Promise.all(

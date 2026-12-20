@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Box3, PerspectiveCamera, Vector3 } from "three";
 import {
+  filesToLoad,
   normalise,
   reviewedAreas,
   searchMuscles,
@@ -97,6 +99,20 @@ test("an attachment area is shown only when it is reviewed", () => {
   assert.deepEqual(reviewedAreas(meshes), [
     { layer: "attachments", review: "reviewed" },
   ]);
+});
+
+test("the stage downloads no attachment file, whatever its review says, and all three other layers", () => {
+  const manifest = JSON.parse(
+    readFileSync("public/models/manifest.json", "utf8"),
+  );
+  const files = filesToLoad(manifest.files);
+  assert.deepEqual([...new Set(files.map((f) => f.layer))].sort(), [
+    "bones",
+    "context",
+    "muscles",
+  ]);
+  assert.ok(manifest.files.some((f) => f.layer === "attachments"));
+  assert.equal(files.length, manifest.files.length - 1);
 });
 
 test("the camera distance makes the longer side of a box the asked share of the stage height", () => {
