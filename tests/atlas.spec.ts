@@ -2091,6 +2091,16 @@ test.describe("other pages, search field, live regions, labels", () => {
     await page.keyboard.press("Enter");
     await expect(heading(page)).toHaveText("Deltoid muscle");
 
+    // A deep row reached but not chosen, then the field leaves and comes back: the list starts at its top again.
+    await press(page, "Slash");
+    for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowDown");
+    await expect(search).toHaveAttribute("aria-activedescendant", "opt-20");
+    await page.keyboard.press("Escape");
+    await page.locator("body").click({ position: { x: 5, y: 400 } });
+    await press(page, "Slash");
+    await expect(search).toHaveAttribute("aria-activedescendant", "opt-0");
+    await page.locator("body").click({ position: { x: 5, y: 400 } });
+
     // A deep row chosen, then the field comes back: the list starts at its top and that row is in view.
     await press(page, "Slash");
     for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowDown");
