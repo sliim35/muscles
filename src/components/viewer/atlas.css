@@ -569,7 +569,8 @@ main {
   line-height: 0.98;
   letter-spacing: -0.038em;
   text-wrap: balance;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
+  hyphens: none;
   outline: none;
 }
 .display > span {
@@ -1214,6 +1215,10 @@ main button {
 }
 
 @media (pointer: coarse) {
+  .btn kbd,
+  .search .key {
+    display: none;
+  }
   .views button,
   .back,
   .quiet {
@@ -1277,18 +1282,51 @@ main a {
   overflow-wrap: anywhere;
 }
 
-/* The model fades out before the text column begins, so that no tissue runs behind the words. */
+/* The model stands in the free part of the stage (--fl to --fr, set by the page) and fades out at both edges: no tissue
+   runs behind the text column or under the view controls. */
 @media (min-width: 960px) {
   .stage canvas {
+    --w: calc(var(--fr) - var(--fl));
     -webkit-mask-image: linear-gradient(
       90deg,
-      transparent calc(var(--pad) + min(40vw, 620px) - 1vw),
-      #000 calc(var(--pad) + min(40vw, 620px) + 7vw)
+      rgb(0 0 0 / 0) calc(var(--fl) + var(--w) * 0.45 * 0),
+      rgb(0 0 0 / 0.03) calc(var(--fl) + var(--w) * 0.45 * 0.1),
+      rgb(0 0 0 / 0.14) calc(var(--fl) + var(--w) * 0.45 * 0.25),
+      rgb(0 0 0 / 0.5) calc(var(--fl) + var(--w) * 0.45 * 0.5),
+      rgb(0 0 0 / 0.86) calc(var(--fl) + var(--w) * 0.45 * 0.75),
+      rgb(0 0 0 / 0.97) calc(var(--fl) + var(--w) * 0.45 * 0.9),
+      rgb(0 0 0 / 1) calc(var(--fl) + var(--w) * 0.45 * 1),
+      rgb(0 0 0 / 1) calc(var(--fr) - var(--w) * 0.45 * 1),
+      rgb(0 0 0 / 0.97) calc(var(--fr) - var(--w) * 0.45 * 0.9),
+      rgb(0 0 0 / 0.86) calc(var(--fr) - var(--w) * 0.45 * 0.75),
+      rgb(0 0 0 / 0.5) calc(var(--fr) - var(--w) * 0.45 * 0.5),
+      rgb(0 0 0 / 0.14) calc(var(--fr) - var(--w) * 0.45 * 0.25),
+      rgb(0 0 0 / 0.03) calc(var(--fr) - var(--w) * 0.45 * 0.1),
+      rgb(0 0 0 / 0) calc(var(--fr) - var(--w) * 0.45 * 0)
     );
     mask-image: linear-gradient(
       90deg,
-      transparent calc(var(--pad) + min(40vw, 620px) - 1vw),
-      #000 calc(var(--pad) + min(40vw, 620px) + 7vw)
+      rgb(0 0 0 / 0) calc(var(--fl) + var(--w) * 0.45 * 0),
+      rgb(0 0 0 / 0.03) calc(var(--fl) + var(--w) * 0.45 * 0.1),
+      rgb(0 0 0 / 0.14) calc(var(--fl) + var(--w) * 0.45 * 0.25),
+      rgb(0 0 0 / 0.5) calc(var(--fl) + var(--w) * 0.45 * 0.5),
+      rgb(0 0 0 / 0.86) calc(var(--fl) + var(--w) * 0.45 * 0.75),
+      rgb(0 0 0 / 0.97) calc(var(--fl) + var(--w) * 0.45 * 0.9),
+      rgb(0 0 0 / 1) calc(var(--fl) + var(--w) * 0.45 * 1),
+      rgb(0 0 0 / 1) calc(var(--fr) - var(--w) * 0.45 * 1),
+      rgb(0 0 0 / 0.97) calc(var(--fr) - var(--w) * 0.45 * 0.9),
+      rgb(0 0 0 / 0.86) calc(var(--fr) - var(--w) * 0.45 * 0.75),
+      rgb(0 0 0 / 0.5) calc(var(--fr) - var(--w) * 0.45 * 0.5),
+      rgb(0 0 0 / 0.14) calc(var(--fr) - var(--w) * 0.45 * 0.25),
+      rgb(0 0 0 / 0.03) calc(var(--fr) - var(--w) * 0.45 * 0.1),
+      rgb(0 0 0 / 0) calc(var(--fr) - var(--w) * 0.45 * 0)
     );
+  }
+}
+
+/* A low window: the hint line is dropped (DESIGN.md, tight windows). */
+@media (max-height: 759px) {
+  .views .hint {
+    display: none;
   }
 }

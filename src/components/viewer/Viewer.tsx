@@ -1,11 +1,13 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Component,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type RefObject,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -233,6 +235,18 @@ class Guard extends Component<
   }
 }
 
+/**
+ * The free part of the stage on a desktop, in pixels from the left: it begins where the text column ends and ends
+ * 20 px before the view controls, so that no tissue lies under words or controls. Same numbers as in the CSS.
+ */
+function freeArea(width: number): { left: number; right: number } {
+  const pad = Math.min(112, Math.max(20, 0.053 * width));
+  const padRight = Math.min(56, Math.max(20, 0.028 * width));
+  const left = pad + Math.min(0.4 * width, 620);
+  const right = Math.max(left + 240, width - padRight - 190 - 20);
+  return { left, right };
+}
+
 function useDesktop(): boolean {
   const [desktop, setDesktop] = useState(true);
   useEffect(() => {
@@ -291,6 +305,7 @@ export default function Viewer(props: ViewerProps) {
     window.addEventListener("resize", set);
     return () => window.removeEventListener("resize", set);
   }, []);
+  const free = useMemo(() => freeArea(width), [width]);
   const layout: Layout = useMemo(() => {
     if (!desktop)
       return {
@@ -300,15 +315,15 @@ export default function Viewer(props: ViewerProps) {
         regionFill: 0.9,
         freeWidth: 1,
       };
-    const pad = Math.min(112, Math.max(20, 0.053 * width));
-    const columnEnd = pad + Math.min(0.4 * width, 620);
-    const centre = (columnEnd + width) / 2;
+    const { left, right } = freeArea(width);
+    const centre = (left + right) / 2;
     return {
       shiftX: centre / width - 0.5,
       shiftY: 39,
       muscleFill: 0.44,
       regionFill: 0.82,
-      freeWidth: (width - columnEnd) / width,
+      // The core of the model stands inside the middle part; the soft edges of the mask take the rest.
+      freeWidth: ((right - left) * 0.5) / width,
     };
   }, [desktop, width]);
 
@@ -480,6 +495,30 @@ export default function Viewer(props: ViewerProps) {
   useEffect(() => {
     if (!shaped && pinRef.current) pinRef.current.dataset.on = "0";
   }, [shaped]);
+  // The title never breaks a word: its size follows the longest word of the name, down to what the column holds.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the name, the language or the width changes
+  useLayoutEffect(() => {
+    const h1 = document.getElementById("atlas-h1");
+    if (!h1) return;
+    const fit = () => {
+      h1.style.fontSize = "";
+      const style = getComputedStyle(h1);
+      const size = Number.parseFloat(style.fontSize);
+      const column = h1.clientWidth;
+      const context = document.createElement("canvas").getContext("2d");
+      if (!context || column === 0) return;
+      context.font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
+      const widest = Math.max(
+        ...(h1.textContent ?? "")
+          .split(/\s+/)
+          .map((w) => context.measureText(w).width),
+      );
+      if (widest > column * 0.98)
+        h1.style.fontSize = `${Math.floor(((size * column * 0.98) / widest) * 10) / 10}px`;
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+  }, [current, lang, width, desktop]);
   const onPick = useCallback(
     (id: string | null) => {
       if (id) select(id);
@@ -734,6 +773,14 @@ export default function Viewer(props: ViewerProps) {
       <section
         className="stage"
         ref={stageEl}
+        style={
+          desktop
+            ? ({
+                "--fl": `${free.left}px`,
+                "--fr": `${free.right}px`,
+              } as CSSProperties)
+            : undefined
+        }
         aria-label={text.label}
         data-ready={load.state === "ready" ? "1" : "0"}
       >
