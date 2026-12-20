@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/check-muscles.mjs && astro build",
     "preview": "astro preview",
     "lint": "biome check .",
     "format": "biome check --write .",
@@ -20,7 +20,10 @@
     "agents:sync": "node scripts/agents-sync.mjs",
     "check:agents": "node scripts/agents-sync.mjs --check",
     "agent:check": "node scripts/agent-check.mjs",
-    "test:unit": "node --test scripts/tests/agent-check.test.mjs scripts/tests/agents-sync.test.mjs"
+    "test:unit": "node --test scripts/tests/agent-check.test.mjs scripts/tests/agents-sync.test.mjs scripts/tests/muscles.test.mjs",
+    "check:muscles": "node scripts/check-muscles.mjs",
+    "check:muscles:complete": "node scripts/check-muscles.mjs --complete",
+    "data:ta2": "node scripts/import-ta2.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",

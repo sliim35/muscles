@@ -2,7 +2,7 @@
 import { spawn } from "node:child_process";
 
 const rows = [
-  ["lint", "check:agents", "test:unit"],
+  ["lint", "check:agents", "check:muscles", "test:unit"],
   ["build"],
   ["typecheck", "check:deploy", "test:e2e"],
 ];

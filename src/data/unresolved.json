@@ -1,0 +1,448 @@
+[
+  {
+    "id": "ta2-2042",
+    "ta2Id": 2042,
+    "region": "head-eye",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2043",
+    "ta2Id": 2043,
+    "region": "head-eye",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2044",
+    "ta2Id": 2044,
+    "region": "head-eye",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2045",
+    "ta2Id": 2045,
+    "region": "head-eye",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2048",
+    "ta2Id": 2048,
+    "region": "head-eye",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2051",
+    "ta2Id": 2051,
+    "region": "head-eye",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2082",
+    "ta2Id": 2082,
+    "region": "head-face-scalp",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2086",
+    "ta2Id": 2086,
+    "region": "head-face-scalp",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2102",
+    "ta2Id": 2102,
+    "region": "head-middle-ear",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2117",
+    "ta2Id": 2117,
+    "region": "head-tongue",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2118",
+    "ta2Id": 2118,
+    "region": "head-tongue",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2122",
+    "ta2Id": 2122,
+    "region": "head-tongue",
+    "reason": "Wikidata label \"верхняя языковая мышца\" may be a different TA term; not confirmed"
+  },
+  {
+    "id": "ta2-2123",
+    "ta2Id": 2123,
+    "region": "head-tongue",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2124",
+    "ta2Id": 2124,
+    "region": "head-tongue",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2125",
+    "ta2Id": 2125,
+    "region": "head-tongue",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2150",
+    "ta2Id": 2150,
+    "region": "neck",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2151",
+    "ta2Id": 2151,
+    "region": "neck",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2249",
+    "ta2Id": 2249,
+    "region": "neck",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2250",
+    "ta2Id": 2250,
+    "region": "neck",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2251",
+    "ta2Id": 2251,
+    "region": "neck",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2252",
+    "ta2Id": 2252,
+    "region": "neck",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2193",
+    "ta2Id": 2193,
+    "region": "larynx",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2196",
+    "ta2Id": 2196,
+    "region": "larynx",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2198",
+    "ta2Id": 2198,
+    "region": "larynx",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2199",
+    "ta2Id": 2199,
+    "region": "larynx",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2202",
+    "ta2Id": 2202,
+    "region": "larynx",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2203",
+    "ta2Id": 2203,
+    "region": "larynx",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2205",
+    "ta2Id": 2205,
+    "region": "larynx",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2237",
+    "ta2Id": 2237,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2238",
+    "ta2Id": 2238,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2239",
+    "ta2Id": 2239,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2295",
+    "ta2Id": 2295,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2296",
+    "ta2Id": 2296,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2297",
+    "ta2Id": 2297,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2258",
+    "ta2Id": 2258,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2260",
+    "ta2Id": 2260,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2261",
+    "ta2Id": 2261,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2263",
+    "ta2Id": 2263,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2265",
+    "ta2Id": 2265,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2266",
+    "ta2Id": 2266,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2268",
+    "ta2Id": 2268,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2269",
+    "ta2Id": 2269,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2270",
+    "ta2Id": 2270,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2274",
+    "ta2Id": 2274,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2277",
+    "ta2Id": 2277,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2278",
+    "ta2Id": 2278,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2279",
+    "ta2Id": 2279,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2281",
+    "ta2Id": 2281,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2282",
+    "ta2Id": 2282,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2283",
+    "ta2Id": 2283,
+    "region": "back",
+    "reason": "Wikidata item is the generic \"полуостистая мышца\", not the capitis part"
+  },
+  {
+    "id": "ta2-2291",
+    "ta2Id": 2291,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2292",
+    "ta2Id": 2292,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2293",
+    "ta2Id": 2293,
+    "region": "back",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2300",
+    "ta2Id": 2300,
+    "region": "thorax",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2314",
+    "ta2Id": 2314,
+    "region": "thorax",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2373",
+    "ta2Id": 2373,
+    "region": "abdominal-wall",
+    "reason": "Wikidata label has a typo (\"инутренняя\"); no second source to correct it"
+  },
+  {
+    "id": "ta2-2374",
+    "ta2Id": 2374,
+    "region": "abdominal-wall",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2404",
+    "ta2Id": 2404,
+    "region": "pelvic-floor-perineum",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2406",
+    "ta2Id": 2406,
+    "region": "pelvic-floor-perineum",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "added-puborectalis",
+    "ta2Id": null,
+    "region": "pelvic-floor-perineum",
+    "en": "Puborectalis muscle",
+    "la": "Musculus puborectalis",
+    "reason": "No Russian name from an opened source. Not in TA2 (docs/research/05-coverage-gaps.md section 2.1)"
+  },
+  {
+    "id": "ta2-2412",
+    "ta2Id": 2412,
+    "region": "pelvic-floor-perineum",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2416",
+    "ta2Id": 2416,
+    "region": "pelvic-floor-perineum",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2418",
+    "ta2Id": 2418,
+    "region": "pelvic-floor-perineum",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2420",
+    "ta2Id": 2420,
+    "region": "pelvic-floor-perineum",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2421",
+    "ta2Id": 2421,
+    "region": "pelvic-floor-perineum",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2423",
+    "ta2Id": 2423,
+    "region": "pelvic-floor-perineum",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2424",
+    "ta2Id": 2424,
+    "region": "pelvic-floor-perineum",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2530",
+    "ta2Id": 2530,
+    "region": "upper-limb",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2614",
+    "ta2Id": 2614,
+    "region": "lower-limb",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2618",
+    "ta2Id": 2618,
+    "region": "lower-limb",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2619",
+    "ta2Id": 2619,
+    "region": "lower-limb",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2620",
+    "ta2Id": 2620,
+    "region": "lower-limb",
+    "reason": "Wikidata label is \"ватсус\", not a Russian anatomical term"
+  },
+  {
+    "id": "ta2-2682",
+    "ta2Id": 2682,
+    "region": "lower-limb",
+    "reason": "No Russian name found in the sources opened"
+  },
+  {
+    "id": "ta2-2685",
+    "ta2Id": 2685,
+    "region": "lower-limb",
+    "reason": "No Russian name found in the sources opened"
+  }
+]

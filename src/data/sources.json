@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ta2-z-anatomy",
+    "title": "Terminologia Anatomica 2 table (TA2.csv) in Z-Anatomy, English and Latin terms",
+    "url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+    "accessed": "2026-12-20",
+    "licence": "CC BY-SA 4.0",
+    "note": "Commit 4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97. Locator is the TA2 ID. See src/data/ta2-muscle-chapter.json."
+  },
+  {
+    "id": "wikidata-ru-label",
+    "title": "Wikidata, Russian label of the item for the muscle",
+    "url": "https://www.wikidata.org/",
+    "accessed": "2026-12-20",
+    "licence": "CC0 1.0",
+    "note": "Community-edited, not an official terminology list. Item chosen by matching the TA2 Latin or English term to the item's Latin or English label among items that carry a Terminologia Anatomica 98 ID (SPARQL query service). Locator is the item ID. First letter lower-cased. Needs a review by an anatomist or against a printed Russian terminology."
+  }
+]
