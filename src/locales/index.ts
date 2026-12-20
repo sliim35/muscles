@@ -33,6 +33,7 @@ export interface AtlasMessages {
   showAll: string;
   hiddenNote: string;
   factsAll: string;
+  partialNote: string;
   shapeNote: string;
   noShapeText: string;
   viewLabel: string;
@@ -76,10 +77,28 @@ export interface Messages {
   viewerLost: string;
   navHome: string;
   navAbout: string;
+  navCredits: string;
   aboutTitle: string;
   aboutIntro: string;
   notFound: string;
   atlas: AtlasMessages;
+  creditsTitle: string;
+  creditsIntro: string;
+  creditsSourcesTitle: string;
+  creditsZAnatomy: string;
+  creditsAuthors: string;
+  creditsBodyParts: string;
+  creditsNotice: string;
+  creditsLicenceTitle: string;
+  creditsLicence: string;
+  creditsChangesTitle: string;
+  creditsChanges: string[];
+  creditsNotUsed: string;
+  creditsAnatomy: string;
+  creditsDownloadsTitle: string;
+  creditsDownloadsIntro: string;
+  creditsManifest: string;
+  creditsSizeUnit: string;
 }
 
 export const messages: Record<Locale, Messages> = { ru, en };

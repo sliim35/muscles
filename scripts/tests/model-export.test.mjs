@@ -2,21 +2,33 @@
 // checks of the committed files, each shown to fail on a bad example. No Blender is needed.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadAll } from "../../src/data/load.mjs";
-import { diskIo } from "../check-models.mjs";
+import { diskIo, loadContext } from "../check-models.mjs";
 import { checkModels } from "../lib/model-check.mjs";
 import {
   allowlistObjects,
   areaId,
   assertAllowed,
+  attachmentProblem,
   boneId,
   checkAllowlist,
+  coverageOf,
   DENY,
   denyHits,
+  deriveOwner,
   judgeRepair,
   limitMm,
   materialKind,
@@ -43,8 +55,8 @@ import {
   weld,
   windForDeterminant,
 } from "../lib/model-geometry.mjs";
-import { readGlb, writeGlb } from "../lib/model-gltf.mjs";
-import { stringifyManifest } from "../model-build.mjs";
+import { makeIo, readGlb, writeGlb } from "../lib/model-gltf.mjs";
+import { ownedFile, stringifyManifest, writeOutput } from "../model-build.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -561,17 +573,24 @@ test("a file written twice from the same meshes is byte-identical", async () => 
 let manifest;
 let io;
 let ctx;
-before(() => {
+before(async () => {
   manifest = read("public/models/manifest.json");
   io = diskIo();
-  const { muscles, rowIndex } = loadAll();
-  ctx = { muscles, officialRanges: rowIndex.official };
+  ctx = await loadContext();
 });
 
-const run = async (mutate, { content = false, wrapIo } = {}) => {
+// mutate changes a copy of the manifest, mutateCtx a copy of the allowlist, the sources table and the credits.
+const run = async (mutate, { content = false, wrapIo, mutateCtx } = {}) => {
   const m = clone(manifest);
   mutate(m);
-  return checkModels(m, wrapIo ? wrapIo(io) : io, ctx, { content });
+  const c = {
+    ...ctx,
+    allowlist: clone(ctx.allowlist),
+    anatomy: clone(ctx.anatomy),
+    credits: clone(ctx.credits),
+  };
+  mutateCtx?.(c);
+  return checkModels(m, wrapIo ? wrapIo(io) : io, c, { content });
 };
 const has = (problems, re) => problems.some((p) => re.test(p));
 
@@ -743,7 +762,7 @@ test("check: ID, TA2 ID, source, licence and state of every mesh", async () => {
       await run((m) => {
         m.meshes[muscleIndex].ta2Id += 1;
       }),
-      /TA2 ID .*the record has/,
+      /ta2Id is .*the allowlist gives/,
     ),
   );
   assert.ok(
@@ -940,22 +959,28 @@ test("check: the muscles of the region, missing muscles, size limits, credits, p
   );
   assert.ok(
     has(
-      await run(() => {}, { wrapIo: (io0) => ({ ...io0, credits: null }) }),
-      /CREDITS.md is missing/,
+      await run(() => {}, {
+        mutateCtx: (c) => {
+          c.credits.en.creditsNotice = "BodyParts3D";
+        },
+      }),
+      /BodyParts3D notice/,
     ),
   );
   assert.ok(
     has(
       await run(() => {}, {
-        wrapIo: (io0) => ({ ...io0, credits: "nothing" }),
+        mutateCtx: (c) => {
+          delete c.credits.ru.creditsAuthors;
+        },
       }),
-      /does not mention/,
+      /credits \(ru\): creditsAuthors is missing/,
     ),
   );
   assert.ok(
     has(
       await run((m) => {
-        m.generator.script = "/Users/someone/x.mjs";
+        m.generator.script = "/home/example/x.mjs";
       }),
       /path of a computer/,
     ),
@@ -1017,5 +1042,506 @@ test("check: what is inside a file differs from the manifest", async () => {
       }, slow),
       /nodes/,
     ),
+  );
+});
+
+// ---- the repair round: each thing the independent review found must now fail ------------------------------
+
+const meshOf = (id) => manifest.meshes.findIndex((m) => m.id === id);
+
+test("the capitate patch of the adductor pollicis is an origin, with its source", async () => {
+  const m = manifest.meshes[meshOf("ta2-2526-l-o")];
+  assert.equal(m.originalName, "Adductor pollicis.el");
+  assert.equal(m.kind, "origin");
+  assert.equal(m.bone, "ta2-1258-l");
+  assert.equal(m.correction.from, "end");
+  assert.equal(m.correction.source.id, "gray-1918");
+  assert.equal(meshOf("ta2-2526-l-e"), -1);
+  assert.match(
+    attachmentProblem(
+      { id: "x", muscleId: "ta2-2526", part: null, kind: "end" },
+      "Capitate bone",
+      ctx.anatomy,
+    ),
+    /lies on "Capitate bone"/,
+  );
+  assert.equal(
+    attachmentProblem(
+      { id: "x", muscleId: "ta2-2526", part: null, kind: "origin" },
+      "Capitate bone",
+      ctx.anatomy,
+    ),
+    null,
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        const i = meshOf("ta2-2526-l-o");
+        x.meshes[i].kind = "end";
+        x.meshes[i].id = "ta2-2526-l-e";
+        x.meshes[i].node = "ta2-2526-l-e";
+      }),
+      /lies on "Capitate bone"/,
+    ),
+  );
+});
+
+test("withheld: the ECU patch, the FPL ulna patch and the deep head of the flexor pollicis brevis are not exported", async () => {
+  const names = manifest.withheld.map((w) => w.name).sort();
+  assert.deepEqual(names, [
+    "Deep head of flexor pollicis brevis.l",
+    "Deep head of flexor pollicis brevis.o1l",
+    "Deep head of flexor pollicis brevis.ol",
+    "Extensor carpi ulnaris.el",
+    "Flexor pollicis longus.ol",
+  ]);
+  const exported = new Set(manifest.meshes.map((m) => m.originalName));
+  for (const n of names) assert.ok(!exported.has(n), n);
+  for (const w of manifest.withheld) assert.ok(w.reason && w.source, w.name);
+  assert.match(
+    attachmentProblem(
+      { id: "x", muscleId: "ta2-2507", part: null, kind: "end" },
+      "Triquetrum bone",
+      ctx.anatomy,
+    ),
+    /Metacarpal bone/,
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.meshes[meshOf("ta2-2492-l-o1")].muscleMinMm = 39.1;
+      }),
+      /from its muscle, above/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.meshes[meshOf("ta2-2507-l-o")].originalName =
+          "Extensor carpi ulnaris.el";
+      }),
+      /withheld and exported/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.withheld.pop();
+      }),
+      /withheld list differs/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.withheld[0].reason = "because";
+      }),
+      /not a reason code/,
+    ),
+  );
+  const fpl = manifest.withheld.find(
+    (w) => w.name === "Flexor pollicis longus.ol",
+  );
+  assert.ok(fpl.evidence.muscleMinMm > 30);
+});
+
+test("coverage: a muscle is complete, partial with a reason, or missing", async () => {
+  const cover = (id) => manifest.muscles.find((m) => m.id === id);
+  assert.deepEqual(
+    [cover("ta2-2522").coverage, cover("ta2-2522").coverageReason],
+    ["partial", "part-withheld"],
+  );
+  assert.deepEqual(
+    [cover("ta2-2534").coverage, cover("ta2-2534").coverageReason],
+    ["partial", "parts-missing-in-model"],
+  );
+  assert.equal(cover("ta2-2534").partsExpected, 3);
+  assert.equal(cover("ta2-2534").partsFound, 1);
+  assert.equal(cover("ta2-2532").coverage, "complete");
+  assert.equal(cover("ta2-2533").partsFound, 4);
+  assert.deepEqual(
+    [cover("ta2-2475").coverage, cover("ta2-2475").coverageReason],
+    ["missing", "no-mesh-in-model"],
+  );
+  assert.deepEqual(coverageOf({ meshes: 1, withheld: 0, foundParts: 1 }), {
+    coverage: "complete",
+    reason: null,
+  });
+  assert.ok(
+    has(
+      await run((x) => {
+        const m = x.muscles.find((y) => y.id === "ta2-2534");
+        m.coverage = "complete";
+        m.coverageReason = null;
+      }),
+      /ta2-2534: coverage complete/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.muscles.find((y) => y.id === "ta2-2522").coverage = "good";
+      }),
+      /coverage "good"/,
+    ),
+  );
+});
+
+test("exact TA2 rows for heads and for C7, apart from the muscle", async () => {
+  const head =
+    manifest.meshes[meshOf("ta2-2464-l-short-head-of-biceps-brachii")];
+  assert.equal(head.ta2Id, 2466);
+  assert.equal(head.muscleTa2Id, 2464);
+  assert.equal(head.ta2Exact, true);
+  assert.equal(
+    manifest.meshes[meshOf("ta2-2452-l-acromial-part-of-deltoid-muscle")].ta2Id,
+    2454,
+  );
+  const c7 = manifest.meshes[meshOf("ta2-1057-m")];
+  assert.equal(c7.ta2Exact, true);
+  assert.equal(c7.originalName, "Vertebra C7");
+  assert.equal(meshOf("ta2-1032-m-vertebra-c7"), -1);
+  assert.ok(
+    has(
+      await run((x) => {
+        x.meshes[meshOf("ta2-2464-l-short-head-of-biceps-brachii")].ta2Id =
+          2464;
+      }),
+      /ta2Id is 2464, the allowlist gives 2466/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.meshes[meshOf("ta2-1057-m")].ta2Id = 1032;
+      }),
+      /ta2Id is 1032/,
+    ),
+  );
+  const rows = new Set(ctx.muscles.map((m) => m.ta2Id));
+  assert.deepEqual(
+    deriveOwner("Short head of biceps brachii", ctx.chapter, rows),
+    { row: 2466, muscleRow: 2464, part: "short-head-of-biceps-brachii" },
+  );
+  assert.deepEqual(deriveOwner("Brachialis muscle", ctx.chapter, rows), {
+    row: 2469,
+    muscleRow: 2469,
+    part: null,
+  });
+  assert.equal(deriveOwner("Not a muscle", ctx.chapter, rows), null);
+});
+
+test("allowlist: swapped heads, swapped owners and wrong rows are found from the names", () => {
+  const allow = read("scripts/model-export/allowlist.json");
+  const report = read("docs/model-report/report.json");
+  const reportMeshes = new Map(
+    report.muscles
+      .filter((m) => m.region === allow.region)
+      .map((m) => [
+        m.id,
+        m.meshes.filter((x) => x.side === "l").map((x) => x.name),
+      ]),
+  );
+  const c = {
+    muscles: ctx.muscles,
+    reportMeshes,
+    officialRanges: ctx.officialRanges,
+    chapter: ctx.chapter,
+  };
+  assert.deepEqual(checkAllowlist(allow, c), []);
+  const mutate = (f) => {
+    const a = clone(allow);
+    f(a);
+    return checkAllowlist(a, c);
+  };
+  const triceps = (a) =>
+    a.muscles.find((m) => m.muscleId === "ta2-2471").objects;
+  assert.ok(
+    mutate((a) => {
+      const [long, lateral] = triceps(a);
+      [long.part, lateral.part] = [lateral.part, long.part];
+    }).some((p) => /the name gives/.test(p)),
+  );
+  assert.ok(
+    mutate((a) => {
+      triceps(a)[0].ta2Row = 2473;
+    }).some((p) => /TA2 row 2473, the table has 2472/.test(p)),
+  );
+  const area = (a, name) => a.areas.find((x) => x.name === name);
+  assert.ok(
+    mutate((a) => {
+      const x = area(a, "Supraspinatus muscle.ol");
+      const y = area(a, "Infraspinatus muscle.ol");
+      [x.muscleId, y.muscleId] = [y.muscleId, x.muscleId];
+    }).some((p) => /its name belongs to/.test(p)),
+  );
+  assert.ok(
+    mutate((a) => {
+      area(a, "Long head of triceps brachii.ol").part =
+        "lateral-head-of-triceps-brachii";
+    }).some((p) => /the name gives part/.test(p)),
+  );
+  assert.ok(
+    mutate((a) => {
+      a.areas[0].name = "Unknown thing.el";
+    }).some((p) => /not a TA2 muscle or head/.test(p)),
+  );
+  assert.ok(
+    mutate((a) => {
+      a.withheld[0].reason = "tired";
+    }).some((p) => /no reason/.test(p)),
+  );
+  assert.ok(
+    mutate((a) => {
+      a.withheld.shift();
+    }).some((p) => /the model report has/.test(p)),
+  );
+});
+
+test("check: attachment lists both ways, bones from the source table and from the shapes", async () => {
+  assert.ok(
+    has(
+      await run((x) => {
+        x.muscles.find((y) => y.id === "ta2-2452").attachments.pop();
+      }),
+      /ta2-2452: its list of attachments differs/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.muscles.find((y) => y.id === "ta2-2452").attachments[0] =
+          "ta2-2493-l-o";
+      }),
+      /ta2-2452: its list of attachments differs/,
+    ),
+  );
+  const short = "ta2-2464-l-short-head-of-biceps-brachii-o";
+  assert.ok(
+    has(
+      await run((x) => {
+        x.meshes[meshOf(short)].bone = "ta2-1230-l";
+      }),
+      /lies on "Ulna"/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run(
+        (x) => {
+          x.meshes[meshOf(short)].bone = "ta2-1168-l";
+        },
+        { content: true },
+      ),
+      /lies on ta2-1143-l|lies on "Clavicle"/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run(
+        (x) => {
+          x.meshes[meshOf(short)].kind = "end";
+        },
+        { content: true },
+      ),
+      /extras.kind/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run((x) => {
+        x.meshes[meshOf("ta2-2457-l-o")].boneMeanMm = 2.5;
+      }),
+      /no reviewed exception/,
+    ),
+  );
+  assert.ok(
+    has(
+      await run(() => {}, {
+        mutateCtx: (c) => {
+          c.anatomy.exceptions.pop();
+        },
+      }),
+      /no reviewed exception/,
+    ),
+  );
+});
+
+test("check: provenance, exclusion evidence, and the invariants of the manifest", async () => {
+  const cases = [
+    [
+      (x) => (x.meshes[0].source = "z-anatomy@deadbeef"),
+      /is not z-anatomy@4a317a3b/,
+    ],
+    [
+      (x) => (x.source.licence = "CC-BY-NC-4.0"),
+      /source licence is "CC-BY-NC-4.0"/,
+    ],
+    [(x) => (x.source.commit = "deadbeef"), /source commit/],
+    [(x) => (x.exclusions = { hits: 0 }), /exclusion rules/],
+    [(x) => x.exclusions.rules.pop(), /exclusion rules are not/],
+    [(x) => (x.exclusions.objectsChecked = 3), /fewer than/],
+    [(x) => (x.exclusions.collectionsSeen = []), /no collections seen/],
+    [
+      (x) => (x.anatomySources["gray-1918"].sha256 = "0".repeat(64)),
+      /anatomy source gray-1918/,
+    ],
+    [(x) => (x.files[0].side = "r"), /another region or side/],
+    [(x) => (x.meshes[0].region = "lower-limb"), /region "lower-limb"/],
+    [
+      (x) => (x.meshes[meshOf("ta2-1143-l")].ta2Term = "Humerus"),
+      /ta2Term is "Humerus"/,
+    ],
+    [(x) => delete x.meshes[0].maxDeviationMm, /maxDeviationMm is missing/],
+    [(x) => (x.meshes[0].limitMm = 5), /above the .* mm of its layer/],
+  ];
+  for (const [mutate, re] of cases)
+    assert.ok(has(await run(mutate), re), String(re));
+  for (const name of ["Example.GLB", "CREDITS.md", "notes.txt"])
+    assert.ok(
+      has(
+        await run(() => {}, {
+          wrapIo: (io0) => ({ ...io0, list: () => [...io0.list(), name] }),
+        }),
+        new RegExp(`${name} is on disk and not in the manifest`),
+      ),
+      name,
+    );
+});
+
+// Writes the bytes of a GLB again with one change, and returns a manifest and an io that agree with the new file.
+async function withEditedFile(layer, edit) {
+  const { MeshoptEncoder } = await import("meshoptimizer");
+  await MeshoptEncoder.ready;
+  const f = manifest.files.find((x) => x.layer === layer);
+  const io0 = diskIo();
+  const doc = await makeIo().readBinary(io0.read(f.path));
+  edit(doc);
+  const bytes = new Uint8Array(await makeIo().writeBinary(doc));
+  const sha = createHash("sha256").update(bytes).digest("hex");
+  const path = f.path.replace(
+    /\.[0-9a-f]{12}\.glb$/,
+    `.${sha.slice(0, 12)}.glb`,
+  );
+  const m = clone(manifest);
+  Object.assign(
+    m.files.find((x) => x.layer === layer),
+    { path, sha256: sha, bytes: bytes.length },
+  );
+  return {
+    m,
+    wrapped: {
+      read: (n) => (n === path ? bytes : io0.read(n)),
+      list: () => [...io0.list().filter((n) => n !== f.path), path],
+    },
+  };
+}
+
+test("check: a glTF mesh name that differs from its node or names an excluded part, and loose geometry", async () => {
+  const rename = await withEditedFile("attachments", (doc) => {
+    doc.getRoot().listMeshes()[0].setName("Kidney.l");
+  });
+  const a = await checkModels(rename.m, rename.wrapped, ctx);
+  assert.ok(has(a, /its glTF mesh is called "Kidney.l"/), a.join("\n"));
+  assert.ok(has(a, /excluded part \(kidney\) as glTF mesh name/));
+  const loose = await withEditedFile("attachments", (doc) => {
+    doc
+      .createAccessor("loose")
+      .setType("SCALAR")
+      .setArray(new Float32Array(3))
+      .setBuffer(doc.getRoot().listBuffers()[0]);
+  });
+  const b = await checkModels(loose.m, loose.wrapped, ctx);
+  assert.ok(has(b, /accessors, \d+ are used by meshes/), b.join("\n"));
+  const extra = await withEditedFile("attachments", (doc) => {
+    doc.getRoot().listScenes()[0].addChild(doc.createNode("empty"));
+  });
+  const c = await checkModels(extra.m, extra.wrapped, ctx);
+  assert.ok(has(c, /nodes without a mesh/), c.join("\n"));
+});
+
+test("a build removes only the files it made, and keeps every other file", () => {
+  const dir = mkdtempSync(join(tmpdir(), "model-out-"));
+  try {
+    const keep = [
+      "example.glb",
+      "Other.GLB",
+      "lower-limb.l.muscles.aaaaaaaaaaaa.glb",
+      "upper-limb.r.muscles.aaaaaaaaaaaa.glb",
+      "upper-limb.l.muscles.notahash.glb",
+      "notes.txt",
+      "CREDITS.md",
+    ];
+    for (const n of keep) writeFileSync(join(dir, n), n);
+    mkdirSync(join(dir, "sub"));
+    const old = "upper-limb.l.muscles.000000000000.glb";
+    writeFileSync(join(dir, old), "old");
+    const fresh = "upper-limb.l.muscles.111111111111.glb";
+    writeOutput(
+      {
+        manifest: { schema: 1 },
+        fileBytes: new Map([[fresh, Buffer.from("new")]]),
+      },
+      dir,
+    );
+    const left = readdirSync(dir).sort();
+    assert.ok(!left.includes(old), "the old file of this build is removed");
+    for (const n of [...keep, "sub", fresh, "manifest.json"])
+      assert.ok(left.includes(n), `${n} must stay`);
+    assert.ok(ownedFile(fresh) && ownedFile(old));
+    for (const n of keep) assert.ok(!ownedFile(n), n);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("every quote of the source table is in the opened text (when the text is on this computer)", async (t) => {
+  const { findPinned } = await import("../lib/find-ta2.mjs");
+  let path;
+  try {
+    path = findPinned(
+      root,
+      "vendor-models/anatomy-sources/gray-1918/anatomyofhumanbo1918gray_djvu.txt",
+      "Gray 1918 text",
+    );
+  } catch {
+    t.skip("the text is not on this computer");
+    return;
+  }
+  const bytes = readFileSync(path);
+  assert.equal(
+    createHash("sha256").update(bytes).digest("hex"),
+    ctx.anatomy.sources["gray-1918"].sha256,
+  );
+  const norm = (x) => x.replace(/\s+/g, " ").replace(/(?<=\w)- (?=\w)/g, "");
+  const text = norm(bytes.toString("utf8"));
+  const quotes = [
+    ...Object.values(ctx.anatomy.expected).flatMap((o) =>
+      Object.values(o).map((k) => k.source),
+    ),
+    ...ctx.anatomy.exceptions.map((e) => e.source),
+    ...ctx.allowlist.withheld.filter((w) => w.source).map((w) => w.source),
+    ...ctx.allowlist.areas
+      .filter((a) => a.kindOverride)
+      .map((a) => a.kindOverride.source),
+    ...ctx.allowlist.partsExpected.map((p) => p.source),
+  ];
+  assert.ok(quotes.length > 60);
+  for (const q of quotes) {
+    assert.equal(q.id, "gray-1918");
+    assert.ok(text.includes(norm(q.quote)), `not in the text: ${q.quote}`);
+  }
+});
+
+test("the table of expected attachments covers every exported area", () => {
+  for (const m of manifest.meshes.filter((x) => x.layer === "attachments")) {
+    const key = m.part ? `${m.muscleId}/${m.part}` : m.muscleId;
+    assert.ok(
+      ctx.anatomy.expected[key]?.[m.kind],
+      `${m.id}: no source for ${key} ${m.kind}`,
+    );
+  }
+  assert.ok(
+    existsSync(join(root, "scripts/model-export/attachment-sources.json")),
   );
 });

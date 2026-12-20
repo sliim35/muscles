@@ -873,6 +873,9 @@ export default function Viewer(props: ViewerProps) {
                   </p>
                 )}
                 <p className="sample">{t.factsAll}</p>
+                {shaped && entry.coverage === "partial" && (
+                  <p className="note">{t.partialNote}</p>
+                )}
                 {shaped && <p className="note">{t.shapeNote}</p>}
               </>
             ) : (

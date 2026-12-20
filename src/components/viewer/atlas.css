@@ -1227,3 +1227,34 @@ main button {
   background: var(--stage);
   border: 1.5px solid var(--bone);
 }
+
+/* ---------- text pages (About, Credits) in the same column ---------- */
+
+main h2 {
+  margin: 28px 0 8px;
+  font-size: var(--fs-value);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+main > p,
+main > ul,
+main blockquote {
+  margin: 10px 0 0;
+  color: var(--quiet);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+main ul {
+  padding-inline-start: 1.2em;
+}
+main li + li {
+  margin-top: 6px;
+}
+main blockquote {
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid var(--hair-strong);
+}
+main a {
+  overflow-wrap: anywhere;
+}

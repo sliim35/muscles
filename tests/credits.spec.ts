@@ -1,0 +1,88 @@
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+
+const manifest = JSON.parse(
+  readFileSync("public/models/manifest.json", "utf8"),
+) as { files: { path: string; bytes: number }[] };
+
+const pages = {
+  ru: {
+    link: "Авторы модели",
+    heading: "Авторы и лицензия 3D-модели",
+    author: "Kousaku Okubo",
+    changes: "Что мы изменили",
+  },
+  en: {
+    link: "Credits",
+    heading: "Credits and licence of the 3D model",
+    author: "Kousaku Okubo",
+    changes: "What we changed",
+  },
+} as const;
+const notice =
+  "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International";
+
+for (const lang of ["ru", "en"] as const) {
+  const t = pages[lang];
+
+  test(`a learner reaches the credits from the footer in ${lang}, with the notice, the licence and plain downloads`, async ({
+    page,
+    request,
+  }) => {
+    await page.goto(`/${lang}/`);
+    const link = page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: t.link });
+    if (test.info().project.use.hasTouch) await link.tap();
+    else await link.click();
+    await expect(page).toHaveURL(`/${lang}/credits/`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.heading);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+
+    const main = page.getByRole("main");
+    await expect(main).toContainText(t.author);
+    await expect(main).toContainText("Gauthier Kervyn");
+    await expect(main).toContainText(t.changes);
+    await expect(page.getByTestId("bodyparts3d-notice")).toHaveText(notice);
+    await expect(
+      main.locator('a[href="https://creativecommons.org/licenses/by-sa/4.0/"]'),
+    ).toBeVisible();
+    await expect(
+      main.locator(
+        'a[href="https://creativecommons.org/licenses/by/4.0/deed.en"]',
+      ),
+    ).toBeVisible();
+
+    // plain links to the four files and the list, each of which downloads, at the size the manifest gives
+    const hrefs = await page
+      .getByTestId("model-downloads")
+      .getByRole("link")
+      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(hrefs).toEqual([
+      ...manifest.files.map((f) => `/models/${f.path}`),
+      "/models/manifest.json",
+    ]);
+    for (const f of manifest.files) {
+      const res = await request.get(`/models/${f.path}`);
+      expect(res.status()).toBe(200);
+      expect((await res.body()).length).toBe(f.bytes);
+    }
+    expect((await request.get("/models/manifest.json")).status()).toBe(200);
+  });
+
+  test(`the credits page in ${lang} is in the language switch and has no horizontal scroll`, async ({
+    page,
+  }) => {
+    await page.goto(`/${lang}/credits/`);
+    const other = lang === "ru" ? "en" : "ru";
+    await expect(
+      page.getByRole("link", { name: lang === "ru" ? "English" : "Русский" }),
+    ).toHaveAttribute("href", `/${other}/credits/`);
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}

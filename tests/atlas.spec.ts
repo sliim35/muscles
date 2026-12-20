@@ -725,7 +725,7 @@ test.describe("screen", () => {
         name: /Z-Anatomy \/ BodyParts3D, CC BY-SA 4.0/,
       });
       await expect(credit).toBeVisible();
-      await expect(credit).toHaveAttribute("href", /CREDITS|credits/);
+      await expect(credit).toHaveAttribute("href", /credits\//);
       await expect(
         page.getByText(
           lang === "ru"

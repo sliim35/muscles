@@ -169,7 +169,7 @@ test.describe("model files in a browser", () => {
         framed: corners.every((c) => frustum.containsPoint(c)),
       };
     });
-    expect(result.meshes).toBe(192);
+    expect(result.meshes).toBe(187);
     expect(result.worst).toEqual([]);
     expect(result.maxMm).toBeLessThan(0.05);
     expect(result.framed).toBe(true);
@@ -237,9 +237,9 @@ test.describe("model files in a browser", () => {
       const extras = meshes.map((m) => m.userData);
       return { count: meshes.length, failed, picked, extras };
     });
-    expect(result.count).toBe(51);
+    expect(result.count).toBe(50);
     expect(result.failed).toEqual([]);
-    expect(Object.keys(result.picked).length).toBe(51);
+    expect(Object.keys(result.picked).length).toBe(50);
     // the head of a muscle is its own mesh; its muscle ID comes with it
     expect(result.picked["ta2-2464-l-short-head-of-biceps-brachii"]).toBe(
       "ta2-2464",
@@ -382,16 +382,28 @@ test.describe("model files in a browser", () => {
       const inScene = missing.map((m: { id: string }) =>
         manifest.meshes.some((x: { muscleId?: string }) => x.muscleId === m.id),
       );
+      const held = manifest.withheld.map((x: { name: string }) => x.name);
+      const present: string[] = [];
+      for (const gltf of gltfs)
+        gltf.scene.traverse((o: Loose) => {
+          if (
+            o.userData?.originalName &&
+            held.includes(o.userData.originalName)
+          )
+            present.push(o.userData.originalName);
+        });
       return {
         count,
+        present,
         wrong,
         noBone,
         missing: missing.map((m: { id: string }) => m.id),
         inScene,
       };
     });
-    expect(result.count).toBe(82);
+    expect(result.count).toBe(78);
     expect(result.wrong).toEqual([]);
+    expect(result.present).toEqual([]);
     expect(result.noBone).toEqual([]);
     expect(result.missing).toEqual(["ta2-2475", "ta2-2520"]);
     expect(result.inScene).toEqual([false, false]);

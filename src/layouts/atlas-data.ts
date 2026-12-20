@@ -17,11 +17,18 @@ export function atlasMuscles(): MuscleEntry[] {
       m.state,
     ]),
   );
+  const coverage = new Map(
+    (manifest.muscles as { id: string; coverage: string }[]).map((m) => [
+      m.id,
+      m.coverage,
+    ]),
+  );
   return (muscles as Record_[])
     .filter((m) => state.has(m.id))
     .map((m) => ({
       id: m.id,
       names: { ru: m.names.ru.text, en: m.names.en.text, la: m.names.la.text },
       state: state.get(m.id) === "missing" ? "missing" : "from-model",
+      coverage: (coverage.get(m.id) ?? "complete") as MuscleEntry["coverage"],
     }));
 }

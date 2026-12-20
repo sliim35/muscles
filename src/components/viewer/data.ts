@@ -7,6 +7,8 @@ export interface MuscleEntry {
   names: { ru: string; en: string; la: string };
   /** `from-model` has meshes in the files, `missing` has none and is shown as missing. */
   state: "from-model" | "missing";
+  /** `partial`: the model has only some parts of this muscle. */
+  coverage: "complete" | "partial" | "missing";
 }
 
 export interface ManifestMesh {

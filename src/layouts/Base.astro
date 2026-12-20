@@ -42,13 +42,13 @@ const t = messages[lang];
         about: getRelativeLocaleUrl(lang, "about/"),
         ru: getRelativeLocaleUrl("ru", path),
         en: getRelativeLocaleUrl("en", path),
-        credits: "/models/CREDITS.md",
+        credits: getRelativeLocaleUrl(lang, "credits/"),
         report: "https://github.com/sliim35/muscles/issues/new",
       }}
     />
     {page === "atlas" && <noscript><h1>{t.atlas.regionTitle}</h1></noscript>}
     <noscript><p>{t.viewerNoJs}</p></noscript>
     {page !== "atlas" && <main><slot /></main>}
-    {page !== "atlas" && <footer class="foot"><p>{t.notice}</p></footer>}
+    {page !== "atlas" && <footer class="foot"><p>{t.notice}</p><p><a href={getRelativeLocaleUrl(lang, "credits/")}>{t.navCredits}</a></p></footer>}
   </body>
 </html>
