@@ -68,6 +68,9 @@ async function orbit(page: Page) {
       });
     await touch("touchStart", 0, 0);
     for (let i = 1; i <= 8; i++) await touch("touchMove", i * 10, i * 4);
+    // The finger rests before it lifts, as a person's does. Lifting at full speed is a flick,
+    // and Chromium on Linux then swallows a tap that follows within a fraction of a second.
+    await page.waitForTimeout(150);
     await touch("touchEnd", 0, 0);
   } else {
     await page.mouse.move(x, y);
