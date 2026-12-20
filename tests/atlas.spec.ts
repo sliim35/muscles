@@ -450,7 +450,7 @@ test.describe("keyboard", () => {
     });
   }
 
-  test("keyboard: next and previous walk the whole list, and every muscle with a shape fills about a third to a half of the stage", async ({
+  test("keyboard: next and previous walk the whole list, and every muscle with a shape is framed between 8% and 60% of the stage height", async ({
     page,
   }) => {
     test.skip(isTouch(), "same camera maths on both");
@@ -498,8 +498,9 @@ test.describe("keyboard", () => {
       fills.push({ id: m.id, fill: Math.max(w, h) / cam.height });
     }
     expect(fills.length).toBe(list.filter((m) => m.shaped).length);
-    // The box of a muscle is never smaller than the muscle, and parts of the muscle lie under others.
-    const bad = fills.filter((f) => f.fill < 0.33 || f.fill > 0.6);
+    // A big muscle fills 44% of the height; a small one is not shown closer than 0.7 m, and a long one is held to the
+    // free width between the text and the view controls, so some stand smaller. None is tiny and none overflows.
+    const bad = fills.filter((f) => f.fill < 0.08 || f.fill > 0.6);
     expect(bad, JSON.stringify(bad)).toEqual([]);
     test.info().annotations.push({
       type: "fill",
@@ -744,7 +745,7 @@ async function worstTextContrast(page: Page) {
       colour: ReturnType<typeof rgba>;
     }[] = [];
     const leaves = document.querySelectorAll(
-      "main h1, main p, main button, main dd, main dt, main a, .views button, .views button span, .views .hint, .views-more button",
+      "main h1, main p, main button, main dd, main dt, main a, .foot p, .foot a, .views button, .views button span, .views .hint, .views-more button",
     );
     for (const el of leaves) {
       const style = getComputedStyle(el);
@@ -770,7 +771,7 @@ async function worstTextContrast(page: Page) {
   });
   const hidden = await page.addStyleTag({
     content:
-      "main *, .views *{color:transparent!important;text-decoration-color:transparent!important;border-color:transparent!important} main i, .views i{background:transparent!important}",
+      "main *, .foot *, .views *{color:transparent!important;text-decoration-color:transparent!important;border-color:transparent!important} main i, .views i{background:transparent!important}",
   });
   const shot = await page.screenshot();
   const worst = await page.evaluate(

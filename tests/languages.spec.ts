@@ -76,6 +76,14 @@ test("a wrong address explains itself in both languages", async ({ page }) => {
 for (const path of ["/", "/ru/", "/en/", "/404.html"]) {
   test(`${path} has no detectable accessibility problems`, async ({ page }) => {
     await page.goto(path);
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // The Atlas is drawn by a script: the check waits for its heading, as a learner does.
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const v = (await new AxeBuilder({ page }).analyze()).violations;
+    expect(
+      v.map(
+        (x) =>
+          `${x.id}: ${x.nodes.map((n) => n.html.slice(0, 80)).join(" | ")}`,
+      ),
+    ).toEqual([]);
   });
 }

@@ -317,6 +317,10 @@ export class Stage {
   }
 
   setSize(width: number, height: number) {
+    // The same size and layout again (a restored context, a re-render) changes nothing: the learner's view stays.
+    const key = `${width}x${height}:${this.layout.shiftX}:${this.layout.shiftY}:${this.layout.freeWidth}`;
+    if (key === this.sizeKey) return;
+    this.sizeKey = key;
     this.width = width;
     this.height = height;
     const w = width;
@@ -397,6 +401,8 @@ export class Stage {
     this.opts.invalidate();
   }
 
+  private sizeKey = "";
+  private wasMoving = false;
   private readonly ghostMuscle = new MeshStandardMaterial({
     color: "#2b2623",
     transparent: true,
@@ -578,7 +584,7 @@ export class Stage {
       this.camera.fov,
       this.camera.aspect,
       fill,
-      this.layout.freeWidth * 0.9,
+      this.layout.freeWidth * (subject.kind === "muscle" ? 0.5 : 0.85),
     );
     // A small muscle is not shown from closer than this: the neighbours stay in the picture.
     const radius = subject.kind === "muscle" ? Math.max(far, MIN_CLOSE) : far;
@@ -727,6 +733,15 @@ export class Stage {
   tick(dt: number): boolean {
     this.step(dt);
     const moved = this.controls.update();
+    // When the glide has died down, what is left of it is applied at once, so that a later frame (asked for by
+    // something else) cannot move the camera a little more.
+    if (!moved && this.wasMoving) {
+      const damping = this.controls.enableDamping;
+      this.controls.enableDamping = false;
+      this.controls.update();
+      this.controls.enableDamping = damping;
+    }
+    this.wasMoving = moved;
     const fading = this.fade(Math.min(dt, 0.1));
     // The light rig stays with the view.
     this.rig.position.copy(this.controls.target);

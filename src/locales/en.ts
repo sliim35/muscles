@@ -75,7 +75,7 @@ export const en: Messages = {
     retry: "Try again",
     aiNote: "Checked by AI, not by a medical professional.",
     report: "Report an error",
-    credit: "Model: Z-Anatomy / BodyParts3D, CC BY-SA 4.0, changed",
+    credit: "Credits: Z-Anatomy / BodyParts3D, CC BY-SA 4.0, changed",
     announceSelected: "Selected muscle: {name}.",
     announceNoShape: "Selected muscle: {name}. It has no 3D shape.",
     announceRegion: "Showing the whole shoulder and arm.",

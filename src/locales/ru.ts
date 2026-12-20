@@ -75,7 +75,8 @@ export const ru: Messages = {
     retry: "Повторить",
     aiNote: "Содержание проверил ИИ, а не врач.",
     report: "Сообщить об ошибке",
-    credit: "Модель: Z-Anatomy / BodyParts3D, CC BY-SA 4.0, с изменениями",
+    credit:
+      "Авторы модели: Z-Anatomy / BodyParts3D, CC BY-SA 4.0, с изменениями",
     announceSelected: "Выбрана мышца: {name}.",
     announceNoShape: "Выбрана мышца: {name}. У неё нет 3D-формы.",
     announceRegion: "Показаны плечо и рука целиком.",

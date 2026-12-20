@@ -323,7 +323,7 @@ export default function Viewer(props: ViewerProps) {
       muscleFill: 0.44,
       regionFill: 0.82,
       // The core of the model stands inside the middle part; the soft edges of the mask take the rest.
-      freeWidth: ((right - left) * 0.5) / width,
+      freeWidth: (right - left) / width,
     };
   }, [desktop, width]);
 
@@ -933,146 +933,160 @@ export default function Viewer(props: ViewerProps) {
       </aside>
 
       {page === "atlas" && (
-        <main id="main">
-          <section className="panel" aria-labelledby="atlas-h1">
-            {entry ? (
-              <>
-                <p className="where">
-                  <button type="button" className="back" onClick={toRegion}>
-                    <span className="oi" aria-hidden="true">
-                      <i />
-                      <i />
-                    </span>
-                    <span>{t.wholeRegion}</span>
-                    <kbd>Esc</kbd>
-                  </button>
-                </p>
-                <div className="names">
-                  <h1
-                    id="atlas-h1"
-                    tabIndex={-1}
-                    className="display name"
-                    data-len={lenClass}
-                  >
-                    {nameOf(entry)}
-                  </h1>
-                  <p className="name-latin">
-                    <em className="latin" lang="la">
-                      {entry.names.la}
-                    </em>
+        <div className="column">
+          <main id="main">
+            <section className="panel" aria-labelledby="atlas-h1">
+              {entry ? (
+                <>
+                  <p className="where">
+                    <button type="button" className="back" onClick={toRegion}>
+                      <span className="oi" aria-hidden="true">
+                        <i />
+                        <i />
+                      </span>
+                      <span>{t.wholeRegion}</span>
+                      <kbd>Esc</kbd>
+                    </button>
                   </p>
-                  <p className="name-other">
-                    <span className="tag" aria-hidden="true">
-                      {t.otherTag}
-                    </span>
-                    <span lang={other}>{entry.names[other]}</span>
-                  </p>
-                </div>
-                {entry.state === "missing" && (
-                  <p className="noshape" style={{ display: "block" }}>
-                    {t.noShapeText}
-                  </p>
-                )}
-                <div className="actions">
-                  <button
-                    type="button"
-                    className="btn btn-solid"
-                    aria-keyshortcuts="N"
-                    onClick={() => step(1)}
-                  >
-                    <span>{t.nextMuscle}</span>
-                    <kbd className="key" aria-hidden="true">
-                      N
-                    </kbd>
-                    <svg className="ico" viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-line btn-round"
-                    aria-label={t.prevMuscle}
-                    aria-keyshortcuts="P"
-                    onClick={() => step(-1)}
-                  >
-                    <svg className="ico" viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M16 10H4m4.5-4.5L4 10l4.5 4.5" />
-                    </svg>
-                    <kbd className="key" aria-hidden="true">
-                      P
-                    </kbd>
-                  </button>
-                </div>
-                {shaped && (
-                  <div className="tools-row">
-                    {!isolate && (
+                  <div className="names">
+                    <h1
+                      id="atlas-h1"
+                      tabIndex={-1}
+                      className="display name"
+                      data-len={lenClass}
+                    >
+                      {nameOf(entry)}
+                    </h1>
+                    <p className="name-latin">
+                      <em className="latin" lang="la">
+                        {entry.names.la}
+                      </em>
+                    </p>
+                    <p className="name-other">
+                      <span className="tag" aria-hidden="true">
+                        {t.otherTag}
+                      </span>
+                      <span lang={other}>{entry.names[other]}</span>
+                    </p>
+                  </div>
+                  {entry.state === "missing" && (
+                    <p className="noshape" style={{ display: "block" }}>
+                      {t.noShapeText}
+                    </p>
+                  )}
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="btn btn-solid"
+                      aria-keyshortcuts="N"
+                      onClick={() => step(1)}
+                    >
+                      <span>{t.nextMuscle}</span>
+                      <kbd className="key" aria-hidden="true">
+                        N
+                      </kbd>
+                      <svg
+                        className="ico"
+                        viewBox="0 0 20 20"
+                        aria-hidden="true"
+                      >
+                        <path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-line btn-round"
+                      aria-label={t.prevMuscle}
+                      aria-keyshortcuts="P"
+                      onClick={() => step(-1)}
+                    >
+                      <svg
+                        className="ico"
+                        viewBox="0 0 20 20"
+                        aria-hidden="true"
+                      >
+                        <path d="M16 10H4m4.5-4.5L4 10l4.5 4.5" />
+                      </svg>
+                      <kbd className="key" aria-hidden="true">
+                        P
+                      </kbd>
+                    </button>
+                  </div>
+                  {shaped && (
+                    <div className="tools-row">
+                      {!isolate && (
+                        <button
+                          type="button"
+                          className="btn btn-line btn-small"
+                          onClick={toggleHide}
+                        >
+                          {hidden.has(shaped) ? t.unhide : t.hide}
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="btn btn-line btn-small"
-                        onClick={toggleHide}
+                        onClick={toggleIsolate}
                       >
-                        {hidden.has(shaped) ? t.unhide : t.hide}
+                        {isolate ? t.isolateOff : t.isolate}
                       </button>
-                    )}
+                    </div>
+                  )}
+                  {hidden.size > 0 && (
+                    <p className="note">
+                      {fill(t.hiddenNote, { n: hidden.size })}
+                    </p>
+                  )}
+                  <p className="sample">{t.factsAll}</p>
+                  {shaped && entry.coverage === "partial" && (
+                    <p className="note">
+                      {(entry.coverageReason
+                        ? t.partialReasons[entry.coverageReason]
+                        : undefined) ?? t.partialNote}
+                    </p>
+                  )}
+                  {shaped && <p className="note">{t.shapeNote}</p>}
+                </>
+              ) : (
+                <>
+                  <h1 id="atlas-h1" className="display">
+                    {t.regionTitle}
+                  </h1>
+                  <p className="lead">
+                    <strong>{t.regionLeadStrong}</strong>
+                    <span>
+                      {fill(t.regionLead, { n: muscles.length, m: withShape })}
+                    </span>
+                  </p>
+                  <div className="actions">
                     <button
                       type="button"
-                      className="btn btn-line btn-small"
-                      onClick={toggleIsolate}
+                      className="btn btn-solid"
+                      onClick={() => step(1)}
                     >
-                      {isolate ? t.isolateOff : t.isolate}
+                      <span>{t.startFirst}</span>
+                      <svg
+                        className="ico"
+                        viewBox="0 0 20 20"
+                        aria-hidden="true"
+                      >
+                        <path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5" />
+                      </svg>
                     </button>
                   </div>
-                )}
-                {hidden.size > 0 && (
-                  <p className="note">
-                    {fill(t.hiddenNote, { n: hidden.size })}
-                  </p>
-                )}
-                <p className="sample">{t.factsAll}</p>
-                {shaped && entry.coverage === "partial" && (
-                  <p className="note">
-                    {(entry.coverageReason
-                      ? t.partialReasons[entry.coverageReason]
-                      : undefined) ?? t.partialNote}
-                  </p>
-                )}
-                {shaped && <p className="note">{t.shapeNote}</p>}
-              </>
-            ) : (
-              <>
-                <h1 id="atlas-h1" className="display">
-                  {t.regionTitle}
-                </h1>
-                <p className="lead">
-                  <strong>{t.regionLeadStrong}</strong>
-                  <span>
-                    {fill(t.regionLead, { n: muscles.length, m: withShape })}
-                  </span>
-                </p>
-                <div className="actions">
-                  <button
-                    type="button"
-                    className="btn btn-solid"
-                    onClick={() => step(1)}
-                  >
-                    <span>{t.startFirst}</span>
-                    <svg className="ico" viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5" />
-                    </svg>
-                  </button>
-                </div>
-              </>
-            )}
-            <footer className="foot">
-              <p>
-                <span>{t.aiNote}</span> <a href={links.report}>{t.report}</a>
-              </p>
-              <p>
-                <a href={links.credits}>{t.credit}</a>
-              </p>
-            </footer>
-          </section>
-        </main>
+                </>
+              )}
+            </section>
+          </main>
+          <footer className="foot">
+            <p>
+              <span>{t.aiNote}</span> <a href={links.report}>{t.report}</a>
+            </p>
+            <p>
+              <a href={links.credits}>{t.credit}</a>
+            </p>
+          </footer>
+        </div>
       )}
     </div>
   );
