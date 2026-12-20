@@ -1295,7 +1295,9 @@ test("property: with the catalogue fixed and every day's reviews finished, no du
   }
 });
 
-test("property: any due item is served within ceil(its place in the queue / 12) days, whatever the answers", () => {
+test("property: with corrections done every day, an item due on day d is offered by max(today, d + 14) + ceil((n - 1) / 48), whatever the answers", () => {
+  // The documented bound, with the day's corrections answered too. It replaces a test of
+  // "places in the queue divided by 12", which was never the documented bound.
   const random = rng(21);
   for (const answers of ["miss", "mixed", "right"] as const) {
     for (let round = 0; round < 12; round++) {
@@ -1310,16 +1312,11 @@ test("property: any due item is served within ceil(its place in the queue / 12) 
         });
       }
       const cat = catalogue(n);
-      // Place in the queue: the number of items due earlier, or on the same day with a smaller ID.
-      const order = [...cat].sort(
-        (a, b) =>
-          at(stateOf(items), a).due - at(stateOf(items), b).due ||
-          (a < b ? -1 : 1),
-      );
-      const place = new Map(order.map((x, k) => [x, k]));
+      const dueOf = (x: string) => at(stateOf(items), x).due;
       const servedOn = new Map<string, number>();
       let state = stateOf(items);
-      for (let day = 0; day < 40; day++) {
+      const days = 14 + Math.ceil(n / 48) + 12;
+      for (let day = 0; day < days; day++) {
         const grade = (): Grade =>
           answers === "miss"
             ? "wrong"
@@ -1330,15 +1327,15 @@ test("property: any due item is served within ceil(its place in the queue / 12) 
                 : "right";
         const r = answerSession(state, cat, today + day, grade);
         for (const x of r.session.due)
-          if (!servedOn.has(x)) servedOn.set(x, day + 1);
+          if (!servedOn.has(x)) servedOn.set(x, today + day);
         state = r.state;
       }
-      for (const [x, k] of place) {
-        const bound = Math.floor(k / 12) + 1;
+      for (const x of cat) {
+        const bound = Math.max(today, dueOf(x) + 14) + Math.ceil((n - 1) / 48);
         const got = servedOn.get(x);
         assert.ok(
           got !== undefined && got <= bound,
-          `${answers}: ${x} place ${k} served ${got}, bound ${bound}`,
+          `${answers}: ${x} due ${dueOf(x)} served ${got}, bound ${bound}`,
         );
       }
     }
