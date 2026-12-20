@@ -1,0 +1,7546 @@
+[
+  {
+    "id": "ta2-2042",
+    "ta2Id": 2042,
+    "region": "head-eye",
+    "names": {
+      "la": {
+        "text": "Musculus rectus superior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2042"
+        }
+      },
+      "en": {
+        "text": "Superior rectus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2042"
+        }
+      },
+      "ru": {
+        "text": "Верхняя прямая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A15.2.07.010",
+        "printedLatin": "M. rectus superior",
+        "page": 193
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2043",
+    "ta2Id": 2043,
+    "region": "head-eye",
+    "names": {
+      "la": {
+        "text": "Musculus rectus inferior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2043"
+        }
+      },
+      "en": {
+        "text": "Inferior rectus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2043"
+        }
+      },
+      "ru": {
+        "text": "Нижняя прямая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A15.2.07.011",
+        "printedLatin": "M. rectus inferior",
+        "page": 193
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2044",
+    "ta2Id": 2044,
+    "region": "head-eye",
+    "names": {
+      "la": {
+        "text": "Musculus rectus medialis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2044"
+        }
+      },
+      "en": {
+        "text": "Medial rectus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2044"
+        }
+      },
+      "ru": {
+        "text": "Медиальная прямая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A15.2.07.012",
+        "printedLatin": "M. rectus medialis",
+        "page": 193
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2045",
+    "ta2Id": 2045,
+    "region": "head-eye",
+    "names": {
+      "la": {
+        "text": "Musculus rectus lateralis bulbi oculi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2045"
+        }
+      },
+      "en": {
+        "text": "Lateral rectus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2045"
+        }
+      },
+      "ru": {
+        "text": "Латеральная прямая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A15.2.07.013",
+        "printedLatin": "M. rectus lateralis",
+        "page": 194
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2048",
+    "ta2Id": 2048,
+    "region": "head-eye",
+    "names": {
+      "la": {
+        "text": "Musculus obliquus superior bulbi oculi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2048"
+        }
+      },
+      "en": {
+        "text": "Superior oblique muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2048"
+        }
+      },
+      "ru": {
+        "text": "Верхняя косая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A15.2.07.016",
+        "printedLatin": "M. obliquus superior",
+        "page": 194
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2051",
+    "ta2Id": 2051,
+    "region": "head-eye",
+    "names": {
+      "la": {
+        "text": "Musculus obliquus inferior bulbi oculi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2051"
+        }
+      },
+      "en": {
+        "text": "Inferior oblique muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2051"
+        }
+      },
+      "ru": {
+        "text": "Нижняя косая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A15.2.07.019",
+        "printedLatin": "M. obliquus inferior",
+        "page": 194
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2052",
+    "ta2Id": 2052,
+    "region": "head-eye",
+    "names": {
+      "la": {
+        "text": "Levator palpebrae superioris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2052"
+        }
+      },
+      "en": {
+        "text": "Levator palpebrae superioris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2052"
+        }
+      },
+      "ru": {
+        "text": "Мышца, поднимающая верхнее веко",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A15.2.07.020",
+        "printedLatin": "M. levator palpebrae superioris",
+        "page": 194
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2056",
+    "ta2Id": 2056,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus frontalis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2056"
+        }
+      },
+      "en": {
+        "text": "Frontalis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2056"
+        }
+      },
+      "ru": {
+        "text": "Лобное брюшко",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.004",
+        "printedLatin": "Venter frontalis",
+        "page": 43,
+        "note": "TA98 lists the belly of M. occipitofrontalis; TA2 has Musculus frontalis"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2057",
+    "ta2Id": 2057,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus occipitalis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2057"
+        }
+      },
+      "en": {
+        "text": "Occipitalis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2057"
+        }
+      },
+      "ru": {
+        "text": "Затылочное брюшко",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.005",
+        "printedLatin": "Venter occipitalis",
+        "page": 43,
+        "note": "same"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2058",
+    "ta2Id": 2058,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus temporoparietalis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2058"
+        }
+      },
+      "en": {
+        "text": "Temporoparietalis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2058"
+        }
+      },
+      "ru": {
+        "text": "Височно-теменная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.006",
+        "printedLatin": "M. temporoparietalis",
+        "page": 43
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2061",
+    "ta2Id": 2061,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus procerus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2061"
+        }
+      },
+      "en": {
+        "text": "Procerus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2061"
+        }
+      },
+      "ru": {
+        "text": "Мышца гордецов",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.008",
+        "printedLatin": "M. procerus",
+        "page": 43
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2062",
+    "ta2Id": 2062,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus nasalis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2062"
+        }
+      },
+      "en": {
+        "text": "Nasalis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2062"
+        }
+      },
+      "ru": {
+        "text": "Носовая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.009",
+        "printedLatin": "M. nasalis",
+        "page": 43
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2065",
+    "ta2Id": 2065,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Depressor septi nasi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2065"
+        }
+      },
+      "en": {
+        "text": "Depressor septi nasi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2065"
+        }
+      },
+      "ru": {
+        "text": "Мышца, опускающая перегородку носа",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.012",
+        "printedLatin": "M. depressor septi nasi",
+        "page": 43
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2066",
+    "ta2Id": 2066,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus orbicularis oculi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2066"
+        }
+      },
+      "en": {
+        "text": "Orbicularis oculi muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2066"
+        }
+      },
+      "ru": {
+        "text": "Круговая мышца глаза",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.013",
+        "printedLatin": "M. orbicularis oculi",
+        "page": 43
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2071",
+    "ta2Id": 2071,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus corrugator supercilii",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2071"
+        }
+      },
+      "en": {
+        "text": "Corrugator supercilii",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2071"
+        }
+      },
+      "ru": {
+        "text": "Мышца, сморщивающая бровь",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.018",
+        "printedLatin": "M. corrugator supercilii",
+        "page": 43
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2072",
+    "ta2Id": 2072,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Depressor supercilii",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2072"
+        }
+      },
+      "en": {
+        "text": "Depressor supercilii",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2072"
+        }
+      },
+      "ru": {
+        "text": "Мышца, опускающая бровь",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.019",
+        "printedLatin": "M. depressor supercilii",
+        "page": 43
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2073",
+    "ta2Id": 2073,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus orbicularis oris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2073"
+        }
+      },
+      "en": {
+        "text": "Orbicularis oris muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2073"
+        }
+      },
+      "ru": {
+        "text": "Круговая мышца рта",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.023",
+        "printedLatin": "M. orbicularis oris",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2076",
+    "ta2Id": 2076,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Depressor anguli oris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2076"
+        }
+      },
+      "en": {
+        "text": "Depressor anguli oris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2076"
+        }
+      },
+      "ru": {
+        "text": "Мышца, опускающая угол рта",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.026",
+        "printedLatin": "M. depressor anguli oris",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2077",
+    "ta2Id": 2077,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus transversus menti",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2077"
+        }
+      },
+      "en": {
+        "text": "Transversus menti muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2077"
+        }
+      },
+      "ru": {
+        "text": "Поперечная мышца подбородка",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.027",
+        "printedLatin": "M. transversus menti",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2078",
+    "ta2Id": 2078,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus risorius",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2078"
+        }
+      },
+      "en": {
+        "text": "Risorius muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2078"
+        }
+      },
+      "ru": {
+        "text": "Мышца смеха",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.028",
+        "printedLatin": "M. risorius",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2079",
+    "ta2Id": 2079,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus zygomaticus major",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2079"
+        }
+      },
+      "en": {
+        "text": "Zygomaticus major muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2079"
+        }
+      },
+      "ru": {
+        "text": "Большая скуловая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.029",
+        "printedLatin": "M. zygomaticus major",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2080",
+    "ta2Id": 2080,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus zygomaticus minor",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2080"
+        }
+      },
+      "en": {
+        "text": "Zygomaticus minor muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2080"
+        }
+      },
+      "ru": {
+        "text": "Малая скуловая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.030",
+        "printedLatin": "M. zygomaticus minor",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2081",
+    "ta2Id": 2081,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Levator labii superioris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2081"
+        }
+      },
+      "en": {
+        "text": "Levator labii superioris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2081"
+        }
+      },
+      "ru": {
+        "text": "Мышца, поднимающая верхнюю губу",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.031",
+        "printedLatin": "M. levator labii superioris",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2082",
+    "ta2Id": 2082,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Levator nasolabialis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2082"
+        }
+      },
+      "en": {
+        "text": "Levator nasolabialis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2082"
+        }
+      },
+      "ru": {
+        "text": "Мышца, поднимающая верхнюю губу и крыло носа",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.032",
+        "printedLatin": "M. levator labii superioris alaeque nasi",
+        "page": 44,
+        "note": "TA2 Latin is \"Levator nasolabialis\"; matched to the TA98 muscle that raises the upper lip and the nasal ala"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2083",
+    "ta2Id": 2083,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Depressor labii inferioris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2083"
+        }
+      },
+      "en": {
+        "text": "Depressor labii inferioris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2083"
+        }
+      },
+      "ru": {
+        "text": "Мышца, опускающая нижнюю губу",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.033",
+        "printedLatin": "M. depressor labii inferioris",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2084",
+    "ta2Id": 2084,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Levator anguli oris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2084"
+        }
+      },
+      "en": {
+        "text": "Levator anguli oris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2084"
+        }
+      },
+      "ru": {
+        "text": "Мышца, поднимающая угол рта",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.034",
+        "printedLatin": "M. levator anguli oris",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2086",
+    "ta2Id": 2086,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Bucinator",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2086"
+        }
+      },
+      "en": {
+        "text": "Bucinator",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2086"
+        }
+      },
+      "ru": {
+        "text": "Щечная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.036",
+        "printedLatin": "M. buccinator",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2087",
+    "ta2Id": 2087,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus mentalis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2087"
+        }
+      },
+      "en": {
+        "text": "Mentalis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2087"
+        }
+      },
+      "ru": {
+        "text": "Подбородочная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.037",
+        "printedLatin": "M. mentalis",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2089",
+    "ta2Id": 2089,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus auricularis anterior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2089"
+        }
+      },
+      "en": {
+        "text": "Auricularis anterior muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2089"
+        }
+      },
+      "ru": {
+        "text": "Передняя ушная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.020",
+        "printedLatin": "M. auricularis anterior",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2090",
+    "ta2Id": 2090,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus auricularis superior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2090"
+        }
+      },
+      "en": {
+        "text": "Auricularis superior muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2090"
+        }
+      },
+      "ru": {
+        "text": "Верхняя ушная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.021",
+        "printedLatin": "M. auricularis superior",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2091",
+    "ta2Id": 2091,
+    "region": "head-face-scalp",
+    "names": {
+      "la": {
+        "text": "Musculus auricularis posterior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2091"
+        }
+      },
+      "en": {
+        "text": "Auricularis posterior muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2091"
+        }
+      },
+      "ru": {
+        "text": "Задняя ушная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.03.022",
+        "printedLatin": "M. auricularis posterior",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2102",
+    "ta2Id": 2102,
+    "region": "head-middle-ear",
+    "names": {
+      "la": {
+        "text": "Tensor tympani",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2102"
+        }
+      },
+      "en": {
+        "text": "Tensor tympani",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2102"
+        }
+      },
+      "ru": {
+        "text": "Мышца, напрягающая барабанную перепонку",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A15.3.02.061",
+        "printedLatin": "M. tensor tympani",
+        "page": 198
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2103",
+    "ta2Id": 2103,
+    "region": "head-middle-ear",
+    "names": {
+      "la": {
+        "text": "Musculus stapedius",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2103"
+        }
+      },
+      "en": {
+        "text": "Stapedius muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2103"
+        }
+      },
+      "ru": {
+        "text": "Стременная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A15.3.02.062",
+        "printedLatin": "M. stapedius",
+        "page": 198
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2105",
+    "ta2Id": 2105,
+    "region": "head-chewing",
+    "names": {
+      "la": {
+        "text": "Masseter",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2105"
+        }
+      },
+      "en": {
+        "text": "Masseter",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2105"
+        }
+      },
+      "ru": {
+        "text": "Жевательная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.04.002",
+        "printedLatin": "M. masseter",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2108",
+    "ta2Id": 2108,
+    "region": "head-chewing",
+    "names": {
+      "la": {
+        "text": "Musculus temporalis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2108"
+        }
+      },
+      "en": {
+        "text": "Temporalis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2108"
+        }
+      },
+      "ru": {
+        "text": "Височная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.04.005",
+        "printedLatin": "M. temporalis",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2109",
+    "ta2Id": 2109,
+    "region": "head-chewing",
+    "names": {
+      "la": {
+        "text": "Musculus pterygoideus lateralis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2109"
+        }
+      },
+      "en": {
+        "text": "Lateral pterygoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2109"
+        }
+      },
+      "ru": {
+        "text": "Латеральная крыловидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.04.006",
+        "printedLatin": "M. pterygoideus lateralis",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2113",
+    "ta2Id": 2113,
+    "region": "head-chewing",
+    "names": {
+      "la": {
+        "text": "Musculus pterygoideus medialis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2113"
+        }
+      },
+      "en": {
+        "text": "Medial pterygoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2113"
+        }
+      },
+      "ru": {
+        "text": "Медиальная крыловидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.1.04.009",
+        "printedLatin": "M. pterygoideus medialis",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2117",
+    "ta2Id": 2117,
+    "region": "head-tongue",
+    "names": {
+      "la": {
+        "text": "Musculus genioglossus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2117"
+        }
+      },
+      "en": {
+        "text": "Genioglossus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2117"
+        }
+      },
+      "ru": {
+        "text": "Подбородочно-язычная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.1.04.101",
+        "printedLatin": "M. genioglossus",
+        "page": 65
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2118",
+    "ta2Id": 2118,
+    "region": "head-tongue",
+    "names": {
+      "la": {
+        "text": "Musculus hyoglossus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2118"
+        }
+      },
+      "en": {
+        "text": "Hyoglossus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2118"
+        }
+      },
+      "ru": {
+        "text": "Подъязычно-язычная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.1.04.102",
+        "printedLatin": "M. hyoglossus",
+        "page": 65
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2121",
+    "ta2Id": 2121,
+    "region": "head-tongue",
+    "names": {
+      "la": {
+        "text": "Musculus styloglossus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2121"
+        }
+      },
+      "en": {
+        "text": "Styloglossus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2121"
+        }
+      },
+      "ru": {
+        "text": "Шилоязычная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.1.04.105",
+        "printedLatin": "M. styloglossus",
+        "page": 65
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2122",
+    "ta2Id": 2122,
+    "region": "head-tongue",
+    "names": {
+      "la": {
+        "text": "Musculus longitudinalis superior linguae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2122"
+        }
+      },
+      "en": {
+        "text": "Superior longitudinal lingual muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2122"
+        }
+      },
+      "ru": {
+        "text": "Верхняя продольная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.1.04.106",
+        "printedLatin": "M. longitudinalis superior",
+        "page": 65,
+        "note": "TA2 \"Musculus longitudinalis superior linguae\"; TA98 entry sits in the tongue chapter"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2123",
+    "ta2Id": 2123,
+    "region": "head-tongue",
+    "names": {
+      "la": {
+        "text": "Musculus longitudinalis inferior linguae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2123"
+        }
+      },
+      "en": {
+        "text": "Inferior longitudinal lingual muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2123"
+        }
+      },
+      "ru": {
+        "text": "Нижняя продольная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.1.04.107",
+        "printedLatin": "M. longitudinalis inferior",
+        "page": 65,
+        "note": "same"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2124",
+    "ta2Id": 2124,
+    "region": "head-tongue",
+    "names": {
+      "la": {
+        "text": "Musculus transversus linguae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2124"
+        }
+      },
+      "en": {
+        "text": "Transversus linguae muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2124"
+        }
+      },
+      "ru": {
+        "text": "Поперечная мышца языка",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.1.04.108",
+        "printedLatin": "M. transversus linguae",
+        "page": 65
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2125",
+    "ta2Id": 2125,
+    "region": "head-tongue",
+    "names": {
+      "la": {
+        "text": "Musculus verticalis linguae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2125"
+        }
+      },
+      "en": {
+        "text": "Verticalis linguae muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2125"
+        }
+      },
+      "ru": {
+        "text": "Вертикальная мышца языка",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.1.04.109",
+        "printedLatin": "M. verticalis linguae",
+        "page": 65
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2128",
+    "ta2Id": 2128,
+    "region": "head-soft-palate",
+    "names": {
+      "la": {
+        "text": "Levator veli palatini",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2128"
+        }
+      },
+      "en": {
+        "text": "Levator veli palatini",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2128"
+        }
+      },
+      "ru": {
+        "text": "Мышца, поднимающая небную занавеску",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.2.01.102",
+        "printedLatin": "M. levator veli palatini",
+        "page": 65
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2129",
+    "ta2Id": 2129,
+    "region": "head-soft-palate",
+    "names": {
+      "la": {
+        "text": "Tensor veli palatini",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2129"
+        }
+      },
+      "en": {
+        "text": "Tensor veli palatini",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2129"
+        }
+      },
+      "ru": {
+        "text": "Мышца, напрягающая небную занавеску",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.2.01.103",
+        "printedLatin": "M. tensor veli palatini",
+        "page": 66
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2130",
+    "ta2Id": 2130,
+    "region": "head-soft-palate",
+    "names": {
+      "la": {
+        "text": "Musculus uvulae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2130"
+        }
+      },
+      "en": {
+        "text": "Musculus uvulae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2130"
+        }
+      },
+      "ru": {
+        "text": "Мышца язычка",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.2.01.104",
+        "printedLatin": "M. uvulae",
+        "page": 66
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2131",
+    "ta2Id": 2131,
+    "region": "head-soft-palate",
+    "names": {
+      "la": {
+        "text": "Musculus palatoglossus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2131"
+        }
+      },
+      "en": {
+        "text": "Palatoglossus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2131"
+        }
+      },
+      "ru": {
+        "text": "Небно-язычная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.1.04.110",
+        "printedLatin": "M. palatoglossus",
+        "page": 66
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2132",
+    "ta2Id": 2132,
+    "region": "head-soft-palate",
+    "names": {
+      "la": {
+        "text": "Musculus palatopharyngeus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2132"
+        }
+      },
+      "en": {
+        "text": "Palatopharyngeus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2132"
+        }
+      },
+      "ru": {
+        "text": "Небно-глоточная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.2.01.105",
+        "printedLatin": "M. palatopharyngeus",
+        "page": 66
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2147",
+    "ta2Id": 2147,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Platysma",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2147"
+        }
+      },
+      "en": {
+        "text": "Platysma",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2147"
+        }
+      },
+      "ru": {
+        "text": "Подкожная мышца шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.01.001",
+        "printedLatin": "Platysma",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2148",
+    "ta2Id": 2148,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus longus colli",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2148"
+        }
+      },
+      "en": {
+        "text": "Longus colli muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2148"
+        }
+      },
+      "ru": {
+        "text": "Длинная мышца шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.01.002",
+        "printedLatin": "M. longus colli; M. longus cervicis",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2149",
+    "ta2Id": 2149,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus longus capitis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2149"
+        }
+      },
+      "en": {
+        "text": "Longus capitis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2149"
+        }
+      },
+      "ru": {
+        "text": "Длинная мышца головы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.01.003",
+        "printedLatin": "M. longus capitis",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2150",
+    "ta2Id": 2150,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus rectus anterior capitis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2150"
+        }
+      },
+      "en": {
+        "text": "Rectus anterior capitis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2150"
+        }
+      },
+      "ru": {
+        "text": "Передняя прямая мышца головы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.02.002",
+        "printedLatin": "M. rectus capitis anterior",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2151",
+    "ta2Id": 2151,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus rectus lateralis capitis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2151"
+        }
+      },
+      "en": {
+        "text": "Rectus lateralis capitis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2151"
+        }
+      },
+      "ru": {
+        "text": "Латеральная прямая мышца головы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.02.003",
+        "printedLatin": "M. rectus capitis lateralis",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2152",
+    "ta2Id": 2152,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus scalenus anterior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2152"
+        }
+      },
+      "en": {
+        "text": "Scalenus anterior muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2152"
+        }
+      },
+      "ru": {
+        "text": "Передняя лестничная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.01.004",
+        "printedLatin": "M. scalenus anterior",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2153",
+    "ta2Id": 2153,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus scalenus medius",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2153"
+        }
+      },
+      "en": {
+        "text": "Scalenus medius muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2153"
+        }
+      },
+      "ru": {
+        "text": "Средняя лестничная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.01.005",
+        "printedLatin": "M. scalenus medius",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2154",
+    "ta2Id": 2154,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus scalenus posterior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2154"
+        }
+      },
+      "en": {
+        "text": "Scalenus posterior muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2154"
+        }
+      },
+      "ru": {
+        "text": "Задняя лестничная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.01.006",
+        "printedLatin": "M. scalenus posterior",
+        "page": 44
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2156",
+    "ta2Id": 2156,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus sternocleidomastoideus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2156"
+        }
+      },
+      "en": {
+        "text": "Sternocleidomastoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2156"
+        }
+      },
+      "ru": {
+        "text": "Грудино-ключично-сосцевидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.01.008",
+        "printedLatin": "M. sternocleidomastoideus",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2160",
+    "ta2Id": 2160,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus digastricus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2160"
+        }
+      },
+      "en": {
+        "text": "Digastric muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2160"
+        }
+      },
+      "ru": {
+        "text": "Двубрюшная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.03.002",
+        "printedLatin": "M. digastricus",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2164",
+    "ta2Id": 2164,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus stylohyoideus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2164"
+        }
+      },
+      "en": {
+        "text": "Stylohyoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2164"
+        }
+      },
+      "ru": {
+        "text": "Шилоподъязычная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.03.005",
+        "printedLatin": "M. stylohyoideus",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2165",
+    "ta2Id": 2165,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus mylohyoideus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2165"
+        }
+      },
+      "en": {
+        "text": "Mylohyoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2165"
+        }
+      },
+      "ru": {
+        "text": "Челюстно-подъязычная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.03.006",
+        "printedLatin": "M. mylohyoideus",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2166",
+    "ta2Id": 2166,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus geniohyoideus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2166"
+        }
+      },
+      "en": {
+        "text": "Geniohyoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2166"
+        }
+      },
+      "ru": {
+        "text": "Подбородочно-подъязычная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.03.007",
+        "printedLatin": "M. geniohyoideus",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2168",
+    "ta2Id": 2168,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus sternohyoideus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2168"
+        }
+      },
+      "en": {
+        "text": "Sternohyoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2168"
+        }
+      },
+      "ru": {
+        "text": "Грудино-подъязычная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.04.002",
+        "printedLatin": "M. sternohyoideus",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2169",
+    "ta2Id": 2169,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus omohyoideus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2169"
+        }
+      },
+      "en": {
+        "text": "Omohyoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2169"
+        }
+      },
+      "ru": {
+        "text": "Лопаточно-подъязычная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.04.003",
+        "printedLatin": "M. omohyoideus",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2173",
+    "ta2Id": 2173,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus sternothyreoideus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2173"
+        }
+      },
+      "en": {
+        "text": "Sternothyroid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2173"
+        }
+      },
+      "ru": {
+        "text": "Грудино-щитовидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.04.006",
+        "printedLatin": "M. sternothyroideus",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2174",
+    "ta2Id": 2174,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus thyreohyoideus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2174"
+        }
+      },
+      "en": {
+        "text": "Thyrohyoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2174"
+        }
+      },
+      "ru": {
+        "text": "Щитоподъязычная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.04.007",
+        "printedLatin": "M. thyrohyoideus",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2249",
+    "ta2Id": 2249,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus rectus posterior major capitis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2249"
+        }
+      },
+      "en": {
+        "text": "Rectus posterior major capitis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2249"
+        }
+      },
+      "ru": {
+        "text": "Большая задняя прямая мышца головы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.02.004",
+        "printedLatin": "M. rectus capitis posterior major",
+        "page": 45,
+        "note": "TA2 word order \"rectus posterior major capitis\""
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2250",
+    "ta2Id": 2250,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus rectus posterior minor capitis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2250"
+        }
+      },
+      "en": {
+        "text": "Rectus posterior minor capitis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2250"
+        }
+      },
+      "ru": {
+        "text": "Малая задняя прямая мышца головы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.02.005",
+        "printedLatin": "M. rectus capitis posterior minor",
+        "page": 45,
+        "note": "same"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2251",
+    "ta2Id": 2251,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus obliquus superior capitis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2251"
+        }
+      },
+      "en": {
+        "text": "Obliquus superior capitis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2251"
+        }
+      },
+      "ru": {
+        "text": "Верхняя косая мышца головы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.02.006",
+        "printedLatin": "M. obliquus capitis superior",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2252",
+    "ta2Id": 2252,
+    "region": "neck",
+    "names": {
+      "la": {
+        "text": "Musculus obliquus inferior capitis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2252"
+        }
+      },
+      "en": {
+        "text": "Obliquus inferior capitis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2252"
+        }
+      },
+      "ru": {
+        "text": "Нижняя косая мышца головы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.2.02.007",
+        "printedLatin": "M. obliquus capitis inferior",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2179",
+    "ta2Id": 2179,
+    "region": "pharynx",
+    "names": {
+      "la": {
+        "text": "Constrictor superior pharyngis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2179"
+        }
+      },
+      "en": {
+        "text": "Superior pharyngeal constrictor",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2179"
+        }
+      },
+      "ru": {
+        "text": "Верхний констриктор глотки",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.3.01.103",
+        "printedLatin": "M. constrictor pharyngis superior",
+        "page": 66
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2184",
+    "ta2Id": 2184,
+    "region": "pharynx",
+    "names": {
+      "la": {
+        "text": "Constrictor medius pharyngis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2184"
+        }
+      },
+      "en": {
+        "text": "Middle pharyngeal constrictor",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2184"
+        }
+      },
+      "ru": {
+        "text": "Средний констриктор глотки",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.3.01.108",
+        "printedLatin": "M. constrictor pharyngis medius",
+        "page": 67
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2187",
+    "ta2Id": 2187,
+    "region": "pharynx",
+    "names": {
+      "la": {
+        "text": "Constrictor inferior pharyngis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2187"
+        }
+      },
+      "en": {
+        "text": "Inferior pharyngeal constrictor",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2187"
+        }
+      },
+      "ru": {
+        "text": "Нижний констриктор глотки",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.3.01.111",
+        "printedLatin": "M. constrictor pharyngis inferior",
+        "page": 67
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2190",
+    "ta2Id": 2190,
+    "region": "pharynx",
+    "names": {
+      "la": {
+        "text": "Musculus stylopharyngeus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2190"
+        }
+      },
+      "en": {
+        "text": "Stylopharyngeus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2190"
+        }
+      },
+      "ru": {
+        "text": "Шилоглоточная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.3.01.114",
+        "printedLatin": "M. stylopharyngeus",
+        "page": 67
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2191",
+    "ta2Id": 2191,
+    "region": "pharynx",
+    "names": {
+      "la": {
+        "text": "Musculus salpingopharyngeus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2191"
+        }
+      },
+      "en": {
+        "text": "Salpingopharyngeus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2191"
+        }
+      },
+      "ru": {
+        "text": "Трубно-глоточная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A05.3.01.115",
+        "printedLatin": "M. salpingopharyngeus",
+        "page": 67
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2193",
+    "ta2Id": 2193,
+    "region": "larynx",
+    "names": {
+      "la": {
+        "text": "Musculus cricothyreoideus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2193"
+        }
+      },
+      "en": {
+        "text": "Cricothyroid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2193"
+        }
+      },
+      "ru": {
+        "text": "Перстнещитовидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A06.2.08.001",
+        "printedLatin": "M. cricothyroideus",
+        "page": 77
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2196",
+    "ta2Id": 2196,
+    "region": "larynx",
+    "names": {
+      "la": {
+        "text": "Musculus cricoarytenoideus posterior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2196"
+        }
+      },
+      "en": {
+        "text": "Posterior crico-arytenoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2196"
+        }
+      },
+      "ru": {
+        "text": "Задняя перстнечерпаловидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A06.2.08.004",
+        "printedLatin": "M. cricoarytenoideus posterior",
+        "page": 77
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2198",
+    "ta2Id": 2198,
+    "region": "larynx",
+    "names": {
+      "la": {
+        "text": "Musculus cricoarytenoideus lateralis",
+        "source": {
+          "source": "kolesnikov-ta-ru",
+          "locator": "A06.2.08.006, PDF page 77"
+        }
+      },
+      "en": {
+        "text": "Lateral crico-arytenoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2198"
+        }
+      },
+      "ru": {
+        "text": "Латеральная перстнечерпаловидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A06.2.08.006",
+        "printedLatin": "M. cricoarytenoideus lateralis",
+        "page": 77
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2199",
+    "ta2Id": 2199,
+    "region": "larynx",
+    "names": {
+      "la": {
+        "text": "Musculus thyreoarytenoideus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2199"
+        }
+      },
+      "en": {
+        "text": "Thyro-arytenoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2199"
+        }
+      },
+      "ru": {
+        "text": "Щиточерпаловидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A06.2.08.008",
+        "printedLatin": "M. thyroarytenoideus",
+        "page": 77
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2202",
+    "ta2Id": 2202,
+    "region": "larynx",
+    "names": {
+      "la": {
+        "text": "Musculus vocalis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2202"
+        }
+      },
+      "en": {
+        "text": "Vocalis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2202"
+        }
+      },
+      "ru": {
+        "text": "Голосовая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A06.2.08.007",
+        "printedLatin": "M. vocalis",
+        "page": 77
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2203",
+    "ta2Id": 2203,
+    "region": "larynx",
+    "names": {
+      "la": {
+        "text": "Musculus arytenoideus obliquus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2203"
+        }
+      },
+      "en": {
+        "text": "Oblique arytenoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2203"
+        }
+      },
+      "ru": {
+        "text": "Косая черпаловидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A06.2.08.010",
+        "printedLatin": "M. arytenoideus obliquus",
+        "page": 77
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2205",
+    "ta2Id": 2205,
+    "region": "larynx",
+    "names": {
+      "la": {
+        "text": "Musculus arytenoideus transversus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2205"
+        }
+      },
+      "en": {
+        "text": "Transverse arytenoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2205"
+        }
+      },
+      "ru": {
+        "text": "Поперечная черпаловидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A06.2.08.012",
+        "printedLatin": "M. arytenoideus transversus",
+        "page": 77
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2226",
+    "ta2Id": 2226,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus trapezius",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2226"
+        }
+      },
+      "en": {
+        "text": "Trapezius muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2226"
+        }
+      },
+      "ru": {
+        "text": "Трапециевидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.01.001",
+        "printedLatin": "M. trapezius",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2231",
+    "ta2Id": 2231,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus latissimus dorsi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2231"
+        }
+      },
+      "en": {
+        "text": "Latissimus dorsi muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2231"
+        }
+      },
+      "ru": {
+        "text": "Широчайшая мышца спины",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.01.006",
+        "printedLatin": "M. latissimus dorsi",
+        "page": 45
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2232",
+    "ta2Id": 2232,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus rhomboideus major",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2232"
+        }
+      },
+      "en": {
+        "text": "Rhomboid major muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2232"
+        }
+      },
+      "ru": {
+        "text": "Большая ромбовидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.01.007",
+        "printedLatin": "M. rhomboideus major",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2233",
+    "ta2Id": 2233,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus rhomboideus minor",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2233"
+        }
+      },
+      "en": {
+        "text": "Rhomboid minor muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2233"
+        }
+      },
+      "ru": {
+        "text": "Малая ромбовидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.01.008",
+        "printedLatin": "M. rhomboideus minor",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2234",
+    "ta2Id": 2234,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Levator scapulae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2234"
+        }
+      },
+      "en": {
+        "text": "Levator scapulae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2234"
+        }
+      },
+      "ru": {
+        "text": "Мышца, поднимающая лопатку",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.01.009",
+        "printedLatin": "M. levator scapulae",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2235",
+    "ta2Id": 2235,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus serratus posterior inferior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2235"
+        }
+      },
+      "en": {
+        "text": "Serratus posterior inferior muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2235"
+        }
+      },
+      "ru": {
+        "text": "Нижняя задняя зубчатая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.01.010",
+        "printedLatin": "M. serratus posterior inferior",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2236",
+    "ta2Id": 2236,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus serratus posterior superior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2236"
+        }
+      },
+      "en": {
+        "text": "Serratus posterior superior muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2236"
+        }
+      },
+      "ru": {
+        "text": "Верхняя задняя зубчатая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.01.011",
+        "printedLatin": "M. serratus posterior superior",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2237",
+    "ta2Id": 2237,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculi intertransversarii anteriores colli",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2237"
+        }
+      },
+      "en": {
+        "text": "Anterior intertransversarii colli muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2237"
+        }
+      },
+      "ru": {
+        "text": "Передние межпоперечные мышцы шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.01.012",
+        "printedLatin": "Mm. intertransversarii anteriores cervicis; Mm. intertransversarii anteriores colli",
+        "page": 46,
+        "note": "plural group entry"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2238",
+    "ta2Id": 2238,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculi intertransversarii posteriores laterales colli",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2238"
+        }
+      },
+      "en": {
+        "text": "Lateral posterior intertransversarii colli muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2238"
+        }
+      },
+      "ru": {
+        "text": "Латеральные задние межпоперечные мышцы шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.01.013",
+        "printedLatin": "Mm. intertransversarii posteriores laterales cervicis; Mm. intertransversarii posteriores laterales colli",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2239",
+    "ta2Id": 2239,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculi intertransversarii laterales lumborum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2239"
+        }
+      },
+      "en": {
+        "text": "Lateral intertransversarii lumborum muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2239"
+        }
+      },
+      "ru": {
+        "text": "Латеральные межпоперечные мышцы поясницы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.01.014",
+        "printedLatin": "Mm. intertransversarii laterales lumborum",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2258",
+    "ta2Id": 2258,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus iliocostalis lumborum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2258"
+        }
+      },
+      "en": {
+        "text": "Iliocostalis lumborum muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2258"
+        }
+      },
+      "ru": {
+        "text": "Подвздошно-реберная мышца поясницы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.006",
+        "printedLatin": "M. iliocostalis lumborum",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2260",
+    "ta2Id": 2260,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus iliocostalis thoracis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2260"
+        }
+      },
+      "en": {
+        "text": "Iliocostalis thoracis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2260"
+        }
+      },
+      "ru": {
+        "text": "Подвздошно-реберная мышца груди",
+        "source": {
+          "source": "paragraph-deep-back-muscles",
+          "locator": "item б) under m. iliocostalis"
+        },
+        "ta98": "A04.3.02.008",
+        "printedLatin": "m. iliocostalis thoracis",
+        "note": "The Russian TA98 list has only \"Pars thoracica\" here (PDF page 46). Taken from an online medical reference; replace with a textbook when one is opened."
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2261",
+    "ta2Id": 2261,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus iliocostalis colli",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2261"
+        }
+      },
+      "en": {
+        "text": "Iliocostalis colli muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2261"
+        }
+      },
+      "ru": {
+        "text": "Подвздошно-реберная мышца шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.009",
+        "printedLatin": "M. iliocostalis cervicis; M. iliocostalis colli",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2263",
+    "ta2Id": 2263,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus longissimus thoracis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2263"
+        }
+      },
+      "en": {
+        "text": "Longissimus thoracis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2263"
+        }
+      },
+      "ru": {
+        "text": "Длиннейшая мышца груди",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.011",
+        "printedLatin": "M. longissimus thoracis",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2265",
+    "ta2Id": 2265,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus longissimus colli",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2265"
+        }
+      },
+      "en": {
+        "text": "Longissimus colli muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2265"
+        }
+      },
+      "ru": {
+        "text": "Длиннейшая мышца шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.013",
+        "printedLatin": "M. longissimus cervicis; M. longissimus colli",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2266",
+    "ta2Id": 2266,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus longissimus capitis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2266"
+        }
+      },
+      "en": {
+        "text": "Longissimus capitis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2266"
+        }
+      },
+      "ru": {
+        "text": "Длиннейшая мышца головы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.014",
+        "printedLatin": "M. longissimus capitis",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2268",
+    "ta2Id": 2268,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus spinalis thoracis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2268"
+        }
+      },
+      "en": {
+        "text": "Spinalis thoracis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2268"
+        }
+      },
+      "ru": {
+        "text": "Остистая мышца груди",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.016",
+        "printedLatin": "M. spinalis thoracis",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2269",
+    "ta2Id": 2269,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus spinalis colli",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2269"
+        }
+      },
+      "en": {
+        "text": "Spinalis colli muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2269"
+        }
+      },
+      "ru": {
+        "text": "Остистая мышца шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.017",
+        "printedLatin": "M. spinalis cervicis; M. spinalis colli",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2270",
+    "ta2Id": 2270,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus spinalis capitis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2270"
+        }
+      },
+      "en": {
+        "text": "Spinalis capitis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2270"
+        }
+      },
+      "ru": {
+        "text": "Остистая мышца головы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.018",
+        "printedLatin": "M. spinalis capitis",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2273",
+    "ta2Id": 2273,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus splenius capitis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2273"
+        }
+      },
+      "en": {
+        "text": "Splenius capitis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2273"
+        }
+      },
+      "ru": {
+        "text": "Ременная мышца головы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.103",
+        "printedLatin": "M. splenius capitis",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2274",
+    "ta2Id": 2274,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus splenius colli",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2274"
+        }
+      },
+      "en": {
+        "text": "Splenius colli muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2274"
+        }
+      },
+      "ru": {
+        "text": "Ременная мышца шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.104",
+        "printedLatin": "M. splenius cervicis; M. splenius colli",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2277",
+    "ta2Id": 2277,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus multifidus lumborum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2277"
+        }
+      },
+      "en": {
+        "text": "Multifidus lumborum muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2277"
+        }
+      },
+      "ru": {
+        "text": "Многораздельные мышцы поясницы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.203",
+        "printedLatin": "M. multifidus lumborum",
+        "page": 47,
+        "note": "source prints the plural \"мышцы\"; kept as printed"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2278",
+    "ta2Id": 2278,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus multifidus thoracis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2278"
+        }
+      },
+      "en": {
+        "text": "Multifidus thoracis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2278"
+        }
+      },
+      "ru": {
+        "text": "Многораздельные мышцы груди",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.204",
+        "printedLatin": "M. multifidus thoracis",
+        "page": 47,
+        "note": "plural as printed"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2279",
+    "ta2Id": 2279,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus multifidus colli",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2279"
+        }
+      },
+      "en": {
+        "text": "Multifidus colli muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2279"
+        }
+      },
+      "ru": {
+        "text": "Многораздельные мышцы шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.205",
+        "printedLatin": "M. multifidus cervicis; M. multifidus colli",
+        "page": 47,
+        "note": "plural as printed"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2281",
+    "ta2Id": 2281,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus semispinalis thoracis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2281"
+        }
+      },
+      "en": {
+        "text": "Semispinalis thoracis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2281"
+        }
+      },
+      "ru": {
+        "text": "Полуостистая мышца груди",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.207",
+        "printedLatin": "M. semispinalis thoracis",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2282",
+    "ta2Id": 2282,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus semispinalis colli",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2282"
+        }
+      },
+      "en": {
+        "text": "Semispinalis colli muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2282"
+        }
+      },
+      "ru": {
+        "text": "Полуостистая мышца шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.208",
+        "printedLatin": "M. semispinalis cervicis; M. semispinalis colli",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2283",
+    "ta2Id": 2283,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus semispinalis capitis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2283"
+        }
+      },
+      "en": {
+        "text": "Semispinalis capitis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2283"
+        }
+      },
+      "ru": {
+        "text": "Полуостистая мышца головы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.209",
+        "printedLatin": "M. semispinalis capitis",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2284",
+    "ta2Id": 2284,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Rotatores",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2284"
+        }
+      },
+      "en": {
+        "text": "Rotatores",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2284"
+        }
+      },
+      "ru": {
+        "text": "Мышцы-вращатели",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.210",
+        "printedLatin": "Mm. rotatores",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2291",
+    "ta2Id": 2291,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculi interspinales lumborum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2291"
+        }
+      },
+      "en": {
+        "text": "Interspinales lumborum muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2291"
+        }
+      },
+      "ru": {
+        "text": "Межостистые мышцы поясницы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.302",
+        "printedLatin": "Mm. interspinales lumborum",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2292",
+    "ta2Id": 2292,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculi interspinales thoracis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2292"
+        }
+      },
+      "en": {
+        "text": "Interspinales thoracis muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2292"
+        }
+      },
+      "ru": {
+        "text": "Межостистые мышцы груди",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.303",
+        "printedLatin": "Mm. interspinales thoracis",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2293",
+    "ta2Id": 2293,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculi interspinales colli",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2293"
+        }
+      },
+      "en": {
+        "text": "Interspinales colli muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2293"
+        }
+      },
+      "ru": {
+        "text": "Межостистые мышцы шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.304",
+        "printedLatin": "Mm. interspinales cervicis; Mm. interspinales colli",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2295",
+    "ta2Id": 2295,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculi intertransversarii mediales lumborum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2295"
+        }
+      },
+      "en": {
+        "text": "Medial intertransversarii lumborum muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2295"
+        }
+      },
+      "ru": {
+        "text": "Медиальные межпоперечные мышцы поясницы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.402",
+        "printedLatin": "Mm. intertransversarii mediales lumborum",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2296",
+    "ta2Id": 2296,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculi intertransversarii thoracis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2296"
+        }
+      },
+      "en": {
+        "text": "Thoracic intertransversarii muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2296"
+        }
+      },
+      "ru": {
+        "text": "Межпоперечные мышцы груди",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.403",
+        "printedLatin": "Mm. intertransversarii thoracis",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2297",
+    "ta2Id": 2297,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculi intertransversarii posteriores mediales colli",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2297"
+        }
+      },
+      "en": {
+        "text": "Medial posterior intertransversarii colli muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2297"
+        }
+      },
+      "ru": {
+        "text": "Медиальные задние межпоперечные мышцы шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.404",
+        "printedLatin": "Mm. intertransversarii posteriores mediales cervicis; Mm. intertransversarii posteriores mediales colli",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2300",
+    "ta2Id": 2300,
+    "region": "thorax",
+    "names": {
+      "la": {
+        "text": "(Musculus sternalis)",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2300"
+        }
+      },
+      "en": {
+        "text": "(Sternalis muscle)",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2300"
+        }
+      },
+      "ru": {
+        "text": "Грудинная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.4.01.001",
+        "printedLatin": "(M. sternalis)",
+        "page": 47,
+        "note": "printed in parentheses (a variant) as \"(Грудинная мышца)\"; parentheses dropped, as TA2 also brackets it"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2301",
+    "ta2Id": 2301,
+    "region": "thorax",
+    "names": {
+      "la": {
+        "text": "Musculus pectoralis major",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2301"
+        }
+      },
+      "en": {
+        "text": "Pectoralis major muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2301"
+        }
+      },
+      "ru": {
+        "text": "Большая грудная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.4.01.002",
+        "printedLatin": "M. pectoralis major",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2305",
+    "ta2Id": 2305,
+    "region": "thorax",
+    "names": {
+      "la": {
+        "text": "Musculus pectoralis minor",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2305"
+        }
+      },
+      "en": {
+        "text": "Pectoralis minor muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2305"
+        }
+      },
+      "ru": {
+        "text": "Малая грудная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.4.01.006",
+        "printedLatin": "M. pectoralis minor",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2306",
+    "ta2Id": 2306,
+    "region": "thorax",
+    "names": {
+      "la": {
+        "text": "Musculus subclavius",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2306"
+        }
+      },
+      "en": {
+        "text": "Subclavius muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2306"
+        }
+      },
+      "ru": {
+        "text": "Подключичная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.4.01.007",
+        "printedLatin": "M. subclavius",
+        "page": 48
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2307",
+    "ta2Id": 2307,
+    "region": "thorax",
+    "names": {
+      "la": {
+        "text": "Musculus serratus anterior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2307"
+        }
+      },
+      "en": {
+        "text": "Serratus anterior muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2307"
+        }
+      },
+      "ru": {
+        "text": "Передняя зубчатая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.4.01.008",
+        "printedLatin": "M. serratus anterior",
+        "page": 48
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2308",
+    "ta2Id": 2308,
+    "region": "thorax",
+    "names": {
+      "la": {
+        "text": "Levatores costarum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2308"
+        }
+      },
+      "en": {
+        "text": "Levatores costarum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2308"
+        }
+      },
+      "ru": {
+        "text": "Мышцы, поднимающие ребра",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.4.01.009",
+        "printedLatin": "Mm. levatores costarum",
+        "page": 48
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2311",
+    "ta2Id": 2311,
+    "region": "thorax",
+    "names": {
+      "la": {
+        "text": "Musculi intercostales externi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2311"
+        }
+      },
+      "en": {
+        "text": "External intercostal muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2311"
+        }
+      },
+      "ru": {
+        "text": "Наружные межреберные мышцы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.4.01.012",
+        "printedLatin": "Mm. intercostales externi",
+        "page": 48
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2312",
+    "ta2Id": 2312,
+    "region": "thorax",
+    "names": {
+      "la": {
+        "text": "Musculi intercostales interni",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2312"
+        }
+      },
+      "en": {
+        "text": "Internal intercostal muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2312"
+        }
+      },
+      "ru": {
+        "text": "Внутренние межреберные мышцы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.4.01.013",
+        "printedLatin": "Mm. intercostales interni",
+        "page": 48
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2313",
+    "ta2Id": 2313,
+    "region": "thorax",
+    "names": {
+      "la": {
+        "text": "Musculi intercostales intimi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2313"
+        }
+      },
+      "en": {
+        "text": "Innermost intercostal muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2313"
+        }
+      },
+      "ru": {
+        "text": "Самые внутренние межреберные мышцы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.4.01.014",
+        "printedLatin": "Mm. intercostales intimi",
+        "page": 48
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2314",
+    "ta2Id": 2314,
+    "region": "thorax",
+    "names": {
+      "la": {
+        "text": "Musculi subcostales",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2314"
+        }
+      },
+      "en": {
+        "text": "Subcostal muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2314"
+        }
+      },
+      "ru": {
+        "text": "Подреберные мышцы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.4.01.015",
+        "printedLatin": "Mm. subcostales",
+        "page": 48
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2315",
+    "ta2Id": 2315,
+    "region": "thorax",
+    "names": {
+      "la": {
+        "text": "Musculus transversus thoracis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2315"
+        }
+      },
+      "en": {
+        "text": "Transversus thoracis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2315"
+        }
+      },
+      "ru": {
+        "text": "Поперечная мышца груди",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.4.01.016",
+        "printedLatin": "M. transversus thoracis",
+        "page": 48
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2327",
+    "ta2Id": 2327,
+    "region": "thorax",
+    "names": {
+      "la": {
+        "text": "Diaphragma",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2327"
+        }
+      },
+      "en": {
+        "text": "Diaphragm",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2327"
+        }
+      },
+      "ru": {
+        "text": "Диафрагма",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.4.02.001",
+        "printedLatin": "Diaphragma",
+        "page": 48
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2357",
+    "ta2Id": 2357,
+    "region": "abdominal-wall",
+    "names": {
+      "la": {
+        "text": "Musculus rectus abdominis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2357"
+        }
+      },
+      "en": {
+        "text": "Rectus abdominis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2357"
+        }
+      },
+      "ru": {
+        "text": "Прямая мышца живота",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.01.001",
+        "printedLatin": "M. rectus abdominis",
+        "page": 48
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2363",
+    "ta2Id": 2363,
+    "region": "abdominal-wall",
+    "names": {
+      "la": {
+        "text": "Musculus pyramidalis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2363"
+        }
+      },
+      "en": {
+        "text": "Pyramidalis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2363"
+        }
+      },
+      "ru": {
+        "text": "Пирамидальная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.01.007",
+        "printedLatin": "M. pyramidalis",
+        "page": 48
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2364",
+    "ta2Id": 2364,
+    "region": "abdominal-wall",
+    "names": {
+      "la": {
+        "text": "Musculus obliquus externus abdominis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2364"
+        }
+      },
+      "en": {
+        "text": "External abdominal oblique muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2364"
+        }
+      },
+      "ru": {
+        "text": "Наружная косая мышца живота",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.01.008",
+        "printedLatin": "M. obliquus externus abdominis",
+        "page": 49
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2373",
+    "ta2Id": 2373,
+    "region": "abdominal-wall",
+    "names": {
+      "la": {
+        "text": "Musculus obliquus internus abdominis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2373"
+        }
+      },
+      "en": {
+        "text": "Internal abdominal oblique muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2373"
+        }
+      },
+      "ru": {
+        "text": "Внутренняя косая мышца живота",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.01.017",
+        "printedLatin": "M. obliquus internus abdominis",
+        "page": 49
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2374",
+    "ta2Id": 2374,
+    "region": "abdominal-wall",
+    "names": {
+      "la": {
+        "text": "Cremaster",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2374"
+        }
+      },
+      "en": {
+        "text": "Cremaster",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2374"
+        }
+      },
+      "ru": {
+        "text": "Мышца, поднимающая яичко",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.01.018",
+        "printedLatin": "M. cremaster (male)",
+        "page": 49,
+        "note": "TA2 has \"Cremaster\"; TA98 entry is marked (male)"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2375",
+    "ta2Id": 2375,
+    "region": "abdominal-wall",
+    "names": {
+      "la": {
+        "text": "Musculus transversus abdominis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2375"
+        }
+      },
+      "en": {
+        "text": "Transversus abdominis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2375"
+        }
+      },
+      "ru": {
+        "text": "Поперечная мышца живота",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.01.019",
+        "printedLatin": "M. transversus abdominis",
+        "page": 49
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2382",
+    "ta2Id": 2382,
+    "region": "abdominal-wall",
+    "names": {
+      "la": {
+        "text": "Musculus quadratus lumborum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2382"
+        }
+      },
+      "en": {
+        "text": "Quadratus lumborum muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2382"
+        }
+      },
+      "ru": {
+        "text": "Квадратная мышца поясницы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.01.027",
+        "printedLatin": "M. quadratus lumborum",
+        "page": 49
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2404",
+    "ta2Id": 2404,
+    "region": "pelvic-floor-perineum",
+    "names": {
+      "la": {
+        "text": "Musculus iliococcygeus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2404"
+        }
+      },
+      "en": {
+        "text": "Iliococcygeus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2404"
+        }
+      },
+      "ru": {
+        "text": "Подвздошно-копчиковая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.04.008",
+        "printedLatin": "M. iliococcygeus",
+        "page": 51
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2405",
+    "ta2Id": 2405,
+    "region": "pelvic-floor-perineum",
+    "names": {
+      "la": {
+        "text": "Musculus pubococcygeus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2405"
+        }
+      },
+      "en": {
+        "text": "Pubococcygeus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2405"
+        }
+      },
+      "ru": {
+        "text": "Лобково-копчиковая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.04.003",
+        "printedLatin": "M. pubococcygeus",
+        "page": 51
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2406",
+    "ta2Id": 2406,
+    "region": "pelvic-floor-perineum",
+    "names": {
+      "la": {
+        "text": "Musculus puboanalis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2406"
+        }
+      },
+      "en": {
+        "text": "Pubo-analis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2406"
+        }
+      },
+      "ru": {
+        "text": "Лобково-заднепроходная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.04.006",
+        "printedLatin": "M. puboanalis",
+        "page": 51
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2412",
+    "ta2Id": 2412,
+    "region": "pelvic-floor-perineum",
+    "names": {
+      "la": {
+        "text": "Musculus coccygeus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2412"
+        }
+      },
+      "en": {
+        "text": "Coccygeus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2412"
+        }
+      },
+      "ru": {
+        "text": "Седалищно-копчиковая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.04.011",
+        "printedLatin": "M. ischiococcygeus; M. coccygeus",
+        "page": 51,
+        "alt": ["копчиковая мышца"],
+        "note": "TA98 gives two forms, \"Седалищно-копчиковая мышца; копчиковая мышца\"; first stored as the name, second as alternative"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2416",
+    "ta2Id": 2416,
+    "region": "pelvic-floor-perineum",
+    "names": {
+      "la": {
+        "text": "Musculus transversus superficialis perinei",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2416"
+        }
+      },
+      "en": {
+        "text": "Superficial transverse perineal muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2416"
+        }
+      },
+      "ru": {
+        "text": "Поверхностная поперечная мышца промежности",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A09.5.02.003",
+        "printedLatin": "M. transversus perinei superficialis",
+        "page": 93,
+        "note": "TA2 Latin is \"Musculus transversus superficialis perinei\""
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2417",
+    "ta2Id": 2417,
+    "region": "pelvic-floor-perineum",
+    "names": {
+      "la": {
+        "text": "Musculus ischiocavernosus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2417"
+        }
+      },
+      "en": {
+        "text": "Ischiocavernosus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2417"
+        }
+      },
+      "ru": {
+        "text": "Седалищно-пещеристая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A09.5.02.004",
+        "printedLatin": "M. ischiocavernosus",
+        "page": 93
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2418",
+    "ta2Id": 2418,
+    "region": "pelvic-floor-perineum",
+    "names": {
+      "la": {
+        "text": "Musculus bulbospongiosus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2418"
+        }
+      },
+      "en": {
+        "text": "Bulbospongiosus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2418"
+        }
+      },
+      "ru": {
+        "text": "Луковично-губчатая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A09.5.02.005",
+        "printedLatin": "M. bulbospongiosus",
+        "page": 93
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2420",
+    "ta2Id": 2420,
+    "region": "pelvic-floor-perineum",
+    "names": {
+      "la": {
+        "text": "Musculus transversus profundus perinei",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2420"
+        }
+      },
+      "en": {
+        "text": "Deep transverse perineal muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2420"
+        }
+      },
+      "ru": {
+        "text": "Глубокая поперечная мышца промежности",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A09.5.03.004",
+        "printedLatin": "M. transversus perinei profundus",
+        "page": 93,
+        "note": "TA2 Latin is \"Musculus transversus profundus perinei\"; source marks it with a male sign"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2421",
+    "ta2Id": 2421,
+    "region": "pelvic-floor-perineum",
+    "names": {
+      "la": {
+        "text": "Sphincter externus urethrae masculinae",
+        "source": {
+          "source": "fipat-ta2",
+          "locator": "2421"
+        }
+      },
+      "en": {
+        "text": "Male external urethral sphincter",
+        "source": {
+          "source": "fipat-ta2",
+          "locator": "2421"
+        }
+      },
+      "ru": {
+        "text": "Наружный сфинктер мочеиспускательного канала",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A09.4.02.016",
+        "printedLatin": "M. sphincter urethrae externus",
+        "page": 93,
+        "note": "source has the same name for the male (A09.4.02.016) and the female (A09.2.03.006) entries; TA2 2421 is the male row, 2422 the female row; one entry as decided; TA2 2422 is the female row, covered by this one entry"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2423",
+    "ta2Id": 2423,
+    "region": "pelvic-floor-perineum",
+    "names": {
+      "la": {
+        "text": "Compressor urethrae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2423"
+        }
+      },
+      "en": {
+        "text": "Compressor urethrae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2423"
+        }
+      },
+      "ru": {
+        "text": "Сдавливатель мочеиспускательного канала",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A09.5.03.005",
+        "printedLatin": "M. compressor urethrae",
+        "page": 93
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2424",
+    "ta2Id": 2424,
+    "region": "pelvic-floor-perineum",
+    "names": {
+      "la": {
+        "text": "Sphincter urethrovaginalis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2424"
+        }
+      },
+      "en": {
+        "text": "Sphincter urethrovaginalis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2424"
+        }
+      },
+      "ru": {
+        "text": "Уретровагинальный сфинктер",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A09.5.03.006",
+        "printedLatin": "M. sphincter urethrovaginalis",
+        "page": 93
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2426",
+    "ta2Id": 2426,
+    "region": "pelvic-floor-perineum",
+    "names": {
+      "la": {
+        "text": "Sphincter externus ani",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2426"
+        }
+      },
+      "en": {
+        "text": "External anal sphincter",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2426"
+        }
+      },
+      "ru": {
+        "text": "Наружный сфинктер заднего прохода",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.04.012",
+        "printedLatin": "M. sphincter ani externus",
+        "page": 51,
+        "note": "TA2 \"Sphincter externus ani\""
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "added-puborectalis",
+    "ta2Id": null,
+    "region": "pelvic-floor-perineum",
+    "addedBecause": {
+      "reason": "TA2 has no row for it; TA98 lists it as part of levator ani (A04.5.04.007). Added by hand in docs/research/05-coverage-gaps.md section 2.1.",
+      "source": {
+        "source": "kolesnikov-ta-ru",
+        "locator": "A04.5.04.007, PDF p. 51"
+      }
+    },
+    "names": {
+      "la": {
+        "text": "Musculus puborectalis",
+        "source": {
+          "source": "kolesnikov-ta-ru",
+          "locator": "A04.5.04.007, PDF p. 51"
+        }
+      },
+      "en": {
+        "text": "Puborectalis",
+        "source": {
+          "source": "kolesnikov-ta-ru",
+          "locator": "A04.5.04.007, PDF p. 51"
+        }
+      },
+      "ru": {
+        "text": "Лобково-прямокишечная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.04.007",
+        "printedLatin": "M. puborectalis",
+        "page": 51
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2452",
+    "ta2Id": 2452,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus deltoideus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2452"
+        }
+      },
+      "en": {
+        "text": "Deltoid muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2452"
+        }
+      },
+      "ru": {
+        "text": "Дельтовидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.002",
+        "printedLatin": "M. deltoideus",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2457",
+    "ta2Id": 2457,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus supraspinatus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2457"
+        }
+      },
+      "en": {
+        "text": "Supraspinatus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2457"
+        }
+      },
+      "ru": {
+        "text": "Надостная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.006",
+        "printedLatin": "M. supraspinatus",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2458",
+    "ta2Id": 2458,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus infraspinatus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2458"
+        }
+      },
+      "en": {
+        "text": "Infraspinatus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2458"
+        }
+      },
+      "ru": {
+        "text": "Подостная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.008",
+        "printedLatin": "M. infraspinatus",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2459",
+    "ta2Id": 2459,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus teres minor",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2459"
+        }
+      },
+      "en": {
+        "text": "Teres minor muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2459"
+        }
+      },
+      "ru": {
+        "text": "Малая круглая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.010",
+        "printedLatin": "M. teres minor",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2460",
+    "ta2Id": 2460,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus subscapularis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2460"
+        }
+      },
+      "en": {
+        "text": "Subscapularis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2460"
+        }
+      },
+      "ru": {
+        "text": "Подлопаточная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.012",
+        "printedLatin": "M. subscapularis",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2462",
+    "ta2Id": 2462,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus teres major",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2462"
+        }
+      },
+      "en": {
+        "text": "Teres major muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2462"
+        }
+      },
+      "ru": {
+        "text": "Большая круглая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.011",
+        "printedLatin": "M. teres major",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2464",
+    "ta2Id": 2464,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus biceps brachii",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2464"
+        }
+      },
+      "en": {
+        "text": "Biceps brachii muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2464"
+        }
+      },
+      "ru": {
+        "text": "Двуглавая мышца плеча",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.013",
+        "printedLatin": "M. biceps brachii",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2468",
+    "ta2Id": 2468,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus coracobrachialis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2468"
+        }
+      },
+      "en": {
+        "text": "Coracobrachialis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2468"
+        }
+      },
+      "ru": {
+        "text": "Клювовидно-плечевая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.017",
+        "printedLatin": "M. coracobrachialis",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2469",
+    "ta2Id": 2469,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus brachialis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2469"
+        }
+      },
+      "en": {
+        "text": "Brachialis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2469"
+        }
+      },
+      "ru": {
+        "text": "Плечевая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.018",
+        "printedLatin": "M. brachialis",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2471",
+    "ta2Id": 2471,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus triceps brachii",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2471"
+        }
+      },
+      "en": {
+        "text": "Triceps brachii muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2471"
+        }
+      },
+      "ru": {
+        "text": "Трехглавая мышца плеча",
+        "source": {
+          "source": "mkgtu-anatomy-helper",
+          "locator": "PDF page 33, table of the muscles of the arm, under Musculus triceps brachii"
+        },
+        "ta98": "A04.6.02.019",
+        "printedLatin": "Musculus triceps brachii",
+        "note": "The Russian TA98 list prints only \"Трехглавая мышца\" for this term (PDF page 52, A04.6.02.019); the textbook adds \"плеча\", which tells it from the triceps surae."
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2475",
+    "ta2Id": 2475,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus articularis cubiti",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2475"
+        }
+      },
+      "en": {
+        "text": "Articularis cubiti muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2475"
+        }
+      },
+      "ru": {
+        "text": "Суставная мышца локтя",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.024",
+        "printedLatin": "M. articularis cubiti",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2478",
+    "ta2Id": 2478,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Pronator teres",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2478"
+        }
+      },
+      "en": {
+        "text": "Pronator teres",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2478"
+        }
+      },
+      "ru": {
+        "text": "Круглый пронатор",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.025",
+        "printedLatin": "M. pronator teres",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2481",
+    "ta2Id": 2481,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Flexor radialis carpi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2481"
+        }
+      },
+      "en": {
+        "text": "Flexor carpi radialis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2481"
+        }
+      },
+      "ru": {
+        "text": "Лучевой сгибатель запястья",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.028",
+        "printedLatin": "M. flexor carpi radialis",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2482",
+    "ta2Id": 2482,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus palmaris longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2482"
+        }
+      },
+      "en": {
+        "text": "Palmaris longus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2482"
+        }
+      },
+      "ru": {
+        "text": "Длинная ладонная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.029",
+        "printedLatin": "M. palmaris longus",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2483",
+    "ta2Id": 2483,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Flexor ulnaris carpi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2483"
+        }
+      },
+      "en": {
+        "text": "Flexor carpi ulnaris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2483"
+        }
+      },
+      "ru": {
+        "text": "Локтевой сгибатель запястья",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.030",
+        "printedLatin": "M. flexor carpi ulnaris",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2486",
+    "ta2Id": 2486,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Flexor superficialis digitorum",
+        "source": {
+          "source": "fipat-ta2",
+          "locator": "2486"
+        }
+      },
+      "en": {
+        "text": "Flexor digitorum superficialis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2486"
+        }
+      },
+      "ru": {
+        "text": "Поверхностный сгибатель пальцев",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.033",
+        "printedLatin": "M. flexor digitorum superficialis",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2491",
+    "ta2Id": 2491,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Flexor profundus digitorum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2491"
+        }
+      },
+      "en": {
+        "text": "Flexor digitorum profundus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2491"
+        }
+      },
+      "ru": {
+        "text": "Глубокий сгибатель пальцев",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.036",
+        "printedLatin": "M. flexor digitorum profundus",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2492",
+    "ta2Id": 2492,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Flexor longus pollicis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2492"
+        }
+      },
+      "en": {
+        "text": "Flexor pollicis longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2492"
+        }
+      },
+      "ru": {
+        "text": "Длинный сгибатель большого пальца кисти",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.037",
+        "printedLatin": "M. flexor pollicis longus",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2493",
+    "ta2Id": 2493,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Pronator quadratus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2493"
+        }
+      },
+      "en": {
+        "text": "Pronator quadratus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2493"
+        }
+      },
+      "ru": {
+        "text": "Квадратный пронатор",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.038",
+        "printedLatin": "M. pronator quadratus",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2496",
+    "ta2Id": 2496,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus brachioradialis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2496"
+        }
+      },
+      "en": {
+        "text": "Brachioradialis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2496"
+        }
+      },
+      "ru": {
+        "text": "Плечелучевая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.039",
+        "printedLatin": "M. brachioradialis",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2497",
+    "ta2Id": 2497,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Extensor radialis longus carpi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2497"
+        }
+      },
+      "en": {
+        "text": "Extensor carpi radialis longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2497"
+        }
+      },
+      "ru": {
+        "text": "Длинный лучевой разгибатель запястья",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.040",
+        "printedLatin": "M. extensor carpi radialis longus",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2499",
+    "ta2Id": 2499,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Extensor radialis brevis carpi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2499"
+        }
+      },
+      "en": {
+        "text": "Extensor carpi radialis brevis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2499"
+        }
+      },
+      "ru": {
+        "text": "Короткий лучевой разгибатель запястья",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.041",
+        "printedLatin": "M. extensor carpi radialis brevis",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2500",
+    "ta2Id": 2500,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Extensor digitorum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2500"
+        }
+      },
+      "en": {
+        "text": "Extensor digitorum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2500"
+        }
+      },
+      "ru": {
+        "text": "Разгибатель пальцев",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.042",
+        "printedLatin": "M. extensor digitorum",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2506",
+    "ta2Id": 2506,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Extensor digiti minimi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2506"
+        }
+      },
+      "en": {
+        "text": "Extensor digiti minimi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2506"
+        }
+      },
+      "ru": {
+        "text": "Разгибатель мизинца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.044",
+        "printedLatin": "M. extensor digiti minimi",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2507",
+    "ta2Id": 2507,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Extensor ulnaris carpi",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2507"
+        }
+      },
+      "en": {
+        "text": "Extensor carpi ulnaris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2507"
+        }
+      },
+      "ru": {
+        "text": "Локтевой разгибатель запястья",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.045",
+        "printedLatin": "M. extensor carpi ulnaris",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2510",
+    "ta2Id": 2510,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus anconeus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2510"
+        }
+      },
+      "en": {
+        "text": "Anconeus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2510"
+        }
+      },
+      "ru": {
+        "text": "Локтевая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.023",
+        "printedLatin": "M. anconeus",
+        "page": 52
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2512",
+    "ta2Id": 2512,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Supinator",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2512"
+        }
+      },
+      "en": {
+        "text": "Supinator",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2512"
+        }
+      },
+      "ru": {
+        "text": "Супинатор",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.048",
+        "printedLatin": "M. supinator",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2515",
+    "ta2Id": 2515,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Extensor indicis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2515"
+        }
+      },
+      "en": {
+        "text": "Extensor indicis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2515"
+        }
+      },
+      "ru": {
+        "text": "Разгибатель указательного пальца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.052",
+        "printedLatin": "M. extensor indicis",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2516",
+    "ta2Id": 2516,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Extensor longus pollicis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2516"
+        }
+      },
+      "en": {
+        "text": "Extensor pollicis longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2516"
+        }
+      },
+      "ru": {
+        "text": "Длинный разгибатель большого пальца кисти",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.051",
+        "printedLatin": "M. extensor pollicis longus",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2517",
+    "ta2Id": 2517,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Abductor longus pollicis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2517"
+        }
+      },
+      "en": {
+        "text": "Abductor pollicis longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2517"
+        }
+      },
+      "ru": {
+        "text": "Длинная мышца, отводящая большой палец кисти",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.049",
+        "printedLatin": "M. abductor pollicis longus",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2518",
+    "ta2Id": 2518,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Extensor brevis pollicis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2518"
+        }
+      },
+      "en": {
+        "text": "Extensor pollicis brevis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2518"
+        }
+      },
+      "ru": {
+        "text": "Короткий разгибатель большого пальца кисти",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.050",
+        "printedLatin": "M. extensor pollicis brevis",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2520",
+    "ta2Id": 2520,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus palmaris brevis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2520"
+        }
+      },
+      "en": {
+        "text": "Palmaris brevis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2520"
+        }
+      },
+      "ru": {
+        "text": "Короткая ладонная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.053",
+        "printedLatin": "M. palmaris brevis",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2521",
+    "ta2Id": 2521,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Abductor brevis pollicis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2521"
+        }
+      },
+      "en": {
+        "text": "Abductor pollicis brevis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2521"
+        }
+      },
+      "ru": {
+        "text": "Короткая мышца, отводящая большой палец кисти",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.054",
+        "printedLatin": "M. abductor pollicis brevis",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2522",
+    "ta2Id": 2522,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Flexor brevis pollicis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2522"
+        }
+      },
+      "en": {
+        "text": "Flexor pollicis brevis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2522"
+        }
+      },
+      "ru": {
+        "text": "Короткий сгибатель большого пальца кисти",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.055",
+        "printedLatin": "M. flexor pollicis brevis",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2525",
+    "ta2Id": 2525,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus opponens pollicis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2525"
+        }
+      },
+      "en": {
+        "text": "Opponens pollicis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2525"
+        }
+      },
+      "ru": {
+        "text": "Мышца, противопоставляющая большой палец кисти",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.058",
+        "printedLatin": "M. opponens pollicis",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2526",
+    "ta2Id": 2526,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Adductor pollicis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2526"
+        }
+      },
+      "en": {
+        "text": "Adductor pollicis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2526"
+        }
+      },
+      "ru": {
+        "text": "Мышца, приводящая большой палец кисти",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.059",
+        "printedLatin": "M. adductor pollicis",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2529",
+    "ta2Id": 2529,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Abductor digiti minimi manus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2529"
+        }
+      },
+      "en": {
+        "text": "Abductor digiti minimi of hand",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2529"
+        }
+      },
+      "ru": {
+        "text": "Мышца, отводящая мизинец",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.062",
+        "printedLatin": "M. abductor digiti minimi",
+        "page": 53,
+        "note": "TA2 adds \"of hand\"; the hand chapter lists it without"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2530",
+    "ta2Id": 2530,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Flexor digiti minimi manus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2530"
+        }
+      },
+      "en": {
+        "text": "Flexor digiti minimi of hand",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2530"
+        }
+      },
+      "ru": {
+        "text": "Короткий сгибатель мизинца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.063",
+        "printedLatin": "M. flexor digiti minimi brevis",
+        "page": 53,
+        "note": "TA2 \"Flexor digiti minimi manus\"; TA98 hand entry \"brevis\""
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2531",
+    "ta2Id": 2531,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculus opponens digiti minimi manus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2531"
+        }
+      },
+      "en": {
+        "text": "Opponens digiti minimi muscle of hand",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2531"
+        }
+      },
+      "ru": {
+        "text": "Мышца, противопоставляющая мизинец",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.064",
+        "printedLatin": "M. opponens digiti minimi",
+        "page": 53,
+        "note": "TA2 adds \"of hand\""
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2532",
+    "ta2Id": 2532,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculi lumbricales manus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2532"
+        }
+      },
+      "en": {
+        "text": "Lumbrical muscles of hand",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2532"
+        }
+      },
+      "ru": {
+        "text": "Червеобразные мышцы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.065",
+        "printedLatin": "Mm. lumbricales",
+        "page": 53,
+        "note": "TA98 hand entry has no \"of hand\" qualifier"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2533",
+    "ta2Id": 2533,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculi interossei dorsales manus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2533"
+        }
+      },
+      "en": {
+        "text": "Dorsal interossei muscles of hand",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2533"
+        }
+      },
+      "ru": {
+        "text": "Тыльные межкостные мышцы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.066",
+        "printedLatin": "Mm. interossei dorsales",
+        "page": 53,
+        "note": "same"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2534",
+    "ta2Id": 2534,
+    "region": "upper-limb",
+    "names": {
+      "la": {
+        "text": "Musculi interossei palmares",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2534"
+        }
+      },
+      "en": {
+        "text": "Palmar interossei muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2534"
+        }
+      },
+      "ru": {
+        "text": "Ладонные межкостные мышцы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.6.02.067",
+        "printedLatin": "Mm. interossei palmares",
+        "page": 53
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2594",
+    "ta2Id": 2594,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus iliacus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2594"
+        }
+      },
+      "en": {
+        "text": "Iliacus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2594"
+        }
+      },
+      "ru": {
+        "text": "Подвздошная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.003",
+        "printedLatin": "M. iliacus",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2595",
+    "ta2Id": 2595,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Psoas major",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2595"
+        }
+      },
+      "en": {
+        "text": "Psoas major",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2595"
+        }
+      },
+      "ru": {
+        "text": "Большая поясничная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.004",
+        "printedLatin": "M. psoas major",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2596",
+    "ta2Id": 2596,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Psoas minor",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2596"
+        }
+      },
+      "en": {
+        "text": "Psoas minor",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2596"
+        }
+      },
+      "ru": {
+        "text": "Малая поясничная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.005",
+        "printedLatin": "(M. psoas minor)",
+        "page": 54,
+        "note": "printed in parentheses as a variant \"(Малая поясничная мышца)\"; parentheses dropped"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2598",
+    "ta2Id": 2598,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus gluteus maximus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2598"
+        }
+      },
+      "en": {
+        "text": "Gluteus maximus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2598"
+        }
+      },
+      "ru": {
+        "text": "Большая ягодичная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.006",
+        "printedLatin": "M. gluteus maximus",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2599",
+    "ta2Id": 2599,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus gluteus medius",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2599"
+        }
+      },
+      "en": {
+        "text": "Gluteus medius muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2599"
+        }
+      },
+      "ru": {
+        "text": "Средняя ягодичная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.007",
+        "printedLatin": "M. gluteus medius",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2600",
+    "ta2Id": 2600,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus gluteus minimus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2600"
+        }
+      },
+      "en": {
+        "text": "Gluteus minimus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2600"
+        }
+      },
+      "ru": {
+        "text": "Малая ягодичная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.008",
+        "printedLatin": "M. gluteus minimus",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2602",
+    "ta2Id": 2602,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Tensor fasciae latae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2602"
+        }
+      },
+      "en": {
+        "text": "Tensor fasciae latae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2602"
+        }
+      },
+      "ru": {
+        "text": "Напрягатель широкой фасции",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.010",
+        "printedLatin": "M. tensor fasciae latae",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2604",
+    "ta2Id": 2604,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus piriformis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2604"
+        }
+      },
+      "en": {
+        "text": "Piriformis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2604"
+        }
+      },
+      "ru": {
+        "text": "Грушевидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.011",
+        "printedLatin": "M. piriformis",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2605",
+    "ta2Id": 2605,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Obturator internus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2605"
+        }
+      },
+      "en": {
+        "text": "Obturator internus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2605"
+        }
+      },
+      "ru": {
+        "text": "Внутренняя запирательная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.012",
+        "printedLatin": "M. obturatorius internus",
+        "page": 54,
+        "note": "TA2 Latin is \"Obturator internus\""
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2606",
+    "ta2Id": 2606,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus gemellus superior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2606"
+        }
+      },
+      "en": {
+        "text": "Superior gemellus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2606"
+        }
+      },
+      "ru": {
+        "text": "Верхняя близнецовая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.013",
+        "printedLatin": "M. gemellus superior",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2607",
+    "ta2Id": 2607,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus gemellus inferior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2607"
+        }
+      },
+      "en": {
+        "text": "Inferior gemellus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2607"
+        }
+      },
+      "ru": {
+        "text": "Нижняя близнецовая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.014",
+        "printedLatin": "M. gemellus inferior",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2608",
+    "ta2Id": 2608,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus quadratus femoris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2608"
+        }
+      },
+      "en": {
+        "text": "Quadratus femoris muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2608"
+        }
+      },
+      "ru": {
+        "text": "Квадратная мышца бедра",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.015",
+        "printedLatin": "M. quadratus femoris",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2610",
+    "ta2Id": 2610,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus sartorius",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2610"
+        }
+      },
+      "en": {
+        "text": "Sartorius muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2610"
+        }
+      },
+      "ru": {
+        "text": "Портняжная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.016",
+        "printedLatin": "M. sartorius",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2614",
+    "ta2Id": 2614,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus rectus femoris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2614"
+        }
+      },
+      "en": {
+        "text": "Rectus femoris muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2614"
+        }
+      },
+      "ru": {
+        "text": "Прямая мышца бедра",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.018",
+        "printedLatin": "M. rectus femoris",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2618",
+    "ta2Id": 2618,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus vastus lateralis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2618"
+        }
+      },
+      "en": {
+        "text": "Vastus lateralis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2618"
+        }
+      },
+      "ru": {
+        "text": "Латеральная широкая мышца бедра",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.021",
+        "printedLatin": "M. vastus lateralis",
+        "page": 54
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2619",
+    "ta2Id": 2619,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus vastus intermedius",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2619"
+        }
+      },
+      "en": {
+        "text": "Vastus intermedius muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2619"
+        }
+      },
+      "ru": {
+        "text": "Промежуточная широкая мышца бедра",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.022",
+        "printedLatin": "M. vastus intermedius",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2620",
+    "ta2Id": 2620,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus vastus medialis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2620"
+        }
+      },
+      "en": {
+        "text": "Vastus medialis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2620"
+        }
+      },
+      "ru": {
+        "text": "Медиальная широкая мышца бедра",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.023",
+        "printedLatin": "M. vastus medialis",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2625",
+    "ta2Id": 2625,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus articularis genus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2625"
+        }
+      },
+      "en": {
+        "text": "Articularis genus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2625"
+        }
+      },
+      "ru": {
+        "text": "Суставная мышца колена",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.024",
+        "printedLatin": "M. articularis genus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2627",
+    "ta2Id": 2627,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus pectineus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2627"
+        }
+      },
+      "en": {
+        "text": "Pectineus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2627"
+        }
+      },
+      "ru": {
+        "text": "Гребенчатая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.025",
+        "printedLatin": "M. pectineus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2628",
+    "ta2Id": 2628,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Adductor longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2628"
+        }
+      },
+      "en": {
+        "text": "Adductor longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2628"
+        }
+      },
+      "ru": {
+        "text": "Длинная приводящая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.026",
+        "printedLatin": "M. adductor longus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2629",
+    "ta2Id": 2629,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Adductor brevis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2629"
+        }
+      },
+      "en": {
+        "text": "Adductor brevis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2629"
+        }
+      },
+      "ru": {
+        "text": "Короткая приводящая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.027",
+        "printedLatin": "M. adductor brevis",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2630",
+    "ta2Id": 2630,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Adductor magnus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2630"
+        }
+      },
+      "en": {
+        "text": "Adductor magnus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2630"
+        }
+      },
+      "ru": {
+        "text": "Большая приводящая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.028",
+        "printedLatin": "M. adductor magnus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2635",
+    "ta2Id": 2635,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus gracilis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2635"
+        }
+      },
+      "en": {
+        "text": "Gracilis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2635"
+        }
+      },
+      "ru": {
+        "text": "Тонкая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.030",
+        "printedLatin": "M. gracilis",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2636",
+    "ta2Id": 2636,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Obturator externus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2636"
+        }
+      },
+      "en": {
+        "text": "Obturator externus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2636"
+        }
+      },
+      "ru": {
+        "text": "Наружная запирательная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.031",
+        "printedLatin": "M. obturatorius externus",
+        "page": 55,
+        "note": "TA2 Latin is \"Obturator externus\""
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2638",
+    "ta2Id": 2638,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus biceps femoris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2638"
+        }
+      },
+      "en": {
+        "text": "Biceps femoris muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2638"
+        }
+      },
+      "ru": {
+        "text": "Двуглавая мышца бедра",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.032",
+        "printedLatin": "M. biceps femoris",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2641",
+    "ta2Id": 2641,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus semitendinosus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2641"
+        }
+      },
+      "en": {
+        "text": "Semitendinosus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2641"
+        }
+      },
+      "ru": {
+        "text": "Полусухожильная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.035",
+        "printedLatin": "M. semitendinosus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2642",
+    "ta2Id": 2642,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus semimembranosus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2642"
+        }
+      },
+      "en": {
+        "text": "Semimembranosus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2642"
+        }
+      },
+      "ru": {
+        "text": "Полуперепончатая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.036",
+        "printedLatin": "M. semimembranosus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2644",
+    "ta2Id": 2644,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus tibialis anterior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2644"
+        }
+      },
+      "en": {
+        "text": "Tibialis anterior muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2644"
+        }
+      },
+      "ru": {
+        "text": "Передняя большеберцовая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.037",
+        "printedLatin": "M. tibialis anterior",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2645",
+    "ta2Id": 2645,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Extensor longus digitorum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2645"
+        }
+      },
+      "en": {
+        "text": "Extensor digitorum longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2645"
+        }
+      },
+      "ru": {
+        "text": "Длинный разгибатель пальцев",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.038",
+        "printedLatin": "M. extensor digitorum longus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2649",
+    "ta2Id": 2649,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus fibularis tertius",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2649"
+        }
+      },
+      "en": {
+        "text": "Fibularis tertius muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2649"
+        }
+      },
+      "ru": {
+        "text": "Третья малоберцовая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.039",
+        "printedLatin": "M. fibularis tertius; M. peroneus tertius",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2650",
+    "ta2Id": 2650,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Extensor longus hallucis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2650"
+        }
+      },
+      "en": {
+        "text": "Extensor hallucis longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2650"
+        }
+      },
+      "ru": {
+        "text": "Длинный разгибатель большого пальца стопы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.040",
+        "printedLatin": "M. extensor hallucis longus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2652",
+    "ta2Id": 2652,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus fibularis longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2652"
+        }
+      },
+      "en": {
+        "text": "Fibularis longus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2652"
+        }
+      },
+      "ru": {
+        "text": "Длинная малоберцовая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.041",
+        "printedLatin": "M. fibularis longus; M. peroneus longus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2653",
+    "ta2Id": 2653,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus fibularis brevis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2653"
+        }
+      },
+      "en": {
+        "text": "Fibularis brevis muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2653"
+        }
+      },
+      "ru": {
+        "text": "Короткая малоберцовая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.042",
+        "printedLatin": "M. fibularis brevis; M. peroneus brevis",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2657",
+    "ta2Id": 2657,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus gastrocnemius",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2657"
+        }
+      },
+      "en": {
+        "text": "Gastrocnemius muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2657"
+        }
+      },
+      "ru": {
+        "text": "Икроножная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.044",
+        "printedLatin": "M. gastrocnemius",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2660",
+    "ta2Id": 2660,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus soleus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2660"
+        }
+      },
+      "en": {
+        "text": "Soleus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2660"
+        }
+      },
+      "ru": {
+        "text": "Камбаловидная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.047",
+        "printedLatin": "M. soleus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2663",
+    "ta2Id": 2663,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus plantaris",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2663"
+        }
+      },
+      "en": {
+        "text": "Plantaris muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2663"
+        }
+      },
+      "ru": {
+        "text": "Подошвенная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.049",
+        "printedLatin": "M. plantaris",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2665",
+    "ta2Id": 2665,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus popliteus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2665"
+        }
+      },
+      "en": {
+        "text": "Popliteus muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2665"
+        }
+      },
+      "ru": {
+        "text": "Подколенная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.050",
+        "printedLatin": "M. popliteus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2666",
+    "ta2Id": 2666,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus tibialis posterior",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2666"
+        }
+      },
+      "en": {
+        "text": "Tibialis posterior muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2666"
+        }
+      },
+      "ru": {
+        "text": "Задняя большеберцовая мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.051",
+        "printedLatin": "M. tibialis posterior",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2667",
+    "ta2Id": 2667,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus flexor digitorum longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2667"
+        }
+      },
+      "en": {
+        "text": "Flexor digitorum longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2667"
+        }
+      },
+      "ru": {
+        "text": "Длинный сгибатель пальцев",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.052",
+        "printedLatin": "M. flexor digitorum longus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2668",
+    "ta2Id": 2668,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Flexor longus hallucis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2668"
+        }
+      },
+      "en": {
+        "text": "Flexor hallucis longus",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2668"
+        }
+      },
+      "ru": {
+        "text": "Длинный сгибатель большого пальца стопы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.053",
+        "printedLatin": "M. flexor hallucis longus",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2670",
+    "ta2Id": 2670,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Extensor brevis hallucis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2670"
+        }
+      },
+      "en": {
+        "text": "Extensor hallucis brevis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2670"
+        }
+      },
+      "ru": {
+        "text": "Короткий разгибатель большого пальца стопы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.054",
+        "printedLatin": "M. extensor hallucis brevis",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2671",
+    "ta2Id": 2671,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Extensor brevis digitorum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2671"
+        }
+      },
+      "en": {
+        "text": "Extensor digitorum brevis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2671"
+        }
+      },
+      "ru": {
+        "text": "Короткий разгибатель пальцев",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.055",
+        "printedLatin": "M. extensor digitorum brevis",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2672",
+    "ta2Id": 2672,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Abductor hallucis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2672"
+        }
+      },
+      "en": {
+        "text": "Abductor hallucis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2672"
+        }
+      },
+      "ru": {
+        "text": "Мышца, отводящая большой палец стопы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.056",
+        "printedLatin": "M. abductor hallucis",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2673",
+    "ta2Id": 2673,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Flexor brevis hallucis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2673"
+        }
+      },
+      "en": {
+        "text": "Flexor hallucis brevis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2673"
+        }
+      },
+      "ru": {
+        "text": "Короткий сгибатель большого пальца стопы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.057",
+        "printedLatin": "M. flexor hallucis brevis",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2676",
+    "ta2Id": 2676,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Adductor hallucis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2676"
+        }
+      },
+      "en": {
+        "text": "Adductor hallucis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2676"
+        }
+      },
+      "ru": {
+        "text": "Мышца, приводящая большой палец стопы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.060",
+        "printedLatin": "M. adductor hallucis",
+        "page": 55
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2679",
+    "ta2Id": 2679,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Abductor digiti minimi pedis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2679"
+        }
+      },
+      "en": {
+        "text": "Abductor digiti minimi of foot",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2679"
+        }
+      },
+      "ru": {
+        "text": "Мышца, отводящая мизинец стопы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.063",
+        "printedLatin": "M. abductor digiti minimi",
+        "page": 56,
+        "note": "TA2 adds \"of foot\""
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2682",
+    "ta2Id": 2682,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Flexor digiti minimi pedis",
+        "source": {
+          "source": "fipat-ta2",
+          "locator": "2682"
+        }
+      },
+      "en": {
+        "text": "Flexor digiti minimi of foot",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2682"
+        }
+      },
+      "ru": {
+        "text": "Короткий сгибатель мизинца стопы",
+        "source": {
+          "source": "mkgtu-anatomy-helper",
+          "locator": "PDF pages 43-44, table of muscles of the sole"
+        },
+        "ta98": "A04.7.02.066",
+        "printedLatin": "M. flexor digiti minimi brevis",
+        "note": "The Russian TA98 list prints \"Короткий сгибатель большого пальца стопы\" for this term (PDF page 56), which is the name of flexor hallucis brevis, so a misprint."
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2683",
+    "ta2Id": 2683,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Flexor brevis digitorum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2683"
+        }
+      },
+      "en": {
+        "text": "Flexor digitorum brevis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2683"
+        }
+      },
+      "ru": {
+        "text": "Короткий сгибатель пальцев",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.067",
+        "printedLatin": "M. flexor digitorum brevis",
+        "page": 56
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2684",
+    "ta2Id": 2684,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculus quadratus plantae",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2684"
+        }
+      },
+      "en": {
+        "text": "Quadratus plantae muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2684"
+        }
+      },
+      "ru": {
+        "text": "Квадратная мышца подошвы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.068",
+        "printedLatin": "M. quadratus plantae; M. flexor accessorius",
+        "page": 56,
+        "alt": ["добавочный сгибатель"],
+        "note": "two forms printed, \"Квадратная мышца подошвы; добавочный сгибатель\"; first stored as the name"
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2685",
+    "ta2Id": 2685,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculi lumbricales pedis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2685"
+        }
+      },
+      "en": {
+        "text": "Lumbrical muscles of foot",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2685"
+        }
+      },
+      "ru": {
+        "text": "Червеобразные мышцы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.069",
+        "printedLatin": "Mm. lumbricales",
+        "page": 56,
+        "note": "foot chapter, TA2 adds \"of foot\""
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2686",
+    "ta2Id": 2686,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculi interossei dorsales pedis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2686"
+        }
+      },
+      "en": {
+        "text": "Dorsal interossei muscles of foot",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2686"
+        }
+      },
+      "ru": {
+        "text": "Тыльные межкостные мышцы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.070",
+        "printedLatin": "Mm. interossei dorsales",
+        "page": 56,
+        "note": "foot chapter, TA2 adds \"of foot\""
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2687",
+    "ta2Id": 2687,
+    "region": "lower-limb",
+    "names": {
+      "la": {
+        "text": "Musculi interossei plantares",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2687"
+        }
+      },
+      "en": {
+        "text": "Plantar interossei muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2687"
+        }
+      },
+      "ru": {
+        "text": "Подошвенные межкостные мышцы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.7.02.071",
+        "printedLatin": "Mm. interossei plantares",
+        "page": 56
+      }
+    },
+    "facts": []
+  }
+]
