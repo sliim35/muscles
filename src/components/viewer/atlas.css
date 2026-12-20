@@ -678,8 +678,8 @@ main {
   background: rgb(241 235 225 / 0.06);
 }
 .btn-round {
-  width: 56px;
-  padding: 0;
+  min-width: 72px;
+  padding: 0 14px;
 }
 
 .sample,

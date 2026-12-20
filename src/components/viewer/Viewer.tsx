@@ -889,9 +889,13 @@ export default function Viewer(props: ViewerProps) {
                   <button
                     type="button"
                     className="btn btn-solid"
+                    aria-keyshortcuts="N"
                     onClick={() => step(1)}
                   >
                     <span>{t.nextMuscle}</span>
+                    <kbd className="key" aria-hidden="true">
+                      N
+                    </kbd>
                     <svg className="ico" viewBox="0 0 20 20" aria-hidden="true">
                       <path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5" />
                     </svg>
@@ -900,11 +904,15 @@ export default function Viewer(props: ViewerProps) {
                     type="button"
                     className="btn btn-line btn-round"
                     aria-label={t.prevMuscle}
+                    aria-keyshortcuts="P"
                     onClick={() => step(-1)}
                   >
                     <svg className="ico" viewBox="0 0 20 20" aria-hidden="true">
                       <path d="M16 10H4m4.5-4.5L4 10l4.5 4.5" />
                     </svg>
+                    <kbd className="key" aria-hidden="true">
+                      P
+                    </kbd>
                   </button>
                 </div>
                 {shaped && (
