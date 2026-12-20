@@ -92,19 +92,20 @@ Decisions and reasons:
 
 ## Typos
 
-One wrong, missing, extra or swapped letter in the whole answer is forgiven, only when all of these hold:
+One wrong, missing, extra or swapped letter in the whole answer is forgiven. The rule is about the complete answer, not about a word: the answer is a typo of a muscle only if every one-letter repair of it that gives any name gives that muscle. It replaces earlier word-by-word limits (a minimum word length, a list of words) with one test, and it keeps the safety rule first: an answer that names another muscle exactly is `other`, and no repair is tried.
 
 1. The text is not an exact match and not a match in another word order. Exact always wins.
-2. Exactly one word of the text is not a word of the vocabulary. The vocabulary is every word of every accepted form of the 242 muscles, in all three languages. Every other word is a vocabulary word and is left alone. A word that is already in the vocabulary is never repaired, so "adductor" is never read as "abductor", "brevis" is never read as "longus", and "foot" in "Lumbrical muscles of foot" stays foot.
-3. Every one-letter repair of that word (a vocabulary word one deleted, added, changed or swapped letter away) is put into the complete answer, and the answer is looked up exactly and in another word order. Repairs that give no muscle are ignored. If what is left reaches one muscle, the answer is a typo of that muscle (`right`, or `nearly` / `shared-name` when that one name is shared by a hand and a foot muscle). If it reaches two different muscles, nothing is guessed: `nearly` / `typo-fits-several` when the asked muscle is one of them, otherwise `unrecognised`. So "buccnator" (two spellings of one muscle) is right, and "teres mijor" (major and minor) is not.
-4. The typed answer and the repaired answer each have at least six letters, spaces not counted. This is the only length rule. It keeps a very short answer from becoming right by accident, and it means that "Мышца смеха" (risorius, the one listed form with five letters) is never reached by a slip: "смех" is refused, "ccмеха" is refused, and only the exact form is right. Everything else is repaired whatever the length of the word: "foot" typed "fooot", "шеи" typed "шеии", "oris" typed "ori".
-5. The same repaired text gets the word-order rule, so "Digitorum flexro superficialis" is right, with `how: "typo"` and `reordered: true`.
+2. Reading. The repair works on the reading in which every hyphen part is a word ("Луковично-зубчатая" is "луковично", "зубчатая"). A hyphen can therefore not hide a known word: "Луковично-зубчатая мышца" has no unknown word, and is `unrecognised`, not a repair of "губчатая" (2418); the same for "Височно-ременная" and "теменная" (2058). A typed answer without a hyphen is a different reading and can still be repaired against a recorded joined spelling.
+3. The vocabulary is every word of every accepted form of the 242 muscles, in all three languages, hyphen parts and joined spellings included. Exactly one word of the text is not in it, and it consists of letters only: a digit or a sign is not a slip of a letter ("губу 2 крыло" and "muscles 1f foot" are `unrecognised`). A word that is already in the vocabulary is never repaired, so "adductor" is never read as "abductor", "brevis" never as "longus" and "foot" stays foot.
+4. Every vocabulary word one deleted, added, changed or swapped letter away is put into the complete answer, which is looked up exactly and in another word order. Repairs that give no name are ignored. When what is left reaches one muscle, the answer is a typo of that muscle: `right` with `how: "typo"`, or `nearly` / `shared-name` when that one name is shared by a hand and a foot muscle. When it reaches two different muscles, nothing is guessed: `nearly` / `typo-fits-several` when the asked muscle is one of them, otherwise `unrecognised`. "buccnator" (two spellings of one muscle) is right; "teres mijor" (major and minor) is not.
+5. When no word is unknown, a missing one-letter word is a missing letter: a word of one letter that the vocabulary has ("и") is put in at every place, and the same lookup applies. "Мышца, поднимающая верхнюю губу крыло носа" is a typo of 2082.
+6. Length. The typed answer and the repaired answer each have at least four letters (digits and spaces not counted); nothing shorter is repaired. This is the only length limit. The shortest listed name is "Мышца смеха" (five letters), so "смех" and "смеах" are repaired, and a one- to three-letter answer is never right by accident.
+7. The same repaired text gets the word-order rule, so "Digitorum flexro superficialis" is right, with `how: "typo"` and `reordered: true`.
+8. A word that the learner said twice is never part of a name: "Extensor digitorum (Extensor digitorum)" is `unrecognised`, not partial credit for a longer name. A typo inside one of the words `musculus`, `muscle` or `мышца` (five letters or more) counts as the one typo and the word is dropped.
 
-What stays refused, and why: two letters wrong in one word, one letter wrong in each of two words (the answer may not be tied to one repair), a missing or extra space (a space is not a letter), a repair of a word that is already a word (it may be what the learner meant), any repair of an answer under six letters, and every repair that reaches two muscles.
+Refused, and why: two letters wrong in one word, or one letter wrong in each of two words (the answer would not be tied to one repair); a missing or extra space (a space is not a letter); a repair of a word that is already a word (it may be what the learner meant); a repair that reaches two muscles; any answer under four letters.
 
-A typo inside one of the words `musculus`, `muscle` or `мышца` (five letters or more) counts as the one typo and the word is dropped.
-
-The words that tell muscles apart are not a hand-made list. At build time the index finds every word that is the only difference between two accepted forms (same words except one, or the words of one form plus one more): longus and brevis, major and minor, superior and inferior, internus and externus, abductor and adductor, flexor and extensor, manus and pedis, первый and второй, and so on. They are `index.discriminators`. Rule 2 already stops a typo from crossing a pair at one-letter distance, and rule 3 stops it from crossing a pair at two. The test over the data repeats this from the outside, for all pairs of the vocabulary that are at most two edits apart, so a change in the data that breaks it fails the test.
+The checker does not consult a list of telling words, because the rules above cover every case at one letter. The index still derives them, so a change in the data can be seen and tested: every word that is the only difference between two accepted forms, with the other words compared as a set so that another word order does not hide a pair (`pronator` against `teres`, `arytenoid` against `superior oblique`), and the words of one form plus one more. They are `index.discriminators` (242 words today): longus and brevis, major and minor, abductor and adductor, manus and pedis, and so on.
 
 ## Ambiguities in the data
 
@@ -125,7 +126,7 @@ No other pair of muscles shares any form, in any language and any word order, al
 
 Other places where a short text fits several muscles, none of them exact: single words that appear in many names ("rectus", "digiti") are not parts at all, and words in few names ("biceps") give `part-fits-several`.
 
-Words one edit apart in the vocabulary, where a typo of one is a real word and so is never repaired (20 pairs): abductor and adductor, laterales and lateralis, mediales and medialis, palmares and palmaris, plantae and plantar, plantares and plantaris, magnus and manus, thoracic and thoracis, diaphragm and diaphragma, urethrae and urethral, linguae and lingual; and four pairs that are two spellings of one word: bucinator (the main spelling in the records, and in TA2 row 2086) and buccinator (the TA98 form, in printedLatin), and thyreo- and thyro- in sternothyroideus, thyrohyoideus, cricothyroideus and thyroarytenoideus. Only one of the pairs gives two different muscles with the same other words: abductor hallucis (2672) and adductor hallucis (2676). The test exercises it in both directions, so the answers "adductor hallucis" for 2672 and "abductor hallucis" for 2676 are wrong.
+Words one edit apart in the vocabulary, where a typo of one is a real word and so is never repaired: 20 pairs, from the run in the test output. Sixteen are Latin: abductor and adductor, laterales and lateralis, mediales and medialis, palmares and palmaris, plantae and plantar, plantares and plantaris, magnus and manus, thoracic and thoracis, diaphragm and diaphragma, urethrae and urethral, linguae and lingual; and five are two spellings of one word: bucinator (the main spelling in the records, and in TA2 row 2086) and buccinator (the TA98 form, in printedLatin), and thyreo- and thyro- in sternothyroideus, thyrohyoideus, cricothyroideus and thyroarytenoideus. Four are Russian: губчатая and зубчатая (2418 and the serratus muscles), ременная and теменная (splenius and temporoparietal), языка and язычка (tongue and uvula), наружные and наружный. Only one of the 20 pairs gives two different muscles with the same other words: abductor hallucis (2672) and adductor hallucis (2676). The test exercises it in both directions, so "adductor hallucis" for 2672 and "abductor hallucis" for 2676 are wrong.
 
 ## Index size and speed
 
@@ -136,38 +137,39 @@ Measured on the 242 records with Node 24; the same code runs in a browser.
 | Forms read from the records | 986 (242 x 3 main names, 242 TA98 forms plus 16 second forms, 2 alt) |
 | Keys in the index (distinct word lists, after all readings) | 645 |
 | Words in the vocabulary | 505 |
-| The two tables that matter (`exact` and the word list) as JSON | 67,767 bytes UTF-8 |
-| All public tables of the index (exact, sorted, words, derived words, postings) as JSON | 199,254 bytes UTF-8 |
-| Memory held by the index | about 1.5 MB |
-| Time to build it, once | about 10 ms |
-| Code, minified | 7.4 KB, 3.1 KB gzipped |
-| Time per answer | about 4 to 6 microseconds on average; the slowest answers in a run of 16,000 took 0.2 ms |
-| Worst input within 200 characters | at most two readings, 0.05 to 0.15 ms (see "Tests") |
+| `JSON.stringify` of the `exact` table and the word list | 67,767 bytes UTF-8 |
+| `JSON.stringify` of all six public tables (exact, sorted, words, derived words, postings, one-letter words; sets written as arrays) | 199,323 bytes UTF-8 |
+| Time to build it, once | 10 to 17 ms |
+| Code, minified (esbuild) | 7.6 KB, 3.2 KB gzipped |
+| Time per answer | about 4 to 6 microseconds on average; the slowest single answer in a run of 16,000 took 0.5 ms |
+| Worst input within 200 characters | at most two readings, 0.05 to 0.2 ms |
 
-It is built at page load from the records the page already has. No server and no saved copy.
+The two byte counts are printed by the test "the raw records give 986 forms", so they can be reproduced. Memory held by the index was not measured again.
+
+The index is built from the records the caller passes in, with no server and no saved copy. No page calls it yet: loading it in a screen is the work of the issue that adds the screen.
 
 ## Tests
 
-`answers.test.ts` shows each rule on invented records (33 tests). `exhaustive.test.ts` runs on the real records (17 tests, 3 to 4 seconds in all). Its expected forms are read straight from the raw records (`names.la`, `names.en`, `names.ru`, each part of `printedLatin`, `alt`), not through the code under test, and every grade comes from `checkAnswer` and `gradeOf`:
+`answers.test.ts` shows each rule on invented records (33 tests). `exhaustive.test.ts` runs on the real records (20 tests; the whole `test:unit` run of 197 tests takes about 7 seconds, of which these two files take about 6). Every number below is printed by a run of these tests. The expected forms are read straight from the raw records, not through the code under test, and every grade comes from `checkAnswer` and `gradeOf`:
 
-- the raw records give 986 forms, and the test counts them (12 of them are the shared texts);
-- every one of the 986 forms is compared with every one of the 242 asked muscles, 238,612 comparisons: right for its own muscle, `nearly` only for the shared texts asked for either muscle of the pair (24 cases, always `shared-name` with both ids), `wrong` for every other muscle, which the answer names with the right ids;
-- synonyms keep their source: "M. peroneus longus" is `synonym` for 2652, "копчиковая мышца" and "добавочный сгибатель" are `synonym`, "Bucinator" is `main` and "M. buccinator" is `synonym`;
-- 10,895 spellings of every form (case, ё, и + breve, dashes, no-break and zero-width spaces, tabs, full stops, "Musculus" or "M." or "muscle" added or left out, look-alike letters of the other script) are right;
-- 220,321 one-letter slips (every deletion, doubled letter, substitution by a neighbouring key on QWERTY and ЙЦУКЕН, and swap of neighbours), of every form with and without "Musculus": none names a muscle the form does not name (zero crossings is an assertion), and every result has ids that agree with its reason. 218,525 are forgiven. Repairs are asserted for each of 20 groups, language by source by kind of slip (ru, la and en main names, printedLatin, alt, each for deletion, doubling, substitution and swap): at least 90% of the slips of a word of six letters or more are repaired in each group, and in fact 99.5% or more;
-- every form with each of its words in brackets, 8,637 answers, in all three languages and asked for three different muscles, answers like the unbracketed form (kind, reason, ids, how);
-- the reviewer's examples: "Extensor digitorum (longu)" and "(longus)" are wrong for 2500 and right for 2645, and "Biceps brachii (biceps femoris)" is wrong for 2464;
-- invisible characters, both ways;
-- adversarial input: 13 inputs within 200 characters, among them 50 hyphenated tokens, 100 brackets, 200 hyphens, 18 words and hyphenated Russian words: at most two readings each, at most 0.15 ms;
-- very short answers (1,858 of them: every word of five letters or fewer, every slip of it, every single letter) are never repaired;
-- short words inside a longer answer are repaired ("Lumbrical muscles of hadn", "of fooot", "Длинная мышца шеии"), a word that is already a word is not;
-- repaired words get the word-order rule;
-- both directions of every exact one-letter pair of words (20 pairs; one gives two different muscles in the same context, abductor and adductor hallucis, which makes two texts and four comparisons in both directions): each name is wrong for the other muscle and right or nearly for its own;
-- 270 ordered pairs of vocabulary words at most two edits apart, of which 210 reached a muscle in the same context: for each such text, every halfway word is never right for the first muscle and never right for the second (the 270 is the number enumerated, the 210 the checks that ran);
-- the words that tell muscles apart are derived (239 of them), among them the 18 Latin and ten Russian ones named in the issue's list as far as they exist in the names ("первый" and "второй" do not);
+- the raw records give 986 forms, counted (12 are the shared texts);
+- every form against every asked muscle: 238,612 comparisons. Right for its own muscle, `nearly` / `shared-name` only for the shared texts asked for either muscle of the pair (24 cases), `wrong` for every other muscle, with the right ids;
+- synonyms keep their source ("M. peroneus longus", "копчиковая мышца", "добавочный сгибатель", "M. buccinator");
+- 10,895 spellings of the forms are right;
+- 220,321 one-letter slips (deletion, doubled letter, neighbouring key on QWERTY and ЙЦУКЕН, swap) of every form with and without "Musculus", graded for the muscle itself and, on every third slip, for its rivals (muscles one word apart, and the hand/foot partner). A second, independent oracle, written in the test with a brute-force scan of the raw forms and plain letter comparison, says which muscles a slip names: exactly, in another order, or by one repair of one word. The sweep asserts, from a run:
+  - wrong credit, a grade above `wrong` for a muscle the oracle does not name: 0 of 452,809 grades compared;
+  - clear typos refused, a slip the oracle repairs to exactly one muscle that the checker does not give `right`: 0 of 216,009 (before this repair: 165, among them "Soeus muscle", "M. uvlae", "Щёчня мышца", "Мышца смеах", and one wrong credit, "Височно-ременная");
+  - 216,555 slips are `right` for their own muscle, 166 are `nearly` because they fit several muscles;
+- repairs are also asserted for 20 groups of language by source by kind of slip (at least 90% of the slips of words of six letters or more; in fact 99.7% or more);
+- every form with each word in brackets (8,637 answers) answers like the unbracketed form;
+- adversarial input within 200 characters (13 inputs): at most two readings;
+- invisible characters; the telling words with another word order; repeated names; short names; hyphens; digits; a missing one-letter word;
+- both directions of every exact one-letter pair (20 pairs of words, one pair, abductor and adductor hallucis, gives two muscles);
+- 270 ordered pairs of vocabulary words at most two edits apart were enumerated; 30 distinct ordered pairs reached a check; 210 individual owner checks ran in all (never right for either muscle);
+- very short answers: 500 answers (every vocabulary word of four letters or fewer, its slips, every single letter) are tried; a slip of three letters or fewer is never repaired, and none of the 500 was repaired;
 - parts of names, and the time per answer.
 
-Each rule was also checked to fail: with the one-candidate rule, the known-word rule, the length rule, the order rule or the typo repair for Cyrillic words taken out, with the three peroneus synonyms taken out, or with "adductor hallucis" accepted for 2672, the tests fail.
+Each repair rule and each grade rule was also checked to fail. With each of these taken out, the tests fail: repair of abductor and adductor, of peroneus, of words under three letters, of Cyrillic words, of a missing one-letter word, the digit rule, the hyphen reading, the repeated-word rule, and with typos earning credit for another muscle (fibularis brevis for longus, the dorsal interossei of the foot for the hand, a shared-name typo with full credit, any typo for any muscle). The earlier mutations of round 1 (peroneus synonyms removed, Cyrillic repair removed, "adductor hallucis" accepted for 2672) also still fail.
 
 ## Gaps
 
