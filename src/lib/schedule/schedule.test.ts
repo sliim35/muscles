@@ -725,17 +725,22 @@ test("whether new items are paused does not flip during the day", () => {
   );
 });
 
-test("error correction: 12 attempts a day, in the order of the first miss, across reopenings", () => {
+test("error correction: 12 attempts a day, from a rotating start in the order of the first miss, across reopenings", () => {
   const cat = catalogue(60);
   let state = pile(20, 5, 3, T);
   const s = buildSession({ state, catalogue: cat, today: T });
   const misses = s.due.slice(0, 20);
   for (const x of misses) state = review(state, x, "wrong", T);
-  assert.deepEqual(correctionItems(state, T, ALL), misses.slice(0, 12));
-  for (const x of misses.slice(0, 6)) state = correct(state, x, "right", T);
+  // The list starts at a different miss each day and runs on in the order of the first miss.
+  const queue = correctionItems(state, T, ALL);
+  const start = misses.indexOf(queue[0] ?? "");
+  assert.ok(start >= 0);
+  const rotated = [...misses.slice(start), ...misses.slice(0, start)];
+  assert.deepEqual(queue, rotated.slice(0, 12));
+  for (const x of queue.slice(0, 6)) state = correct(state, x, "right", T);
   state = roundTrip(state);
-  assert.deepEqual(correctionItems(state, T, ALL), misses.slice(6, 12));
-  for (const x of misses.slice(6, 12)) state = correct(state, x, "wrong", T);
+  assert.deepEqual(correctionItems(state, T, ALL), queue.slice(6, 12));
+  for (const x of queue.slice(6, 12)) state = correct(state, x, "wrong", T);
   assert.deepEqual(correctionItems(state, T, ALL), [], "12 attempts are used");
   assert.deepEqual(
     correctionItems(state, T + 1, ALL),
@@ -744,6 +749,58 @@ test("error correction: 12 attempts a day, in the order of the first miss, acros
   );
   for (const x of misses)
     assert.equal(at(state, x).due, T + 1, "every miss is back tomorrow");
+});
+
+test("when every answer is wrong for 180 days, the correction attempts rotate over all the missed items", () => {
+  // The review's example: 36 items are missed every day and 12 attempts fit. They used to go
+  // to the same 12 items every day, and the other 24 were never corrected.
+  const cat = catalogue(1440);
+  let state = emptyState();
+  const attempts = new Map<string, number>();
+  for (let day = 0; day < 180; day++) {
+    const s = buildSession({ state, catalogue: cat, today: T + day });
+    for (const x of [...s.due, ...s.newItems])
+      state = review(state, x, "wrong", s.day);
+    for (const x of correctionItems(state, s.day, cat)) {
+      attempts.set(x, (attempts.get(x) ?? 0) + 1);
+      state = correct(state, x, "wrong", s.day);
+    }
+    state = roundTrip(state);
+  }
+  const met = Object.keys(state.items);
+  assert.equal(met.length, 36);
+  const counts = met.map((x) => attempts.get(x) ?? 0);
+  assert.equal(
+    counts.reduce((a, b) => a + b, 0),
+    180 * 12,
+    "every day uses its 12 attempts",
+  );
+  assert.ok(
+    Math.min(...counts) >= 45,
+    `fewest attempts: ${Math.min(...counts)}`,
+  );
+  assert.ok(Math.max(...counts) <= 75, `most attempts: ${Math.max(...counts)}`);
+});
+
+test("the rotation of corrections changes no date and keeps the order within a day", () => {
+  const cat = catalogue(60);
+  let state = emptyState();
+  for (let i = 0; i < 20; i++) state = review(state, id(i), "wrong", T);
+  const before = JSON.stringify(Object.values(state.items));
+  const first = correctionItems(state, T, cat);
+  assert.equal(first.length, 12);
+  // The list does not move while the learner works through it.
+  let next = state;
+  for (const x of first.slice(0, 5)) {
+    assert.deepEqual(
+      correctionItems(next, T, cat).slice(0, 1),
+      [x],
+      "the next item is the one that was listed",
+    );
+    next = correct(next, x, "right", T);
+  }
+  assert.deepEqual(correctionItems(next, T, cat), first.slice(5, 12));
+  assert.equal(JSON.stringify(Object.values(state.items)), before);
 });
 
 test("the thirteenth miss is also due tomorrow, not months away", () => {
@@ -759,10 +816,12 @@ test("the thirteenth miss is also due tomorrow, not months away", () => {
 test("a correction answered wrong goes to the back, and right takes the item off", () => {
   let state = emptyState();
   for (const x of [id(0), id(1), id(2)]) state = review(state, x, "unknown", T);
-  state = correct(state, id(0), "wrong", T);
-  assert.deepEqual(correctionItems(state, T, ALL), [id(1), id(2), id(0)]);
-  state = correct(state, id(1), "nearly", T);
-  assert.deepEqual(correctionItems(state, T, ALL), [id(2), id(0)]);
+  const [a, b, c] = correctionItems(state, T, ALL);
+  assert.ok(a && b && c);
+  state = correct(state, a, "wrong", T);
+  assert.deepEqual(correctionItems(state, T, ALL), [b, c, a]);
+  state = correct(state, b, "nearly", T);
+  assert.deepEqual(correctionItems(state, T, ALL), [c, a]);
   const same = correct(state, id(5), "right", T);
   assert.deepEqual(
     same,
@@ -776,7 +835,11 @@ test("an item that was right and later wrong is corrected in the order of its fi
   state = review(state, id(0), "right", T);
   state = review(state, id(1), "wrong", T);
   state = review(state, id(0), "wrong", T);
-  assert.deepEqual(correctionItems(state, T, ALL), [id(1), id(0)]);
+  assert.deepEqual(state.daily.missed, [id(1), id(0)]);
+  assert.deepEqual(
+    [...correctionItems(state, T, ALL)].sort(),
+    [id(0), id(1)].sort(),
+  );
 });
 
 test("a second miss of the same item keeps its place and does not list it twice", () => {
@@ -784,7 +847,11 @@ test("a second miss of the same item keeps its place and does not list it twice"
   state = review(state, id(0), "wrong", T);
   state = review(state, id(1), "wrong", T);
   state = review(state, id(0), "unknown", T);
-  assert.deepEqual(correctionItems(state, T, ALL), [id(0), id(1)]);
+  assert.deepEqual(state.daily.missed, [id(0), id(1)]);
+  assert.deepEqual(
+    [...correctionItems(state, T, ALL)].sort(),
+    [id(0), id(1)].sort(),
+  );
   assert.equal(at(state, id(0)).wrong, 1);
   assert.equal(at(state, id(0)).unknown, 1);
 });
