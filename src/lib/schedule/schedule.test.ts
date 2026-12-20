@@ -1431,6 +1431,26 @@ test("the simulated learner never gets more than 48 reviews a day, in any patter
   }
 });
 
+test('the simulation says "not recovered" when the pile never clears, and a number when it does', () => {
+  // The month away is days 60 to 89. Six days after it are not enough to clear the pile (it
+  // takes 9 days in the full run).
+  const short = simulate({
+    seed: 7,
+    accuracy: 0.8,
+    pattern: "month",
+    days: 96,
+  });
+  assert.equal(short.daysToClear, "not recovered");
+  assert.equal(short.daysToNewAgain, "not recovered");
+  const full = simulate({ seed: 7, accuracy: 0.8, pattern: "month" });
+  assert.equal(typeof full.daysToClear, "number");
+  assert.ok(Number(full.daysToClear) >= 1);
+  // No break: nothing to recover from, and the answer is 0, not "not recovered".
+  const none = simulate({ seed: 7, accuracy: 0.8, pattern: "daily" });
+  assert.equal(none.daysToClear, 0);
+  assert.equal(none.daysToNewAgain, 0);
+});
+
 test("in the simulation no item is more than 2 days overdue when the learner studies every day", () => {
   for (const accuracy of [0, 0.7, 0.9]) {
     const r = simulate({ seed: 3, accuracy, pattern: "daily" });

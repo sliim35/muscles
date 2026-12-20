@@ -31,6 +31,9 @@ export function lostItems(
   return [...known].filter((x) => state.items[x] === undefined);
 }
 
+/** What a recovery time says when the run ended before the learner recovered. Never 0. */
+export const NOT_RECOVERED = "not recovered";
+
 export type Pattern = "daily" | "week" | "month" | "reopen3" | "allMiss";
 
 /** The learner is away on days [from, from + length) of the 180. */
@@ -75,10 +78,16 @@ export interface SimulationResult {
   peakItems: number;
   /** Most items due at the start of a day. */
   peakPile: number;
-  /** Days from the end of the break until the pile fits one day. 0 for no break. */
-  daysToClear: number;
-  /** Days from the end of the break until new items were offered again. 0 for no break. */
-  daysToNewAgain: number;
+  /**
+   * Days from the end of the break until the pile fits one day. 0 for no break, and
+   * "not recovered" when the run ends before it does.
+   */
+  daysToClear: number | typeof NOT_RECOVERED;
+  /**
+   * Days from the end of the break until new items were offered again. 0 for no break, and
+   * "not recovered" when the run ends before they were.
+   */
+  daysToNewAgain: number | typeof NOT_RECOVERED;
   /** Items the learner has met by the end. */
   itemsMet: number;
   /** The longest an item was overdue when it was asked, in days. */
@@ -121,6 +130,7 @@ export function simulate(options: {
   let peakItems = 0;
   let peakCorrections = 0;
   let peakPile = 0;
+  // 0 means "no break". With a break, a time of 0 means "not found yet".
   let daysToClear = 0;
   let daysToNewAgain = 0;
   let maxLateDays = 0;
@@ -182,8 +192,10 @@ export function simulate(options: {
     peakCorrections,
     peakItems,
     peakPile,
-    daysToClear,
-    daysToNewAgain,
+    daysToClear:
+      awayLength > 0 && daysToClear === 0 ? NOT_RECOVERED : daysToClear,
+    daysToNewAgain:
+      awayLength > 0 && daysToNewAgain === 0 ? NOT_RECOVERED : daysToNewAgain,
     itemsMet: met,
     itemsIntroduced: known.size,
     maxLateDays,
