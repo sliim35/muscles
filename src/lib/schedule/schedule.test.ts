@@ -585,6 +585,42 @@ test("bad example: an import that claims correction attempts on a day without a 
   assert.deepEqual(roundTrip(s), s);
 });
 
+test("bad example: a missed item must have a one-day interval and must have been reviewed on the recorded day", () => {
+  // Each state is otherwise consistent: dates agree, the recorded day is the latest review.
+  const listed = (items: Record<string, ItemState>, missed: string[]) =>
+    JSON.parse(JSON.stringify(stateOf(items, { missed }))) as unknown;
+  // A failed counter and a two-day interval whose due day agrees with it.
+  assert.throws(
+    () => parseState(listed({ [id(0)]: item(2, T, { wrong: 1 }) }, [id(0)])),
+    /failed today/,
+  );
+  // Failed, a one-day interval, but last reviewed the day before the recorded day.
+  assert.throws(
+    () =>
+      parseState(
+        listed(
+          {
+            [id(0)]: item(1, T - 1, { wrong: 1 }),
+            [id(1)]: item(5, T),
+          },
+          [id(0)],
+        ),
+      ),
+    /not reviewed on the recorded day/,
+  );
+  // The same two states without the fault are accepted.
+  assert.doesNotThrow(() =>
+    parseState(listed({ [id(0)]: item(1, T, { wrong: 1 }) }, [id(0)])),
+  );
+  assert.doesNotThrow(() =>
+    parseState(
+      listed({ [id(0)]: item(1, T, { wrong: 1 }), [id(1)]: item(5, T) }, [
+        id(0),
+      ]),
+    ),
+  );
+});
+
 const item0Path = (field: string) => ["items", id(0), field];
 
 test("a stability at the model's minimum and maximum is accepted and can be reviewed", () => {
