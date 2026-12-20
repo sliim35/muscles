@@ -132,4 +132,28 @@ test.describe("loading", () => {
       "true",
     );
   });
+
+  for (const [lang, where, title, next] of [
+    ["en", "about", "Infraspinatus muscle", "Teres minor muscle"],
+    ["ru", "credits", "Подостная мышца", "Малая круглая мышца"],
+  ] as const)
+    test(`a muscle chosen with the keyboard in the search on ${where} (${lang}) opens the Atlas with it, its title has the focus and N works at once`, async ({
+      page,
+    }) => {
+      await page.goto(`/${lang}/${where}/`);
+      await waitForHook(page);
+      const search = page.getByRole("combobox");
+      await search.focus();
+      await page.keyboard.type(lang === "en" ? "Infraspin" : "Подост");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(new RegExp(`/${lang}/$`));
+      await loaded(page);
+      const h1 = page.getByRole("heading", { level: 1 });
+      await expect(h1).toHaveText(title);
+      await expect(h1).toBeFocused();
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await page.keyboard.press("KeyN");
+      await expect(h1).toHaveText(next);
+    });
 });
