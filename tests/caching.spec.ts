@@ -1,9 +1,146 @@
-import { existsSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 // What the browser is told about caching decides whether a returning learner downloads the 3D files again.
-// These run against `wrangler dev`, which applies `public/_headers` the way the deployed site does.
+// A 3D file may be cached for a year only if its name carries a hash of its content, because then it never
+// changes under one name. The tests below check the rule in `public/_headers`, the names and hashes of the
+// real files, and the answers of `wrangler dev`, which applies `_headers` the way the deployed site does.
+// Test data lives in memory only, so it can never reach `dist` or a release.
 const immutable = "public, max-age=31556952, immutable";
+const revalidates = /(^|,\s*)(max-age=0|no-cache)(\s*,|$)/;
+
+interface Rule {
+  pattern: string;
+  cacheControl: string[];
+}
+
+/** Reads the `_headers` format: a path on its own line, then indented `Name: value` lines. */
+function parseHeaders(text: string): Rule[] {
+  const rules: Rule[] = [];
+  for (const line of text.split("\n")) {
+    if (line.trim() === "" || line.trim().startsWith("#")) continue;
+    if (!/^\s/.test(line)) {
+      rules.push({ pattern: line.trim(), cacheControl: [] });
+    } else {
+      const [name, ...rest] = line.trim().split(":");
+      if (name?.toLowerCase() === "cache-control")
+        rules.at(-1)?.cacheControl.push(rest.join(":").trim());
+    }
+  }
+  return rules;
+}
+
+/** All Cache-Control values the rules give to one path. `*` matches any text. */
+function cacheControlFor(rules: Rule[], path: string): string[] {
+  return rules
+    .filter((rule) =>
+      new RegExp(
+        `^${rule.pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`,
+      ).test(path),
+    )
+    .flatMap((rule) => rule.cacheControl);
+}
+
+/** Problems with the rules for a given list of model file names. Empty means the rules are right. */
+function checkRules(headersText: string, glbNames: string[]): string[] {
+  const rules = parseHeaders(headersText);
+  const problems: string[] = [];
+  for (const name of glbNames) {
+    const got = cacheControlFor(rules, `/models/${name}`);
+    if (got.length !== 1 || got[0] !== immutable)
+      problems.push(`${name} gets [${got.join(" | ")}], not [${immutable}]`);
+  }
+  const manifest = cacheControlFor(rules, "/models/manifest.json");
+  if (manifest.length > 0)
+    problems.push(
+      `manifest.json gets [${manifest.join(" | ")}], and must keep the revalidating default`,
+    );
+  const script = cacheControlFor(rules, "/_astro/index.abc123.js");
+  if (script.length !== 1 || script[0] !== immutable)
+    problems.push(`/_astro files get [${script.join(" | ")}]`);
+  return problems;
+}
+
+/** Problems with model files: each name must end in the first 12 hex digits of the SHA-256 of its bytes. */
+function checkModelFiles(files: { name: string; bytes: Buffer }[]): string[] {
+  const problems: string[] = [];
+  for (const { name, bytes } of files) {
+    const named = /\.([0-9a-f]{12})\.glb$/.exec(name)?.[1];
+    if (!named) {
+      problems.push(`${name} has no hash in its name`);
+      continue;
+    }
+    const actual = createHash("sha256")
+      .update(bytes)
+      .digest("hex")
+      .slice(0, 12);
+    if (named !== actual)
+      problems.push(`${name} says ${named}, its content is ${actual}`);
+  }
+  return problems;
+}
+
+function glbFilesIn(directory: string): { name: string; bytes: Buffer }[] {
+  if (!existsSync(directory)) return [];
+  return readdirSync(directory)
+    .filter((name) => name.endsWith(".glb"))
+    .map((name) => ({ name, bytes: readFileSync(`${directory}/${name}`) }));
+}
+
+const headersFile = readFileSync("public/_headers", "utf8");
+const sample = Buffer.from("a model");
+const sampleHash = createHash("sha256")
+  .update(sample)
+  .digest("hex")
+  .slice(0, 12);
+const sampleName = `arm.${sampleHash}.glb`;
+
+test("the rules in public/_headers fit hashed model names", () => {
+  expect(checkRules(headersFile, [sampleName])).toEqual([]);
+});
+
+test("a changed rule is caught", () => {
+  const withoutModelRule = headersFile.replace(
+    /\/models\/\*\.glb\n\s+Cache-Control:.*\n/,
+    "",
+  );
+  expect(withoutModelRule).not.toBe(headersFile);
+  expect(checkRules(withoutModelRule, [sampleName]).length).toBeGreaterThan(0);
+
+  const shorter = headersFile.replace(
+    /(\/models\/\*\.glb\n\s+Cache-Control: public, max-age=)\d+/,
+    "$13600",
+  );
+  expect(shorter).not.toBe(headersFile);
+  expect(checkRules(shorter, [sampleName]).length).toBeGreaterThan(0);
+
+  const manifestAsWell = `${headersFile}\n/models/manifest.json\n  Cache-Control: public, max-age=31556952\n`;
+  expect(checkRules(manifestAsWell, [sampleName]).length).toBeGreaterThan(0);
+});
+
+test("a model file without a correct hash is caught", () => {
+  expect(checkModelFiles([{ name: sampleName, bytes: sample }])).toEqual([]);
+  expect(checkModelFiles([{ name: "arm.glb", bytes: sample }])).toHaveLength(1);
+  expect(
+    checkModelFiles([{ name: "arm.000000000000.glb", bytes: sample }]),
+  ).toHaveLength(1);
+  expect(
+    checkModelFiles([{ name: sampleName, bytes: Buffer.from("changed") }]),
+  ).toHaveLength(1);
+});
+
+test("every 3D file in the project has a hash that matches its content", () => {
+  // Nothing to look at until the 3D files arrive with issue 6. Then each one is checked, hashed or not.
+  const files = [...glbFilesIn("public/models"), ...glbFilesIn("dist/models")];
+  expect(checkModelFiles(files)).toEqual([]);
+  expect(
+    checkRules(
+      headersFile,
+      files.map((file) => file.name),
+    ),
+  ).toEqual([]);
+});
 
 test("built script and style files are cached for a year", async ({
   request,
@@ -16,20 +153,17 @@ test("built script and style files are cached for a year", async ({
   expect(response.headers()["cache-control"]).toBe(immutable);
 });
 
-// The 3D files arrive with issue 6. Until then there is nothing to serve, so the check waits.
-const models = existsSync("dist/models") ? readdirSync("dist/models") : [];
-const hashed = models.filter((name) => /\.[0-9a-f]{12}\.glb$/.test(name));
-
-test("hashed 3D files are cached for a year, the manifest is not", async ({
+test("served 3D files are cached for a year and the manifest is revalidated", async ({
   request,
 }) => {
-  test.skip(hashed.length === 0, "no 3D files in the build yet (issue 6)");
-  for (const name of hashed) {
+  const served = glbFilesIn("dist/models");
+  test.skip(served.length === 0, "no 3D files in the build yet (issue 6)");
+  for (const { name } of served) {
     const response = await request.get(`/models/${name}`);
     expect(response.status()).toBe(200);
     expect(response.headers()["cache-control"]).toBe(immutable);
   }
   const manifest = await request.get("/models/manifest.json");
   expect(manifest.status()).toBe(200);
-  expect(manifest.headers()["cache-control"]).not.toContain("immutable");
+  expect(manifest.headers()["cache-control"]).toMatch(revalidates);
 });

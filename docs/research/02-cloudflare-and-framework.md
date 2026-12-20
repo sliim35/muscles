@@ -5,12 +5,12 @@ Checked on 2026-12-20 against live docs, package registries and issue trackers. 
 
 ## 1. Recommendation
 
-**Build a static Astro 7 site with one persistent React island for the 3D viewer. Deploy it to Cloudflare Workers static assets, and serve the GLB models from R2 on a custom domain.**
+**Build a static Astro 7 site with one persistent React island for the 3D viewer. Deploy it to Cloudflare Workers static assets, and serve the GLB models from R2 on a custom domain.** _(Replaced by [decision 0006](../decisions/0006-releases-and-previews.md): the models are served with the site and R2 waits.)_
 
 - Prerender every lesson page in Russian and English. Use no Astro Cloudflare adapter and no Worker code at first.
 - Keep progress in IndexedDB, with export and import from day one.
 - Add a small `/api/*` Worker with D1 only when sync is really needed.
-- Use GitHub Actions for tests and deploys, and Worker Previews for a URL per pull request.
+- Use GitHub Actions for tests and deploys, and Worker Previews for a URL per pull request. _(Replaced by [decision 0006](../decisions/0006-releases-and-previews.md): GitHub Actions only runs the tests; Cloudflare Workers Builds deploys and makes the Previews.)_
 
 Two things must be tested before building on this:
 
@@ -173,7 +173,7 @@ Store an append-only log of reviews with client-generated IDs and recompute card
 | PR preview comment    | Short workflow step ([example](https://developers.cloudflare.com/workers/previews/examples/))                                                                                                                                                                                                        | Automatic for GitHub and GitLab                                                                                                                  |
 | Block deploy on tests | Full control                                                                                                                                                                                                                                                                                         | Limited to what the build command runs (judgement)                                                                                               |
 
-**Use GitHub Actions.** Browser tests need to gate the deploy.
+**Use GitHub Actions.** Browser tests need to gate the deploy. _(Replaced by [decision 0006](../decisions/0006-releases-and-previews.md): Cloudflare does not wait for the tests, so the rule on `main` gates the deploy.)_
 
 ### 6.2 Previews, rollback and secrets
 
