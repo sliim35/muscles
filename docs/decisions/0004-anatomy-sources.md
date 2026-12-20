@@ -15,9 +15,11 @@
 3. **Gray 1918:** historical support and whole-body fallback. It counts as an independent source when it states the assertion. Its limits: older terms, a single levator ani, nerve roots that differ from modern ones, and public domain in the United States only.
 4. **Wikipedia and Wikidata never count.** They help to find things. They are not registered.
 5. **One decision for each assertion**, from one outcome for each source (agrees, differs, silent, not independent, not found):
-   - **publish:** two independent sources agree and no current source differs.
-   - **publish with a reason:** two independent current sources agree and another differs. Name it and say why it loses (for example: it is older, it contradicts itself, it states a different part).
+   - **publish:** two independent sources agree and no source, of any age, differs.
+   - **publish with a reason:** two independent current sources agree and any other source, also a historical one, differs. Name it and say why it loses (for example: it is older, it contradicts itself, it states a different part).
    - **gap:** everything else.
+
+   The three outcomes exclude each other: if any source differs, "publish" is not available.
 
    "Silent" never counts for or against. The reviewer repeats the same procedure and must reach the same decision.
 6. **A gap is not published.** It is listed in the pull request: assertion, sources opened, reason.

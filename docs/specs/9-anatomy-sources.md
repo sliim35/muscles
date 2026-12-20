@@ -18,9 +18,11 @@ A fact is one of five kinds: origin, insertion, nerve, artery, action. It lives 
    | not found | The locator does not show it. Say so only after searching with line breaks and hyphens removed |
 
 3. Decide for each assertion:
-   - **publish:** at least two independent sources agree and no current source differs.
-   - **publish with a reason:** two independent current sources agree and another differs. Name the one that differs and say why it loses.
+   - **publish:** at least two independent sources agree and no source, of any age, differs.
+   - **publish with a reason:** two independent current sources agree and any other source, also a historical one such as Gray, differs. Name it and say why it loses.
    - **gap:** everything else, including one source only.
+
+   The outcomes exclude each other: if any source differs, "publish" is not available.
 
    "Silent" never counts. A gap is listed in the pull request description (assertion, sources opened, reason) and is not in the data.
 4. A passage counts for what it states, not for the title of its chapter. A regional or group chapter counts when it names this muscle and states the assertion.
