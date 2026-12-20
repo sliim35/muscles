@@ -13,9 +13,12 @@ Open `index.html` from the disk. Nothing has to be installed.
 | `id` | the muscle that is open, for example `ta2-2469`. Without it the biceps brachii muscle, `ta2-2464` |
 | `state` | `loading`, `error`, `empty`; `sample` with `m=explore` and an `id`: a type sample of that muscle's names |
 | `result` | the kind of feedback: `right`, `nearly`, `other` (without it), `unknown`, `skip` |
-| `named`, `said` | with `result=other` the muscle that was named, without it `ta2-2469`; the text that the learner typed |
+| `named` | with `result=other` the muscle that was named, without it `ta2-2469`. Several IDs with commas for a name that several muscles share: `ta2-2532,ta2-2685`. An ID that the records do not have turns the result into `unknown` |
+| `said` | the text that the learner typed |
 | `n` | the number of the question, 1 to 18 |
+| `fix`, `tries` | the corrections after the last question: how many misses are left (1 to 3), and how many of the 12 attempts of the day are used |
 | `end` | with `m=end`: `early` for a session that was left |
+| `answered`, `over` | with `m=end`: how many answers count in a session that was left; how many misses got no correction in one that is finished |
 | `bright` | `1`: the brighter stage for a bright room |
 
 ## What is real and what is a sample
@@ -24,7 +27,7 @@ Open `index.html` from the disk. Nothing has to be installed.
 - **The model is not three.js.** The pictures in `img/` are stills, and the camera is a 2D move over them. The live stage is `src/components/viewer/`.
 - **One muscle has pictures:** the biceps brachii muscle, and the brachialis muscle for the comparison. Any other muscle opens with its names, the model at rest and a note that the prototype has no picture of it. No name is ever put on the picture of another muscle.
 - **No anatomy facts.** Every fact row says "To come". The numbers on the Today screen and at the end of a session are samples.
-- **The answer checker is a stand-in** for `src/lib/answers`, and the sample session starts at question 17 of 18.
+- **The answer checker is a stand-in** for `src/lib/answers`. The sample session starts at question 17 of 18 and has three misses to correct after question 18.
 
 ## Checks and pictures
 
@@ -32,10 +35,10 @@ Open `index.html` from the disk. Nothing has to be installed.
 node docs/design/stage/make-names.mjs         # after the records change; then pnpm format
 node docs/design/stage/capture.mjs            # every check, and the pictures in screenshots/
 node docs/design/stage/capture.mjs tablet     # only pictures whose names contain "tablet"
-node docs/design/stage/capture.mjs --walk     # only the self-test, the keyboard walk and motion
+node docs/design/stage/capture.mjs --walk     # the self-test, the keyboard walks, every name and motion
 ```
 
-The command opens every screen and state in both languages at eight sizes from 1024 px wide, with a mouse and with touch, and the five screens once as a desktop zoomed to 200%. Its header lists what it fails on, and the spec lists what it does not check. It must end with "no problems found". Phones are postponed and are not opened.
+The command opens every screen and state in both languages at eight sizes from 1024 px wide, with a mouse and with touch, and the five screens once as a desktop zoomed to 200%. It then walks a session by keyboard and reads every name of the records as a type sample. Its header lists what it fails on, and the spec lists what it does not check. It must end with "no problems found". Phones are postponed and are not opened.
 
 ## The pictures
 
