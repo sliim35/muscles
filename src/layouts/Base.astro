@@ -66,9 +66,11 @@ const t = messages[lang];
       <p>{t.viewerNoJs}</p>
     </noscript>
     {page === "atlas" && <noscript><main id="main"><h1>{t.atlas.regionTitle}</h1><p>{t.homeIntro}</p></main></noscript>}
-    {page !== "atlas" && <main id="main"><slot /></main>}
     {page === "atlas"
       ? <noscript><footer class="foot"><p>{t.notice}</p><p><a href={getRelativeLocaleUrl(lang, "credits/")}>{t.navCredits}</a></p></footer></noscript>
-      : <footer class="foot"><p>{t.notice}</p><p><a href={getRelativeLocaleUrl(lang, "credits/")} aria-current={page === "credits" ? "page" : undefined}>{t.navCredits}</a></p></footer>}
+      : <div class="column page">
+          <main id="main"><slot /></main>
+          <footer class="foot"><p>{t.notice}</p><p><a href={getRelativeLocaleUrl(lang, "credits/")} aria-current={page === "credits" ? "page" : undefined}>{t.navCredits}</a></p></footer>
+        </div>}
   </body>
 </html>

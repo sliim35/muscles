@@ -1108,6 +1108,14 @@ main button {
 .name-other[lang] {
   font-size: var(--fs-lead);
 }
+/* The other pages use the same column: the text, and under it the notice and the credit, on the first screen if the text is short. */
+.page main {
+  padding-top: clamp(20px, 4vh, 40px);
+}
+/* The header is drawn by the script: its place is kept free, so that the text does not jump. */
+body:not(:has(header)) .page {
+  margin-top: var(--head);
+}
 .about-text {
   max-width: 34ch;
   margin-top: 20px;

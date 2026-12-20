@@ -70,7 +70,7 @@ export const ru: Messages = {
     langNames: { ru: "Русский", en: "English" },
     langShort: { ru: "RU", en: "EN" },
     keyEsc: "Esc",
-    viewsHint: "Тяните, чтобы вращать. Колесо, щипок, + или - — масштаб.",
+    viewsHint: "Тяните, чтобы вращать. Масштаб: колесо, щипок, + и −.",
     zoomIn: "Приблизить",
     zoomOut: "Отдалить",
     loadingTitle: "Загружаем 3D-модель",

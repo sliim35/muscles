@@ -143,7 +143,9 @@ test.describe("loading", () => {
       await page.goto(`/${lang}/${where}/`);
       await waitForHook(page);
       const search = page.getByRole("combobox");
-      await search.focus();
+      // The field shows this key on every page.
+      await page.keyboard.press("Slash");
+      await expect(search).toBeFocused();
       await page.keyboard.type(lang === "en" ? "Infraspin" : "Подост");
       await page.keyboard.press("ArrowDown");
       await page.keyboard.press("Enter");

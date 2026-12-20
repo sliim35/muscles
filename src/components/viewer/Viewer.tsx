@@ -524,7 +524,6 @@ export default function Viewer(props: ViewerProps) {
 
   // ---- the keyboard ----
   useEffect(() => {
-    if (page !== "atlas") return;
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const el = e.target as HTMLElement | null;
@@ -534,7 +533,8 @@ export default function Viewer(props: ViewerProps) {
         searchRef.current?.focus();
         return;
       }
-      if (typing) return;
+      // The search is on every page, the other keys belong to the Atlas.
+      if (typing || page !== "atlas") return;
       const v = VIEW_KEYS.indexOf(e.code);
       if (v >= 0) goView(VIEWS[v] as ViewName);
       else if (e.code === "KeyR") reset();

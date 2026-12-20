@@ -130,6 +130,37 @@ for (const where of ["", "about/", "credits/"])
     expect(await page.locator(".foot a").count()).toBeGreaterThan(0);
   });
 
+// The model stands on these pages too, so its credit and the AI notice belong on the first screen, in the text column.
+for (const lang of langs)
+  test(`the about page in ${lang} shows the AI notice and the model credit without scrolling`, async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), "desktop layout");
+    for (const size of [
+      { width: 1024, height: 768 },
+      { width: 1440, height: 900 },
+    ]) {
+      await page.setViewportSize(size);
+      await page.goto(`/${lang}/about/`);
+      const h1 = page.getByRole("heading", { level: 1 });
+      const early = await h1.boundingBox();
+      await expect(page.getByRole("banner")).toBeVisible();
+      const header = await page.getByRole("banner").boundingBox();
+      const title = await h1.boundingBox();
+      expect(title, "the text does not jump when the header comes").toEqual(
+        early,
+      );
+      const foot = page.getByRole("contentinfo");
+      await expect(foot).toContainText(messages[lang].notice);
+      await expect(foot.getByRole("link")).toBeInViewport({ ratio: 1 });
+      const box = await foot.boundingBox();
+      if (!title || !header || !box) throw new Error("no layout");
+      expect(box.x).toBeCloseTo(title.x, 0);
+      expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+      expect(title.y - header.y - header.height).toBeGreaterThanOrEqual(16);
+    }
+  });
+
 // Forced colours: the pin's dot and line are drawn in system colours that differ from the stage behind them.
 test("in forced colours the pin's dot and line are visible", async ({
   page,
