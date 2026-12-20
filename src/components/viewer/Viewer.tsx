@@ -574,7 +574,7 @@ export default function Viewer(props: ViewerProps) {
         const column =
           document.querySelector("main")?.getBoundingClientRect().right ??
           box.left;
-        const besideViews = keep && y + h / 2 > keep.top - 8;
+        const besideViews = keep && y + h / 2 > keep.top - 12;
         const room = {
           right: (besideViews ? keep.left : box.right) - 12 - x,
           left: x - column - 12,
@@ -591,19 +591,38 @@ export default function Viewer(props: ViewerProps) {
           line = room[side] - fixed;
         } else {
           // No room on either side: the card rides above the view controls.
-          if (keep) lift = Math.min(0, keep.top - 8 - (y + h / 2));
+          if (keep) lift = Math.min(0, keep.top - 12 - (y + h / 2));
           line = Math.max(
             shortest,
             Math.min(longest, box.right - 12 - x - fixed),
           );
         }
         pin.style.setProperty("--line", `${line}px`);
+        // One safe area, 12 px from every edge: the header above, the window edge below, the text column and the
+        // controls at the sides. The card is moved inside it, and its line stays joined to it.
+        const header = document.querySelector(".top")?.getBoundingClientRect();
+        const minTop = Math.max(header?.bottom ?? 0, box.top) + 12;
+        const maxBottom = box.bottom - 12;
+        const top = y - h / 2 + lift;
+        if (top < minTop) lift += minTop - top;
+        else if (top + h > maxBottom) lift -= top + h - maxBottom;
+        if (lift > 0 || lift < 0) {
+          // A card lifted off its dot needs the way down to the dot; keep the tangle out of the controls.
+          if (
+            keep &&
+            y + h / 2 + lift > keep.top - 12 &&
+            x + fixed > keep.left - 12
+          )
+            lift = Math.min(lift, keep.top - 12 - (y + h / 2));
+        }
       } else {
         pin.style.removeProperty("--line");
         if (box && box.right - 12 - (box.left + spot.x) < pin.offsetWidth + 12)
           side = "left";
       }
       pin.style.setProperty("--lift", `${lift}px`);
+      pin.style.setProperty("--up", `${Math.max(0, -lift)}px`);
+      pin.style.setProperty("--down", `${Math.max(0, lift)}px`);
       pin.dataset.behind = spot.behind ? "1" : "0";
       pin.dataset.side = side;
       pin.dataset.on = "1";

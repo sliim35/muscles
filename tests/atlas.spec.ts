@@ -968,50 +968,72 @@ async function underWithout(
 }
 
 test.describe("pins and text", () => {
-  // Russian names are the longest, so their cards need the most room.
-  for (const size of [
-    { width: 1024, height: 768 },
-    { width: 1280, height: 720 },
-  ])
-    test(`the name card of every muscle is clear of the text column, the view controls and the header, in Russian (${size.width}x${size.height})`, async ({
-      page,
-    }) => {
-      test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
-      test.setTimeout(240_000);
-      await page.setViewportSize(size);
-      await open(page, "ru", true);
-      const touching: string[] = [];
-      let cards = 0;
-      for (const m of list) {
-        await press(page, "KeyN");
-        await expect(heading(page)).toHaveText(nameOf(m.id, "ru"));
-        await settle(page);
-        if (!m.shaped) continue;
-        await expect(page.locator(".pin")).toHaveAttribute("data-on", "1");
-        cards++;
-        const where = await page.evaluate(() => {
-          const rect = (s: string) =>
-            (document.querySelector(s) as Element).getBoundingClientRect();
-          const card = rect(".pin-label");
-          const gap = 4;
-          const hit = ["main", ".views", "header"].filter((s) => {
-            const r = rect(s);
-            return (
-              card.left < r.right + gap &&
-              card.right > r.left - gap &&
-              card.top < r.bottom + gap &&
-              card.bottom > r.top - gap
-            );
+  // Russian names are the longest, so their cards need the most room; English is checked too.
+  for (const lang of ["ru", "en"] as const)
+    for (const size of [
+      { width: 1024, height: 768 },
+      { width: 1280, height: 720 },
+    ])
+      test(`the name card of every muscle keeps 12 px from the text column, the view controls, the header and the window edge, in ${lang} (${size.width}x${size.height})`, async ({
+        page,
+      }) => {
+        test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
+        test.setTimeout(300_000);
+        await page.setViewportSize(size);
+        await open(page, lang, true);
+        const touching: string[] = [];
+        let cards = 0;
+        for (const m of list) {
+          await press(page, "KeyN");
+          await expect(heading(page)).toHaveText(nameOf(m.id, lang));
+          await settle(page);
+          if (!m.shaped) continue;
+          await expect(page.locator(".pin")).toHaveAttribute("data-on", "1");
+          cards++;
+          const where = await page.evaluate(() => {
+            const rect = (sel: string) =>
+              (document.querySelector(sel) as Element).getBoundingClientRect();
+            const card = rect(".pin-label");
+            const gap = 12 - 0.5;
+            const hit = ["main", ".views", "header"].filter((sel) => {
+              const r = rect(sel);
+              return (
+                card.left < r.right + gap &&
+                card.right > r.left - gap &&
+                card.top < r.bottom + gap &&
+                card.bottom > r.top - gap
+              );
+            });
+            if (
+              card.right > innerWidth - gap ||
+              card.bottom > innerHeight - gap ||
+              card.left < gap
+            )
+              hit.push("edge");
+            // The line stays joined to the card: the dot's row lies within the card's height.
+            const dot = rect(".pin-dot");
+            const mid = dot.top + dot.height / 2;
+            const joined =
+              mid >= card.top - 1 - 0.5 && mid <= card.bottom + 1 + 0.5;
+            const connector =
+              Number.parseFloat(
+                getComputedStyle(
+                  document.querySelector(".pin") as Element,
+                ).getPropertyValue("--up") || "0",
+              ) +
+              Number.parseFloat(
+                getComputedStyle(
+                  document.querySelector(".pin") as Element,
+                ).getPropertyValue("--down") || "0",
+              );
+            if (!joined && connector === 0) hit.push("line cut off");
+            return hit;
           });
-          if (card.right > innerWidth || card.bottom > innerHeight)
-            hit.push("edge");
-          return hit;
-        });
-        if (where.length) touching.push(`${nameOf(m.id, "ru")}: ${where}`);
-      }
-      expect(cards).toBe(list.filter((m) => m.shaped).length);
-      expect(touching).toEqual([]);
-    });
+          if (where.length) touching.push(`${nameOf(m.id, lang)}: ${where}`);
+        }
+        expect(cards).toBe(list.filter((m) => m.shaped).length);
+        expect(touching).toEqual([]);
+      });
   for (const size of [
     { width: 1440, height: 900 },
     { width: 1024, height: 768 },

@@ -1002,6 +1002,22 @@ main button {
   line-height: 1.25;
   text-wrap: balance;
   transform: translateY(var(--lift, 0px));
+  position: relative;
+}
+/* When the card is lifted off its dot, the line goes on along the edge of the card, so that they stay joined. */
+.pin-label::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: calc(50% - var(--down, 0px));
+  width: 1px;
+  height: calc(var(--up, 0px) + var(--down, 0px));
+  background: var(--bone);
+  opacity: 0.62;
+}
+.pin[data-side="left"] .pin-label::before {
+  left: auto;
+  right: -1px;
 }
 .pin-label b {
   font-size: 0.9375rem;
