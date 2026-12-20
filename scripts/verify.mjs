@@ -1,11 +1,17 @@
 // The definition of done. Steps in one row run at the same time; every step must exist and pass.
+// GitHub runs the browser tests on several machines (.github/workflows/verify.yml), so there `--without-browser` is set.
 import { spawn } from "node:child_process";
 
 const rows = [
   ["lint", "check:agents", "check:muscles", "check:models", "test:unit"],
   ["build"],
   ["typecheck", "check:deploy", "test:e2e"],
-];
+].map((row) =>
+  row.filter(
+    (step) =>
+      step !== "test:e2e" || !process.argv.includes("--without-browser"),
+  ),
+);
 
 function run(step) {
   return new Promise((done) => {
