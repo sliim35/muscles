@@ -233,6 +233,7 @@ test.describe("select", () => {
     page,
     context,
   }) => {
+    test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
     test.setTimeout(300_000);
     const lang: Lang = "en";
     await open(page, lang, true);
@@ -354,62 +355,6 @@ test.describe("select", () => {
       right++;
     }
     expect(right).toBe(50);
-    await doc.close();
-  });
-
-  test("select: the label's dot lies on the chosen muscle in every view and after turning", async ({
-    page,
-    context,
-  }) => {
-    test.setTimeout(120_000);
-    await open(page, "en", true);
-    const doc = await context.newPage();
-    await openTestDocument(doc);
-    const id = list.find((m) => m.shaped)?.id as string;
-    await page
-      .getByRole("button", { name: "Start with the first muscle" })
-      .click();
-    await expect(heading(page)).toHaveText(nameOf(id, "en"));
-    const box = await page.locator("canvas").boundingBox();
-    if (!box) throw new Error("no canvas");
-
-    const check = async (label: string, mustShow: boolean) => {
-      await settle(page);
-      const pin = page.locator(".pin");
-      const behind = await pin.getAttribute("data-behind");
-      if (mustShow) expect(behind, label).toBe("0");
-      if (behind === "1") return;
-      expect(await pin.getAttribute("data-on"), label).toBe("1");
-      const dot = await page.locator(".pin-dot").boundingBox();
-      if (!dot) throw new Error("no dot");
-      const x = dot.x + dot.width / 2 - box.x;
-      const y = dot.y + dot.height / 2 - box.y;
-      const [under] = await underPoints(doc, await camera(page), [{ x, y }]);
-      expect(under?.what, label).toBe(id);
-      // and the label is beside the muscle, inside the stage
-      const label_ = await page.locator(".pin-label").boundingBox();
-      if (!label_) throw new Error("no label");
-      expect(label_.x, label).toBeGreaterThanOrEqual(box.x - 1);
-      expect(label_.x + label_.width, label).toBeLessThanOrEqual(
-        box.x + box.width + 1,
-      );
-    };
-
-    await check("front", true);
-    for (const v of [views[1], views[2], views[3]]) {
-      await press(page, v.key);
-      await check(v.en, v.key === "2");
-    }
-    // Turned by hand
-    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.85);
-    await page.mouse.down();
-    await page.mouse.move(
-      box.x + box.width * 0.5 + 60,
-      box.y + box.height * 0.85 + 20,
-      { steps: 6 },
-    );
-    await page.mouse.up();
-    await check("turned by hand", false);
     await doc.close();
   });
 });
@@ -606,6 +551,7 @@ test.describe("views", () => {
     test(`views: front, back, left and right by button and by key, then reset (${lang})`, async ({
       page,
     }) => {
+      test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
       test.setTimeout(120_000);
       await open(page, lang);
       const start = await camera(page);
@@ -671,6 +617,7 @@ test.describe("views", () => {
   test("views: frames are drawn only while something changes, and nothing turns by itself", async ({
     page,
   }) => {
+    test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
     await open(page, "en");
     const a = await camera(page);
     const n = await frames(page);
@@ -712,6 +659,7 @@ test.describe("screen", () => {
     test(`the screen says that only the shoulder and arm are ready, and credits the model (${lang})`, async ({
       page,
     }) => {
+      test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
       await open(page, lang);
       await expect(heading(page)).toHaveText(words[lang].region);
       await expect(
@@ -754,42 +702,6 @@ test.describe("screen", () => {
     }
   });
 
-  test("phone: the model stays in view with a muscle chosen, nothing covers it, and the page does not scroll sideways", async ({
-    page,
-  }) => {
-    test.skip(!isTouch(), "phone only");
-    await open(page, "ru", true);
-    await page.getByRole("button", { name: "Начать с первой мышцы" }).tap();
-    await settle(page);
-    const stage = await page.locator("canvas").boundingBox();
-    if (!stage) throw new Error("no canvas");
-    expect(stage.height).toBeGreaterThan(250);
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      ),
-    ).toBe(true);
-    // Which of 81 points of the stage are not the canvas: only the label of the muscle may be there.
-    const covered = await page.evaluate(() => {
-      const c = document.querySelector("canvas") as HTMLCanvasElement;
-      const r = c.getBoundingClientRect();
-      let hits = 0;
-      for (let i = 1; i < 10; i++)
-        for (let j = 1; j < 10; j++) {
-          const at = document.elementFromPoint(
-            r.left + (r.width * i) / 10,
-            r.top + (r.height * j) / 10,
-          );
-          if (at !== c && !at?.closest(".pins, .stage-note")) hits++;
-        }
-      return hits;
-    });
-    expect(covered).toBe(0);
-    expect(
-      await redPixels(page, await page.locator("canvas").screenshot()),
-    ).toBeGreaterThan(1500);
-  });
-
   test("a chosen muscle has no detectable accessibility problems", async ({
     page,
   }) => {
@@ -800,5 +712,529 @@ test.describe("screen", () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.getByRole("combobox").focus();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Pins, text and sizes from a wide tablet to a desktop. The phone is postponed (docs/specs/7-viewer.md).
+
+const luminance = (r: number, g: number, b: number) => {
+  const f = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+
+/**
+ * The worst contrast of the text in the text column against what the stage really shows behind it: the page is
+ * drawn with the text hidden, and the brightest pixel under every text box is compared with the text colour.
+ */
+async function worstTextContrast(page: Page) {
+  const hidden = await page.addStyleTag({
+    content:
+      "main *{color:transparent!important;text-decoration-color:transparent!important;border-color:transparent!important} main i{background:transparent!important}",
+  });
+  const shot = await page.screenshot();
+  const boxes = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll(
+        "main h1, main p, main button, main dd, main dt",
+      ),
+    ]
+      .filter((el) => {
+        // Text on a solid button or card stands on that, not on the stage.
+        const parts =
+          getComputedStyle(el).backgroundColor.match(/[\d.]+/g) ?? [];
+        const alpha = parts.length > 3 ? Number(parts[3]) : 1;
+        return alpha < 0.5 && (el.textContent ?? "").trim() !== "";
+      })
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          x: r.x,
+          y: r.y,
+          w: r.width,
+          h: r.height,
+          text: el.textContent?.slice(0, 20) ?? "",
+        };
+      })
+      .filter((b) => b.w > 0 && b.h > 0),
+  );
+  const worst = await page.evaluate(
+    async ({ base64, boxes }) => {
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const image = await createImageBitmap(new Blob([bytes]));
+      const dpr = image.width / window.innerWidth;
+      const context = new OffscreenCanvas(image.width, image.height).getContext(
+        "2d",
+      );
+      if (!context) throw new Error("no 2D context");
+      context.drawImage(image, 0, 0);
+      let max = 0;
+      let where = "";
+      for (const b of boxes) {
+        const x = Math.max(0, Math.floor(b.x * dpr));
+        const y = Math.max(0, Math.floor(b.y * dpr));
+        const w = Math.min(image.width - x, Math.ceil(b.w * dpr));
+        const h = Math.min(image.height - y, Math.ceil(b.h * dpr));
+        if (w <= 0 || h <= 0) continue;
+        const { data } = context.getImageData(x, y, w, h);
+        for (let i = 0; i < data.length; i += 4) {
+          const f = (v: number) => {
+            const c = v / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          };
+          const l =
+            0.2126 * f(data[i] ?? 0) +
+            0.7152 * f(data[i + 1] ?? 0) +
+            0.0722 * f(data[i + 2] ?? 0);
+          if (l > max) {
+            max = l;
+            where = b.text;
+          }
+        }
+      }
+      return { max, where };
+    },
+    { base64: shot.toString("base64"), boxes },
+  );
+  await hidden.evaluate((el) => (el as unknown as Element).remove());
+  // The palest text colour of the column is #beb5a9 (secondary text).
+  const text = luminance(0xbe, 0xb5, 0xa9);
+  return { ratio: (text + 0.05) / (worst.max + 0.05), where: worst.where };
+}
+
+/** The meshes the test's own rays must not count: those the app has drawn faint. */
+async function underWithout(
+  page: Page,
+  cam: Cam,
+  points: { x: number; y: number }[],
+  skip: string[],
+) {
+  return page.evaluate(
+    ({ cam, points, skip }) => {
+      // biome-ignore lint/suspicious/noExplicitAny: three.js runs in the browser as a module this file cannot import
+      const w = window as unknown as Record<string, any>;
+      const THREE = w.THREE;
+      const c = new THREE.PerspectiveCamera();
+      c.matrixWorldInverse.fromArray(cam.view);
+      c.matrixWorld.copy(c.matrixWorldInverse).invert();
+      c.projectionMatrix.fromArray(cam.projection);
+      c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+      const ray = new THREE.Raycaster();
+      const live = w.meshes.filter(
+        (m: { name: string }) => !skip.includes(m.name),
+      );
+      return points.map((p: { x: number; y: number }) => {
+        ray.setFromCamera(
+          new THREE.Vector2(
+            (p.x / cam.width) * 2 - 1,
+            -((p.y / cam.height) * 2 - 1),
+          ),
+          c,
+        );
+        const hit = ray.intersectObjects(live, false)[0];
+        return !hit
+          ? "none"
+          : hit.object.userData.layer === "muscles"
+            ? hit.object.userData.muscleId
+            : "bone";
+      });
+    },
+    { cam, points, skip },
+  );
+}
+
+test.describe("pins and text", () => {
+  test("every muscle with a shape, in the view chosen for it, has its pin on a visible point of that muscle, and the text keeps 4.5:1", async ({
+    page,
+    context,
+  }) => {
+    test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
+    test.setTimeout(400_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, "en", true);
+    const doc = await context.newPage();
+    await openTestDocument(doc);
+    const box = await page.locator("canvas").boundingBox();
+    if (!box) throw new Error("no canvas");
+    const report: string[] = [];
+    for (const m of list) {
+      await press(page, "KeyN");
+      await expect(heading(page)).toHaveText(nameOf(m.id, "en"));
+      await settle(page);
+      if (!m.shaped) continue;
+      const pin = page.locator(".pin");
+      const dot = await page.locator(".pin-dot").boundingBox();
+      if (!dot) throw new Error("no dot");
+      const ghosts = await api(page, (v) =>
+        (v as unknown as { ghosts(): string[] }).ghosts(),
+      );
+      const x = dot.x + dot.width / 2 - box.x;
+      const y = dot.y + dot.height / 2 - box.y;
+      expect(await pin.getAttribute("data-on"), nameOf(m.id, "en")).toBe("1");
+      expect(await pin.getAttribute("data-behind"), nameOf(m.id, "en")).toBe(
+        "0",
+      );
+      const [under] = await underWithout(
+        doc,
+        await camera(page),
+        [{ x, y }],
+        ghosts,
+      );
+      expect(under, `${nameOf(m.id, "en")} under its pin`).toBe(m.id);
+      // The card lies inside the stage and clear of the text column.
+      const card = await page.locator(".pin-label").boundingBox();
+      const column = await page.locator("main").boundingBox();
+      if (!card || !column) throw new Error("no card");
+      expect(card.x).toBeGreaterThanOrEqual(box.x);
+      expect(card.x + card.width).toBeLessThanOrEqual(box.x + box.width);
+      expect(card.x).toBeGreaterThan(column.x + Math.min(column.width, 40));
+      // Text on the model
+      const contrast = await worstTextContrast(page);
+      expect(
+        contrast.ratio,
+        `${nameOf(m.id, "en")}: ${contrast.where}`,
+      ).toBeGreaterThanOrEqual(4.5);
+      report.push(`${m.id}${ghosts.length ? " (covered)" : ""}`);
+    }
+    test.info().annotations.push({
+      type: "pins",
+      description: `${report.length} muscles checked; ${report.filter((r) => r.includes("covered")).length} needed faint covers`,
+    });
+    await doc.close();
+  });
+});
+
+const sizes = [
+  { width: 1024, height: 768 },
+  { width: 1180, height: 820 },
+  { width: 1366, height: 1024 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+];
+
+test.describe("sizes from a wide tablet to a desktop", () => {
+  test("at every size the model is beside the text, the pin is on the muscle, the text keeps 4.5:1 and targets are 44 px", async ({
+    page,
+    context,
+  }) => {
+    test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
+    test.setTimeout(300_000);
+    const doc = await context.newPage();
+    await openTestDocument(doc);
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      await open(page, "en", true);
+      const label = `${size.width}x${size.height}`;
+      await press(page, "KeyN");
+      await settle(page);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+        label,
+      ).toBe(true);
+      const box = await page.locator("canvas").boundingBox();
+      if (!box) throw new Error("no canvas");
+      const dot = await page.locator(".pin-dot").boundingBox();
+      if (!dot) throw new Error("no dot");
+      const ghosts = await api(page, (v) =>
+        (v as unknown as { ghosts(): string[] }).ghosts(),
+      );
+      const [under] = await underWithout(
+        doc,
+        await camera(page),
+        [
+          {
+            x: dot.x + dot.width / 2 - box.x,
+            y: dot.y + dot.height / 2 - box.y,
+          },
+        ],
+        ghosts,
+      );
+      expect(under, label).toBe(list[0]?.id);
+      // Targets
+      const small = await page.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            ".top a, .top button, .views button, main .btn, main .back, main .btn-small",
+          ),
+        ]
+          .map((el) => ({
+            n: el.textContent?.trim().slice(0, 20),
+            h: el.getBoundingClientRect().height,
+            w: el.getBoundingClientRect().width,
+          }))
+          .filter((b) => b.h > 0 && (b.h < 44 || b.w < 44)),
+      );
+      expect(small, label).toEqual([]);
+      const contrast = await worstTextContrast(page);
+      expect(
+        contrast.ratio,
+        `${label}: ${contrast.where}`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+    await doc.close();
+  });
+});
+
+test.describe("touch on a tablet held sideways", () => {
+  test.use({ hasTouch: true, viewport: { width: 1180, height: 820 } });
+  test("a tap chooses a muscle, one finger turns, two fingers zoom", async ({
+    page,
+    context,
+  }) => {
+    test.skip(
+      isTouch(),
+      "the phone project is postponed (docs/specs/7-viewer.md)",
+    );
+    test.setTimeout(120_000);
+    await open(page, "en", true);
+    const doc = await context.newPage();
+    await openTestDocument(doc);
+    const cam = await camera(page);
+    const box = await page.locator("canvas").boundingBox();
+    if (!box) throw new Error("no canvas");
+    // A point under which the test's own rays find a muscle that reaches the canvas.
+    const grid: { x: number; y: number }[] = [];
+    for (let y = 40; y < cam.height; y += 12)
+      for (let x = 40; x < cam.width; x += 12) grid.push({ x, y });
+    const reach = await page.evaluate(
+      ({ grid, left, top }) =>
+        grid.map(
+          (p) =>
+            document.elementFromPoint(left + p.x, top + p.y) ===
+            document.querySelector("canvas"),
+        ),
+      { grid, left: box.x, top: box.y },
+    );
+    const free = grid.filter((_, i) => reach[i]);
+    const found = await underPoints(doc, cam, free);
+    const target = found.find((p) => p.what !== "bone" && p.what !== "none");
+    if (!target) throw new Error("no muscle in the front view");
+    await page.touchscreen.tap(box.x + target.x, box.y + target.y);
+    await expect(heading(page)).toHaveText(nameOf(target.what, "en"));
+    await settle(page);
+
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (
+      type: "touchStart" | "touchMove" | "touchEnd",
+      points: { x: number; y: number }[],
+    ) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : points,
+      });
+    const cx = box.x + box.width * 0.7;
+    const cy = box.y + box.height * 0.5;
+    const before = await camera(page);
+    await touch("touchStart", [{ x: cx, y: cy }]);
+    for (let i = 1; i <= 8; i++)
+      await touch("touchMove", [{ x: cx + i * 12, y: cy + i * 3 }]);
+    await page.waitForTimeout(150);
+    await touch("touchEnd", []);
+    await settle(page);
+    const turned = await camera(page);
+    expect(
+      Math.hypot(
+        ...turned.position.map((v, i) => v - (before.position[i] ?? 0)),
+      ),
+    ).toBeGreaterThan(0.02);
+
+    const radius = (c: Cam) =>
+      Math.hypot(...c.position.map((v, i) => v - (c.target[i] ?? 0)));
+    await touch("touchStart", [
+      { x: cx - 20, y: cy },
+      { x: cx + 20, y: cy },
+    ]);
+    for (let i = 1; i <= 8; i++)
+      await touch("touchMove", [
+        { x: cx - 20 - i * 14, y: cy },
+        { x: cx + 20 + i * 14, y: cy },
+      ]);
+    await touch("touchEnd", []);
+    await settle(page);
+    expect(radius(await camera(page))).toBeLessThan(radius(turned) - 0.02);
+    await doc.close();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// The chosen muscle differs from its neighbours without colour (docs/DESIGN.md, "Chosen without colour"): on the
+// pixels of the live canvas its mean luminance is at least 3:1 against the tissue beside it, also as seen with
+// protanopia and deuteranopia (Machado, Oliveira and Fernandes 2009, full severity, on linear light).
+
+test.describe("chosen without colour", () => {
+  test("the chosen muscle is at least 3:1 brighter than its neighbours, also with protanopia and deuteranopia", async ({
+    page,
+    context,
+  }) => {
+    test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
+    test.setTimeout(300_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, "en", true);
+    const doc = await context.newPage();
+    await openTestDocument(doc);
+    const box = await page.locator("canvas").boundingBox();
+    if (!box) throw new Error("no canvas");
+    const results: {
+      id: string;
+      normal: number;
+      protan: number;
+      deutan: number;
+    }[] = [];
+    for (const [index, m] of list.entries()) {
+      await press(page, "KeyN");
+      if (!m.shaped || index % 3 !== 0) continue;
+      await settle(page);
+      const dot = await page.locator(".pin-dot").boundingBox();
+      if (!dot) throw new Error("no dot");
+      const cx = Math.round(dot.x + dot.width / 2 - box.x);
+      const cy = Math.round(dot.y + dot.height / 2 - box.y);
+      // Which muscle lies under each point of a 4 px grid around the pin, by the test's own rays.
+      const half = 150;
+      const grid: { x: number; y: number }[] = [];
+      for (let y = cy - half; y <= cy + half; y += 4)
+        for (let x = cx - half; x <= cx + half; x += 4)
+          if (x > 0 && y > 0 && x < box.width && y < box.height)
+            grid.push({ x, y });
+      const ghosts = await api(page, (v) =>
+        (v as unknown as { ghosts(): string[] }).ghosts(),
+      );
+      const what = await underWithout(doc, await camera(page), grid, ghosts);
+      const shot = await page.locator("canvas").screenshot();
+      if (process.env.SHOTS)
+        await page.screenshot({ path: `${process.env.SHOTS}/${m.id}.png` });
+      const result = await page.evaluate(
+        async ({ base64, grid, what, id, cssWidth }) => {
+          const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+          const image = await createImageBitmap(new Blob([bytes]));
+          const context = new OffscreenCanvas(
+            image.width,
+            image.height,
+          ).getContext("2d");
+          if (!context) throw new Error("no 2D context");
+          context.drawImage(image, 0, 0);
+          const lin = (v: number) => {
+            const c = v / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          };
+          const sim = {
+            normal: [
+              [1, 0, 0],
+              [0, 1, 0],
+              [0, 0, 1],
+            ],
+            protan: [
+              [0.152286, 1.052583, -0.204868],
+              [0.114503, 0.786281, 0.099216],
+              [-0.003882, -0.048116, 1.051998],
+            ],
+            deutan: [
+              [0.367322, 0.860646, -0.227968],
+              [0.280085, 0.672501, 0.047413],
+              [-0.01182, 0.04294, 0.968881],
+            ],
+          } as const;
+          const lum = (px: Uint8ClampedArray, k: keyof typeof sim) => {
+            const rgb = [lin(px[0] ?? 0), lin(px[1] ?? 0), lin(px[2] ?? 0)];
+            const m = sim[k];
+            const out = m.map((row) =>
+              Math.min(
+                1,
+                Math.max(
+                  0,
+                  row[0] * (rgb[0] as number) +
+                    row[1] * (rgb[1] as number) +
+                    row[2] * (rgb[2] as number),
+                ),
+              ),
+            );
+            return (
+              0.2126 * (out[0] as number) +
+              0.7152 * (out[1] as number) +
+              0.0722 * (out[2] as number)
+            );
+          };
+          const isChosen = grid.map((_, i) => what[i] === id);
+          // Neighbours: other tissue within 12 px (3 cells) of the chosen muscle.
+          const at = new Map(grid.map((p, i) => [`${p.x},${p.y}`, i]));
+          const near = (i: number) => {
+            const p = grid[i] as { x: number; y: number };
+            for (let dy = -12; dy <= 12; dy += 4)
+              for (let dx = -12; dx <= 12; dx += 4) {
+                const j = at.get(`${p.x + dx},${p.y + dy}`);
+                if (j !== undefined && isChosen[j]) return true;
+              }
+            return false;
+          };
+          const sums = {
+            normal: [0, 0, 0, 0],
+            protan: [0, 0, 0, 0],
+            deutan: [0, 0, 0, 0],
+          };
+          grid.forEach((p, i) => {
+            const w = what[i];
+            const chosen = isChosen[i];
+            if (!chosen && (w === "none" || !near(i))) return;
+            const scale = image.width / cssWidth;
+            const px = context.getImageData(
+              Math.round(p.x * scale),
+              Math.round(p.y * scale),
+              1,
+              1,
+            ).data;
+            for (const k of ["normal", "protan", "deutan"] as const) {
+              const s = sums[k];
+              if (chosen) {
+                s[0] = (s[0] as number) + lum(px, k);
+                s[1] = (s[1] as number) + 1;
+              } else {
+                s[2] = (s[2] as number) + lum(px, k);
+                s[3] = (s[3] as number) + 1;
+              }
+            }
+          });
+          const ratio = (k: keyof typeof sums) => {
+            const s = sums[k];
+            if (!s[1] || !s[3]) return Number.NaN;
+            return (
+              ((s[0] as number) / (s[1] as number) + 0.05) /
+              ((s[2] as number) / (s[3] as number) + 0.05)
+            );
+          };
+          return {
+            normal: ratio("normal"),
+            protan: ratio("protan"),
+            deutan: ratio("deutan"),
+          };
+        },
+        {
+          base64: shot.toString("base64"),
+          grid,
+          what,
+          id: m.id,
+          cssWidth: box.width,
+        },
+      );
+      results.push({ id: m.id, ...result });
+    }
+    expect(results.length).toBeGreaterThanOrEqual(10);
+    test.info().annotations.push({
+      type: "contrast",
+      description: results
+        .map(
+          (r) =>
+            `${r.normal.toFixed(1)}/${r.protan.toFixed(1)}/${r.deutan.toFixed(1)}`,
+        )
+        .join(" "),
+    });
+    const low = results.filter(
+      (r) => !(r.normal >= 3 && r.protan >= 3 && r.deutan >= 3),
+    );
+    expect(low, JSON.stringify(low)).toEqual([]);
+    await doc.close();
   });
 });

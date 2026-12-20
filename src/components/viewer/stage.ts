@@ -42,6 +42,8 @@ export const VIEW_AZIMUTH: Record<ViewName, number> = {
   right: -Math.PI / 2,
 };
 const START_POLAR = 1.5;
+/** The closest the camera stands when it frames one muscle, in metres. */
+const MIN_CLOSE = 0.7;
 
 export type Subject = { kind: "region" } | { kind: "muscle"; id: string };
 
@@ -64,6 +66,8 @@ export interface Layout {
   /** How much of the stage height a chosen muscle fills. */
   muscleFill: number;
   regionFill: number;
+  /** The share of the stage width that is free of text, where the model may stand. */
+  freeWidth: number;
 }
 
 type Layer = "muscles" | "bones" | "context";
@@ -72,9 +76,9 @@ const LAYERS: Layer[] = ["muscles", "bones", "context"];
 const COLOURS = {
   // Dark neutral stone, so that one living muscle is the only warm thing on the stage.
   muscle: ["#45342d", "#7c7168"],
-  selected: ["#c22d18", "#f4e6d0"],
-  dim: ["#2b2623", "#3f3834"],
-  bone: "#58514a",
+  selected: ["#e2472c", "#f8ecd8"],
+  dim: ["#181412", "#262020"],
+  bone: "#2e2926",
   context: "#1f1c1a",
 };
 
@@ -178,7 +182,13 @@ export class Stage {
   readonly camera: PerspectiveCamera;
   readonly controls: OrbitControls;
   manifest: Manifest | null = null;
-  layout: Layout = { shiftX: 0, shiftY: 0, muscleFill: 0.42, regionFill: 0.86 };
+  layout: Layout = {
+    shiftX: 0,
+    shiftY: 0,
+    muscleFill: 0.42,
+    regionFill: 0.86,
+    freeWidth: 1,
+  };
   subject: Subject = { kind: "region" };
 
   private readonly opts: StageOptions;
@@ -194,6 +204,10 @@ export class Stage {
     MeshStandardMaterial
   >;
   private selected: string | null = null;
+  /** Meshes that stand in front of the chosen muscle from every side, drawn faint so that it can be seen. */
+  private ghost = new Set<Mesh>();
+  private ghostFor: string | null = null;
+  private readonly seen = new Map<string, Record<ViewName, number>>();
   private hidden = new Set<string>();
   private isolate = false;
   private goal: {
@@ -237,11 +251,15 @@ export class Stage {
         0.3,
       ),
     };
+    // A little self-light, so that the chosen muscle stays red and bright on its shadow side too.
+    this.mats.selected.emissive
+      .set(COLOURS.selected[0] as string)
+      .multiplyScalar(0.45);
 
     // The light rig stands with the camera: whichever side the learner looks from, the key light is on its front.
     scene.add(this.root, this.rig, opts.camera);
     const sky = new HemisphereLight("#f4eee6", "#2b1f18", 0.22);
-    const key = new DirectionalLight("#fff3e6", 3.4);
+    const key = new DirectionalLight("#fff3e6", 2.5);
     key.position.set(-0.9, 1.1, 1.6);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
@@ -372,6 +390,20 @@ export class Stage {
     this.opts.invalidate();
   }
 
+  private readonly ghostMuscle = new MeshStandardMaterial({
+    color: "#2b2623",
+    transparent: true,
+    opacity: 0.12,
+    roughness: 0.6,
+    depthWrite: false,
+  });
+  private readonly ghostBone = new MeshStandardMaterial({
+    color: COLOURS.bone,
+    transparent: true,
+    opacity: 0.12,
+    roughness: 0.6,
+    depthWrite: false,
+  });
   private boneMaterial = new MeshStandardMaterial({
     color: COLOURS.bone,
     roughness: 0.6,
@@ -396,6 +428,13 @@ export class Stage {
     this.opts.invalidate();
   }
 
+  /** Bones too can lie in front of a deep muscle. */
+  private applyBones() {
+    for (const mesh of this.allMeshes)
+      if (mesh.userData.layer === "bones")
+        mesh.material = this.isGhost(mesh) ? this.ghostBone : this.boneMaterial;
+  }
+
   isVisible(id: string): boolean {
     return !(
       this.hidden.has(id) ||
@@ -407,22 +446,56 @@ export class Stage {
     return [...this.muscleMeshes.keys()].filter((id) => this.isVisible(id));
   }
 
+  /** How much of a muscle can be seen from each side, 0 to 1 (worked out when it was first chosen). */
+  viewScores(id: string) {
+    return this.seen.get(id);
+  }
+
+  /** Names of the meshes drawn faint (for the tests). */
+  ghosts(): string[] {
+    const faded = this.allMeshes.filter((m) => this.isFaded(m));
+    const ghost =
+      this.selected !== null && this.ghostFor === this.selected
+        ? [...this.ghost]
+        : [];
+    return [...faded, ...ghost].map((m) => m.name);
+  }
+
   private applyState() {
+    this.applyBones();
     for (const [id, meshes] of this.muscleMeshes) {
       const visible = this.isVisible(id);
       const chosen = this.selected === id;
       const spotlight = this.selected !== null && this.isVisible(this.selected);
       for (const mesh of meshes) {
         mesh.visible = visible;
-        mesh.material = !spotlight
-          ? this.mats.rest
-          : chosen
-            ? this.mats.selected
-            : this.mats.dim;
+        mesh.material = this.isGhost(mesh)
+          ? this.ghostMuscle
+          : !spotlight
+            ? this.mats.rest
+            : chosen
+              ? this.mats.selected
+              : this.mats.dim;
         const line = this.outlineOf(mesh);
         line.visible = chosen && visible;
       }
     }
+  }
+
+  /** A rib or vertebra drawn almost clear because it stands in front of the chosen muscle: it is not picked. */
+  private isFaded(mesh: Mesh): boolean {
+    return (
+      mesh.userData.layer === "context" &&
+      (mesh.material as MeshStandardMaterial).opacity < 0.5
+    );
+  }
+
+  private isGhost(mesh: Mesh): boolean {
+    return (
+      this.ghostFor !== null &&
+      this.ghostFor === this.selected &&
+      this.ghost.has(mesh)
+    );
   }
 
   private outlineOf(mesh: Mesh): Mesh {
@@ -490,7 +563,7 @@ export class Stage {
             yield new Vector3(real[i], real[i + 1], real[i + 2]);
         })()
       : corners(box);
-    const radius = fitDistance(
+    const far = fitDistance(
       points,
       target,
       direction,
@@ -498,13 +571,104 @@ export class Stage {
       this.camera.fov,
       this.camera.aspect,
       fill,
+      this.layout.freeWidth * 0.9,
     );
+    // A small muscle is not shown from closer than this: the neighbours stay in the picture.
+    const radius = subject.kind === "muscle" ? Math.max(far, MIN_CLOSE) : far;
     this.goal = { target, radius, theta, phi };
     if (opts.instant || this.opts.reducedMotion()) {
       this.step(1, true);
       this.goal = null;
     }
     this.opts.invalidate();
+  }
+
+  /**
+   * Chooses where to look at a muscle from. For each of the four sides it counts how many of 64 points spread over
+   * the muscle's surface can be seen from outside (a ray along the view that meets the muscle first). The current
+   * side is kept if the muscle is clearly visible from it. If it is visible from no side, whatever stands in front
+   * of it from the best side is drawn faint. Worked out from the loaded geometry, once per muscle.
+   */
+  focusMuscle(id: string, current: ViewName | null): ViewName | null {
+    const meshes = this.muscleMeshes.get(id);
+    const points = this.pointsOf(id);
+    this.ghost = new Set();
+    this.ghostFor = null;
+    if (!meshes || !points) {
+      this.frame({ kind: "muscle", id });
+      return current;
+    }
+    const blockers = this.allMeshes.filter(
+      (m) => m.userData.layer !== "context",
+    );
+    const count = points.length / 6;
+    const samples: Vector3[] = [];
+    const normals: Vector3[] = [];
+    const step = Math.max(1, Math.floor(count / 64));
+    for (let k = 0; k < count && samples.length < 64; k += step) {
+      samples.push(
+        new Vector3(
+          points[k * 6] as number,
+          points[k * 6 + 1] as number,
+          points[k * 6 + 2] as number,
+        ),
+      );
+      normals.push(
+        new Vector3(
+          points[k * 6 + 3] as number,
+          points[k * 6 + 4] as number,
+          points[k * 6 + 5] as number,
+        ),
+      );
+    }
+    const score = (dir: Vector3, covers?: Set<Mesh>): number => {
+      let seen = 0;
+      const origin = new Vector3();
+      const away = dir.clone().negate();
+      samples.forEach((p, i) => {
+        if ((normals[i] as Vector3).dot(dir) < 0.1) return;
+        origin.copy(p).addScaledVector(dir, 3);
+        this.raycaster.set(origin, away);
+        const hit = this.raycaster.intersectObjects(blockers, false)[0];
+        if (!hit) return;
+        if (hit.object.userData.muscleId === id) seen++;
+        else covers?.add(hit.object as Mesh);
+      });
+      return seen / samples.length;
+    };
+    const dirOf = (theta: number) =>
+      new Vector3().setFromSpherical(new Spherical(1, START_POLAR, theta));
+    let scores = this.seen.get(id);
+    if (!scores) {
+      scores = { front: 0, back: 0, left: 0, right: 0 };
+      for (const v of Object.keys(VIEW_AZIMUTH) as ViewName[])
+        scores[v] = score(dirOf(VIEW_AZIMUTH[v]));
+      this.seen.set(id, scores);
+    }
+    let best: ViewName = "front";
+    for (const v of Object.keys(scores) as ViewName[])
+      if ((scores[v] as number) > (scores[best] as number)) best = v;
+    const bestScore = scores[best] as number;
+    let here: number;
+    if (current) here = scores[current] as number;
+    else {
+      const dir = this.camera.position
+        .clone()
+        .sub(this.controls.target)
+        .normalize();
+      here = score(dir);
+    }
+    const keep = here >= 0.1 && here >= 0.9 * bestScore;
+    const view = keep ? current : best;
+    if (bestScore < 0.08) {
+      const covers = new Set<Mesh>();
+      score(dirOf(VIEW_AZIMUTH[best]), covers);
+      this.ghost = covers;
+      this.ghostFor = id;
+    }
+    this.applyState();
+    this.frame({ kind: "muscle", id }, view ? { view } : {});
+    return view;
   }
 
   /** Looks from a side at the same subject. */
@@ -580,7 +744,9 @@ export class Stage {
       -(((clientY - rect.top) / rect.height) * 2 - 1),
     );
     this.raycaster.setFromCamera(ndc, this.camera);
-    const live = this.allMeshes.filter((m) => m.visible);
+    const live = this.allMeshes.filter(
+      (m) => m.visible && !this.isGhost(m) && !this.isFaded(m),
+    );
     const hit = this.raycaster.intersectObjects(live, false)[0];
     if (!hit) return null;
     const layer = hit.object.userData.layer as Layer;
@@ -617,7 +783,9 @@ export class Stage {
 
   private firstHit(ndc: Vector2): Mesh | null {
     this.raycaster.setFromCamera(ndc, this.camera);
-    const live = this.allMeshes.filter((m) => m.visible);
+    const live = this.allMeshes.filter(
+      (m) => m.visible && !this.isGhost(m) && !this.isFaded(m),
+    );
     return (
       (this.raycaster.intersectObjects(live, false)[0]?.object as Mesh) ?? null
     );
@@ -634,49 +802,67 @@ export class Stage {
     const points = this.pointsOf(id);
     if (!points) return null;
     const centre = this.boxOf({ kind: "muscle", id }).getCenter(new Vector3());
-    // The 40 vertices nearest to the middle.
-    const best: { d: number; i: number }[] = [];
-    for (let i = 0; i < points.length; i += 6) {
-      const dx = (points[i] as number) - centre.x;
-      const dy = (points[i + 1] as number) - centre.y;
-      const dz = (points[i + 2] as number) - centre.z;
-      const d = dx * dx + dy * dy + dz * dz;
-      if (best.length < 40 || d < (best[best.length - 1] as { d: number }).d) {
-        best.push({ d, i });
-        best.sort((a, b) => a.d - b.d);
-        if (best.length > 40) best.pop();
-      }
-    }
     const ndc = new Vector3();
     const toNdc = (p: Vector3) => ndc.copy(p).project(this.camera);
     const near = new Vector2();
-    const px = 8 / this.width;
-    const py = 8 / this.height;
     const isIt = (x: number, y: number) => {
       near.set(x, y);
       return this.firstHit(near)?.userData.muscleId === id;
     };
-    for (const { i } of best) {
-      const p = new Vector3(
-        points[i] as number,
-        points[i + 1] as number,
-        points[i + 2] as number,
-      );
-      toNdc(p);
-      if (Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) continue;
-      const { x, y } = ndc;
-      if (
-        isIt(x, y) &&
-        isIt(x - px, y) &&
-        isIt(x + px, y) &&
-        isIt(x, y - py) &&
-        isIt(x, y + py)
-      )
-        return {
-          x: ((x + 1) / 2) * this.width,
-          y: ((1 - y) / 2) * this.height,
-          behind: false,
-        };
+    // Up to 500 vertices spread over the muscle. Those the learner can see, with a margin around them, are the
+    // candidates; the dot goes on the one nearest to the middle of what is visible. A thin muscle gets a narrower margin.
+    const count = points.length / 6;
+    const step = Math.max(1, Math.floor(count / 500));
+    for (const margin of [8, 4, 2, 0]) {
+      const px = margin / this.width;
+      const py = margin / this.height;
+      const seen: { x: number; y: number }[] = [];
+      for (let k = 0; k < count; k += step) {
+        toNdc(
+          new Vector3(
+            points[k * 6] as number,
+            points[k * 6 + 1] as number,
+            points[k * 6 + 2] as number,
+          ),
+        );
+        const { x, y } = ndc;
+        if (Math.abs(x) > 1 || Math.abs(y) > 1) continue;
+        if (!isIt(x, y)) continue;
+        if (
+          margin > 0 &&
+          !(
+            isIt(x - px, y) &&
+            isIt(x + px, y) &&
+            isIt(x, y - py) &&
+            isIt(x, y + py)
+          )
+        )
+          continue;
+        seen.push({ x, y });
+      }
+      if (seen.length === 0) continue;
+      let mx = 0;
+      let my = 0;
+      for (const p of seen) {
+        mx += p.x;
+        my += p.y;
+      }
+      mx /= seen.length;
+      my /= seen.length;
+      let pick = seen[0] as { x: number; y: number };
+      let best = Number.POSITIVE_INFINITY;
+      for (const p of seen) {
+        const d = (p.x - mx) ** 2 + (p.y - my) ** 2;
+        if (d < best) {
+          best = d;
+          pick = p;
+        }
+      }
+      return {
+        x: ((pick.x + 1) / 2) * this.width,
+        y: ((1 - pick.y) / 2) * this.height,
+        behind: false,
+      };
     }
     toNdc(centre);
     return {

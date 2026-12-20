@@ -77,3 +77,15 @@ export function fill(
 ) {
   return template.replace(/\{(\w+)\}/g, (_, k) => String(values[k] ?? ""));
 }
+
+/**
+ * The attachment areas the screen may draw. An area that is not `reviewed` is never shown: some are wrong
+ * (docs/specs/6-arm-export.md). Today none is reviewed, and the screen loads no attachment file at all.
+ */
+export function reviewedAreas<T extends { layer: string; review?: string }>(
+  meshes: readonly T[],
+): T[] {
+  return meshes.filter(
+    (m) => m.layer === "attachments" && m.review === "reviewed",
+  );
+}

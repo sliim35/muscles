@@ -173,6 +173,8 @@ function Scene(props: SceneProps) {
       loaded: () => s.loaded,
       moving: () => s.busy,
       visibleMuscles: () => s.visibleMuscles(),
+      ghosts: () => s.ghosts(),
+      viewScores: (id: string) => s.viewScores(id),
       loseContext: () => ext?.loseContext(),
       restoreContext: () => ext?.restoreContext(),
     };
@@ -275,13 +277,34 @@ export default function Viewer(props: ViewerProps) {
       right: t.viewRight,
     })[v];
 
-  const layout: Layout = useMemo(
-    () =>
-      desktop
-        ? { shiftX: 0.18, shiftY: 39, muscleFill: 0.44, regionFill: 0.82 }
-        : { shiftX: 0, shiftY: 0, muscleFill: 0.5, regionFill: 0.9 },
-    [desktop],
-  );
+  // The text column stands on the left; the model stands in the free part of the stage, to its right.
+  const [width, setWidth] = useState(1440);
+  useEffect(() => {
+    const set = () => setWidth(window.innerWidth);
+    set();
+    window.addEventListener("resize", set);
+    return () => window.removeEventListener("resize", set);
+  }, []);
+  const layout: Layout = useMemo(() => {
+    if (!desktop)
+      return {
+        shiftX: 0,
+        shiftY: 0,
+        muscleFill: 0.5,
+        regionFill: 0.9,
+        freeWidth: 1,
+      };
+    const pad = Math.min(112, Math.max(20, 0.053 * width));
+    const columnEnd = pad + Math.min(0.4 * width, 620);
+    const centre = (columnEnd + width) / 2;
+    return {
+      shiftX: centre / width - 0.5,
+      shiftY: 39,
+      muscleFill: 0.44,
+      regionFill: 0.82,
+      freeWidth: (width - columnEnd) / width,
+    };
+  }, [desktop, width]);
 
   // ---- what the stage shows follows these three ----
   useEffect(() => {
@@ -306,11 +329,10 @@ export default function Viewer(props: ViewerProps) {
         n.delete(m.id);
         return n;
       });
-      stageRef.current?.frame(
-        m.state === "from-model"
-          ? { kind: "muscle", id: m.id }
-          : { kind: "region" },
-      );
+      if (m.state === "from-model") {
+        const looked = stageRef.current?.focusMuscle(m.id, view);
+        if (looked !== undefined && looked !== view) setView(looked);
+      } else stageRef.current?.frame({ kind: "region" });
       if (opts.announce !== false)
         say(
           fill(
@@ -319,7 +341,7 @@ export default function Viewer(props: ViewerProps) {
           ),
         );
     },
-    [byId, lang, say, t],
+    [byId, lang, say, t, view],
   );
 
   const toRegion = useCallback(() => {
@@ -428,9 +450,16 @@ export default function Viewer(props: ViewerProps) {
       if (box) {
         const x = box.left + spot.x;
         const y = box.top + spot.y;
+        const column = desktop
+          ? (document.querySelector("main")?.getBoundingClientRect().right ??
+            box.left)
+          : box.left;
         const hitsViews =
           desktop && keep && y > keep.top - 20 && x + need > keep.left - 12;
-        if (x + need > box.right - 12 || hitsViews) side = "left";
+        const rightRoom =
+          (hitsViews ? (keep?.left ?? box.right) - 12 : box.right - 12) - x;
+        const leftRoom = x - Math.max(column, box.left);
+        if (rightRoom < need && leftRoom > rightRoom) side = "left";
       }
       pin.dataset.behind = spot.behind ? "1" : "0";
       pin.dataset.side = side;

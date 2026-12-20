@@ -422,7 +422,7 @@ kbd {
 .lang button:hover {
   color: var(--bone);
 }
-.lang span {
+.lang > span {
   width: 1px;
   height: 14px;
   background: var(--hair-strong);
@@ -503,7 +503,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0;
   color: var(--quiet);
   font-size: 0.9375rem;
@@ -977,7 +977,7 @@ main button {
   padding: 10px 14px 11px;
   border: 1px solid rgb(241 235 225 / 0.16);
   border-radius: 12px;
-  background: #1c1715;
+  background: var(--stage-lift);
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
   line-height: 1.25;
   text-wrap: balance;
@@ -1277,4 +1277,20 @@ main blockquote {
 }
 main a {
   overflow-wrap: anywhere;
+}
+
+/* The model fades out before the text column begins, so that no tissue runs behind the words. */
+@media (min-width: 960px) {
+  .stage canvas {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent calc(var(--pad) + min(40vw, 620px) - 1vw),
+      #000 calc(var(--pad) + min(40vw, 620px) + 7vw)
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent calc(var(--pad) + min(40vw, 620px) - 1vw),
+      #000 calc(var(--pad) + min(40vw, 620px) + 7vw)
+    );
+  }
 }
