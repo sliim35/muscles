@@ -8,11 +8,11 @@
     "note": "Commit 4a317a3b751835be3f4dcbc5550d3b7cd2cb8e97. Locator is the TA2 ID. See src/data/ta2-muscle-chapter.json."
   },
   {
-    "id": "wikidata-ru-label",
-    "title": "Wikidata, Russian label of the item for the muscle",
-    "url": "https://www.wikidata.org/",
+    "id": "kolesnikov-ta-ru",
+    "title": "Международная анатомическая терминология / Terminologia Anatomica, Latin, Russian and English terms with TA98 codes (file \"Kolesnikov - Terminologia Anatomica 1.pdf\", the systemic part)",
+    "url": "https://rsmu.ru/fileadmin/templates/DOC/Faculties/PF/Dept_latin_language/",
     "accessed": "2026-12-20",
-    "licence": "CC0 1.0",
-    "note": "Community-edited, not an official terminology list. Item chosen by matching the TA2 Latin or English term to the item's Latin or English label among items that carry a Terminologia Anatomica 98 ID (SPARQL query service). Locator is the item ID. First letter lower-cased. Needs a review by an anatomist or against a printed Russian terminology."
+    "licence": "No open licence stated. Only individual terms are cited, with TA98 code and PDF page.",
+    "note": "Editor: Kolesnikov (as named in the file). Published by the Pirogov Russian National Research Medical University (RSMU), Department of Latin. The file has no title page; the Russian column was read from page images, not from its OCR text. File SHA-256 4b609072c41f076c88f37d1a9561464d0e1a7b60eb5b97768005556ae20e31b9. Printed page numbers differ from PDF page numbers by one after about PDF page 64; records give PDF pages. Entries printed in brackets in the source are variants; the brackets are dropped."
   }
 ]

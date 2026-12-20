@@ -52,7 +52,13 @@ const rec = (n, region, la, en) => ({
   names: {
     la: { text: la, source: ref("ta2") },
     en: { text: en, source: ref("ta2") },
-    ru: { text: `ру ${n}`, source: ref("ru-src", `Q${n}`) },
+    ru: {
+      text: `ру ${n}`,
+      source: ref("ru-src"),
+      ta98: "A04.1.03.001",
+      printedLatin: `M. ${n}`,
+      page: 44,
+    },
   },
   facts: [],
 });
@@ -225,4 +231,15 @@ test("an unresolved muscle that also has a record fails", () => {
 test("the real list passes: 242 entries with the expected region counts", () => {
   const problems = checkMuscles(loadAll());
   assert.deepEqual(problems, []);
+});
+
+test("a Russian name needs its TA98 code, printed Latin form and page", () => {
+  for (const key of ["ta98", "printedLatin", "page"]) {
+    const m = good();
+    delete m[0].names.ru[key];
+    fails(m, new RegExp(`names.ru.${key}`));
+  }
+  const m = good();
+  m[0].names.ru.ta98 = "not a code";
+  fails(m, /names.ru.ta98/);
 });

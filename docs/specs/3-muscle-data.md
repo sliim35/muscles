@@ -28,25 +28,25 @@ Other roles propose changes to the tool-builder, who is the only writer of these
   "names": {
     "la": { "text": "Musculus deltoideus", "source": { "source": "ta2-z-anatomy", "locator": "2452" } },
     "en": { "text": "Deltoid muscle", "source": { "source": "ta2-z-anatomy", "locator": "2452" } },
-    "ru": { "text": "...", "source": { "source": "<source id>", "locator": "..." } }
+    "ru": { "text": "Дельтовидная мышца", "source": { "source": "kolesnikov-ta-ru" }, "ta98": "A04.6.02.002", "printedLatin": "M. deltoideus", "page": 52 }
   },
   "facts": []
 }
 ```
 
-- `names.la` and `names.en` must equal the TA2 row. `names.ru` is required and cites a source that was opened.
+- `names.la` and `names.en` must equal the TA2 row. `names.ru` is required and cites the source that was opened; see "Russian names".
 - `region` is one of the 15 regions in `expected-counts.json`.
 - `facts` is empty now. Later issues add origin, insertion, nerve, artery and action facts: `{ "id": "origin-1", "kind": "origin", "ru": "...", "en": "...", "sources": [{ "source": "...", "locator": "p. 12" }] }`. A fact must have at least one source. Fact IDs are unique inside a muscle and are never reused. Adding facts changes no existing ID.
 
 ## ID rules
 
 - `id` is `ta2-<TA2 ID>`. It is written once and never changed, even if a name is corrected.
-- An entry that has no TA2 row (puborectalis) has `ta2Id: null`, an `id` of the form `added-<slug>`, and `addedBecause` with a reason and a source. Nothing else may use that form.
+- An entry that has no TA2 row (puborectalis) has `ta2Id: null`, an `id` of the form `added-<slug>`, and `addedBecause` with a reason and a source. Its Latin and English names come from the Russian TA98 list, which prints both. Nothing else may use that form.
 - Segmental and regional groups follow `docs/research/05-coverage-gaps.md` section 2.1: heads and parts are children and get no record.
 
 ## Sources
 
-Each entry in `sources.json` has an ID, title, URL, the date it was opened, and a licence. A record cites a source by ID with an optional locator (page, entry or item ID). Model memory is not a source.
+Registered sources: `ta2-z-anatomy` (Latin and English names) and `kolesnikov-ta-ru` (Russian names). Each entry in `sources.json` has an ID, title, URL, the date it was opened, and a licence. A record cites a source by ID with an optional locator (page, entry or item ID). Model memory is not a source.
 
 ## How the build fails
 
@@ -64,7 +64,12 @@ Each entry in `sources.json` has an ID, title, URL, the date it was opened, and 
 
 ## Russian names
 
-The first source, `wikidata-ru-label`, is community-edited and not an official terminology list. Records that cite it need review against a printed Russian terminology or by an anatomist. Names with no source are listed in `unresolved.json`; they are never guessed.
+All Russian names come from one source, `kolesnikov-ta-ru`: the Russian edition of Terminologia Anatomica (editor Kolesnikov) as hosted by the Pirogov medical university (RSMU). It gives Latin, Russian and English terms with TA98 codes. It states no open licence, so only individual terms are cited, never long extracts. The PDF is kept outside the repository.
+
+- A Russian name is stored as printed (the first letter's case may change). Its record also keeps the TA98 code, the Latin form printed in the source and the PDF page (`names.ru.ta98`, `printedLatin`, `page`). A second form in the source goes to `alt`. Where TA2 and TA98 differ and a match needed judgement, `note` says why.
+- Terms the source prints in brackets are variants; the brackets are dropped.
+- A term that exists in TA2 but has no usable Russian term in the source stays in `unresolved.json` with the reason. Nobody translates it by hand.
+- The Russian column was read from page images, not from the OCR text layer, and checked in a second pass.
 
 ## Not in scope
 

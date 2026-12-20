@@ -33,6 +33,18 @@ const sourceRef = z.object({
 /** A name in one language and the source it was taken from. */
 const name = z.object({ text, source: sourceRef });
 
+/**
+ * The Russian name. It is quoted from the Russian TA98 list, so it also records where:
+ * the TA98 code, the Latin form printed there and the PDF page. Only the name itself is stored.
+ */
+const ruName = name.extend({
+  ta98: z.string().regex(/^A\d\d\.\d\.\d\d\.\d{3}$/),
+  printedLatin: text,
+  page: z.number().int().positive(),
+  alt: z.array(text).optional(),
+  note: text.optional(),
+});
+
 /** One fact. It always names a source; there is no way to write a fact without one. */
 const fact = z.object({
   id: z.string().regex(/^[a-z]+-[0-9]+$/),
@@ -56,7 +68,7 @@ export const muscleSchema = z
     id: z.string().regex(/^(ta2-\d{4}|added-[a-z-]+)$/),
     ta2Id: z.number().int().positive().nullable(),
     region: z.enum(REGIONS),
-    names: z.object({ la: name, en: name, ru: name }).strict(),
+    names: z.object({ la: name, en: name, ru: ruName }).strict(),
     // Why an entry has no TA2 row. Required exactly when ta2Id is null.
     addedBecause: z.object({ reason: text, source: sourceRef }).optional(),
     facts: z.array(fact).default([]),
