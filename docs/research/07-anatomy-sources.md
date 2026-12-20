@@ -56,7 +56,7 @@ Method (repeatable): from `docs/model-report/report.json`, take every `meshes[].
 | 2106, 2107 | masseter: superficial, deep | A04.1.04.003, .004, p. 44 | printed |
 | 2110, 2111 | lateral pterygoid: superior, inferior head | A04.1.04.007, .008, p. 44 | printed |
 | 2161, 2163 | digastric: anterior, posterior belly | A04.2.03.003, .004, p. 45 | printed |
-| 2162 | digastric: intermediate tendon | A04.0.00.045 "Промежуточное сухожилие", p. 43 | **generic term** for any muscle, not tied to the digastric |
+| 2162 | digastric: intermediate tendon | A04.0.00.045 "Промежуточное сухожилие", p. 43 | **gap**: a generic term for any muscle, not tied to the digastric |
 | 2194, 2195 | cricothyroid: straight, oblique | A06.2.08.002, .003, p. 77 | printed |
 | 2200 | thyro-arytenoid: external part | none (only the thyro-epiglottic part is printed) | **gap** |
 | 2201 | thyro-arytenoid: thyro-epiglottic part | A06.2.08.009, p. 77 | printed |
@@ -80,7 +80,7 @@ Method (repeatable): from `docs/model-report/report.json`, take every `meshes[].
 | 2674, 2675 | flexor hallucis brevis: medial, lateral | A04.7.02.058, .059, p. 55 | printed |
 | 2677, 2678 | adductor hallucis: oblique, transverse | A04.7.02.061, .062, p. 55 | printed |
 
-Count: 47 printed, 2 by TA2 synonym, 1 generic term, 1 gap (2200). Total 51 TA2 parts plus the variant 2304 printed = 52. Rows 2162 and 2200: the Safety reader named a North Ossetian university text and Sinelnikov (p. 272) as Russian sources. I did not open either, so the terms stay as stated. `muscles.json` has no field for a part name. That is a follow-up for the tool-builder, not a change here.
+Count: 47 printed, 2 by TA2 synonym, 1 generic term, 1 gap (2200). Total 51 TA2 parts plus the variant 2304 printed = 52. Rows 2162 and 2200: the reviewers named a North Ossetian university text and the Sinelnikov atlas (volume 2) as Russian sources. I did not open either, so both rows stay gaps until a Russian source naming the same structure at the same scope is opened and registered (decision 0004, rule 8). `muscles.json` has no field for a part name. That is a follow-up for the tool-builder, not a change here.
 
 ### The three exceptional whole-muscle names
 
@@ -98,17 +98,29 @@ Official TA2 Part 2 (`vendor-models/ta2-official/part2.txt`, line 4664) lists Mu
 
 ## 4. Where to look for Russian terms
 
-Kolesnikov part 1, PDF pages: bones 8 to 30 (scapula: A02.4.01.001, p. 22); joints 31 to 41; muscles 42 to 61; arteries 102 to 119; veins 119 to 129; peripheral nerves 174 to 185. The muscle records cite other pages for some regions: eye 193 to 194, middle ear 198, tongue and soft palate 65 to 66, pharynx 66 to 67, larynx 77, pelvic floor 51 and 93. Read the page image: the text layer has slips (`AO4`, spaces inside words).
+Kolesnikov part 1, PDF pages: bones 8 to 30 (scapula: A02.4.01.001, p. 22); joints 31 to 41; muscles 42 to 60; arteries 102 to 119; veins 119 to 129; peripheral nerves 174 to 185. The muscle records cite other pages for some regions: eye 193 to 194, middle ear 198, tongue and soft palate 65 to 66, pharynx 66 to 67, larynx 77, pelvic floor 51 and 93. Read the page image: the text layer has slips (`AO4`, spaces inside words).
 
-## 5. Worked example (brachialis)
+## 5. Worked examples
 
-Sources opened: StatPearls article-18501 (updated 2023-02-21, section Nerves), Gray p. 444 (paragraph "Nerves", which covers the arm muscles), BGMU p. 22.
+Each assertion gets one outcome for each source, then one decision (spec 9). A Russian passage must support the same relation with the same qualifier. All passages below were opened for this round.
+
+**Brachialis.** Sources: StatPearls article-18501 (updated 2023-02-21; sections Structure and Function, Nerves), Gray p. 444, BGMU p. 22, Maikop PDF p. 33, OpenStax 11.5 (table image 1130).
+
+| Assertion | StatPearls | Gray | BGMU | Maikop | OpenStax | Decision |
+| --- | --- | --- | --- | --- | --- | --- |
+| Nerve: the musculocutaneous nerve | agrees | agrees (p. 444, Nerves) | agrees (p. 22: "n. musculocutaneus (мышечно-кожный нерв)") | silent | silent | **publish** (Russian passage: BGMU p. 22) |
+| Insertion: the tuberosity of the ulna | agrees | agrees (p. 444: "the tuberosity of the ulna and the rough depression on the anterior surface of the coronoid process") | silent | agrees (p. 33: "Tuberositas ulnae") | differs (coronoid process only) | **publish with a reason**: OpenStax names one of the two attachments Gray gives and does not mention the tuberosity. Russian passage: Maikop p. 33 |
+| Nerve: the radial nerve often also gives a branch | agrees ("often has dual innervation") | agrees ("usually receives an additional filament from the radial") | silent | silent | silent | **gap**: no registered Russian passage states it. Gap in both languages |
+| Nerve: a median-nerve variant | agrees | silent | silent | silent | silent | **gap**: one source |
+
+**Popliteus.** StatPearls article-27434 (updated 2023-06-05, Nerves), Gray p. 486, BGMU p. 35.
 
 | Assertion | StatPearls | Gray | BGMU | Decision |
 | --- | --- | --- | --- | --- |
-| Nerve: the musculocutaneous nerve | agrees | agrees | agrees | publish |
-| Nerve: the radial nerve also gives a branch | agrees | agrees ("usually receives an additional filament from the radial") | silent | publish: two independent sources agree, none differs |
-| Nerve: the median nerve may supply it (variant) | agrees ("individual innervation by the musculocutaneous and median nerve") | silent | silent | **gap**: one source |
+| Nerve: the tibial nerve | agrees | silent (the roots are given, the sentence ends "through the tibial nerve" for the group) | agrees (p. 35: "n. tibialis") | **publish** |
+| Roots L5 to S1 | agrees | differs (p. 486: "fourth and fifth lumbar and first sacral") | silent | **gap**: one source agrees, one differs |
+
+**Flexor digitorum profundus, insertion on the four medial fingers.** StatPearls article-21818, Gray p. 449 ("four tendons ... inserted into the bases of the last phalanges") agree. Maikop p. 34 prints fingers 2 to 4 and, for the action, 2 to 5, so it differs and contradicts itself. No registered Russian passage supports the assertion: **gap** in both languages.
 
 ## 6. Files to keep locally (not in Git)
 
@@ -123,4 +135,4 @@ To read a StatPearls chapter, stream the archive and take the member `statpearls
 
 ## 7. Not opened
 
-StatPearls on the NCBI website (robot check, not bypassed); Bartleby, Physiopedia and Radiopaedia (blocked, not bypassed); Sinelnikov and the North Ossetian text; the Volgograd larynx lesson; Karelina and Kim; the OpenStax book page; PMC8763497; Texas Tech muscle tables.
+StatPearls on the NCBI website (robot check, not bypassed); Bartleby, Physiopedia and Radiopaedia (blocked, not bypassed); the North Ossetian text and the Sinelnikov atlas (the larynx passage for TA2 2200 is in volume 2, not on p. 272, which is about 2260); the Volgograd larynx lesson; Karelina and Kim; the OpenStax book page; PMC8763497; Texas Tech muscle tables.
