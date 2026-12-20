@@ -23,7 +23,8 @@
     "test:unit": "node --test \"scripts/tests/*.test.mjs\" \"src/lib/**/*.test.ts\"",
     "check:muscles": "node scripts/check-muscles.mjs --complete",
     "data:ta2": "node scripts/import-ta2.mjs",
-    "data:ta2-index": "node scripts/index-ta2-rows.mjs"
+    "data:ta2-index": "node scripts/index-ta2-rows.mjs",
+    "model:report": "node scripts/model-report.mjs"
   },
   "dependencies": {
     "@astrojs/react": "7.1.10",
