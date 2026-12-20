@@ -244,6 +244,15 @@ export class Stage {
   loaded = false;
   /** Compiled, state applied by the screen and drawn once: only now the model is shown and picked. */
   ready = false;
+  /** Asks for one more frame. */
+  redraw() {
+    this.opts.invalidate();
+  }
+
+  /** The screen has applied what the learner chose while the model loaded. */
+  applied = false;
+  /** A frame was drawn to the canvas after that: now the model is really on the screen. */
+  presented = false;
   /** The context is lost: nothing is picked and no pin is shown until it is back. */
   lost = false;
 

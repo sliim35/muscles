@@ -209,7 +209,9 @@ function Scene(props: SceneProps) {
     const original = gl.render;
     gl.render = (a, b) => {
       frames++;
+      // A frame to the canvas (not the id picture) after the state was applied: the model is on the screen.
       original.call(gl, a, b);
+      if (s.applied && gl.getRenderTarget() === null) s.presented = true;
     };
     const api = {
       camera: () => ({
@@ -223,7 +225,7 @@ function Scene(props: SceneProps) {
         height: size.height,
       }),
       frames: () => frames,
-      loaded: () => s.ready,
+      loaded: () => s.ready && s.applied && s.presented,
       moving: () => s.busy,
       visibleMuscles: () => s.visibleMuscles(),
       drawnMuscles: () => s.drawnMuscles(),
@@ -475,6 +477,8 @@ export default function Viewer(props: ViewerProps) {
         act({ type: "seen", view: looked }, true);
     } else if (u.view && u.view !== "front") stage.look(u.view, true);
     askedEarly.current = false;
+    stage.applied = true;
+    stage.redraw();
   }, [act]);
 
   const select = useCallback(
