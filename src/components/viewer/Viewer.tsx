@@ -14,6 +14,7 @@ import {
   useState,
 } from "react";
 import type { AtlasMessages } from "../../locales";
+import { insideMask, isClick } from "./pick";
 import {
   type Action,
   initial as initialUi,
@@ -132,6 +133,7 @@ function Scene(props: SceneProps) {
 
     // A tap or a click is a press and a release that stay put. A drag is the camera's.
     let down: {
+      button: number;
       x: number;
       y: number;
       t: number;
@@ -142,8 +144,9 @@ function Scene(props: SceneProps) {
     const onDown = (e: PointerEvent) => {
       fingers++;
       down =
-        fingers === 1 && e.button === 0
+        fingers === 1
           ? {
+              button: e.button,
               far: 0,
               x: e.clientX,
               y: e.clientY,
@@ -167,19 +170,19 @@ function Scene(props: SceneProps) {
         down.far,
         Math.hypot(e.clientX - down.x, e.clientY - down.y),
       );
-      const quick = performance.now() - down.t < 600;
+      const press = {
+        button: down.button,
+        far: moved,
+        ms: performance.now() - down.t,
+      };
       down = null;
-      if (moved > 6 || !quick) return;
+      if (!isClick(press)) return;
       // The model fades out under the edges of its mask: what is not drawn there is not picked either.
       const box = canvas.getBoundingClientRect();
       const css = getComputedStyle(canvas.closest(".stage") ?? canvas);
       const left = Number.parseFloat(css.getPropertyValue("--fl"));
       const right = Number.parseFloat(css.getPropertyValue("--fr"));
-      if (!Number.isNaN(left) && !Number.isNaN(right)) {
-        const x = e.clientX - box.left;
-        const w = right - left;
-        if (x < left + 0.045 * w || x > right - 0.045 * w) return;
-      }
+      if (!insideMask(e.clientX - box.left, left, right)) return;
       const hit = s.pick(e.clientX, e.clientY);
       latest.current.onPick(hit?.muscleId ?? null, hit?.layer ?? null);
     };

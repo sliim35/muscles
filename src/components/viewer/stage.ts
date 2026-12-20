@@ -35,6 +35,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Manifest } from "./data";
 import { angleDelta, corners, damp, fitDistance, glideShare } from "./framing";
+import { inFrustum } from "./pick";
 
 export type ViewName = "front" | "back" | "left" | "right";
 /** Left is +X and the front is +Z (docs/specs/6-arm-export.md, "Coordinates"). The camera stands on the named side. */
@@ -858,7 +859,11 @@ export class Stage {
     const live = this.allMeshes.filter(
       (m) => m.visible && !this.isGhost(m) && !this.isFaded(m),
     );
-    const hit = this.raycaster.intersectObjects(live, false)[0];
+    const hit = inFrustum(
+      this.raycaster.intersectObjects(live, false),
+      this.camera.near,
+      this.camera.far,
+    )[0];
     if (!hit) return null;
     const layer = hit.object.userData.layer as Layer;
     return {

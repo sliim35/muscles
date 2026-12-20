@@ -354,7 +354,7 @@ test.describe("select", () => {
     await doc.close();
   });
 
-  test("a click on bone or on empty space chooses nothing", async ({
+  test("a click on bone or on empty space chooses nothing, and neither does another button or a drag that comes back", async ({
     page,
     context,
   }) => {
@@ -385,6 +385,29 @@ test.describe("select", () => {
         await expect(heading(page)).toHaveText(words[lang].region);
       }
     }
+    // A point that does select a muscle with a plain click does not select it with another button, nor after a drag
+    // that comes back to where it started.
+    const front = perView[0];
+    const target = front?.probes.find((p) => p.what.startsWith("ta2-"));
+    if (!front || !target) throw new Error("no muscle point in the front view");
+    const x = box.x + target.x;
+    const y = box.y + target.y;
+    await press(page, "Escape");
+    await press(page, "Digit1");
+    await settle(page);
+    await page.mouse.click(x, y, { button: "right" });
+    await page.waitForTimeout(150);
+    await expect(heading(page)).toHaveText(words[lang].region);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y + 10, { steps: 4 });
+    await page.mouse.move(x, y, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(150);
+    await expect(heading(page)).toHaveText(words[lang].region);
+    await settle(page);
+    await page.mouse.click(x, y);
+    await expect(heading(page)).toHaveText(nameOf(target.what, lang));
     await doc.close();
   });
 });
