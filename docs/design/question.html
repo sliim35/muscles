@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru" data-states="ready invalid loading error noshape">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Вопрос · Muscles, прототип | Question · Muscles, prototype</title>
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/proto.css" />
+  </head>
+  <body class="app">
+    <a class="skip" href="#main"><span class="ru">К содержимому</span><span class="en">Skip to content</span></a>
+    <header class="shell shell--session">
+      <a class="brand" href="index.html"><span class="icon icon--pin" aria-hidden="true"></span>Muscles</a>
+      <div class="session-bar">
+        <ol class="steps" aria-labelledby="steps-label">
+          <li aria-current="step"><span class="icon icon--sm icon--dot" aria-hidden="true"></span><span><span class="steps__short">1/5 · </span><span class="ru">Повторение</span><span class="en">Review</span></span></li>
+          <li><span class="icon icon--sm icon--ring" aria-hidden="true"></span><span class="ru">Новые</span><span class="en">New</span></li>
+          <li><span class="icon icon--sm icon--ring" aria-hidden="true"></span><span class="ru">Станции</span><span class="en">Stations</span></li>
+          <li><span class="icon icon--sm icon--ring" aria-hidden="true"></span><span class="ru">Ошибки</span><span class="en">Errors</span></li>
+          <li><span class="icon icon--sm icon--ring" aria-hidden="true"></span><span class="ru">Прогноз</span><span class="en">Forecast</span></li>
+        </ol>
+        <span class="sr-only" id="steps-label"><span class="ru">Этапы занятия</span><span class="en">Parts of the session</span></span>
+        <p class="session-bar__count num">
+          <span id="count-label"><span class="ru">7 из 24</span><span class="en">7 of 24</span></span>
+          <span class="meter" role="progressbar" aria-labelledby="count-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="29"><span class="meter__fill" style="--value: 29%"></span></span>
+        </p>
+      </div>
+      <div class="shell__end">
+        <a class="btn btn--on-shell" href="session-end.html"><span class="icon icon--close" aria-hidden="true"></span><span class="btn__label"><span class="ru">Закончить занятие</span><span class="en">End session</span></span></a>
+        <nav class="lang" aria-labelledby="lang-label">
+          <span id="lang-label" class="sr-only"><span class="ru">Язык</span><span class="en">Language</span></span>
+          <a href="?lang=ru" data-set-lang="ru" lang="ru" hreflang="ru">Русский</a>
+          <a href="?lang=en" data-set-lang="en" lang="en" hreflang="en">English</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="session" id="main">
+      <section class="stage" aria-labelledby="stage-title">
+        <h2 class="sr-only" id="stage-title"><span class="ru">3D-модель</span><span class="en">3D model</span></h2>
+        <p class="sr-only" data-s="ready invalid"><span class="ru">Одна мышца на модели выделена и отмечена знаком вопроса.</span><span class="en">One muscle on the model is highlighted and marked with a question mark.</span></p>
+
+        <div class="stage__top" data-s="ready invalid loading error">
+          <div class="stage__view">
+              <span class="stage__view-label" id="view-label"><span class="ru">Стандартный вид</span><span class="en">Standard view</span></span>
+              <div class="seg" role="radiogroup" aria-labelledby="view-label"><label class="seg__item"><input class="seg__input" type="radio" name="view" checked /><span><span class="ru">Спереди</span><span class="en">Front</span></span></label><label class="seg__item"><input class="seg__input" type="radio" name="view" /><span><span class="ru">Сзади</span><span class="en">Back</span></span></label><label class="seg__item"><input class="seg__input" type="radio" name="view" /><span><span class="ru">Слева</span><span class="en">Left</span></span></label><label class="seg__item"><input class="seg__input" type="radio" name="view" /><span><span class="ru">Справа</span><span class="en">Right</span></span></label></div>
+            </div>
+        </div>
+
+        <div class="figure" style="--figure-ratio: 180 / 240" data-s="ready invalid loading" data-cls="loading=figure--skeleton">
+            <svg viewBox="170 110 180 240" aria-hidden="true" focusable="false">
+              <defs>
+                <pattern id="hatch-wrong" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect class="hatch-wrong__ground" width="3" height="3" />
+                  <rect class="hatch-wrong__line" width="1.08" height="3" />
+                </pattern>
+                <pattern id="hatch-schematic" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(135)">
+                  <rect class="hatch-schematic__ground" width="3" height="3" />
+                  <rect class="hatch-schematic__line" width="0.60" height="3" />
+                </pattern>
+              </defs>
+              <g class="fig-bones">
+                <ellipse class="bone" cx="180" cy="58" rx="33" ry="41"/>
+                <rect class="bone" x="166" y="92" width="28" height="40" rx="10"/>
+                <path class="bone" d="M118 124h124a26 26 0 0 1 26 28l-12 150a16 16 0 0 1-16 14H120a16 16 0 0 1-16-14L92 152a26 26 0 0 1 26-28Z"/>
+                <path class="bone" d="M114 330h132a12 12 0 0 1 12 14l-8 46a18 18 0 0 1-18 14H128a18 18 0 0 1-18-14l-8-46a12 12 0 0 1 12-14Z"/>
+                <rect class="bone" x="52" y="145.3" width="40" height="181.4" rx="20" transform="rotate(8.1 72 236)"/>
+                <rect class="bone" x="36.5" y="310" width="31" height="158" rx="15.5" transform="rotate(7.2 52 389)"/>
+                <rect class="bone" x="110" y="392.9" width="54" height="200.2" rx="27" transform="rotate(3.1 137 493)"/>
+                <rect class="bone" x="110" y="570.5" width="39" height="165" rx="19.5" transform="rotate(1.4 129.5 653)"/>
+                <ellipse class="bone" cx="40" cy="486" rx="14" ry="23"/>
+                <ellipse class="bone" cx="122" cy="742" rx="23" ry="11"/>
+                <rect class="bone" x="268" y="145.3" width="40" height="181.4" rx="20" transform="rotate(-8.1 288 236)"/>
+                <rect class="bone" x="292.5" y="310" width="31" height="158" rx="15.5" transform="rotate(-7.2 308 389)"/>
+                <rect class="bone" x="196" y="392.9" width="54" height="200.2" rx="27" transform="rotate(-3.1 223 493)"/>
+                <rect class="bone" x="211" y="570.5" width="39" height="165" rx="19.5" transform="rotate(-1.4 230.5 653)"/>
+                <ellipse class="bone" cx="320" cy="486" rx="14" ry="23"/>
+                <ellipse class="bone" cx="238" cy="742" rx="23" ry="11"/>
+              </g>
+              <g class="fig-muscles">
+                <rect class="m" x="72.9" y="176.6" width="16.8" height="121.5" rx="8.4" transform="rotate(8.1 81.3 237.3)"/>
+                <rect class="m" x="54.3" y="173.9" width="16.8" height="121.5" rx="8.4" transform="rotate(8.1 62.7 234.7)"/>
+                <rect class="m" x="52.9" y="336.6" width="12.6" height="106.6" rx="6.3" transform="rotate(7.2 59.2 389.9)"/>
+                <rect class="m" x="38.5" y="334.8" width="12.6" height="106.6" rx="6.3" transform="rotate(7.2 44.8 388.1)"/>
+                <rect class="m" x="146.4" y="432.4" width="14.9" height="123.1" rx="7.5" transform="rotate(3.1 153.9 493.9)"/>
+                <rect class="m" x="129.5" y="431.4" width="14.9" height="123.1" rx="7.5" transform="rotate(3.1 137 493)"/>
+                <rect class="m" x="112.6" y="430.5" width="14.9" height="123.1" rx="7.5" transform="rotate(3.1 120.1 492.1)"/>
+                <rect class="m" x="130.5" y="598.4" width="16.3" height="109.6" rx="8.2" transform="rotate(1.4 138.7 653.2)"/>
+                <rect class="m" x="112.2" y="598" width="16.3" height="109.6" rx="8.2" transform="rotate(1.4 120.3 652.8)"/>
+                <rect class="m is-highlight" id="m-upper-r1" data-cls="ready invalid=is-highlight" x="288.9" y="173.9" width="16.8" height="121.5" rx="8.4" transform="rotate(-8.1 297.3 234.7)"/>
+                <rect class="m" x="270.3" y="176.6" width="16.8" height="121.5" rx="8.4" transform="rotate(-8.1 278.7 237.3)"/>
+                <rect class="m" x="308.9" y="334.8" width="12.6" height="106.6" rx="6.3" transform="rotate(-7.2 315.2 388.1)"/>
+                <rect class="m" x="294.5" y="336.6" width="12.6" height="106.6" rx="6.3" transform="rotate(-7.2 300.8 389.9)"/>
+                <rect class="m" x="232.4" y="430.5" width="14.9" height="123.1" rx="7.5" transform="rotate(-3.1 239.9 492.1)"/>
+                <rect class="m" x="215.5" y="431.4" width="14.9" height="123.1" rx="7.5" transform="rotate(-3.1 223 493)"/>
+                <rect class="m" x="198.6" y="432.4" width="14.9" height="123.1" rx="7.5" transform="rotate(-3.1 206.1 493.9)"/>
+                <rect class="m" x="231.5" y="598" width="16.3" height="109.6" rx="8.2" transform="rotate(-1.4 239.7 652.8)"/>
+                <rect class="m" x="213.2" y="598.4" width="16.3" height="109.6" rx="8.2" transform="rotate(-1.4 221.3 653.2)"/>
+                <rect class="m" x="112" y="136" width="28" height="166.1" rx="14" transform="rotate(-1.7 126 219)"/>
+                <rect class="m" x="149" y="136" width="28" height="166" rx="14" transform="rotate(0 163 219)"/>
+                <rect class="m" x="183" y="136" width="28" height="166" rx="14" transform="rotate(0 197 219)"/>
+                <rect class="m" x="220" y="136" width="28" height="166.1" rx="14" transform="rotate(1.7 234 219)"/>
+                <rect class="m" x="137" y="333" width="26" height="66" rx="13" transform="rotate(0 150 366)"/>
+                <rect class="m" x="197" y="333" width="26" height="66" rx="13" transform="rotate(0 210 366)"/>
+              </g>
+              <g class="fig-joints">
+                <circle class="joint" cx="82" cy="164" r="6"/>
+                <circle class="joint" cx="61" cy="316" r="6"/>
+                <circle class="joint" cx="43" cy="460" r="6"/>
+                <circle class="joint" cx="141" cy="416" r="6"/>
+                <circle class="joint" cx="132" cy="578" r="6"/>
+                <circle class="joint" cx="128" cy="722" r="6"/>
+                <circle class="joint" cx="278" cy="164" r="6"/>
+                <circle class="joint" cx="299" cy="316" r="6"/>
+                <circle class="joint" cx="317" cy="460" r="6"/>
+                <circle class="joint" cx="219" cy="416" r="6"/>
+                <circle class="joint" cx="228" cy="578" r="6"/>
+                <circle class="joint" cx="232" cy="722" r="6"/>
+              </g>
+            </svg>
+          <div class="pin " style="--x: 69.6%; --y: 45.8%" data-s="ready invalid">
+            <span class="pin__dot"></span><span class="pin__lead"></span>
+            <span class="pin__label"><span class="pin__mark">?</span></span>
+          </div>
+        </div>
+
+        <div class="stage-card stage-card--over" role="status" data-s="loading" hidden>
+          <p class="stage-card__title" id="load-title"><span class="ru">Загружаем модель для вопроса</span><span class="en">Loading the model for this question</span></p>
+          <div class="meter" role="progressbar" aria-labelledby="load-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><div class="meter__fill" style="--value: 70%"></div></div>
+          <p class="num"><span class="ru">1,4 из 2,0 МБ</span><span class="en">1.4 of 2.0 MB</span></p>
+          <p class="soft"><span class="ru">Поле ответа откроется, как только мышца появится.</span><span class="en">The answer field opens as soon as the muscle appears.</span></p>
+        </div>
+
+        <div class="stage-card stage-card--over" role="alert" data-s="error" hidden>
+          <p class="stage-card__title"><span class="icon  icon--alert" aria-hidden="true"></span><span><span class="ru">Модель для вопроса не загрузилась</span><span class="en">The model for this question did not load</span></span></p>
+          <p><span class="ru">Ваши ответы сохранены. Повторите загрузку или продолжайте занятие текстовыми вопросами.</span><span class="en">Your answers are saved. Try again, or go on with text questions.</span></p>
+          <div class="stage-card__actions">
+            <button class="btn btn--primary" type="button"><span class="ru">Повторить загрузку</span><span class="en">Try again</span></button>
+            <button class="btn" type="button"><span class="ru">Продолжить текстовыми вопросами</span><span class="en">Go on with text questions</span></button>
+          </div>
+        </div>
+
+        <div class="stage-card stage-card--gap" data-s="noshape" hidden>
+          <p class="stage-card__title"><span class="icon  icon--shape-none" aria-hidden="true"></span><span><span class="ru">У этой мышцы пока нет <span class="nowrap">3D-формы</span></span><span class="en">This muscle has no 3D shape yet</span></span></p>
+          <p><span class="ru">Поэтому вопрос текстовый. Мышца остаётся в занятиях наравне с остальными.</span><span class="en">So this question is in text. The muscle stays in your sessions like any other.</span></p>
+          <a class="link-row" href="viewer.html?state=noshape"><span class="ru">Все мышцы без формы: 18</span><span class="en">All muscles without a shape: 18</span><span class="icon icon--sm icon--arrow" aria-hidden="true"></span></a>
+        </div>
+
+        <div class="stage__bottom" data-s="ready invalid">
+          <div class="toolbar" role="toolbar" aria-labelledby="tools-label">
+              <span class="sr-only" id="tools-label"><span class="ru">Управление моделью</span><span class="en">Model controls</span></span>
+              <button class="btn btn--icon" type="button" aria-labelledby="tools-l"><span class="icon icon--turn-left" aria-hidden="true"></span><span class="sr-only" id="tools-l"><span class="ru">Повернуть влево</span><span class="en">Turn left</span></span></button>
+              <button class="btn btn--icon" type="button" aria-labelledby="tools-r"><span class="icon icon--turn-right" aria-hidden="true"></span><span class="sr-only" id="tools-r"><span class="ru">Повернуть вправо</span><span class="en">Turn right</span></span></button>
+              <span class="toolbar__sep" aria-hidden="true"></span>
+              <button class="btn btn--icon" type="button" aria-labelledby="tools-o"><span class="icon icon--minus" aria-hidden="true"></span><span class="sr-only" id="tools-o"><span class="ru">Отдалить</span><span class="en">Zoom out</span></span></button>
+              <button class="btn btn--icon" type="button" aria-labelledby="tools-i"><span class="icon icon--plus" aria-hidden="true"></span><span class="sr-only" id="tools-i"><span class="ru">Приблизить</span><span class="en">Zoom in</span></span></button>
+              <span class="toolbar__sep" aria-hidden="true"></span>
+              <button class="btn" type="button"><span class="icon icon--reset" aria-hidden="true"></span><span class="ru">Сбросить вид</span><span class="en">Reset view</span></button>
+            </div>
+        </div>
+        <p class="proto-tag" data-s="ready invalid loading"><span class="ru">Условная фигура вместо 3D-модели. Формы не анатомические.</span><span class="en">A stand-in figure in place of the 3D model. The shapes are not anatomical.</span></p>
+      </section>
+
+      <section class="task" aria-labelledby="task-title">
+       <div class="task__body">
+        <div>
+          <h1 class="task__title" id="task-title">
+            <span data-s="ready invalid loading error"><span class="ru">Назовите выделенную мышцу</span><span class="en">Name the highlighted muscle</span></span>
+            <span data-s="noshape" hidden><span class="ru">Напишите латинское название шилоязычной мышцы</span><span class="en">Write the full Latin name of the styloglossus muscle</span></span>
+          </h1>
+          <p class="task__lead" data-s="ready invalid"><span class="ru">Она закрашена фиолетовым и отмечена знаком «?».</span><span class="en">It is filled with violet and marked with a “?”.</span></p>
+          <p class="task__lead" data-s="loading" hidden><span class="ru">Мышца появится на модели, когда та загрузится.</span><span class="en">The muscle will appear on the model once it has loaded.</span></p>
+          <p class="task__lead" data-s="error" hidden><span class="ru">Для этого вопроса нужна модель, а она не загрузилась.</span><span class="en">This question needs the model, and the model did not load.</span></p>
+        </div>
+
+        <form class="field" action="feedback.html">
+          <label class="field__label" for="answer" id="answer-label"><span class="ru">Ваш ответ</span><span class="en">Your answer</span></label>
+          <input class="input input--large" id="answer" name="a" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="answer-hint" data-s="ready noshape" />
+          <input class="input input--large" id="answer-invalid" type="text" autocomplete="off" aria-invalid="true" aria-describedby="answer-error answer-hint" aria-labelledby="answer-label" data-s="invalid" hidden />
+          <input class="input input--large" id="answer-off" type="text" disabled aria-labelledby="answer-label" data-s="loading error" hidden />
+          <p class="field__error" id="answer-error" data-s="invalid" hidden><span class="icon  icon--alert" aria-hidden="true"></span><span><span class="ru">Напишите ответ или нажмите «Не знаю».</span><span class="en">Type an answer or choose “I don’t know”.</span></span></p>
+          <p class="field__hint" id="answer-hint"><span data-s="ready invalid loading error"><span class="ru">На русском, английском или латыни.</span><span class="en">In Russian, English or Latin.</span></span><span data-s="noshape" hidden><span class="ru">Латинское название без сокращений.</span><span class="en">The Latin name, without abbreviations.</span></span></p>
+        </form>
+
+        <details data-s="ready invalid">
+          <summary><span class="ru">Подсказка: части названия</span><span class="en">Hint: parts of the name</span></summary>
+          <p class="note"><span class="ru">Текст-заполнитель: значение частей названия.</span><span class="en">Placeholder text: what the parts of the name mean.</span></p>
+        </details>
+
+        <div class="task__foot">
+          <a class="link-row" href="#report"><span class="icon  icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке в вопросе</span><span class="en">Report an error in this question</span></a>
+          <button class="btn btn--quiet" type="button" aria-pressed="false"><span class="icon  icon--clock" aria-hidden="true"></span><span class="ru">Включить таймер</span><span class="en">Turn the timer on</span></button>
+        </div>
+       </div>
+        <div class="task__dock" data-s="ready invalid noshape">
+          <a class="btn btn--primary btn--large" href="feedback.html"><span class="ru">Проверить</span><span class="en">Check</span><kbd class="kbd">Enter</kbd></a>
+          <a class="btn btn--large" href="feedback.html?state=wrong"><span class="ru">Не знаю</span><span class="en">I don’t know</span></a>
+        </div>
+        <div class="task__dock" data-s="loading error" hidden>
+          <button class="btn btn--primary btn--large" type="button" disabled><span class="ru">Проверить</span><span class="en">Check</span><kbd class="kbd">Enter</kbd></button>
+          <button class="btn btn--large" type="button"><span class="ru">Пропустить вопрос</span><span class="en">Skip this question</span></button>
+        </div>
+
+      </section>
+    </main>
+
+    <footer class="notice">
+      <p class="notice__text">
+        <span class="icon icon--info" aria-hidden="true"></span>
+        <span><span class="ru">ИИ проверяет материалы по указанным источникам. Медицинский специалист их не проверяет.</span><span class="en">Content is checked by AI against the cited sources, not by a medical professional.</span></span>
+      </p>
+      <p class="notice__links">
+        <a href="#report"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
+        <a href="#credits"><span class="ru">Источники и лицензии</span><span class="en">Sources and licences</span></a>
+      </p>
+    </footer>
+    <aside class="proto" aria-labelledby="proto-label">
+      <span class="proto__what" id="proto-label"><span class="ru">Прототип дизайна: фигура и данные условные</span><span class="en">Design prototype: the figure and the data are stand-ins</span></span>
+      <span class="proto__group"><a data-set-lang="ru" href="?lang=ru">RU</a><a data-set-lang="en" href="?lang=en">EN</a></span>
+      <span class="proto__group"><span><span class="ru">Состояние:</span><span class="en">State:</span></span><a data-set-state="ready" href="?state=ready">ready</a><a data-set-state="invalid" href="?state=invalid">invalid</a><a data-set-state="loading" href="?state=loading">loading</a><a data-set-state="error" href="?state=error">error</a><a data-set-state="noshape" href="?state=noshape">noshape</a></span>
+      <a href="index.html"><span class="ru">Все экраны</span><span class="en">All screens</span></a>
+    </aside>
+    <script src="js/proto.js"></script>
+  </body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru" data-states="done empty">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Конец занятия · Muscles, прототип | Session end · Muscles, prototype</title>
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/proto.css" />
+  </head>
+  <body class="doc has-tabbar">
+    <a class="skip" href="#main"><span class="ru">К содержимому</span><span class="en">Skip to content</span></a>
+    <header class="shell">
+      <a class="brand" href="index.html"><span class="icon icon--pin" aria-hidden="true"></span>Muscles</a>
+      <nav class="nav" aria-labelledby="nav-label">
+        <span id="nav-label" class="sr-only"><span class="ru">Разделы</span><span class="en">Sections</span></span>
+        <a href="viewer.html"><span class="ru">Атлас</span><span class="en">Atlas</span></a>
+        <a href="question.html" aria-current="page"><span class="ru">Занятие</span><span class="en">Study</span></a>
+        <a href="session-end.html"><span class="ru">Прогресс</span><span class="en">Progress</span></a>
+      </nav>
+      <nav class="lang" aria-labelledby="lang-label">
+          <span id="lang-label" class="sr-only"><span class="ru">Язык</span><span class="en">Language</span></span>
+          <a href="?lang=ru" data-set-lang="ru" lang="ru" hreflang="ru">Русский</a>
+          <a href="?lang=en" data-set-lang="en" lang="en" hreflang="en">English</a>
+        </nav>
+    </header>
+
+    <main class="end" id="main">
+      <header data-s="done">
+        <h1 class="end__title"><span class="ru">Занятие окончено</span><span class="en">Session finished</span></h1>
+        <p class="end__lead"><span class="ru">24 вопроса за 19 минут.</span><span class="en">24 questions in 19 minutes.</span> <span class="proto-mark"><span class="ru">пример данных</span><span class="en">sample data</span></span></p>
+      </header>
+      <header data-s="empty" hidden>
+        <h1 class="end__title"><span class="ru">На сегодня повторений нет</span><span class="en">No reviews are due today</span></h1>
+        <p class="end__lead"><span class="ru">Всё, что было назначено на сегодня, пройдено. Можно выучить новые мышцы или вернуться завтра.</span><span class="en">Everything due today is done. You can learn new muscles or come back tomorrow.</span></p>
+      </header>
+
+      <div class="end__actions" data-s="done">
+        <a class="btn btn--primary btn--large" href="viewer.html"><span class="ru">Готово</span><span class="en">Done</span><kbd class="kbd">Enter</kbd></a>
+        <a class="btn btn--large" href="question.html"><span class="ru">Ещё 5 минут</span><span class="en">5 more minutes</span></a>
+      </div>
+      <div class="end__actions" data-s="empty" hidden>
+        <a class="btn btn--primary btn--large" href="question.html"><span class="ru">Выучить новые мышцы</span><span class="en">Learn new muscles</span><kbd class="kbd">Enter</kbd></a>
+        <a class="btn btn--large" href="viewer.html"><span class="ru">Открыть атлас</span><span class="en">Open the atlas</span></a>
+      </div>
+
+      <section class="card" aria-labelledby="answers-title" data-s="done">
+        <h2 class="card__title" id="answers-title"><span class="ru">Ответы</span><span class="en">Answers</span></h2>
+        <div class="parts" role="img" aria-labelledby="parts-label">
+          <span class="parts__part parts__part--right" style="--n: 17"><span class="icon icon--sm icon--check" aria-hidden="true"></span>17</span>
+          <span class="parts__part parts__part--partly" style="--n: 3"><span class="icon icon--sm icon--half" aria-hidden="true"></span>3</span>
+          <span class="parts__part parts__part--wrong" style="--n: 4"><span class="icon icon--sm icon--cross" aria-hidden="true"></span>4</span>
+        </div>
+        <span class="sr-only" id="parts-label"><span class="ru">Верно 17, почти верно 3, неверно 4.</span><span class="en">Correct 17, nearly correct 3, not correct 4.</span></span>
+        <ul class="legend">
+          <li><span class="legend__key" style="--part: var(--c-right)"><span class="icon icon--sm icon--check" aria-hidden="true"></span></span><span class="ru">Верно</span><span class="en">Correct</span></li>
+          <li><span class="legend__key" style="--part: var(--c-partly); --part-ink: var(--c-text)"><span class="icon icon--sm icon--half" aria-hidden="true"></span></span><span class="ru">Почти верно</span><span class="en">Nearly correct</span></li>
+          <li><span class="legend__key" style="--part: var(--c-wrong-text)"><span class="icon icon--sm icon--cross" aria-hidden="true"></span></span><span class="ru">Неверно</span><span class="en">Not correct</span></li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="missed-title" data-s="done">
+        <div>
+          <h2 class="card__title" id="missed-title"><span class="ru">Вернутся завтра</span><span class="en">Coming back tomorrow</span></h2>
+          <p class="soft"><span class="ru">Четыре мышцы, в которых была ошибка.</span><span class="en">The four muscles you missed.</span></p>
+        </div>
+        <ul class="plain-list">
+            <li><a href="muscle.html"><span class="ru">Плечевая мышца</span><span class="en">Brachialis</span></a><span class="latin soft" lang="la">Musculus brachialis</span></li>
+            <li><a href="muscle.html"><span class="ru">Клювовидно-плечевая мышца</span><span class="en">Coracobrachialis</span></a><span class="latin soft" lang="la">Musculus coracobrachialis</span></li>
+            <li><a href="muscle.html"><span class="ru">Плечелучевая мышца</span><span class="en">Brachioradialis</span></a><span class="latin soft" lang="la">Musculus brachioradialis</span></li>
+            <li><a href="muscle.html"><span class="ru">Длинный лучевой разгибатель запястья</span><span class="en">Extensor carpi radialis longus</span></a><span class="latin soft" lang="la">Musculus extensor carpi radialis longus</span></li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="forecast-title">
+          <div>
+            <h2 class="card__title" id="forecast-title"><span class="ru">Повторения на 7 дней</span><span class="en">Reviews in the next 7 days</span> <span class="proto-mark"><span class="ru">пример данных</span><span class="en">sample data</span></span></h2>
+            <p class="soft"><span class="ru">Завтра 28 повторений. Новые мышцы появятся, когда повторений станет меньше.</span><span class="en">28 reviews tomorrow. New muscles come in when there are fewer reviews.</span></p>
+          </div>
+          <div class="forecast" style="--max: 30" aria-hidden="true">
+            <div class="forecast__axis"><span style="--t: 0">0</span><span style="--t: 10">10</span><span style="--t: 20">20</span><span style="--t: 30">30</span></div>
+            <div class="forecast__plot">
+              <span class="forecast__bar forecast__bar--next" style="--v: 28"><span class=forecast__value>28</span></span>
+              <span class="forecast__bar" style="--v: 18"></span>
+              <span class="forecast__bar" style="--v: 12"></span>
+              <span class="forecast__bar" style="--v: 26"></span>
+              <span class="forecast__bar" style="--v: 9"></span>
+              <span class="forecast__bar" style="--v: 14"></span>
+              <span class="forecast__bar" style="--v: 22"></span>
+            </div>
+            <div class="forecast__days">
+              <span class=is-next><span class="ru">Пн</span><span class="en">Mon</span> <span class="forecast__date">21</span></span>
+              <span><span class="ru">Вт</span><span class="en">Tue</span> <span class="forecast__date">22</span></span>
+              <span><span class="ru">Ср</span><span class="en">Wed</span> <span class="forecast__date">23</span></span>
+              <span><span class="ru">Чт</span><span class="en">Thu</span> <span class="forecast__date">24</span></span>
+              <span><span class="ru">Пт</span><span class="en">Fri</span> <span class="forecast__date">25</span></span>
+              <span><span class="ru">Сб</span><span class="en">Sat</span> <span class="forecast__date">26</span></span>
+              <span><span class="ru">Вс</span><span class="en">Sun</span> <span class="forecast__date">27</span></span>
+            </div>
+          </div>
+          <details>
+            <summary><span class="ru">Показать таблицей</span><span class="en">Show as a table</span></summary>
+            <table class="table">
+              <thead><tr><th scope="col"><span class="ru">День</span><span class="en">Day</span></th><th scope="col"><span class="ru">Повторений</span><span class="en">Reviews</span></th></tr></thead>
+              <tbody>
+                <tr><td><span class="ru">Пн 21</span><span class="en">Mon 21</span></td><td>28</td></tr>
+                <tr><td><span class="ru">Вт 22</span><span class="en">Tue 22</span></td><td>18</td></tr>
+                <tr><td><span class="ru">Ср 23</span><span class="en">Wed 23</span></td><td>12</td></tr>
+                <tr><td><span class="ru">Чт 24</span><span class="en">Thu 24</span></td><td>26</td></tr>
+                <tr><td><span class="ru">Пт 25</span><span class="en">Fri 25</span></td><td>9</td></tr>
+                <tr><td><span class="ru">Сб 26</span><span class="en">Sat 26</span></td><td>14</td></tr>
+                <tr><td><span class="ru">Вс 27</span><span class="en">Sun 27</span></td><td>22</td></tr>
+              </tbody>
+            </table>
+          </details>
+        </section>
+
+      <p class="note note--next"><span class="icon  icon--download" aria-hidden="true"></span><span><span class="ru">Прогресс хранится только на этом устройстве.</span><span class="en">Your progress is stored only on this device.</span> <a href="#export"><span class="ru">Сохранить копию</span><span class="en">Save a copy</span></a></span></p>
+    </main>
+
+    <footer class="notice">
+      <p class="notice__text">
+        <span class="icon icon--info" aria-hidden="true"></span>
+        <span><span class="ru">ИИ проверяет материалы по указанным источникам. Медицинский специалист их не проверяет.</span><span class="en">Content is checked by AI against the cited sources, not by a medical professional.</span></span>
+      </p>
+      <p class="notice__links">
+        <a href="#report"><span class="icon icon--flag" aria-hidden="true"></span><span class="ru">Сообщить об ошибке</span><span class="en">Report an error</span></a>
+        <a href="#credits"><span class="ru">Источники и лицензии</span><span class="en">Sources and licences</span></a>
+      </p>
+    </footer>
+    <nav class="tabbar" aria-labelledby="tab-label">
+      <span id="tab-label" class="sr-only"><span class="ru">Разделы</span><span class="en">Sections</span></span>
+      <a href="viewer.html"><span class="tabbar__pill"><span class="icon icon--atlas" aria-hidden="true"></span></span><span><span class="ru">Атлас</span><span class="en">Atlas</span></span></a>
+      <a href="question.html" aria-current="page"><span class="tabbar__pill"><span class="icon icon--study" aria-hidden="true"></span></span><span><span class="ru">Занятие</span><span class="en">Study</span></span></a>
+      <a href="session-end.html"><span class="tabbar__pill"><span class="icon icon--progress" aria-hidden="true"></span></span><span><span class="ru">Прогресс</span><span class="en">Progress</span></span></a>
+    </nav>
+    <aside class="proto" aria-labelledby="proto-label">
+      <span class="proto__what" id="proto-label"><span class="ru">Прототип дизайна: числа и даты условные</span><span class="en">Design prototype: the numbers and dates are stand-ins</span></span>
+      <span class="proto__group"><a data-set-lang="ru" href="?lang=ru">RU</a><a data-set-lang="en" href="?lang=en">EN</a></span>
+      <span class="proto__group"><span><span class="ru">Состояние:</span><span class="en">State:</span></span><a data-set-state="done" href="?state=done">done</a><a data-set-state="empty" href="?state=empty">empty</a></span>
+      <a href="index.html"><span class="ru">Все экраны</span><span class="en">All screens</span></a>
+    </aside>
+    <script src="js/proto.js"></script>
+  </body>
+</html>
