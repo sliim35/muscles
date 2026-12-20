@@ -1,0 +1,21 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { locales, messages } from "../locales";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{messages.en.siteName}</title>
+    <meta name="description" content={locales.map((l) => messages[l].startDescription).join(" ")} />
+  </head>
+  <body>
+    <main>
+      <h1>{messages.en.siteName}</h1>
+      <ul>
+        {locales.map((l) => <li><a href={getRelativeLocaleUrl(l)} lang={l} hreflang={l}>{messages[l].languageName}</a></li>)}
+      </ul>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+---
+import Base from "../../layouts/Base.astro";
+import { locales, messages } from "../../locales";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+const { lang } = Astro.props;
+const t = messages[lang];
+---
+<Base lang={lang} title={t.homeTitle} description={t.homeIntro}>
+  <h1>{t.homeTitle}</h1>
+  <p>{t.homeIntro}</p>
+</Base>

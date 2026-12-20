@@ -1,0 +1,27 @@
+name: Task
+description: One piece of work an agent can finish and prove
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: One sentence about what the learner, or the project, can do afterwards.
+    validations: { required: true }
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: Each line is a fact that can be checked, followed by the command that checks it.
+      value: |
+        - [ ] WHEN ... THEN ...
+              Check: `pnpm test:e2e -g "..."`
+    validations: { required: true }
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+  - type: input
+    id: depends-on
+    attributes:
+      label: Depends on
+      placeholder: "#8"

@@ -1,0 +1,36 @@
+---
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
+import { type Locale, locales, messages } from "../locales";
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  /** Page path without the language, for example "" or "muscles/". */
+  path?: string;
+}
+const { lang, title, description, path = "" } = Astro.props;
+const t = messages[lang];
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${title} · ${t.siteName}`}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={getAbsoluteLocaleUrl(lang, path)} />
+    {locales.map((l) => <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l, path)} />)}
+  </head>
+  <body>
+    <header>
+      <nav aria-label={t.languageNav}>
+        {locales.map((l) => (
+          <a href={getRelativeLocaleUrl(l, path)} lang={l} hreflang={l} aria-current={l === lang ? "page" : undefined}>{messages[l].languageName}</a>
+        ))}
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer><p>{t.notice}</p></footer>
+  </body>
+</html>
