@@ -982,7 +982,7 @@ main button {
 .pin-line {
   display: block;
   flex: none;
-  width: clamp(40px, 9cqw, 150px);
+  width: var(--line, clamp(40px, 9cqw, 150px));
   height: 1px;
   background: var(--bone);
   opacity: 0.62;
@@ -1256,8 +1256,9 @@ main button {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
+    /* None at all: even a very short one makes the page report a size from before the change, and the name card is
+       placed by such sizes. */
+    transition: none !important;
     animation-duration: 0.01ms !important;
   }
 }

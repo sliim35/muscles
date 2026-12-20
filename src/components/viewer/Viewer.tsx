@@ -467,37 +467,47 @@ export default function Viewer(props: ViewerProps) {
       }
       const box = stageEl.current?.getBoundingClientRect();
       const keep = viewsEl.current?.getBoundingClientRect();
-      const need = pin.offsetWidth + 12;
-      let side: "right" | "left" = "right";
-      if (box) {
-        const x = box.left + spot.x;
-        const y = box.top + spot.y;
-        const column = desktop
-          ? (document.querySelector("main")?.getBoundingClientRect().right ??
-            box.left)
-          : box.left;
-        const hitsViews =
-          desktop && keep && y > keep.top - 20 && x + need > keep.left - 12;
-        const rightRoom =
-          (hitsViews ? (keep?.left ?? box.right) - 12 : box.right - 12) - x;
-        const leftRoom = x - Math.max(column, box.left);
-        if (rightRoom < need && leftRoom > rightRoom) side = "left";
-      }
-      // The card never lies over the view controls: if its row would, it rides above its line.
-      let lift = 0;
       const label = pin.querySelector<HTMLElement>(".pin-label");
-      if (box && keep && label && desktop) {
-        const y = box.top + spot.y;
+      let side: "right" | "left" = "right";
+      let lift = 0;
+      if (box && label && desktop) {
         const x = box.left + spot.x;
-        const w = pin.offsetWidth;
-        const cardLeft = side === "left" ? x - w : x;
-        const cardRight = side === "left" ? x : x + w;
+        const y = box.top + spot.y;
         const h = label.offsetHeight;
-        const across = cardRight > keep.left - 8 && cardLeft < keep.right + 8;
-        if (across && y + h / 2 > keep.top - 8)
-          lift = keep.top - 8 - (y + h / 2);
+        // The card stands 12 px clear of the text column, the view controls and the edge of the stage.
+        const column =
+          document.querySelector("main")?.getBoundingClientRect().right ??
+          box.left;
+        const besideViews = keep && y + h / 2 > keep.top - 8;
+        const room = {
+          right: (besideViews ? keep.left : box.right) - 12 - x,
+          left: x - column - 12,
+        };
+        // The dot's half and the card; the rest is the line, which may be shorter where the room is small.
+        const fixed = 6 + label.offsetWidth;
+        const longest = Math.min(150, Math.max(40, box.width * 0.09));
+        const shortest = 24;
+        let line = longest;
+        if (room.right >= fixed + longest) side = "right";
+        else if (room.left >= fixed + longest) side = "left";
+        else if (Math.max(room.right, room.left) >= fixed + shortest) {
+          side = room.right >= room.left ? "right" : "left";
+          line = room[side] - fixed;
+        } else {
+          // No room on either side: the card rides above the view controls.
+          if (keep) lift = Math.min(0, keep.top - 8 - (y + h / 2));
+          line = Math.max(
+            shortest,
+            Math.min(longest, box.right - 12 - x - fixed),
+          );
+        }
+        pin.style.setProperty("--line", `${line}px`);
+      } else {
+        pin.style.removeProperty("--line");
+        if (box && box.right - 12 - (box.left + spot.x) < pin.offsetWidth + 12)
+          side = "left";
       }
-      pin.style.setProperty("--lift", `${Math.min(0, lift)}px`);
+      pin.style.setProperty("--lift", `${lift}px`);
       pin.dataset.behind = spot.behind ? "1" : "0";
       pin.dataset.side = side;
       pin.dataset.on = "1";

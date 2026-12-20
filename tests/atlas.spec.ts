@@ -877,6 +877,50 @@ async function underWithout(
 }
 
 test.describe("pins and text", () => {
+  // Russian names are the longest, so their cards need the most room.
+  for (const size of [
+    { width: 1024, height: 768 },
+    { width: 1280, height: 720 },
+  ])
+    test(`the name card of every muscle is clear of the text column, the view controls and the header, in Russian (${size.width}x${size.height})`, async ({
+      page,
+    }) => {
+      test.skip(isTouch(), "phone is postponed (docs/specs/7-viewer.md)");
+      test.setTimeout(240_000);
+      await page.setViewportSize(size);
+      await open(page, "ru", true);
+      const touching: string[] = [];
+      let cards = 0;
+      for (const m of list) {
+        await press(page, "KeyN");
+        await expect(heading(page)).toHaveText(nameOf(m.id, "ru"));
+        await settle(page);
+        if (!m.shaped) continue;
+        await expect(page.locator(".pin")).toHaveAttribute("data-on", "1");
+        cards++;
+        const where = await page.evaluate(() => {
+          const rect = (s: string) =>
+            (document.querySelector(s) as Element).getBoundingClientRect();
+          const card = rect(".pin-label");
+          const gap = 4;
+          const hit = ["main", ".views", "header"].filter((s) => {
+            const r = rect(s);
+            return (
+              card.left < r.right + gap &&
+              card.right > r.left - gap &&
+              card.top < r.bottom + gap &&
+              card.bottom > r.top - gap
+            );
+          });
+          if (card.right > innerWidth || card.bottom > innerHeight)
+            hit.push("edge");
+          return hit;
+        });
+        if (where.length) touching.push(`${nameOf(m.id, "ru")}: ${where}`);
+      }
+      expect(cards).toBe(list.filter((m) => m.shaped).length);
+      expect(touching).toEqual([]);
+    });
   for (const size of [
     { width: 1440, height: 900 },
     { width: 1024, height: 768 },
@@ -924,7 +968,10 @@ test.describe("pins and text", () => {
         if (!card || !column) throw new Error("no card");
         expect(card.x).toBeGreaterThanOrEqual(box.x);
         expect(card.x + card.width).toBeLessThanOrEqual(box.x + box.width);
-        expect(card.x).toBeGreaterThan(column.x + Math.min(column.width, 40));
+        expect(
+          card.x,
+          `${nameOf(m.id, "en")}: the card is clear of the text column`,
+        ).toBeGreaterThanOrEqual(column.x + column.width + 4);
         // The card does not lie over the view controls.
         const views = await page.locator(".views").boundingBox();
         if (!views) throw new Error("no views");

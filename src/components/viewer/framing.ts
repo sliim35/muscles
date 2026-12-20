@@ -10,6 +10,14 @@ export function damp(
   return MathUtils.damp(current, goal, lambda, Math.min(dt, 0.1));
 }
 
+/**
+ * The share of a turn that the view still has to make which one frame of `dt` seconds takes, after the learner lets go.
+ * OrbitControls takes a fixed share per frame, so the glide would last six times longer at 10 frames per second.
+ */
+export function glideShare(dt: number): number {
+  return 1 - (1 - 0.09) ** (Math.max(dt, 1 / 60) * 60);
+}
+
 /** The shortest signed way from angle a to angle b. */
 export function angleDelta(a: number, b: number): number {
   const d = (b - a) % (Math.PI * 2);

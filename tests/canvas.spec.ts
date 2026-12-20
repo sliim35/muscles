@@ -153,7 +153,6 @@ async function startAndMove(page: Page, url: string) {
   const initialShot = await picture(page);
   await orbit(page);
   // The camera glides on after the finger or the mouse is gone (damping): wait until it has stopped.
-  // The glide is counted in frames, so it takes longer where frames are slow.
   await expect
     .poll(
       async () => {

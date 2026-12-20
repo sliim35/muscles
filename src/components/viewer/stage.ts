@@ -34,7 +34,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Manifest } from "./data";
-import { angleDelta, corners, damp, fitDistance } from "./framing";
+import { angleDelta, corners, damp, fitDistance, glideShare } from "./framing";
 
 export type ViewName = "front" | "back" | "left" | "right";
 /** Left is +X and the front is +Z (docs/specs/6-arm-export.md, "Coordinates"). The camera stands on the named side. */
@@ -291,7 +291,6 @@ export class Stage {
     this.controls = new OrbitControls(this.camera, renderer.domElement);
     const c = this.controls;
     c.enableDamping = true;
-    c.dampingFactor = 0.09;
     c.enablePan = false;
     c.rotateSpeed = 0.7;
     c.zoomSpeed = 0.8;
@@ -732,6 +731,7 @@ export class Stage {
   /** One rendered frame's work. Returns true while something still moves, so that the next frame is asked for. */
   tick(dt: number): boolean {
     this.step(dt);
+    this.controls.dampingFactor = glideShare(dt);
     const moved = this.controls.update();
     // When the glide has died down, what is left of it is applied at once, so that a later frame (asked for by
     // something else) cannot move the camera a little more.

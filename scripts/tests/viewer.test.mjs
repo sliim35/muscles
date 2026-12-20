@@ -12,6 +12,7 @@ import {
   angleDelta,
   corners,
   fitDistance,
+  glideShare,
 } from "../../src/components/viewer/framing.ts";
 
 const list = [
@@ -128,4 +129,14 @@ test("the camera distance makes the longer side of a box the asked share of the 
 test("angles take the short way round", () => {
   assert.ok(Math.abs(angleDelta(3.0, -3.0) - 0.2832) < 1e-3);
   assert.ok(Math.abs(angleDelta(0, Math.PI / 2) - Math.PI / 2) < 1e-9);
+});
+
+test("the view glides for the same time on a slow and on a fast computer", () => {
+  // What is left of a turn after half a second of frames that each take `dt` seconds.
+  const left = (dt) => (1 - glideShare(dt)) ** Math.round(0.5 / dt);
+  for (const dt of [1 / 60, 1 / 30, 0.05, 0.1])
+    assert.ok(Math.abs(left(dt) - left(1 / 60)) < 1e-9, `${dt} s per frame`);
+  // A screen faster than 60 frames per second, or a frame of no length, never takes a smaller share.
+  assert.equal(glideShare(0), glideShare(1 / 60));
+  assert.equal(glideShare(1 / 144), glideShare(1 / 60));
 });
