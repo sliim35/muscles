@@ -487,14 +487,12 @@ kbd {
   right: var(--pad-r);
   bottom: clamp(20px, 4.4vh, 44px);
   display: grid;
-  justify-items: end;
   gap: 10px;
   width: 190px;
 }
 .views-set,
 .views-more {
   display: grid;
-  justify-items: end;
 }
 .views-more {
   padding-top: 10px;
@@ -506,11 +504,12 @@ kbd {
   align-items: center;
   gap: 10px;
   min-height: 38px;
-  padding: 0 2px;
+  padding: 0;
   color: var(--quiet);
   font-size: 0.9375rem;
   font-weight: 500;
   letter-spacing: -0.005em;
+  text-align: start;
   transition: color var(--t-ui);
 }
 .views button:hover {
@@ -540,7 +539,9 @@ kbd {
 }
 .views kbd {
   min-width: 14px;
+  margin-inline-start: auto;
   padding: 0;
+  text-align: center;
   border: 0;
 }
 .views-hint {
@@ -548,7 +549,7 @@ kbd {
   color: var(--faint);
   font-size: var(--fs-label);
   line-height: 1.35;
-  text-align: right;
+  text-align: start;
   text-wrap: balance;
 }
 /* ---------- the text column ---------- */
