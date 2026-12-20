@@ -2010,7 +2010,9 @@ test.describe("the chosen muscle", () => {
     await press(page, "Slash");
     await page.getByRole("combobox").fill("zzqxw");
     await expect(options).toHaveCount(0);
-    await expect(page.getByText("Nothing found. Check the spelling.")).toBeVisible();
+    await expect(
+      page.getByText("Nothing found. Check the spelling."),
+    ).toBeVisible();
   });
 });
 
@@ -2026,3 +2028,178 @@ function normaliseForTest(
       .some((w) => w.startsWith(n(q))),
   );
 }
+
+test.describe("other pages, search field, live regions, labels", () => {
+  for (const where of ["about", "credits"] as const)
+    test(`a click on the model on ${where} opens the Atlas with that muscle, in the same language, with the focus on its title`, async ({
+      page,
+      context,
+    }) => {
+      test.skip(isTouch(), "uses the mouse");
+      test.setTimeout(120_000);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(`/ru/${where}/`);
+      await page.waitForFunction(() =>
+        (
+          window as unknown as { __viewer?: { loaded(): boolean } }
+        ).__viewer?.loaded(),
+      );
+      await settle(page);
+      const doc = await context.newPage();
+      await openTestDocument(doc);
+      const cam = await camera(page);
+      const box = await page.locator("canvas").boundingBox();
+      if (!box) throw new Error("no canvas");
+      const grid: { x: number; y: number }[] = [];
+      for (let y = 20; y < cam.height; y += 11)
+        for (let x = 20; x < cam.width; x += 11) grid.push({ x, y });
+      const reach = await page.evaluate(
+        ({ grid, left, top }) => {
+          const c = document.querySelector("canvas");
+          return grid.map(
+            (p) => document.elementFromPoint(left + p.x, top + p.y) === c,
+          );
+        },
+        { grid, left: box.x, top: box.y },
+      );
+      const free = grid.filter((_, i) => reach[i]);
+      const under = await underPoints(doc, cam, free);
+      const point = under.find((p) => p.what.startsWith("ta2-"));
+      if (!point) throw new Error(`no muscle under the canvas on ${where}`);
+      await page.mouse.click(box.x + point.x, box.y + point.y);
+      await expect(page).toHaveURL(/\/ru\/$/);
+      await expect(heading(page)).toHaveText(nameOf(point.what, "ru"));
+      await expect(heading(page)).toBeFocused();
+      await doc.close();
+    });
+
+  test("the search field: coming back before it closes keeps it open for typing, and a reopened list starts at its first row, in view", async ({
+    page,
+  }) => {
+    test.skip(isTouch(), "uses the keyboard");
+    await open(page, "en", true);
+    const search = page.getByRole("combobox");
+    await search.focus();
+    await page.keyboard.type("Delt");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    // Coming back by keyboard selects the text; the cursor goes to its end before typing on.
+    await page.keyboard.press("End");
+    await page.keyboard.type("oid");
+    await page.waitForTimeout(400);
+    await expect(search).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Enter");
+    await expect(heading(page)).toHaveText("Deltoid muscle");
+
+    // A deep row chosen, then the field comes back: the list starts at its top and that row is in view.
+    await press(page, "Slash");
+    for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await page.locator("body").click({ position: { x: 5, y: 400 } });
+    await press(page, "Slash");
+    await expect(search).toHaveAttribute("aria-expanded", "true");
+    await expect(search).toHaveAttribute("aria-activedescendant", "opt-0");
+    const inView = await page.evaluate(() => {
+      const list = document.getElementById("muscle-list");
+      const row = document.getElementById("opt-0");
+      if (!list || !row) return false;
+      const a = list.getBoundingClientRect();
+      const b = row.getBoundingClientRect();
+      return b.top >= a.top - 1 && b.bottom <= a.bottom + 1;
+    });
+    expect(inView).toBe(true);
+  });
+
+  test("the live regions stay in the page and only their words change; a repeated message is heard again; hiding and isolating are announced", async ({
+    page,
+  }) => {
+    test.skip(isTouch(), "uses the keyboard");
+    await open(page, "en", true);
+    const regions = page.locator("[data-announce]");
+    await expect(regions).toHaveCount(2);
+    const handles = await regions.elementHandles();
+    const words = async () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("[data-announce]")].map(
+          (e) => e.textContent,
+        ),
+      );
+    const choose = async () => {
+      await press(page, "Slash");
+      await page.keyboard.type("Deltoid");
+      await press(page, "Enter");
+      await expect(announced(page)).toContainText("Deltoid");
+    };
+    await choose();
+    const first = await words();
+    await choose();
+    const second = await words();
+    // The same words said again land in the other region, so that they are heard again.
+    expect(first.filter(Boolean)).toHaveLength(1);
+    expect(second.filter(Boolean)).toEqual(first.filter(Boolean));
+    expect(second.map(Boolean)).not.toEqual(first.map(Boolean));
+    await press(page, "KeyH");
+    await expect(announced(page)).toContainText("hidden");
+    await press(page, "KeyH");
+    await expect(announced(page)).toContainText("visible again");
+    await press(page, "KeyI");
+    await expect(announced(page)).toContainText("other muscles are hidden");
+    for (const h of handles)
+      expect(await h.evaluate((e) => e.isConnected)).toBe(true);
+    expect(await regions.count()).toBe(2);
+  });
+
+  for (const lang of ["en", "ru"] as const)
+    test(`the button that ends isolation says so, and the muscles hidden stay hidden (${lang})`, async ({
+      page,
+    }) => {
+      test.skip(isTouch(), "uses the keyboard");
+      await open(page, lang, true);
+      const label =
+        lang === "en" ? "Show the other muscles" : "Показать остальные мышцы";
+      const all = lang === "en" ? "Bring everything back" : "Вернуть всё";
+      await press(page, "KeyN");
+      await press(page, "KeyH");
+      await press(page, "KeyN");
+      await press(page, "KeyN");
+      await press(page, "KeyI");
+      await page.getByRole("button", { name: label }).click();
+      const hiddenLeft = (await drawn(page)).length;
+      expect(hiddenLeft).toBe(list.filter((m) => m.shaped).length - 1);
+      await expect(page.getByRole("button", { name: all })).toBeVisible();
+    });
+
+  for (const [lang, name] of [
+    ["en", "Coracobrachialis muscle"],
+    ["ru", "Клювовидно-плечевая мышца"],
+  ] as const)
+    test(`a long title stays inside its column after a visit to About and back (${lang})`, async ({
+      page,
+    }) => {
+      test.skip(isTouch(), "uses the mouse");
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await open(page, lang, true);
+      await press(page, "Slash");
+      await page.keyboard.type(name);
+      await press(page, "Enter");
+      await expect(heading(page)).toHaveText(name);
+      await page
+        .getByRole("navigation")
+        .getByRole("link", { name: lang === "en" ? "About" : "О проекте" })
+        .click();
+      await page.waitForURL(/about/);
+      await page
+        .getByRole("navigation")
+        .getByRole("link", { name: lang === "en" ? "Atlas" : "Атлас" })
+        .click();
+      await expect(heading(page)).toHaveText(name);
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const h = document.getElementById("atlas-h1");
+            return h ? h.scrollWidth <= h.clientWidth + 1 : false;
+          }),
+        )
+        .toBe(true);
+    });
+});
