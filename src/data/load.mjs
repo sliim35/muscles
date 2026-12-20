@@ -13,5 +13,6 @@ export function loadAll() {
     sources: read("sources.json"),
     ta2: read("ta2-muscle-chapter.json").rows,
     expected: read("expected-counts.json"),
+    approved: read("approved-muscles.json"),
   };
 }

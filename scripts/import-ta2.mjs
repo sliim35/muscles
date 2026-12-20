@@ -4,11 +4,10 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { findTa2Csv } from "./lib/find-ta2.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const csvPath =
-  process.argv[2] ??
-  join(root, "../../vendor-models/z-anatomy/4a317a3b/TA2.csv");
+const csvPath = findTa2Csv(root, process.argv[2]);
 const EXPECTED_SHA256 =
   "0f9092a328b27dcd15d696d9f9a4087deb229a1aad21b75876657622de835974";
 const FIRST = 2040; // "Muscles of head"

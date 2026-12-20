@@ -1,8 +1,8 @@
-// Fails (exit 1) when the muscle list breaks a rule. Run with --complete by `pnpm build` and `pnpm verify`.
+// Fails (exit 1) when the muscle list breaks a rule. Complete by default; --draft allows a muscle in unresolved.json. Run by `pnpm build` and `pnpm verify`.
 import { loadAll } from "../src/data/load.mjs";
 import { checkMuscles, REGIONS } from "../src/data/muscle-schema.mjs";
 
-const requireComplete = process.argv.includes("--complete");
+const requireComplete = !process.argv.includes("--draft");
 const data = loadAll();
 const problems = checkMuscles({ ...data, requireComplete });
 if (problems.length) {
@@ -20,5 +20,5 @@ console.log(
 for (const r of REGIONS) console.log(`  ${r}: ${counts[r]}`);
 if (open)
   console.warn(
-    `INCOMPLETE: ${open} muscles have no record yet. Run with --complete to fail on this.`,
+    `INCOMPLETE: ${open} muscles have no record yet. Without --draft this fails.`,
   );

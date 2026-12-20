@@ -24,22 +24,36 @@ export const FACT_KINDS = ["origin", "insertion", "nerve", "artery", "action"];
 
 const text = z.string().trim().min(1);
 
+/** A name must hold a letter of its own script; invisible characters alone do not count. */
+const named = (script) =>
+  z
+    .string()
+    .trim()
+    .refine((t) => new RegExp(`\\p{Script=${script}}`, "u").test(t), {
+      message: `needs a ${script} letter`,
+    });
+
 /** One reference to a registered source. `locator` says where in it (page, entry, item ID). */
-const sourceRef = z.object({
-  source: z.string().regex(/^[a-z0-9-]+$/),
-  locator: text.optional(),
-});
+const sourceRef = z
+  .object({
+    source: z.string().regex(/^[a-z0-9-]+$/),
+    locator: text.optional(),
+  })
+  .strict();
 
 /** A name in one language and the source it was taken from. */
-const name = z.object({ text, source: sourceRef });
+const name = (script) =>
+  z.strictObject({ text: named(script), source: sourceRef });
 
 export const RU_LIST = "kolesnikov-ta-ru";
+export const TA2_SOURCE = "ta2-z-anatomy";
+export const PUBORECTALIS = "added-puborectalis";
 
 /**
  * The Russian name, as printed beside `printedLatin`. Names come from the Russian TA98 list, with
  * its PDF page. A name from another source needs a locator there and a note saying why.
  */
-const ruName = name
+const ruName = name("Cyrillic")
   .extend({
     ta98: z.string().regex(/^A\d\d\.\d\.\d\d\.\d{3}$/),
     printedLatin: text,
@@ -64,7 +78,7 @@ const ruName = name
   });
 
 /** One fact. It always names a source; there is no way to write a fact without one. */
-const fact = z.object({
+const fact = z.strictObject({
   id: z.string().regex(/^[a-z]+-[0-9]+$/),
   kind: z.enum(FACT_KINDS),
   ru: text,
@@ -72,11 +86,19 @@ const fact = z.object({
   sources: z.array(sourceRef).min(1),
 });
 
-export const sourceSchema = z.object({
+const isDate = (d) => {
+  const t = new Date(`${d}T00:00:00Z`);
+  return !Number.isNaN(t.getTime()) && t.toISOString().startsWith(d);
+};
+
+export const sourceSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: text,
   url: z.string().url(),
-  accessed: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  accessed: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .refine(isDate, { message: "is not a real calendar date" }),
   licence: text,
   note: text.optional(),
 });
@@ -86,9 +108,11 @@ export const muscleSchema = z
     id: z.string().regex(/^(ta2-\d{4}|added-[a-z-]+)$/),
     ta2Id: z.number().int().positive().nullable(),
     region: z.enum(REGIONS),
-    names: z.object({ la: name, en: name, ru: ruName }).strict(),
+    names: z.strictObject({ la: name("Latin"), en: name("Latin"), ru: ruName }),
     // Why an entry has no TA2 row. Required exactly when ta2Id is null.
-    addedBecause: z.object({ reason: text, source: sourceRef }).optional(),
+    addedBecause: z
+      .strictObject({ reason: text, source: sourceRef })
+      .optional(),
     facts: z.array(fact).default([]),
   })
   .strict()
@@ -97,6 +121,11 @@ export const muscleSchema = z
       ctx.addIssue({
         code: "custom",
         message: "no TA2 ID: addedBecause is required",
+      });
+    if (m.ta2Id === null && m.id !== PUBORECTALIS)
+      ctx.addIssue({
+        code: "custom",
+        message: `ta2Id: null is only allowed for ${PUBORECTALIS}`,
       });
     if (m.ta2Id !== null && m.addedBecause)
       ctx.addIssue({
@@ -129,17 +158,20 @@ export const unresolvedSchema = z
  * Check the whole list. Returns a list of problems; an empty list means it passes.
  * @param {{muscles: unknown[], sources: unknown[], ta2: {id: number, en: string, la: string}[],
  *          expected: {total: number, regions: Record<string, number>},
+ *          approved: {id: string, region: string}[],
  *          unresolved?: unknown[], requireComplete?: boolean}} input
- *   `unresolved` lists muscles still waiting for a sourced name. They count towards the totals,
- *   but with `requireComplete` any entry in it is a failure.
+ *   `approved` is the reviewed reference list of muscles and their regions. `unresolved` lists
+ *   muscles still waiting for a sourced name; they count towards the totals, but any entry in it
+ *   is a failure unless `requireComplete` is false (drafting only).
  */
 export function checkMuscles({
   muscles,
   sources,
   ta2,
   expected,
+  approved,
   unresolved = [],
-  requireComplete = false,
+  requireComplete = true,
 }) {
   const problems = [];
   const add = (where, msg) => problems.push(`${where}: ${msg}`);
@@ -183,6 +215,14 @@ export function checkMuscles({
     for (const ref of refs)
       if (!sourceIds.has(ref.source))
         add(label, `unknown source ${ref.source}`);
+    for (const lang of ["la", "en"]) {
+      const ref = m.names[lang].source;
+      if (ref.source === TA2_SOURCE && ref.locator !== String(m.ta2Id))
+        add(
+          label,
+          `names.${lang} TA2 locator ${ref.locator} must be ${m.ta2Id}`,
+        );
+    }
 
     if (m.ta2Id !== null) {
       if (seenTa2.has(m.ta2Id)) add(label, `duplicate TA2 ID ${m.ta2Id}`);
@@ -224,6 +264,25 @@ export function checkMuscles({
     if (requireComplete) add(label, `no sourced Russian name yet: ${u.reason}`);
   }
 
+  const approvedRegion = new Map(approved.map((a) => [a.id, a.region]));
+  const have = new Map();
+  for (const m of muscles) have.set(m?.id, m?.region);
+  for (const u of unresolved) have.set(u?.id, u?.region);
+  for (const [id, region] of have) {
+    if (!approvedRegion.has(id)) add(id, "is not an approved muscle");
+    else if (approvedRegion.get(id) !== region)
+      add(id, `is in ${region}, approved region is ${approvedRegion.get(id)}`);
+  }
+  for (const id of approvedRegion.keys())
+    if (!have.has(id)) add(id, `approved muscle ${id} has no record`);
+
+  const order = [...muscles].sort(byOrder);
+  if (order.some((m, i) => m !== muscles[i]))
+    add(
+      "order",
+      "records are not in the documented order (region, then TA2 ID)",
+    );
+
   const counted = muscles.length + unresolved.length;
   if (counted !== expected.total)
     add("total", `${counted} entries, expected ${expected.total}`);
@@ -234,6 +293,13 @@ export function checkMuscles({
     if (!(region in expected.regions))
       add(`region ${region}`, "no expected count");
   return problems;
+}
+
+/** The documented order: region order, then TA2 ID, with the entry without one last. */
+function byOrder(a, b) {
+  const r = REGIONS.indexOf(a?.region) - REGIONS.indexOf(b?.region);
+  if (r) return r;
+  return (a?.ta2Id ?? Infinity) - (b?.ta2Id ?? Infinity) || 0;
 }
 
 function flatten(error) {

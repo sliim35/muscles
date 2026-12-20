@@ -20,7 +20,7 @@
     "agents:sync": "node scripts/agents-sync.mjs",
     "check:agents": "node scripts/agents-sync.mjs --check",
     "agent:check": "node scripts/agent-check.mjs",
-    "test:unit": "node --test scripts/tests/agent-check.test.mjs scripts/tests/agents-sync.test.mjs scripts/tests/muscles.test.mjs",
+    "test:unit": "node --test scripts/tests/agent-check.test.mjs scripts/tests/agents-sync.test.mjs scripts/tests/muscles.test.mjs scripts/tests/import-ta2.test.mjs",
     "check:muscles": "node scripts/check-muscles.mjs --complete",
     "data:ta2": "node scripts/import-ta2.mjs"
   },

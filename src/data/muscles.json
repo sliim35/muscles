@@ -2861,6 +2861,37 @@
     "facts": []
   },
   {
+    "id": "ta2-2258",
+    "ta2Id": 2258,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculus iliocostalis lumborum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2258"
+        }
+      },
+      "en": {
+        "text": "Iliocostalis lumborum muscle",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2258"
+        }
+      },
+      "ru": {
+        "text": "Подвздошно-реберная мышца поясницы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.006",
+        "printedLatin": "M. iliocostalis lumborum",
+        "page": 46
+      }
+    },
+    "facts": []
+  },
+  {
     "id": "ta2-2260",
     "ta2Id": 2260,
     "region": "back",
@@ -2888,130 +2919,6 @@
         "ta98": "A04.3.02.008",
         "printedLatin": "m. iliocostalis thoracis",
         "note": "The Russian TA98 list has only \"Pars thoracica\" here (PDF page 46). Taken from an online medical reference; replace with a textbook when one is opened."
-      }
-    },
-    "facts": []
-  },
-  {
-    "id": "ta2-2295",
-    "ta2Id": 2295,
-    "region": "back",
-    "names": {
-      "la": {
-        "text": "Musculi intertransversarii mediales lumborum",
-        "source": {
-          "source": "ta2-z-anatomy",
-          "locator": "2295"
-        }
-      },
-      "en": {
-        "text": "Medial intertransversarii lumborum muscles",
-        "source": {
-          "source": "ta2-z-anatomy",
-          "locator": "2295"
-        }
-      },
-      "ru": {
-        "text": "Медиальные межпоперечные мышцы поясницы",
-        "source": {
-          "source": "kolesnikov-ta-ru"
-        },
-        "ta98": "A04.3.02.402",
-        "printedLatin": "Mm. intertransversarii mediales lumborum",
-        "page": 47
-      }
-    },
-    "facts": []
-  },
-  {
-    "id": "ta2-2296",
-    "ta2Id": 2296,
-    "region": "back",
-    "names": {
-      "la": {
-        "text": "Musculi intertransversarii thoracis",
-        "source": {
-          "source": "ta2-z-anatomy",
-          "locator": "2296"
-        }
-      },
-      "en": {
-        "text": "Thoracic intertransversarii muscles",
-        "source": {
-          "source": "ta2-z-anatomy",
-          "locator": "2296"
-        }
-      },
-      "ru": {
-        "text": "Межпоперечные мышцы груди",
-        "source": {
-          "source": "kolesnikov-ta-ru"
-        },
-        "ta98": "A04.3.02.403",
-        "printedLatin": "Mm. intertransversarii thoracis",
-        "page": 47
-      }
-    },
-    "facts": []
-  },
-  {
-    "id": "ta2-2297",
-    "ta2Id": 2297,
-    "region": "back",
-    "names": {
-      "la": {
-        "text": "Musculi intertransversarii posteriores mediales colli",
-        "source": {
-          "source": "ta2-z-anatomy",
-          "locator": "2297"
-        }
-      },
-      "en": {
-        "text": "Medial posterior intertransversarii colli muscles",
-        "source": {
-          "source": "ta2-z-anatomy",
-          "locator": "2297"
-        }
-      },
-      "ru": {
-        "text": "Медиальные задние межпоперечные мышцы шеи",
-        "source": {
-          "source": "kolesnikov-ta-ru"
-        },
-        "ta98": "A04.3.02.404",
-        "printedLatin": "Mm. intertransversarii posteriores mediales cervicis; Mm. intertransversarii posteriores mediales colli",
-        "page": 47
-      }
-    },
-    "facts": []
-  },
-  {
-    "id": "ta2-2258",
-    "ta2Id": 2258,
-    "region": "back",
-    "names": {
-      "la": {
-        "text": "Musculus iliocostalis lumborum",
-        "source": {
-          "source": "ta2-z-anatomy",
-          "locator": "2258"
-        }
-      },
-      "en": {
-        "text": "Iliocostalis lumborum muscle",
-        "source": {
-          "source": "ta2-z-anatomy",
-          "locator": "2258"
-        }
-      },
-      "ru": {
-        "text": "Подвздошно-реберная мышца поясницы",
-        "source": {
-          "source": "kolesnikov-ta-ru"
-        },
-        "ta98": "A04.3.02.006",
-        "printedLatin": "M. iliocostalis lumborum",
-        "page": 46
       }
     },
     "facts": []
@@ -3603,6 +3510,99 @@
         },
         "ta98": "A04.3.02.304",
         "printedLatin": "Mm. interspinales cervicis; Mm. interspinales colli",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2295",
+    "ta2Id": 2295,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculi intertransversarii mediales lumborum",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2295"
+        }
+      },
+      "en": {
+        "text": "Medial intertransversarii lumborum muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2295"
+        }
+      },
+      "ru": {
+        "text": "Медиальные межпоперечные мышцы поясницы",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.402",
+        "printedLatin": "Mm. intertransversarii mediales lumborum",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2296",
+    "ta2Id": 2296,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculi intertransversarii thoracis",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2296"
+        }
+      },
+      "en": {
+        "text": "Thoracic intertransversarii muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2296"
+        }
+      },
+      "ru": {
+        "text": "Межпоперечные мышцы груди",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.403",
+        "printedLatin": "Mm. intertransversarii thoracis",
+        "page": 47
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "ta2-2297",
+    "ta2Id": 2297,
+    "region": "back",
+    "names": {
+      "la": {
+        "text": "Musculi intertransversarii posteriores mediales colli",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2297"
+        }
+      },
+      "en": {
+        "text": "Medial posterior intertransversarii colli muscles",
+        "source": {
+          "source": "ta2-z-anatomy",
+          "locator": "2297"
+        }
+      },
+      "ru": {
+        "text": "Медиальные задние межпоперечные мышцы шеи",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.3.02.404",
+        "printedLatin": "Mm. intertransversarii posteriores mediales cervicis; Mm. intertransversarii posteriores mediales colli",
         "page": 47
       }
     },
@@ -4293,44 +4293,6 @@
     "facts": []
   },
   {
-    "id": "added-puborectalis",
-    "ta2Id": null,
-    "region": "pelvic-floor-perineum",
-    "addedBecause": {
-      "reason": "TA2 has no row for it; TA98 lists it as part of levator ani (A04.5.04.007). Added by hand in docs/research/05-coverage-gaps.md section 2.1.",
-      "source": {
-        "source": "kolesnikov-ta-ru",
-        "locator": "A04.5.04.007, PDF p. 51"
-      }
-    },
-    "names": {
-      "la": {
-        "text": "M. puborectalis",
-        "source": {
-          "source": "kolesnikov-ta-ru",
-          "locator": "A04.5.04.007, PDF p. 51"
-        }
-      },
-      "en": {
-        "text": "Puborectalis",
-        "source": {
-          "source": "kolesnikov-ta-ru",
-          "locator": "A04.5.04.007, PDF p. 51"
-        }
-      },
-      "ru": {
-        "text": "Лобково-прямокишечная мышца",
-        "source": {
-          "source": "kolesnikov-ta-ru"
-        },
-        "ta98": "A04.5.04.007",
-        "printedLatin": "M. puborectalis",
-        "page": 51
-      }
-    },
-    "facts": []
-  },
-  {
     "id": "ta2-2412",
     "ta2Id": 2412,
     "region": "pelvic-floor-perineum",
@@ -4611,6 +4573,44 @@
         "printedLatin": "M. sphincter ani externus",
         "page": 51,
         "note": "TA2 \"Sphincter externus ani\""
+      }
+    },
+    "facts": []
+  },
+  {
+    "id": "added-puborectalis",
+    "ta2Id": null,
+    "region": "pelvic-floor-perineum",
+    "addedBecause": {
+      "reason": "TA2 has no row for it; TA98 lists it as part of levator ani (A04.5.04.007). Added by hand in docs/research/05-coverage-gaps.md section 2.1.",
+      "source": {
+        "source": "kolesnikov-ta-ru",
+        "locator": "A04.5.04.007, PDF p. 51"
+      }
+    },
+    "names": {
+      "la": {
+        "text": "M. puborectalis",
+        "source": {
+          "source": "kolesnikov-ta-ru",
+          "locator": "A04.5.04.007, PDF p. 51"
+        }
+      },
+      "en": {
+        "text": "Puborectalis",
+        "source": {
+          "source": "kolesnikov-ta-ru",
+          "locator": "A04.5.04.007, PDF p. 51"
+        }
+      },
+      "ru": {
+        "text": "Лобково-прямокишечная мышца",
+        "source": {
+          "source": "kolesnikov-ta-ru"
+        },
+        "ta98": "A04.5.04.007",
+        "printedLatin": "M. puborectalis",
+        "page": 51
       }
     },
     "facts": []
@@ -4916,11 +4916,12 @@
       "ru": {
         "text": "Трехглавая мышца плеча",
         "source": {
-          "source": "kolesnikov-ta-ru"
+          "source": "mkgtu-anatomy-helper",
+          "locator": "PDF page 33, table of the muscles of the arm, under Musculus triceps brachii"
         },
         "ta98": "A04.6.02.019",
         "printedLatin": "M. triceps brachii",
-        "page": 52
+        "note": "The Russian TA98 list prints only \"Трехглавая мышца\" for this term (PDF page 52, A04.6.02.019); the textbook adds \"плеча\", which tells it from the triceps surae."
       }
     },
     "facts": []
@@ -5534,7 +5535,7 @@
         }
       },
       "ru": {
-        "text": "Длинная мышца, отводящая большой палец",
+        "text": "Длинная мышца, отводящая большой палец кисти",
         "source": {
           "source": "kolesnikov-ta-ru"
         },
