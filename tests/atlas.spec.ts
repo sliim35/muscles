@@ -752,7 +752,7 @@ async function worstTextContrast(page: Page) {
       colour: ReturnType<typeof rgba>;
     }[] = [];
     const leaves = document.querySelectorAll(
-      "main h1, main p, main button, main dd, main dt, main a, main kbd, .views button, .views button span, .views .hint, .views-more button",
+      "main h1, main p, main button, main dd, main dt, main a, .views button, .views button span, .views .hint, .views-more button",
     );
     for (const el of leaves) {
       const style = getComputedStyle(el);

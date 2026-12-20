@@ -483,6 +483,21 @@ export default function Viewer(props: ViewerProps) {
         const leftRoom = x - Math.max(column, box.left);
         if (rightRoom < need && leftRoom > rightRoom) side = "left";
       }
+      // The card never lies over the view controls: if its row would, it rides above its line.
+      let lift = 0;
+      const label = pin.querySelector<HTMLElement>(".pin-label");
+      if (box && keep && label && desktop) {
+        const y = box.top + spot.y;
+        const x = box.left + spot.x;
+        const w = pin.offsetWidth;
+        const cardLeft = side === "left" ? x - w : x;
+        const cardRight = side === "left" ? x : x + w;
+        const h = label.offsetHeight;
+        const across = cardRight > keep.left - 8 && cardLeft < keep.right + 8;
+        if (across && y + h / 2 > keep.top - 8)
+          lift = keep.top - 8 - (y + h / 2);
+      }
+      pin.style.setProperty("--lift", `${Math.min(0, lift)}px`);
       pin.dataset.behind = spot.behind ? "1" : "0";
       pin.dataset.side = side;
       pin.dataset.on = "1";
