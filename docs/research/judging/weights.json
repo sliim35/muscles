@@ -1,0 +1,4 @@
+{
+  "main": {"efficiency": 25, "exam_transfer": 15, "coverage": 15, "accessibility": 10, "adherence": 10, "language_fit": 10, "cost": 10, "accuracy_risk": 5},
+  "coverage_heavy": {"efficiency": 15, "exam_transfer": 15, "coverage": 25, "accessibility": 10, "adherence": 10, "language_fit": 10, "cost": 10, "accuracy_risk": 5}
+}
