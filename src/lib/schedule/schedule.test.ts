@@ -1,42 +1,70 @@
-// Unit tests for the review schedule. Written before the code.
+// Unit tests for the review schedule. Expected numbers are written out on purpose: a change to a
+// constant or to the library must show up here as a failing test.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  CORRECTION_CAP,
-  FORECAST_DAYS,
-  MAX_INTERVAL_DAYS,
-  NEW_CAP,
-  NEW_PAUSE_ABOVE,
-  REVIEW_CAP,
-} from "./constants.ts";
 import { dayNumber } from "./day.ts";
 import {
+  buildSession,
   correct,
+  correctionItems,
   emptyState,
   type Grade,
+  type ItemState,
+  limitsForReviewMinutes,
   parseState,
   review,
   type ScheduleState,
-} from "./review.ts";
-import { buildSession, correctionItems } from "./session.ts";
+  STANDARD_LIMITS,
+} from "./index.ts";
 import { simulate } from "./simulate.ts";
 
 const T = 20000;
-const id = (n: number) =>
-  `ta2-${2000 + Math.floor(n / 6)}/origin-${(n % 6) + 1}`;
+const KINDS = ["origin", "insertion", "nerve", "artery", "action", "clinical"];
+const id = (n: number) => `ta2-${2000 + Math.floor(n / 6)}/${KINDS[n % 6]}-1`;
 const catalogue = (n: number) => Array.from({ length: n }, (_, i) => id(i));
+const roundTrip = (s: ScheduleState) =>
+  parseState(JSON.parse(JSON.stringify(s)));
 
-/** A state in which item `n` has a given interval, last seen at `last`. */
-function withItem(
-  itemId: string,
-  interval: number,
-  last: number,
-  lapses = 0,
+/** A well-formed item last seen on `last` with a given interval. */
+function item(interval: number, last: number, extra: Partial<ItemState> = {}) {
+  return {
+    stability: Math.max(1, interval),
+    difficulty: 5,
+    interval,
+    due: last + interval,
+    last,
+    wrong: 0,
+    unknown: 0,
+    ...extra,
+  } satisfies ItemState;
+}
+
+/** A state with the given items and an empty day record. */
+function stateOf(
+  items: Record<string, ItemState>,
+  daily: Partial<ScheduleState["daily"]> = {},
 ): ScheduleState {
+  const last = Math.max(0, ...Object.values(items).map((v) => v.last));
   return {
     version: 1,
-    items: { [itemId]: { interval, due: last + interval, last, lapses } },
+    items,
+    daily: {
+      day: last,
+      reviews: 0,
+      introduced: 0,
+      corrections: 0,
+      missed: [],
+      ...daily,
+    },
   };
+}
+
+/** `n` items, each due `lateBy` days before `today`, all with the given interval. */
+function pile(n: number, interval: number, lateBy: number, today: number) {
+  const items: Record<string, ItemState> = {};
+  for (let i = 0; i < n; i++)
+    items[id(i)] = item(interval, today - lateBy - interval);
+  return stateOf(items, { day: today });
 }
 
 /** Small seeded generator, so the property tests repeat. */
@@ -51,7 +79,57 @@ function rng(seed: number) {
   };
 }
 
-// --- Days ---------------------------------------------------------------
+const at = (s: ScheduleState, itemId: string) => {
+  const v = s.items[itemId];
+  assert.ok(v, `no item ${itemId}`);
+  return v;
+};
+
+/** Answers the due and new items of a session in order, then its corrections. */
+function answerSession(
+  state: ScheduleState,
+  cat: string[],
+  today: number,
+  grade: (itemId: string) => Grade,
+  correctionGrade: Grade = "right",
+) {
+  const s = buildSession({ state, catalogue: cat, today });
+  let next = state;
+  for (const itemId of [...s.due, ...s.newItems])
+    next = review(next, itemId, grade(itemId), today);
+  const fixes = correctionItems(next, today);
+  for (const itemId of fixes)
+    next = correct(next, itemId, correctionGrade, today);
+  return { state: next, session: s, corrections: fixes };
+}
+
+// --- The budgets, pinned ---------------------------------------------------
+
+test("the daily budgets are the ones in decision 0005", () => {
+  assert.deepEqual(STANDARD_LIMITS, {
+    reviewCap: 48,
+    newCap: 18,
+    correctionCap: 12,
+    newPauseAbove: 24,
+    fairSlots: 12,
+  });
+  assert.deepEqual(limitsForReviewMinutes(12), {
+    reviewCap: 72,
+    newCap: 18,
+    correctionCap: 12,
+    newPauseAbove: 36,
+    fairSlots: 18,
+  });
+  assert.deepEqual(limitsForReviewMinutes(15), {
+    reviewCap: 90,
+    newCap: 18,
+    correctionCap: 12,
+    newPauseAbove: 45,
+    fairSlots: 22,
+  });
+});
+
+// --- Days --------------------------------------------------------------------
 
 test("a day begins at 04:00 local time", () => {
   const midnightUtc = Date.UTC(2026, 11, 20, 0, 0);
@@ -63,17 +141,27 @@ test("a day begins at 04:00 local time", () => {
     dayNumber(midnightUtc + 4 * 3600e3, 0),
     dayNumber(midnightUtc - 3600e3, 0) + 1,
   );
+  assert.equal(dayNumber(Date.UTC(2026, 11, 20, 4, 0), 0), 20807);
 });
 
-test("the time zone offset moves the day boundary", () => {
-  const t = Date.UTC(2026, 11, 20, 22, 0); // 22:00 UTC is 02:00 the next day at UTC+4 (+240)
-  assert.equal(dayNumber(t, 240), dayNumber(t, 0) - 0); // before 04:00 local: same schedule day
-  assert.equal(dayNumber(t + 3 * 3600e3, 240), dayNumber(t, 240) + 1);
+test("the offset moves the day boundary", () => {
+  const t = Date.UTC(2026, 11, 20, 22, 0);
+  // 22:00 UTC is 01:00 the next day at +180: still the day before the night.
+  assert.equal(dayNumber(t, 180), dayNumber(t, 0));
+  // At +300 it is 03:00 and still before 04:00. At +360 it is 04:00 and the next day begins.
+  assert.equal(dayNumber(t, 360), dayNumber(t, 0) + 1);
+});
+
+test("zones far apart can differ by two schedule days", () => {
+  const t = Date.UTC(2026, 11, 20, 15, 0);
+  assert.equal(dayNumber(t, 840) - dayNumber(t, -720), 2);
 });
 
 test("bad example: an invalid time or offset is refused", () => {
   assert.throws(() => dayNumber(Number.NaN, 0), RangeError);
   assert.throws(() => dayNumber(Number.POSITIVE_INFINITY, 0), RangeError);
+  assert.throws(() => dayNumber(Number.MAX_VALUE, 0), RangeError);
+  assert.throws(() => dayNumber(-1e15, 0), RangeError);
   assert.throws(() => dayNumber(0, 900), RangeError);
   assert.throws(() => dayNumber(0, Number.NaN), RangeError);
   assert.throws(
@@ -82,194 +170,483 @@ test("bad example: an invalid time or offset is refused", () => {
   );
 });
 
-// --- One item -------------------------------------------------------------
+// --- One item: first answers and growth ------------------------------------
 
-test("the first right answer schedules the item and later right answers grow the interval", () => {
+test("first answers: right is seen in 2 days, nearly and misses tomorrow", () => {
+  const first = (g: Grade) => at(review(emptyState(), id(0), g, T), id(0));
+  assert.equal(first("right").interval, 2);
+  assert.equal(first("nearly").interval, 1);
+  assert.equal(first("wrong").interval, 1);
+  assert.equal(first("unknown").interval, 1);
+  assert.equal(first("right").due, T + 2);
+  assert.equal(first("wrong").due, T + 1);
+});
+
+test("right answers on time grow the interval by a fixed series, then stop at 180", () => {
   let s = review(emptyState(), id(0), "right", T);
-  const seen: number[] = [s.items[id(0)]?.interval ?? 0];
-  for (let k = 1; k <= 8; k++) {
-    const item = s.items[id(0)];
-    assert.ok(item);
-    s = review(s, id(0), "right", item.due);
-    seen.push(s.items[id(0)]?.interval ?? 0);
+  const seen = [at(s, id(0)).interval];
+  for (let k = 0; k < 6; k++) {
+    s = review(s, id(0), "right", at(s, id(0)).due);
+    seen.push(at(s, id(0)).interval);
   }
-  for (let k = 1; k < seen.length; k++) {
-    const prev = seen[k - 1] ?? 0;
-    const cur = seen[k] ?? 0;
-    assert.ok(
-      cur > prev || cur === MAX_INTERVAL_DAYS,
-      `step ${k}: ${prev} -> ${cur}`,
-    );
+  assert.deepEqual(seen, [2, 11, 46, 163, 180, 180, 180]);
+});
+
+test("nearly answers on time grow the interval a little less, every time", () => {
+  let s = review(emptyState(), id(0), "right", T);
+  const seen = [at(s, id(0)).interval];
+  for (let k = 0; k < 8; k++) {
+    s = review(s, id(0), "nearly", at(s, id(0)).due);
+    seen.push(at(s, id(0)).interval);
   }
-  assert.equal(seen.at(-1), MAX_INTERVAL_DAYS);
+  assert.deepEqual(seen, [2, 8, 19, 36, 57, 81, 107, 135, 163]);
 });
 
-test("a wrong answer shrinks the interval and counts one lapse", () => {
-  const s = review(withItem(id(0), 40, T), id(0), "wrong", T + 40);
-  const item = s.items[id(0)];
-  assert.ok(item);
-  assert.ok(item.interval < 40 && item.interval >= 1);
-  assert.equal(item.lapses, 1);
-  assert.equal(item.due, T + 40 + item.interval);
-});
-
-test("an answer of I don't know restarts the interval at one day", () => {
-  const s = review(withItem(id(0), 40, T), id(0), "unknown", T + 40);
-  assert.equal(s.items[id(0)]?.interval, 1);
-  assert.equal(s.items[id(0)]?.lapses, 1);
-});
-
-test("nearly right grows the interval a little and is not a lapse", () => {
-  const s = review(withItem(id(0), 20, T), id(0), "nearly", T + 20);
-  const item = s.items[id(0)];
-  assert.ok(item);
-  assert.ok(item.interval >= 20);
-  assert.ok(item.interval < Math.round(20 * 2));
-  assert.equal(item.lapses, 0);
-  const right = review(withItem(id(0), 20, T), id(0), "right", T + 20).items[
-    id(0)
-  ];
-  assert.ok(right && right.interval > item.interval);
-});
-
-test("a first wrong or unknown answer is due tomorrow", () => {
-  for (const g of ["wrong", "unknown", "nearly"] as Grade[]) {
-    assert.equal(review(emptyState(), id(0), g, T).items[id(0)]?.interval, 1);
-    assert.equal(review(emptyState(), id(0), g, T).items[id(0)]?.due, T + 1);
+test("nearly never leaves an item stuck: strict growth from 1 and 2 days up to the ceiling", () => {
+  for (const start of ["nearly", "wrong"] as Grade[]) {
+    let s = review(emptyState(), id(0), start, T);
+    let prev = at(s, id(0)).interval;
+    assert.equal(prev, 1);
+    for (let k = 0; k < 40 && prev < 180; k++) {
+      s = review(s, id(0), "nearly", at(s, id(0)).due);
+      const now = at(s, id(0)).interval;
+      assert.ok(now > prev, `step ${k}: ${prev} -> ${now}`);
+      prev = now;
+    }
+    assert.equal(prev, 180, "reaches the ceiling");
   }
 });
 
-test("a late right answer grows from the days that passed, with a limit", () => {
-  const onTime = review(withItem(id(0), 10, T), id(0), "right", T + 10).items[
-    id(0)
-  ];
-  const late = review(withItem(id(0), 10, T), id(0), "right", T + 15).items[
-    id(0)
-  ];
-  const veryLate = review(withItem(id(0), 10, T), id(0), "right", T + 400)
-    .items[id(0)];
-  const twice = review(withItem(id(0), 10, T), id(0), "right", T + 20).items[
-    id(0)
-  ];
-  assert.ok(onTime && late && veryLate && twice);
-  assert.ok(late.interval > onTime.interval);
-  assert.equal(veryLate.interval, twice.interval);
+test("a late right answer grows more than an on-time one", () => {
+  const base = stateOf({ [id(0)]: item(10, T) });
+  const iv = (day: number) =>
+    at(review(base, id(0), "right", day), id(0)).interval;
+  assert.equal(iv(T + 10), 32);
+  assert.ok(iv(T + 20) > iv(T + 10));
+  assert.ok(iv(T + 5) < iv(T + 10));
 });
 
-test("the interval never passes the maximum", () => {
-  const s = review(
-    withItem(id(0), MAX_INTERVAL_DAYS, T),
-    id(0),
-    "right",
-    T + 999,
-  );
-  assert.equal(s.items[id(0)]?.interval, MAX_INTERVAL_DAYS);
+test("the interval never passes 180", () => {
+  const s = review(stateOf({ [id(0)]: item(180, T) }), id(0), "right", T + 999);
+  assert.equal(at(s, id(0)).interval, 180);
 });
 
-test("review returns a new state and leaves the old one and other items alone", () => {
-  const before = review(withItem(id(1), 5, T), id(2), "right", T);
+test("right and nearly grow every interval below the ceiling, and nearly never more than right", () => {
+  const random = rng(5);
+  for (let k = 0; k < 600; k++) {
+    const interval = 1 + Math.floor(random() * 179);
+    const delay = Math.floor(random() * 2.5 * interval);
+    const base = stateOf({
+      [id(0)]: item(interval, T, { difficulty: 1 + random() * 9 }),
+    });
+    const day = T + delay;
+    const iv = (g: Grade) => at(review(base, id(0), g, day), id(0)).interval;
+    assert.ok(iv("right") > interval, `right ${interval}/${delay}`);
+    assert.ok(iv("nearly") > interval, `nearly ${interval}/${delay}`);
+    assert.ok(iv("nearly") <= iv("right"), `order ${interval}/${delay}`);
+    assert.equal(iv("wrong"), 1);
+    assert.equal(iv("unknown"), 1);
+  }
+});
+
+// --- One item: misses -------------------------------------------------------
+
+test("a miss on a mature item brings it back tomorrow, at 40, 90 or 180 days", () => {
+  for (const interval of [40, 90, 180]) {
+    for (const g of ["wrong", "unknown"] as Grade[]) {
+      const s = review(
+        stateOf({ [id(0)]: item(interval, T) }),
+        id(0),
+        g,
+        T + interval,
+      );
+      assert.equal(at(s, id(0)).interval, 1, `${g} at ${interval}`);
+      assert.equal(at(s, id(0)).due, T + interval + 1);
+    }
+  }
+});
+
+test("wrong and I don't know give exactly the same schedule, and only the counters differ", () => {
+  const random = rng(9);
+  for (let k = 0; k < 200; k++) {
+    const interval = 1 + Math.floor(random() * 180);
+    const base = stateOf({ [id(0)]: item(interval, T) });
+    const day = T + Math.floor(random() * 2 * interval);
+    const w = at(review(base, id(0), "wrong", day), id(0));
+    const u = at(review(base, id(0), "unknown", day), id(0));
+    const { wrong: w1, unknown: u1, ...wRest } = w;
+    const { wrong: w2, unknown: u2, ...uRest } = u;
+    assert.deepEqual(wRest, uRest);
+    assert.deepEqual([w1, u1, w2, u2], [1, 0, 0, 1]);
+  }
+  const first = (g: Grade) => at(review(emptyState(), id(0), g, T), id(0));
+  assert.equal(first("wrong").stability, first("unknown").stability);
+});
+
+test("after a miss the next right answer grows from the reduced memory, not from the old interval", () => {
+  let s = review(stateOf({ [id(0)]: item(180, T) }), id(0), "wrong", T + 180);
+  s = review(s, id(0), "right", at(s, id(0)).due);
+  const v = at(s, id(0));
+  assert.ok(v.interval > 1 && v.interval < 180, `interval ${v.interval}`);
+});
+
+test("review returns a new state, and leaves the old one and other items alone", () => {
+  const before = stateOf({ [id(1)]: item(5, T), [id(2)]: item(7, T) });
   const frozen = JSON.stringify(before);
   const after = review(before, id(1), "wrong", T + 5);
   assert.equal(JSON.stringify(before), frozen);
   assert.deepEqual(after.items[id(2)], before.items[id(2)]);
 });
 
-test("bad example: the clock goes back, so the interval is not negative", () => {
-  const s = review(withItem(id(0), 10, T + 100), id(0), "right", T);
-  const item = s.items[id(0)];
-  assert.ok(item);
-  assert.ok(item.interval >= 1);
-  assert.ok(item.due >= T + 100);
-  assert.ok(item.last >= T + 100);
+test("the schedule is deterministic: the same answers give the same state", () => {
+  const run = () => {
+    let s = emptyState();
+    for (const [g, d] of [
+      ["right", 0],
+      ["right", 2],
+      ["wrong", 13],
+      ["nearly", 14],
+      ["right", 30],
+    ] as Array<[Grade, number]>)
+      s = review(s, id(0), g, T + d);
+    return JSON.stringify(s);
+  };
+  assert.equal(run(), run());
 });
 
-test("bad example: a malformed item ID, grade or day is refused", () => {
-  assert.throws(() => review(emptyState(), "origin-1", "right", T), RangeError);
-  assert.throws(() => review(emptyState(), "A/B C", "right", T), RangeError);
+// --- Bad input ---------------------------------------------------------------
+
+test("bad example: the clock goes back, so nothing is negative", () => {
+  const s = review(stateOf({ [id(0)]: item(10, T + 100) }), id(0), "right", T);
+  const v = at(s, id(0));
+  assert.ok(v.interval >= 1);
+  assert.ok(v.last >= T + 100);
+  assert.equal(v.due, v.last + v.interval);
+  assert.equal(s.daily.day, T + 100);
+});
+
+test("bad example: malformed item IDs, grades and days are refused at every entry", () => {
+  const bad = [
+    "",
+    "origin-1",
+    "-/-",
+    "ta2-2042/",
+    "/origin-1",
+    "ta2-2042/name-xx",
+    "ta2-2042/name-la/x",
+    "ta2-42/origin-1",
+    "TA2-2042/origin-1",
+    "added-/origin-1",
+    "ta2-2042/origin-x",
+    "ta2-2042/origin-1 ",
+  ];
+  for (const b of bad) {
+    assert.throws(() => review(emptyState(), b, "right", T), RangeError, b);
+    assert.throws(
+      () => buildSession({ state: emptyState(), catalogue: [b], today: T }),
+      RangeError,
+      b,
+    );
+    assert.throws(() => correct(emptyState(), b, "right", T), RangeError, b);
+  }
+  for (const ok of [
+    "ta2-2042/origin-1",
+    "ta2-2042/name-la",
+    "ta2-2042/name-ru",
+    "ta2-2042/name-en",
+    "added-puborectalis/nerve-12",
+    "added-a-b/action-1",
+  ])
+    review(emptyState(), ok, "right", T);
   assert.throws(
     () => review(emptyState(), id(0), "good" as Grade, T),
     RangeError,
   );
   assert.throws(
-    () => review(emptyState(), id(0), "right", Number.NaN),
+    () => correct(emptyState(), id(0), "good" as Grade, T),
     RangeError,
   );
-  assert.throws(() => review(emptyState(), id(0), "right", 1.5), RangeError);
+  for (const d of [Number.NaN, 1.5, -1, 2e6, Number.MAX_SAFE_INTEGER])
+    assert.throws(() => review(emptyState(), id(0), "right", d), RangeError);
+  assert.throws(
+    () =>
+      buildSession({ state: emptyState(), catalogue: [], today: Number.NaN }),
+    RangeError,
+  );
 });
 
-test("error correction: a right answer changes nothing, a miss makes the item due tomorrow", () => {
-  const missed = review(withItem(id(0), 40, T), id(0), "wrong", T + 40);
-  const same = correct(missed, id(0), "right", T + 40);
-  assert.deepEqual(same, missed);
-  const again = correct(missed, id(0), "wrong", T + 40);
-  assert.equal(again.items[id(0)]?.interval, 1);
-  assert.equal(again.items[id(0)]?.due, T + 41);
-  assert.equal(again.items[id(0)]?.lapses, 1);
+test("the largest accepted day and counters still give a state that parses back", () => {
+  const top = 1_000_000;
+  const s = review(emptyState(), id(0), "right", top);
+  assert.deepEqual(roundTrip(s), s);
+  const many = stateOf(
+    { [id(0)]: item(1, T, { wrong: 1_000_000 }) },
+    { reviews: 1_000_000 },
+  );
+  const after = review(many, id(0), "wrong", T);
+  assert.deepEqual(roundTrip(after), after);
+  assert.equal(at(after, id(0)).wrong, 1_000_000);
+  assert.equal(after.daily.reviews, 1_000_000);
 });
 
-// --- Saved state -----------------------------------------------------------
+// --- Saved state ----------------------------------------------------------------
 
 test("the state is plain JSON and parses back to the same state", () => {
   let s = emptyState();
   s = review(s, id(0), "right", T);
   s = review(s, id(1), "wrong", T);
-  const back = parseState(JSON.parse(JSON.stringify(s)));
-  assert.deepEqual(back, s);
+  s = review(s, id(2), "unknown", T);
+  assert.deepEqual(roundTrip(s), s);
   assert.equal(s.version, 1);
+  assert.deepEqual(s.daily.missed, [id(1), id(2)]);
 });
 
-test("bad example: damaged or newer state is refused", () => {
-  assert.throws(() => parseState(null), Error);
-  assert.throws(() => parseState({ version: 2, items: {} }), /version/);
-  assert.throws(() => parseState({ version: 1 }), Error);
-  assert.throws(() => parseState({ version: 1, items: { bad: {} } }), Error);
-  assert.throws(
-    () =>
-      parseState({
-        version: 1,
-        items: { [id(0)]: { interval: 0, due: T, last: T, lapses: 0 } },
-      }),
-    Error,
-  );
-  assert.throws(
-    () =>
-      parseState({
-        version: 1,
-        items: { [id(0)]: { interval: 3, due: "x", last: T, lapses: 0 } },
-      }),
-    Error,
-  );
-  assert.throws(
-    () =>
-      parseState({
-        version: 1,
-        items: { [id(0)]: { interval: 3, due: T, last: T, lapses: -1 } },
-      }),
-    Error,
-  );
+test("a retired item (not in any catalogue) is accepted and kept", () => {
+  const s = stateOf({ "added-gone-muscle/origin-9": item(5, T) });
+  assert.deepEqual(roundTrip(s), s);
 });
 
-// --- The session -----------------------------------------------------------
+const GONE = Symbol("delete this field");
 
-/** `n` items, each due `lateBy` days ago with the given interval. */
-function pile(
-  n: number,
-  interval: number,
-  lateBy: number,
-  today: number,
-): ScheduleState {
-  const items: ScheduleState["items"] = {};
-  for (let i = 0; i < n; i++)
-    items[id(i)] = {
-      interval,
-      due: today - lateBy,
-      last: today - lateBy - interval,
-      lapses: 0,
-    };
-  return { version: 1, items };
+/** A good saved state with one change at `path`: a new value, or GONE to remove the field. */
+function damaged(path: string[], value: unknown): unknown {
+  const root = JSON.parse(
+    JSON.stringify(stateOf({ [id(0)]: item(5, T) })),
+  ) as Record<string, unknown>;
+  let at: Record<string, unknown> = root;
+  for (const key of path.slice(0, -1)) at = at[key] as Record<string, unknown>;
+  const last = path[path.length - 1] as string;
+  if (value === GONE) delete at[last];
+  else at[last] = value;
+  return root;
 }
 
-test("with nothing seen, a session offers new items in catalogue order and no reviews", () => {
+test("bad example: damaged, inconsistent or unknown-field state is refused", () => {
+  const item0 = (field: string) => ["items", id(0), field];
+  assert.doesNotThrow(() => parseState(damaged(["version"], 1)));
+  const bad: Array<[string, unknown]> = [
+    ["null", null],
+    ["array", []],
+    ["version", damaged(["version"], 2)],
+    ["no items", damaged(["items"], GONE)],
+    ["no daily", damaged(["daily"], GONE)],
+    ["extra top field", damaged(["extra"], 1)],
+    ["extra item field", damaged(item0("extra"), 1)],
+    ["extra daily field", damaged(["daily", "extra"], 1)],
+    ["missing item field", damaged(item0("difficulty"), GONE)],
+    ["bad id", damaged(["items", "bad"], {})],
+    ["due not last + interval", damaged(item0("due"), 9_999_999)],
+    ["negative last", damaged(item0("last"), -1)],
+    ["interval 0", damaged(item0("interval"), 0)],
+    ["interval 181", damaged(item0("interval"), 181)],
+    ["fractional day", damaged(item0("last"), 1.5)],
+    ["string number", damaged(item0("due"), "x")],
+    ["negative counter", damaged(item0("wrong"), -1)],
+    ["null stability", damaged(item0("stability"), null)],
+    ["zero stability", damaged(item0("stability"), 0)],
+    ["difficulty 11", damaged(item0("difficulty"), 11)],
+    ["item after the daily day", damaged(["daily", "day"], T - 1)],
+    ["missed id not an item", damaged(["daily", "missed"], [id(5)])],
+    ["missed twice", damaged(["daily", "missed"], [id(0), id(0)])],
+    ["missed not a list", damaged(["daily", "missed"], "x")],
+    ["negative reviews", damaged(["daily", "reviews"], -1)],
+  ];
+  for (const [name, data] of bad)
+    assert.throws(() => parseState(data), Error, name);
+  // An item missed on another day than the recorded one.
+  const other = stateOf({ [id(0)]: item(5, T) }, { day: T + 3 });
+  other.daily.missed = [id(0)];
+  assert.throws(() => parseState(JSON.parse(JSON.stringify(other))), Error);
+});
+
+// --- Daily limits hold for the day, not for one call -----------------------------
+
+test("reopening the app three times in a day never passes the day's limits", () => {
+  const cat = catalogue(200);
+  let state = pile(100, 5, 3, T);
+  const offered: number[] = [];
+  const newOffered: number[] = [];
+  for (let open = 0; open < 3; open++) {
+    const r = answerSession(state, cat, T, () => "right");
+    offered.push(r.session.due.length);
+    newOffered.push(r.session.newItems.length);
+    state = roundTrip(r.state);
+  }
+  assert.deepEqual(offered, [48, 0, 0]);
+  assert.deepEqual(newOffered, [0, 0, 0]);
+  assert.equal(state.daily.reviews, 48);
+});
+
+test("the day's review cap is 48 in total when the pile is large", () => {
+  const cat = catalogue(200);
+  let state = pile(100, 5, 3, T);
+  const first = buildSession({ state, catalogue: cat, today: T });
+  for (const x of first.due) state = review(state, x, "right", T);
+  assert.equal(first.due.length, 48);
+  const again = buildSession({
+    state: roundTrip(state),
+    catalogue: cat,
+    today: T,
+  });
+  assert.equal(again.due.length, 0, "a day's reviews are all used");
+  assert.equal(again.backlog, 52);
+  const tomorrow = buildSession({ state, catalogue: cat, today: T + 1 });
+  assert.equal(tomorrow.due.length, 48);
+});
+
+test("a half-finished session offers what is left, and no more", () => {
+  const cat = catalogue(200);
+  let state = pile(100, 5, 3, T);
+  const s1 = buildSession({ state, catalogue: cat, today: T });
+  for (const x of s1.due.slice(0, 20)) state = review(state, x, "right", T);
+  const s2 = buildSession({
+    state: roundTrip(state),
+    catalogue: cat,
+    today: T,
+  });
+  assert.equal(s2.due.length, 28);
+  assert.equal(
+    new Set([...s1.due.slice(0, 20), ...s2.due]).size,
+    48,
+    "no item twice",
+  );
+});
+
+test("new items: 18 a day in total, also across reopenings and half-done sessions", () => {
+  const cat = catalogue(100);
+  let state = emptyState();
+  const s1 = buildSession({ state, catalogue: cat, today: T });
+  assert.deepEqual(s1.newItems, cat.slice(0, 18));
+  for (const x of s1.newItems.slice(0, 10))
+    state = review(state, x, "right", T);
+  const s2 = buildSession({
+    state: roundTrip(state),
+    catalogue: cat,
+    today: T,
+  });
+  assert.deepEqual(s2.newItems, cat.slice(10, 18));
+  for (const x of s2.newItems) state = review(state, x, "right", T);
+  const s3 = buildSession({
+    state: roundTrip(state),
+    catalogue: cat,
+    today: T,
+  });
+  assert.deepEqual(s3.newItems, []);
+  assert.equal(s3.newPaused, false);
+  const next = buildSession({ state, catalogue: cat, today: T + 1 });
+  assert.deepEqual(next.newItems, cat.slice(18, 36));
+});
+
+test("whether new items are paused does not flip during the day", () => {
+  const cat = catalogue(300);
+  let state = pile(30, 5, 3, T);
+  const s1 = buildSession({ state, catalogue: cat, today: T });
+  assert.equal(s1.newPaused, true);
+  for (const x of s1.due) state = review(state, x, "right", T);
+  const s2 = buildSession({
+    state: roundTrip(state),
+    catalogue: cat,
+    today: T,
+  });
+  assert.equal(s2.due.length, 0);
+  assert.equal(s2.newPaused, true, "30 were due today, so new items wait");
+  let small = pile(20, 5, 3, T);
+  const t1 = buildSession({ state: small, catalogue: cat, today: T });
+  assert.equal(t1.newPaused, false);
+  for (const x of t1.due) small = review(small, x, "right", T);
+  assert.equal(
+    buildSession({ state: small, catalogue: cat, today: T }).newPaused,
+    false,
+  );
+});
+
+test("error correction: 12 attempts a day, in the order of the first miss, across reopenings", () => {
+  const cat = catalogue(60);
+  let state = pile(20, 5, 3, T);
+  const s = buildSession({ state, catalogue: cat, today: T });
+  const misses = s.due.slice(0, 20);
+  for (const x of misses) state = review(state, x, "wrong", T);
+  assert.deepEqual(correctionItems(state, T), misses.slice(0, 12));
+  for (const x of misses.slice(0, 6)) state = correct(state, x, "right", T);
+  state = roundTrip(state);
+  assert.deepEqual(correctionItems(state, T), misses.slice(6, 12));
+  for (const x of misses.slice(6, 12)) state = correct(state, x, "wrong", T);
+  assert.deepEqual(correctionItems(state, T), [], "12 attempts are used");
+  assert.deepEqual(
+    correctionItems(state, T + 1),
+    [],
+    "the next day starts with none",
+  );
+  for (const x of misses)
+    assert.equal(at(state, x).due, T + 1, "every miss is back tomorrow");
+});
+
+test("the thirteenth miss is also due tomorrow, not months away", () => {
+  let state = stateOf(
+    Object.fromEntries(
+      Array.from({ length: 13 }, (_, i) => [id(i), item(180, T)]),
+    ),
+  );
+  for (let i = 0; i < 13; i++) state = review(state, id(i), "wrong", T + 180);
+  assert.equal(at(state, id(12)).due, T + 181);
+});
+
+test("a correction answered wrong goes to the back, and right takes the item off", () => {
+  let state = emptyState();
+  for (const x of [id(0), id(1), id(2)]) state = review(state, x, "unknown", T);
+  state = correct(state, id(0), "wrong", T);
+  assert.deepEqual(correctionItems(state, T), [id(1), id(2), id(0)]);
+  state = correct(state, id(1), "nearly", T);
+  assert.deepEqual(correctionItems(state, T), [id(2), id(0)]);
+  const same = correct(state, id(5), "right", T);
+  assert.deepEqual(
+    same,
+    state,
+    "an item that was not missed today is left alone",
+  );
+});
+
+test("an item that was right and later wrong is corrected in the order of its first miss", () => {
+  let state = emptyState();
+  state = review(state, id(0), "right", T);
+  state = review(state, id(1), "wrong", T);
+  state = review(state, id(0), "wrong", T);
+  assert.deepEqual(correctionItems(state, T), [id(1), id(0)]);
+});
+
+test("a second miss of the same item keeps its place and does not list it twice", () => {
+  let state = emptyState();
+  state = review(state, id(0), "wrong", T);
+  state = review(state, id(1), "wrong", T);
+  state = review(state, id(0), "unknown", T);
+  assert.deepEqual(correctionItems(state, T), [id(0), id(1)]);
+  assert.equal(at(state, id(0)).wrong, 1);
+  assert.equal(at(state, id(0)).unknown, 1);
+});
+
+test("the next day resets the day's counters and the clock going back keeps them", () => {
+  let state = emptyState();
+  state = review(state, id(0), "right", T);
+  assert.deepEqual(state.daily, {
+    day: T,
+    reviews: 0,
+    introduced: 1,
+    corrections: 0,
+    missed: [],
+  });
+  state = review(state, id(0), "right", T + 2);
+  assert.equal(state.daily.day, T + 2);
+  assert.equal(state.daily.introduced, 0);
+  assert.equal(state.daily.reviews, 1);
+  const back = review(state, id(1), "right", T);
+  assert.equal(back.daily.day, T + 2);
+  assert.equal(back.daily.introduced, 1);
+  assert.equal(back.daily.reviews, 1);
+});
+
+// --- The session ----------------------------------------------------------------
+
+test("with nothing seen, a session offers 18 new items in catalogue order and no reviews", () => {
   const s = buildSession({
     state: emptyState(),
     catalogue: catalogue(100),
@@ -278,10 +655,11 @@ test("with nothing seen, a session offers new items in catalogue order and no re
   assert.deepEqual(s.due, []);
   assert.equal(s.backlog, 0);
   assert.equal(s.newPaused, false);
-  assert.deepEqual(s.newItems, catalogue(NEW_CAP));
+  assert.deepEqual(s.newItems, catalogue(18));
+  assert.deepEqual(s.correction, []);
 });
 
-test("items not yet due are not asked; items due today are", () => {
+test("items not yet due are not asked, and items due today are", () => {
   let state = review(emptyState(), id(0), "right", T);
   state = review(state, id(1), "wrong", T);
   const day1 = buildSession({ state, catalogue: catalogue(10), today: T + 1 });
@@ -290,146 +668,99 @@ test("items not yet due are not asked; items due today are", () => {
 });
 
 test("a missed week does not create a wall of reviews", () => {
-  // 300 items were due at the end of the week away.
   const today = T + 7;
   const state = pile(300, 7, 7, today);
   const s = buildSession({ state, catalogue: catalogue(300), today });
-  assert.equal(s.due.length, REVIEW_CAP);
-  assert.equal(s.backlog, 300 - REVIEW_CAP);
+  assert.equal(s.due.length, 48);
+  assert.equal(s.backlog, 252);
   assert.equal(s.newPaused, true);
   assert.deepEqual(s.newItems, []);
 });
 
-test("a missed month: the load stays at the cap day after day, nothing is lost, new items wait", () => {
+test("a missed month: at most 48 a day, every item comes back, and new items wait for the pile", () => {
   const total = 600;
   let state = pile(total, 14, 30, T + 30);
+  const cat = catalogue(total + 50);
   let today = T + 30;
-  let answered = 0;
-  const everAsked = new Set<string>();
+  const asked = new Set<string>();
   let firstNewDay = -1;
-  for (
-    let day = 0;
-    day < 60 && Object.keys(state.items).length > 0;
-    day++, today++
-  ) {
-    const s = buildSession({ state, catalogue: catalogue(total + 50), today });
-    assert.ok(
-      s.due.length <= REVIEW_CAP,
-      `day ${day}: ${s.due.length} reviews`,
-    );
+  for (let day = 0; day < 60; day++, today++) {
+    const s = buildSession({ state, catalogue: cat, today });
+    assert.ok(s.due.length <= 48, `day ${day}: ${s.due.length}`);
     if (s.newItems.length > 0 && firstNewDay < 0) firstNewDay = day;
-    if (s.newItems.length === 0 && s.due.length === 0) break;
-    for (const itemId of s.due) {
-      everAsked.add(itemId);
-      state = review(state, itemId, "right", today);
-      answered++;
+    for (const x of s.due) {
+      asked.add(x);
+      state = review(state, x, "right", today);
     }
-    // What was not asked today is exactly what is still due: nothing disappears.
-    assert.equal(dueCount(state, today), s.backlog);
+    const left = Object.values(state.items).filter(
+      (v) => v.due <= today,
+    ).length;
+    assert.equal(
+      left,
+      s.backlog,
+      "what was not asked is exactly what is still due",
+    );
+    if (firstNewDay >= 0) break;
   }
-  assert.equal(everAsked.size, total, "every item came back");
-  assert.ok(answered >= total);
-  assert.ok(
-    firstNewDay > 0,
-    "new items stayed paused while the pile was large",
-  );
+  assert.equal(asked.size, total, "every item came back");
+  assert.ok(firstNewDay >= 12, `new items came back after ${firstNewDay} days`);
 });
 
-function dueCount(state: ScheduleState, today: number): number {
-  return Object.values(state.items).filter((v) => v.due <= today).length;
-}
-
-test("new items resume only when the pile is at or below the stated number", () => {
+test("new items are paused above 24 due items and not at 24 (and not at 299 either)", () => {
   const today = T + 10;
-  const at = buildSession({
-    state: pile(NEW_PAUSE_ABOVE, 5, 1, today),
-    catalogue: catalogue(400),
-    today,
-  });
-  assert.equal(at.newPaused, false);
-  assert.equal(at.newItems.length, NEW_CAP);
-  const over = buildSession({
-    state: pile(NEW_PAUSE_ABOVE + 1, 5, 1, today),
-    catalogue: catalogue(400),
-    today,
-  });
-  assert.equal(over.newPaused, true);
-  assert.equal(over.newItems.length, 0);
+  const cat = catalogue(400);
+  const run = (n: number) =>
+    buildSession({ state: pile(n, 5, 1, today), catalogue: cat, today });
+  assert.equal(run(24).newPaused, false);
+  assert.equal(run(24).newItems.length, 18);
+  assert.equal(run(25).newPaused, true);
+  assert.equal(run(25).newItems.length, 0);
+  assert.equal(run(299).newPaused, true);
+  assert.equal(run(299).newItems.length, 0);
 });
 
-test("the most forgotten item comes first: late in proportion to its interval", () => {
+test("the fair lane: the oldest due dates come first, then the items most likely forgotten", () => {
   const today = T + 100;
-  const state: ScheduleState = {
-    version: 1,
-    items: {
-      "ta2-2000/origin-1": {
-        interval: 100,
-        due: today - 10,
-        last: today - 110,
-        lapses: 0,
-      },
-      "ta2-2000/origin-2": {
-        interval: 1,
-        due: today - 10,
-        last: today - 11,
-        lapses: 0,
-      },
-      "ta2-2000/origin-3": {
-        interval: 5,
-        due: today - 10,
-        last: today - 15,
-        lapses: 0,
-      },
-      "ta2-2000/origin-4": {
-        interval: 5,
-        due: today - 20,
-        last: today - 25,
-        lapses: 0,
-      },
-      "ta2-2000/origin-5": {
-        interval: 5,
-        due: today,
-        last: today - 5,
-        lapses: 0,
-      },
-    },
+  const items: Record<string, ItemState> = {
+    // oldest due day, very long interval (so least likely forgotten)
+    "ta2-2000/origin-1": item(100, today - 130),
+    // due 5 days ago, tiny stability: most likely forgotten
+    "ta2-2000/origin-2": item(1, today - 6, { stability: 0.5 }),
+    "ta2-2000/origin-3": item(5, today - 15, { stability: 5 }),
+    "ta2-2000/origin-4": item(5, today - 11, { stability: 5 }),
+    "ta2-2000/origin-5": item(5, today - 5, { stability: 5 }),
   };
-  const s = buildSession({ state, catalogue: Object.keys(state.items), today });
+  const s = buildSession({
+    state: stateOf(items, { day: today }),
+    catalogue: Object.keys(items),
+    today,
+    limits: {
+      ...STANDARD_LIMITS,
+      reviewCap: 3,
+      fairSlots: 1,
+      newPauseAbove: 100,
+    },
+  });
   assert.deepEqual(s.due, [
-    "ta2-2000/origin-2",
-    "ta2-2000/origin-4",
-    "ta2-2000/origin-3",
     "ta2-2000/origin-1",
-    "ta2-2000/origin-5",
+    "ta2-2000/origin-2",
+    "ta2-2000/origin-3",
   ]);
+  assert.equal(s.backlog, 2);
 });
 
 test("ties are broken by due day, then by ID, so the order is always the same", () => {
   const today = T + 10;
-  const state: ScheduleState = {
-    version: 1,
-    items: {
-      "ta2-2001/origin-1": {
-        interval: 5,
-        due: today - 5,
-        last: today - 10,
-        lapses: 0,
-      },
-      "ta2-2000/origin-2": {
-        interval: 5,
-        due: today - 5,
-        last: today - 10,
-        lapses: 0,
-      },
-      "ta2-2000/origin-1": {
-        interval: 5,
-        due: today - 5,
-        last: today - 10,
-        lapses: 0,
-      },
-    },
+  const items: Record<string, ItemState> = {
+    "ta2-2001/origin-1": item(5, today - 10),
+    "ta2-2000/origin-2": item(5, today - 10),
+    "ta2-2000/origin-1": item(5, today - 10),
   };
-  const s = buildSession({ state, catalogue: Object.keys(state.items), today });
+  const s = buildSession({
+    state: stateOf(items, { day: today }),
+    catalogue: Object.keys(items).reverse(),
+    today,
+  });
   assert.deepEqual(s.due, [
     "ta2-2000/origin-1",
     "ta2-2000/origin-2",
@@ -446,80 +777,30 @@ test("items missing from the catalogue are kept in the state and not asked", () 
 
 test("the forecast counts the next days, with overdue items on the first day", () => {
   const today = T + 10;
-  const state: ScheduleState = {
-    version: 1,
-    items: {
-      "ta2-2000/origin-1": {
-        interval: 5,
-        due: today - 3,
-        last: today - 8,
-        lapses: 0,
-      },
-      "ta2-2000/origin-2": {
-        interval: 5,
-        due: today,
-        last: today - 5,
-        lapses: 0,
-      },
-      "ta2-2000/origin-3": {
-        interval: 5,
-        due: today + 1,
-        last: today - 4,
-        lapses: 0,
-      },
-      "ta2-2000/origin-4": {
-        interval: 5,
-        due: today + 3,
-        last: today - 2,
-        lapses: 0,
-      },
-      "ta2-2000/origin-5": {
-        interval: 5,
-        due: today + 90,
-        last: today - 2,
-        lapses: 0,
-      },
-    },
+  const items: Record<string, ItemState> = {
+    "ta2-2000/origin-1": item(5, today - 8),
+    "ta2-2000/origin-2": item(5, today - 5),
+    "ta2-2000/origin-3": item(5, today - 4),
+    "ta2-2000/origin-4": item(5, today - 2),
+    "ta2-2000/origin-5": item(95, today - 5),
   };
-  const s = buildSession({ state, catalogue: Object.keys(state.items), today });
-  assert.equal(s.forecast.length, FORECAST_DAYS);
-  assert.deepEqual(s.forecast.slice(0, 4), [
+  const s = buildSession({
+    state: stateOf(items, { day: today }),
+    catalogue: Object.keys(items),
+    today,
+  });
+  assert.deepEqual(s.forecast, [
     { day: today, count: 2 },
     { day: today + 1, count: 1 },
     { day: today + 2, count: 0 },
     { day: today + 3, count: 1 },
+    { day: today + 4, count: 0 },
+    { day: today + 5, count: 0 },
+    { day: today + 6, count: 0 },
   ]);
 });
 
-test("error correction returns each missed item once, by its latest answer, within the cap", () => {
-  const answers: Array<{ id: string; grade: Grade }> = [
-    { id: "a-1/x-1", grade: "wrong" },
-    { id: "a-1/x-2", grade: "right" },
-    { id: "a-1/x-3", grade: "unknown" },
-    { id: "a-1/x-1", grade: "wrong" },
-    { id: "a-1/x-2", grade: "wrong" },
-    { id: "a-1/x-3", grade: "right" },
-    { id: "a-1/x-4", grade: "nearly" },
-  ];
-  assert.deepEqual(correctionItems(answers), ["a-1/x-1", "a-1/x-2"]);
-  const many = Array.from({ length: CORRECTION_CAP + 5 }, (_, i) => ({
-    id: `a-1/x-${i}`,
-    grade: "wrong" as Grade,
-  }));
-  assert.equal(correctionItems(many).length, CORRECTION_CAP);
-  assert.deepEqual(correctionItems([]), []);
-});
-
-test("bad example: a session with an invalid day or a repeated catalogue ID is refused or deduplicated", () => {
-  assert.throws(
-    () =>
-      buildSession({
-        state: emptyState(),
-        catalogue: catalogue(3),
-        today: Number.NaN,
-      }),
-    RangeError,
-  );
+test("a repeated catalogue ID is offered once", () => {
   const s = buildSession({
     state: emptyState(),
     catalogue: [id(0), id(0), id(1)],
@@ -528,12 +809,82 @@ test("bad example: a session with an invalid day or a repeated catalogue ID is r
   assert.deepEqual(s.newItems, [id(0), id(1)]);
 });
 
-// --- Properties, by hand ---------------------------------------------------
+// --- No starvation ---------------------------------------------------------------
 
-test("property: over many random states no item is lost or doubled, and the load is capped", () => {
+test("a mature item among many short ones is served within 12 days, even when every answer is a miss", () => {
+  // The counter-example from the review: 144 one-day items and one 180-day item, all 7 days late.
+  const today = T + 400;
+  const items: Record<string, ItemState> = {};
+  for (let i = 0; i < 144; i++) items[id(i)] = item(1, today - 8);
+  const mature = "ta2-9999/origin-1";
+  items[mature] = item(180, today - 187);
+  const cat = [...Object.keys(items)];
+  let state = stateOf(items, { day: today });
+  let servedOn = -1;
+  for (let day = 0; day < 60 && servedOn < 0; day++) {
+    const r = answerSession(state, cat, today + day, () => "unknown", "wrong");
+    if (r.session.due.includes(mature)) servedOn = day + 1;
+    state = roundTrip(r.state);
+  }
+  assert.ok(servedOn > 0 && servedOn <= 13, `served on day ${servedOn}`);
+});
+
+test("property: any due item is served within ceil(its place in the queue / 12) days, whatever the answers", () => {
+  const random = rng(21);
+  for (const answers of ["miss", "mixed", "right"] as const) {
+    for (let round = 0; round < 12; round++) {
+      const n = 60 + Math.floor(random() * 240);
+      const today = T + 500;
+      const items: Record<string, ItemState> = {};
+      for (let i = 0; i < n; i++) {
+        const interval = [1, 3, 10, 40, 180][Math.floor(random() * 5)] ?? 1;
+        const late = Math.floor(random() * 30);
+        items[id(i)] = item(interval, today - interval - late, {
+          stability: Math.max(0.3, interval * (0.5 + random())),
+        });
+      }
+      const cat = catalogue(n);
+      // Place in the queue: the number of items due earlier, or on the same day with a smaller ID.
+      const order = [...cat].sort(
+        (a, b) =>
+          at(stateOf(items), a).due - at(stateOf(items), b).due ||
+          (a < b ? -1 : 1),
+      );
+      const place = new Map(order.map((x, k) => [x, k]));
+      const servedOn = new Map<string, number>();
+      let state = stateOf(items, { day: today });
+      for (let day = 0; day < 40; day++) {
+        const grade = (): Grade =>
+          answers === "miss"
+            ? "wrong"
+            : answers === "right"
+              ? "right"
+              : random() < 0.5
+                ? "unknown"
+                : "right";
+        const r = answerSession(state, cat, today + day, grade);
+        for (const x of r.session.due)
+          if (!servedOn.has(x)) servedOn.set(x, day + 1);
+        state = r.state;
+      }
+      for (const [x, k] of place) {
+        const bound = Math.floor(k / 12) + 1;
+        const got = servedOn.get(x);
+        assert.ok(
+          got !== undefined && got <= bound,
+          `${answers}: ${x} place ${k} served ${got}, bound ${bound}`,
+        );
+      }
+    }
+  }
+});
+
+// --- Properties, by hand -------------------------------------------------------------
+
+test("property: random study with breaks and reopenings never loses or doubles an item and stays within the limits", () => {
   const random = rng(11);
   const grades: Grade[] = ["right", "nearly", "wrong", "unknown"];
-  for (let round = 0; round < 40; round++) {
+  for (let round = 0; round < 25; round++) {
     const n = 20 + Math.floor(random() * 400);
     const cat = catalogue(n);
     let state = emptyState();
@@ -543,68 +894,82 @@ test("property: over many random states no item is lost or doubled, and the load
       day < 30;
       day++, today += 1 + (random() < 0.15 ? Math.floor(random() * 20) : 0)
     ) {
-      const s = buildSession({ state, catalogue: cat, today });
-      const shown = [...s.due, ...s.newItems];
-      assert.equal(new Set(shown).size, shown.length, "an item appears twice");
-      assert.ok(s.due.length <= REVIEW_CAP);
-      assert.ok(s.newItems.length <= NEW_CAP);
-      const seenBefore = Object.keys(state.items).length;
-      const dueTotal = Object.entries(state.items).filter(
-        ([k, v]) => v.due <= today && cat.includes(k),
-      ).length;
-      assert.equal(s.due.length + s.backlog, dueTotal);
-      for (const itemId of s.newItems)
-        assert.equal(state.items[itemId], undefined);
-      const answers: Array<{ id: string; grade: Grade }> = [];
-      for (const itemId of shown) {
-        const grade = grades[Math.floor(random() * 4)] ?? "right";
-        state = review(state, itemId, grade, today);
-        answers.push({ id: itemId, grade });
+      const shownToday = new Set<string>();
+      let reviews = 0;
+      let news = 0;
+      const opens = 1 + Math.floor(random() * 3);
+      for (let open = 0; open < opens; open++) {
+        const s = buildSession({ state, catalogue: cat, today });
+        const shown = [...s.due, ...s.newItems];
+        assert.equal(
+          new Set(shown).size,
+          shown.length,
+          "an item appears twice in a session",
+        );
+        const seenBefore = Object.keys(state.items).length;
+        const dueTotal = Object.entries(state.items).filter(
+          ([k, v]) => v.due <= today && cat.includes(k),
+        ).length;
+        assert.equal(s.due.length + s.backlog, dueTotal);
+        for (const x of s.newItems) assert.equal(state.items[x], undefined);
+        for (const x of shown) {
+          if (random() < 0.15) continue; // the learner leaves part of it for later
+          assert.ok(!shownToday.has(x), `${x} asked twice on one day`);
+          shownToday.add(x);
+          if (s.newItems.includes(x)) news++;
+          else reviews++;
+          state = review(
+            state,
+            x,
+            grades[Math.floor(random() * 4)] ?? "right",
+            today,
+          );
+        }
+        for (const x of correctionItems(state, today))
+          if (random() < 0.8) state = correct(state, x, "right", today);
+        assert.ok(reviews <= 48, `reviews ${reviews}`);
+        assert.ok(news <= 18, `new ${news}`);
+        assert.ok(state.daily.corrections <= 12);
+        assert.ok(
+          Object.keys(state.items).length >= seenBefore,
+          "an item was lost",
+        );
+        state = roundTrip(state);
       }
-      for (const itemId of correctionItems(answers))
-        state = correct(state, itemId, "right", today);
-      assert.ok(
-        Object.keys(state.items).length >= seenBefore,
-        "an item was lost",
-      );
       for (const v of Object.values(state.items)) {
-        assert.ok(v.interval >= 1 && v.interval <= MAX_INTERVAL_DAYS);
-        assert.ok(v.due >= v.last);
+        assert.ok(v.interval >= 1 && v.interval <= 180);
+        assert.equal(v.due, v.last + v.interval);
       }
-      state = parseState(JSON.parse(JSON.stringify(state)));
     }
   }
 });
 
-test("property: right never lowers an interval, wrong and unknown never raise it", () => {
-  const random = rng(5);
-  for (let k = 0; k < 500; k++) {
-    const interval = 1 + Math.floor(random() * MAX_INTERVAL_DAYS);
-    const delay = Math.floor(random() * 3 * interval);
-    const base = withItem(id(0), interval, T);
-    const at = T + delay;
-    const iv = (g: Grade) =>
-      review(base, id(0), g, at).items[id(0)]?.interval ?? 0;
-    assert.ok(iv("right") >= interval, `right at ${interval}/${delay}`);
-    assert.ok(iv("nearly") >= interval);
-    assert.ok(iv("right") >= iv("nearly"));
-    assert.ok(iv("wrong") <= interval);
-    assert.ok(iv("unknown") <= interval);
-  }
-});
+// --- 180 days with a seeded learner ---------------------------------------------------
 
-// --- 180 days with a seeded learner -----------------------------------------
-
-test("the simulated learner never gets more than the cap in a day, in any pattern", () => {
-  for (const pattern of ["daily", "week", "month"] as const) {
-    for (const accuracy of [0.7, 0.9]) {
+test("the simulated learner never gets more than 48 reviews a day, in any pattern", () => {
+  for (const pattern of [
+    "daily",
+    "week",
+    "month",
+    "reopen3",
+    "allMiss",
+  ] as const) {
+    for (const accuracy of pattern === "allMiss" ? [0] : [0.7, 0.9]) {
       const r = simulate({ seed: 7, accuracy, pattern });
       assert.ok(
-        r.peakReviews <= REVIEW_CAP,
+        r.peakReviews <= 48,
         `${pattern} ${accuracy}: ${r.peakReviews}`,
       );
+      assert.ok(r.peakCorrections <= 12);
       assert.equal(r.itemsLost, 0);
       assert.equal(r.days, 180);
     }
+  }
+});
+
+test("in the simulation no due item waits more than 13 days when the learner studies every day", () => {
+  for (const accuracy of [0, 0.7, 0.9]) {
+    const r = simulate({ seed: 3, accuracy, pattern: "daily" });
+    assert.ok(r.maxLateDays <= 13, `accuracy ${accuracy}: ${r.maxLateDays}`);
   }
 });
