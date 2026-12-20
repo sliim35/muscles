@@ -172,7 +172,11 @@ function studioEnvironment(renderer: WebGLRenderer): Texture {
   panel(1.2, 7, [6, 2.9, 1.1], [5, 1, -4.5]); // warm strip behind right
   panel(10, 1.5, [0.9, 0.6, 0.4], [0, -4, 1]); // dim warm floor
   const generator = new PMREMGenerator(renderer);
-  const texture = generator.fromScene(room, 0.04).texture;
+  const target = generator.fromScene(room, 0.04);
+  const texture = target.texture;
+  // The target is kept so that it can be freed with its texture.
+  (texture as Texture & { userData: { target?: unknown } }).userData.target =
+    target;
   generator.dispose();
   for (const child of room.children) {
     (child as Mesh).geometry.dispose();
@@ -336,7 +340,7 @@ export class Stage {
 
   /** The reflections live in video memory. A lost context empties them, so they are drawn again. */
   rebuildEnvironment() {
-    this.environment?.dispose();
+    this.freeEnvironment();
     this.environment = studioEnvironment(this.opts.renderer);
     this.opts.scene.environment = this.environment;
     this.opts.invalidate();
@@ -1194,6 +1198,14 @@ export class Stage {
     return more;
   }
 
+  private freeEnvironment() {
+    const target = this.environment?.userData.target as
+      | { dispose(): void }
+      | undefined;
+    target?.dispose();
+    this.environment?.dispose();
+  }
+
   /** True after the attempt failed or the stage was discarded: nothing more is reported or built. */
   over = false;
 
@@ -1241,7 +1253,7 @@ export class Stage {
     });
     if (this.opts.scene.environment === this.environment)
       this.opts.scene.environment = null;
-    this.environment?.dispose();
+    this.freeEnvironment();
     this.environment = null;
   }
   private disposed = false;

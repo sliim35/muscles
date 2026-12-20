@@ -1,0 +1,135 @@
+import { expect, type Page, type Route, test } from "@playwright/test";
+
+// Loading, failing, retrying and choosing while the model is not there yet. The files are held back or refused with
+// page.route, so every case is a real network event of the page.
+
+type Inventory = {
+  lights: number;
+  groups: number;
+  children: number;
+  geometries: number;
+  textures: number;
+};
+type Hook = {
+  loaded(): boolean;
+  inventory(): Inventory;
+  camera(): { position: number[]; target: number[] };
+};
+const hook = <T>(page: Page, fn: (v: Hook) => T) =>
+  page.evaluate(`(${fn.toString()})(window.__viewer)`) as Promise<T>;
+const loaded = (page: Page) =>
+  page.waitForFunction(() =>
+    (
+      window as unknown as { __viewer?: { loaded(): boolean } }
+    ).__viewer?.loaded(),
+  );
+const waitForHook = (page: Page) =>
+  page.waitForFunction(() => "__viewer" in window);
+const inventory = (page: Page) => hook(page, (v) => v.inventory());
+
+const glb = "**/models/*.glb";
+const isMuscles = (route: Route) => route.request().url().includes(".muscles.");
+
+test.describe("loading", () => {
+  test.beforeEach(async ({ page }) => {
+    test.skip(
+      Boolean(test.info().project.use.hasTouch),
+      "phone is postponed (docs/specs/7-viewer.md)",
+    );
+    await page.emulateMedia({ reducedMotion: "reduce" });
+  });
+
+  test("when one file fails and another arrives later, the retry button stays and no progress text comes back; the retry then works", async ({
+    page,
+  }) => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    await page.route(glb, async (route) => {
+      if (isMuscles(route)) return route.abort();
+      await gate;
+      await route.continue();
+    });
+    await page.goto("/en/");
+    const retry = page.getByRole("button", { name: "Try again" });
+    await expect(retry).toBeVisible();
+    release();
+    // The held file arrives after the failure and reports its progress; none of it may bring the loading text back.
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(300);
+    await expect(retry).toBeVisible();
+    await expect(page.locator(".oi-progress")).toHaveCount(0);
+    await expect(page.getByText("Loading the 3D model")).toHaveCount(0);
+
+    await page.unroute(glb);
+    await retry.click();
+    await loaded(page);
+    await expect(retry).toHaveCount(0);
+  });
+
+  test("after two failed attempts and one that works, the scene holds what one clean load holds", async ({
+    page,
+    context,
+  }) => {
+    const clean = await context.newPage();
+    await clean.emulateMedia({ reducedMotion: "reduce" });
+    await clean.goto("/en/");
+    await loaded(clean);
+    const expected = await inventory(clean);
+    await clean.close();
+
+    let failing = true;
+    await page.route(glb, (route) =>
+      failing && isMuscles(route) ? route.abort() : route.continue(),
+    );
+    await page.goto("/en/");
+    const retry = page.getByRole("button", { name: "Try again" });
+    await expect(retry).toBeVisible();
+    await retry.click();
+    await expect(retry).toBeVisible();
+    // The second failure has been shown again, not the first one left over.
+    failing = false;
+    await retry.click();
+    await loaded(page);
+    await page.waitForTimeout(300);
+    expect(await inventory(page)).toEqual(expected);
+  });
+
+  test("a muscle and a side chosen while the files are held back are applied when they arrive", async ({
+    page,
+  }) => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    await page.route(glb, async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto("/en/");
+    await waitForHook(page);
+    await expect(page.getByText("Loading the 3D model")).toBeVisible();
+    await page.getByRole("radio", { name: /^Back/ }).click();
+    await page.getByRole("combobox").fill("Infraspinatus");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Infraspinatus muscle",
+    );
+    release();
+    await loaded(page);
+    await expect
+      .poll(async () => {
+        const c = await hook(page, (v) => v.camera());
+        return (c.position[2] ?? 0) - (c.target[2] ?? 0);
+      })
+      .toBeLessThan(-0.1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Infraspinatus muscle",
+    );
+    await expect(page.getByRole("radio", { name: /^Back/ })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+  });
+});

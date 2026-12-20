@@ -447,6 +447,10 @@ for (const [name, patch] of Object.entries(noWebgl2)) {
         words[lang].h1.home,
       );
       await expect(page.getByText(words[lang].noWebgl)).toBeVisible();
+      // Loading, failure and no WebGL exclude each other: no progress, and only one message in the stage.
+      await expect(page.locator(".oi-progress")).toHaveCount(0);
+      await expect(page.locator(".stage-note")).toHaveCount(1);
+      await expect(page.locator(".stage-note")).toHaveText(words[lang].noWebgl);
     });
   }
 }
