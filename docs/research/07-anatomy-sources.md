@@ -117,7 +117,7 @@ Each assertion gets one outcome for each source, then one decision (spec 9). A R
 
 | Assertion | StatPearls | Gray | BGMU | Decision |
 | --- | --- | --- | --- | --- |
-| Nerve: the tibial nerve | agrees | silent (the roots are given, the sentence ends "through the tibial nerve" for the group) | agrees (p. 35: "n. tibialis") | **publish** |
+| Nerve: the tibial nerve | agrees | agrees (p. 486: the sentence covers the four deep muscles and ends "through the tibial nerve") | agrees (p. 35: "n. tibialis") | **publish** |
 | Roots L5 to S1 | agrees | differs (p. 486: "fourth and fifth lumbar and first sacral") | silent | **gap**: one source agrees, one differs |
 
 **Flexor digitorum profundus, insertion on the four medial fingers.** StatPearls article-21818, Gray p. 449 ("four tendons ... inserted into the bases of the last phalanges") agree. Maikop p. 34 prints fingers 2 to 4 and, for the action, 2 to 5, so it differs and contradicts itself. No registered Russian passage supports the assertion: **gap** in both languages.
