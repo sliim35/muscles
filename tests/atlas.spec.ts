@@ -1133,6 +1133,45 @@ test.describe("pins and text", () => {
     });
 });
 
+test.describe("named view and the camera", () => {
+  const side = (c: Cam) =>
+    Math.atan2(
+      (c.position[0] as number) - (c.target[0] as number),
+      (c.position[2] as number) - (c.target[2] as number),
+    );
+  const nearBack = (c: Cam) => Math.abs(Math.abs(side(c)) - Math.PI) < 0.02;
+
+  test("a click without a turn keeps the named side, and Escape during a move ends at the named side", async ({
+    page,
+  }) => {
+    test.skip(isTouch(), "uses the mouse");
+    await open(page, "en");
+    const back = page.getByRole("radio", { name: /^Back/ });
+    await press(page, "Digit2");
+    await settle(page);
+    await expect(back).toHaveAttribute("aria-checked", "true");
+    // A press and a release on the model, with no movement, do not turn it.
+    const box = await page.locator("canvas").boundingBox();
+    if (!box) throw new Error("no canvas");
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.9);
+    await page.mouse.down();
+    await page.mouse.up();
+    await settle(page);
+    await expect(back).toHaveAttribute("aria-checked", "true");
+
+    // Escape while the camera is still on its way to the back ends at the back, not at the angle it had reached.
+    await press(page, "Digit1");
+    await settle(page);
+    await press(page, "Digit2");
+    await expect.poll(() => api(page, (v) => v.moving())).toBe(true);
+    await page.waitForTimeout(80);
+    await press(page, "Escape");
+    await settle(page);
+    expect(nearBack(await camera(page))).toBe(true);
+    await expect(back).toHaveAttribute("aria-checked", "true");
+  });
+});
+
 test.describe("pin after a change of what is visible", () => {
   test("isolating a muscle and bringing the others back, with the camera standing still, leaves the pin on a visible point of that muscle", async ({
     page,
