@@ -93,6 +93,22 @@ const at = (s: ScheduleState, itemId: string) => {
   return v;
 };
 
+/**
+ * Asserts that `shown` is the start of a cyclic rotation of `order`: it begins at some item of
+ * `order` and goes on in that order, wrapping round at the end.
+ */
+function assertRotationOf(order: string[], shown: string[], what: string) {
+  assert.ok(shown.length <= order.length, `${what}: too many items`);
+  if (shown.length === 0) return;
+  const start = order.indexOf(shown[0] as string);
+  assert.ok(start >= 0, `${what}: ${shown[0]} is not in the order`);
+  const expected = [...order.slice(start), ...order.slice(0, start)].slice(
+    0,
+    shown.length,
+  );
+  assert.deepEqual(shown, expected, `${what}: not a rotation of the order`);
+}
+
 /** Answers the due and new items of a session in order, then its corrections. */
 function answerSession(
   state: ScheduleState,
@@ -613,6 +629,27 @@ test("bad example: an import that claims correction attempts on a day without a 
   // The same with an item that was missed today (interval 1, counter set) is a real day.
   const today = item(1, T + 9, { first: T, wrong: 1 });
   assert.doesNotThrow(() => parseState(claim({ [id(0)]: today })));
+  // Yesterday's failed item does not show a mistake today: another item was answered right today.
+  const yesterday = item(1, T + 8, { first: T, wrong: 1 });
+  assert.throws(() =>
+    parseState(
+      claim({ [id(0)]: yesterday, [id(1)]: item(5, T + 9, { first: T }) }),
+    ),
+  );
+  assert.throws(() =>
+    parseState(
+      claim({ [id(0)]: yesterday, [id(1)]: item(5, T + 9, { first: T + 9 }) }),
+    ),
+  );
+  // A new item missed today, corrected, then answered right again the same day: its first answer
+  // was today, so the mistake was too, and the state parses back.
+  let again = emptyState();
+  again = review(again, id(0), "wrong", T);
+  again = correct(again, id(0), "right", T);
+  again = review(again, id(0), "right", T);
+  assert.equal(at(again, id(0)).interval, 2);
+  assert.equal(again.daily.corrections, 1);
+  assert.deepEqual(roundTrip(again), again);
   // And a day that really had corrections, through the functions, parses back.
   let s = emptyState();
   s = review(s, id(0), "wrong", T);
@@ -884,7 +921,7 @@ test("the rotation of corrections changes no date and keeps the order within a d
   const cat = catalogue(60);
   let state = emptyState();
   for (let i = 0; i < 20; i++) state = review(state, id(i), "wrong", T);
-  const before = JSON.stringify(Object.values(state.items));
+  const snapshot = JSON.stringify(state);
   const first = correctionItems(state, T, cat);
   assert.equal(first.length, 12);
   // The list does not move while the learner works through it.
@@ -898,7 +935,12 @@ test("the rotation of corrections changes no date and keeps the order within a d
     next = correct(next, x, "right", T);
   }
   assert.deepEqual(correctionItems(next, T, cat), first.slice(5, 12));
-  assert.equal(JSON.stringify(Object.values(state.items)), before);
+  // Right and wrong attempts change no item at all: not an interval, a due day or a counter.
+  assert.deepEqual(next.items, state.items);
+  for (const x of first.slice(5, 8)) next = correct(next, x, "wrong", T);
+  assert.deepEqual(next.items, state.items);
+  // The input state was not changed either.
+  assert.equal(JSON.stringify(state), snapshot);
 });
 
 test("the thirteenth miss is also due tomorrow, not months away", () => {
@@ -929,27 +971,41 @@ test("a correction answered wrong goes to the back, and right takes the item off
 });
 
 test("an item that was right and later wrong is corrected in the order of its first miss", () => {
-  let state = emptyState();
-  state = review(state, id(0), "right", T);
-  state = review(state, id(1), "wrong", T);
-  state = review(state, id(0), "wrong", T);
-  assert.deepEqual(state.daily.missed, [id(1), id(0)]);
-  assert.deepEqual(
-    [...correctionItems(state, T, ALL)].sort(),
-    [id(0), id(1)].sort(),
-  );
+  // Written in an order that is not alphabetical, on several days, so a start place picked
+  // by the day gives every rotation.
+  const order = [id(2), id(5), id(0), id(4), id(1)];
+  assert.notDeepEqual(order, [...order].sort());
+  const seenStarts = new Set<string | undefined>();
+  for (let day = T; day < T + 14; day++) {
+    let state = emptyState();
+    state = review(state, id(2), "right", day);
+    for (const x of order) state = review(state, x, "wrong", day);
+    assert.deepEqual(state.daily.missed, order);
+    const shown = correctionItems(state, day, ALL);
+    assert.equal(shown.length, 5);
+    assertRotationOf(order, shown, `day ${day}`);
+    seenStarts.add(shown[0]);
+  }
+  assert.ok(seenStarts.size > 1, "the start place changes from day to day");
 });
 
 test("a second miss of the same item keeps its place and does not list it twice", () => {
+  // Three misses in a non-alphabetical order, then the first one is missed again.
+  const order = [id(4), id(1), id(3)];
+  assert.notDeepEqual(order, [...order].sort());
+  for (let day = T; day < T + 9; day++) {
+    let again = emptyState();
+    for (const x of order) again = review(again, x, "wrong", day);
+    again = review(again, id(4), "unknown", day);
+    assert.deepEqual(again.daily.missed, order);
+    assertRotationOf(order, correctionItems(again, day, ALL), `day ${day}`);
+    assert.equal(correctionItems(again, day, ALL).length, 3);
+  }
   let state = emptyState();
   state = review(state, id(0), "wrong", T);
   state = review(state, id(1), "wrong", T);
   state = review(state, id(0), "unknown", T);
   assert.deepEqual(state.daily.missed, [id(0), id(1)]);
-  assert.deepEqual(
-    [...correctionItems(state, T, ALL)].sort(),
-    [id(0), id(1)].sort(),
-  );
   assert.equal(at(state, id(0)).wrong, 1);
   assert.equal(at(state, id(0)).unknown, 1);
 });
@@ -990,6 +1046,26 @@ test("retired items are never offered for correction and never take a place ther
     [],
   );
   assert.equal(Object.keys(state.items).length, 13, "retired items are kept");
+});
+
+test("retired items never take a place in the 12, whatever the day's start place", () => {
+  // 12 retired items and one that is listed, on days when the start place falls on every side.
+  const retired = Array.from(
+    { length: 12 },
+    (_, i) => `added-gone-a/origin-${i + 1}`,
+  );
+  for (const day of [0, 1, 2, 3, 5, 8, T, T + 1, T + 2]) {
+    let state = emptyState();
+    for (const x of retired) state = review(state, x, "wrong", day);
+    state = review(state, id(0), "wrong", day);
+    assert.deepEqual(
+      correctionItems(state, day, [id(0)]),
+      [id(0)],
+      `day ${day}`,
+    );
+    state = correct(state, id(0), "right", day);
+    assert.deepEqual(correctionItems(state, day, [id(0)]), [], `day ${day}`);
+  }
 });
 
 test("property: finishing a session in any number of pieces gives the same items as finishing it in one go", () => {
@@ -1469,21 +1545,31 @@ test("the simulated learner never gets more than 48 reviews a day, in any patter
 });
 
 test('the simulation says "not recovered" when the pile never clears, and a number when it does', () => {
-  // The month away is days 60 to 89. Six days after it are not enough to clear the pile (it
-  // takes 9 days in the full run).
-  const short = simulate({
-    seed: 7,
-    accuracy: 0.8,
-    pattern: "month",
-    days: 96,
-  });
-  assert.equal(short.daysToClear, "not recovered");
-  assert.equal(short.daysToNewAgain, "not recovered");
-  const full = simulate({ seed: 7, accuracy: 0.8, pattern: "month" });
-  assert.equal(typeof full.daysToClear, "number");
-  assert.ok(Number(full.daysToClear) >= 1);
-  // No break: nothing to recover from, and the answer is 0, not "not recovered".
-  const none = simulate({ seed: 7, accuracy: 0.8, pattern: "daily" });
+  const run = (days: number, pattern: "month" | "daily" = "month") =>
+    simulate({ seed: 7, accuracy: 0.8, pattern, days });
+  // The month away is days 60 to 89 of the run. The full run recovers: the pile clears after 9
+  // days, and new items are offered again after 11.
+  const full = run(180);
+  assert.equal(full.daysToClear, 9);
+  assert.equal(full.daysToNewAgain, 11);
+  // Ending 9 days after the break: the pile is clear, new items are not back yet.
+  const nine = run(99);
+  assert.equal(nine.daysToClear, 9);
+  assert.equal(nine.daysToNewAgain, "not recovered");
+  // Ending 8 days after it: neither.
+  const eight = run(98);
+  assert.equal(eight.daysToClear, "not recovered");
+  assert.equal(eight.daysToNewAgain, "not recovered");
+  // A run that ends before the break begins (day 60) has nothing to recover from: 0. One day
+  // into the break there is something to recover from.
+  for (const days of [0, 30, 60]) {
+    assert.equal(run(days).daysToClear, 0, `${days} days`);
+    assert.equal(run(days).daysToNewAgain, 0, `${days} days`);
+  }
+  assert.equal(run(61).daysToClear, "not recovered");
+  assert.equal(run(61).daysToNewAgain, "not recovered");
+  // No break at all: 0.
+  const none = run(180, "daily");
   assert.equal(none.daysToClear, 0);
   assert.equal(none.daysToNewAgain, 0);
 });

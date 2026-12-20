@@ -183,6 +183,8 @@ export function simulate(options: {
         (sorted[Math.ceil((sorted.length - 1) / 2)] ?? 0)) /
       2
     : 0;
+  // A run that ends before the break begins has nothing to recover from.
+  const enteredBreak = awayLength > 0 && days > awayFrom;
   const met = Object.keys(state.items).length;
   return {
     days,
@@ -193,9 +195,9 @@ export function simulate(options: {
     peakItems,
     peakPile,
     daysToClear:
-      awayLength > 0 && daysToClear === 0 ? NOT_RECOVERED : daysToClear,
+      enteredBreak && daysToClear === 0 ? NOT_RECOVERED : daysToClear,
     daysToNewAgain:
-      awayLength > 0 && daysToNewAgain === 0 ? NOT_RECOVERED : daysToNewAgain,
+      enteredBreak && daysToNewAgain === 0 ? NOT_RECOVERED : daysToNewAgain,
     itemsMet: met,
     itemsIntroduced: known.size,
     maxLateDays,
