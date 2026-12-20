@@ -5990,16 +5990,16 @@
     "region": "lower-limb",
     "names": {
       "la": {
-        "text": "Psoas minor",
+        "text": "(Psoas minor)",
         "source": {
-          "source": "ta2-z-anatomy",
+          "source": "fipat-ta2",
           "locator": "2596"
         }
       },
       "en": {
-        "text": "Psoas minor",
+        "text": "(Psoas minor)",
         "source": {
-          "source": "ta2-z-anatomy",
+          "source": "fipat-ta2",
           "locator": "2596"
         }
       },

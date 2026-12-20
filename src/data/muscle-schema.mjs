@@ -164,13 +164,34 @@ export const correctionSchema = z.strictObject({
   reason: text,
 });
 
+/** Row numbers as sorted, separate [from, to] ranges. */
+const rangesSchema = z
+  .array(z.tuple([z.number().int().min(0), z.number().int().min(0)]))
+  .superRefine((ranges, ctx) => {
+    let before = -1;
+    for (const [from, to] of ranges) {
+      if (from > to || from <= before)
+        ctx.addIssue({
+          code: "custom",
+          message: `range ${from}-${to} is backwards, overlaps or is out of order`,
+        });
+      before = to;
+    }
+  });
+
+const inRanges = (ranges, n) =>
+  ranges.some(([from, to]) => n >= from && n <= to);
+
 /**
  * Check the whole list. Returns a list of problems; an empty list means it passes.
  * @param {{muscles: unknown[], sources: unknown[], ta2: {id: number, en: string, la: string}[],
  *          expected: {total: number, regions: Record<string, number>},
  *          approved: {id: string, region: string}[], corrections: unknown[],
- *          unresolved?: unknown[], requireComplete?: boolean}} input
- *   `approved` is the reviewed reference list of muscles and their regions. `unresolved` lists
+ *          unresolved?: unknown[], requireComplete?: boolean,
+ *          rowIndex: {official: number[][], zAnatomy: number[][]}}} input
+ *   `rowIndex` lists, as [from, to] ranges, the TA2 rows that exist in the official Part 2 and in
+ *   the Z-Anatomy table (`src/data/ta2-row-index.json`). A fact may cite any of them;
+ *   a name or correction that cites TA2 must cite its own row. `approved` is the reviewed reference list of muscles and their regions. `unresolved` lists
  *   muscles still waiting for a sourced name; they count towards the totals, but any entry in it
  *   is a failure unless `requireComplete` is false (drafting only).
  */
@@ -183,9 +204,34 @@ export function checkMuscles({
   corrections,
   unresolved = [],
   requireComplete = true,
+  rowIndex,
 }) {
   const problems = [];
   const add = (where, msg) => problems.push(`${where}: ${msg}`);
+
+  const index = z
+    .strictObject({ official: rangesSchema, zAnatomy: rangesSchema })
+    .safeParse(rowIndex);
+  if (!index.success)
+    throw new Error(
+      `row index is missing or malformed: ${flatten(index.error)}`,
+    );
+  const rows = index.data;
+  const citedRowExists = (source, locator) =>
+    /^(0|[1-9]\d*)$/.test(locator ?? "") &&
+    inRanges(
+      source === TA2_SOURCE ? rows.zAnatomy : rows.official,
+      Number(locator),
+    );
+  for (const r of ta2) {
+    if (!inRanges(rows.official, r.id))
+      add(
+        "row index",
+        `snapshot row ${r.id} is not in the official Part 2 index`,
+      );
+    if (!inRanges(rows.zAnatomy, r.id))
+      add("row index", `snapshot row ${r.id} is not in the Z-Anatomy index`);
+  }
 
   const sourceIds = new Set();
   for (const [i, s] of sources.entries()) {
@@ -238,20 +284,27 @@ export function checkMuscles({
     seenIds.add(m.id);
     regionCount[m.region]++;
 
-    const refs = [
-      m.names.la.source,
-      m.names.en.source,
-      m.names.ru.source,
-      ...(m.addedBecause ? [m.addedBecause.source] : []),
-      ...m.facts.flatMap((f) => f.sources),
+    // Only a fact may cite any row of a TA2 table. A name cites its own row (checked below) or
+    // another source; an entry without a TA2 row, and every Russian name, cites no TA2 table.
+    const isTa2 = (ref) => [TA2_SOURCE, TA2_OFFICIAL].includes(ref.source);
+    const named = [
+      ["names.ru", m.names.ru.source, true],
+      ["names.la", m.names.la.source, m.ta2Id === null],
+      ["names.en", m.names.en.source, m.ta2Id === null],
+      ...(m.addedBecause
+        ? [["addedBecause", m.addedBecause.source, true]]
+        : []),
     ];
-    for (const ref of refs) {
+    for (const [where, ref, noTa2] of named) {
       if (!sourceIds.has(ref.source))
         add(label, `unknown source ${ref.source}`);
-      if (
-        [TA2_SOURCE, TA2_OFFICIAL].includes(ref.source) &&
-        !ta2.some((t) => String(t.id) === ref.locator)
-      )
+      if (noTa2 && isTa2(ref))
+        add(label, `${where} must not cite a TA2 table (${ref.source})`);
+    }
+    for (const ref of m.facts.flatMap((f) => f.sources)) {
+      if (!sourceIds.has(ref.source))
+        add(label, `unknown source ${ref.source}`);
+      if (isTa2(ref) && !citedRowExists(ref.source, ref.locator))
         add(label, `no TA2 row ${ref.locator}`);
     }
     if (m.ta2Id !== null) {
@@ -293,6 +346,8 @@ export function checkMuscles({
     const u = r.data;
     if (seenIds.has(u.id)) add(label, "also has a record or is listed twice");
     seenIds.add(u.id);
+    if (u.ta2Id === null && u.id !== PUBORECTALIS)
+      add(label, `ta2Id: null is only allowed for ${PUBORECTALIS}`);
     if (u.ta2Id !== null) {
       if (!ta2ById.has(u.ta2Id)) add(label, `unknown TA2 ID ${u.ta2Id}`);
       if (seenTa2.has(u.ta2Id)) add(label, `duplicate TA2 ID ${u.ta2Id}`);
