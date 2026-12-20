@@ -1,6 +1,12 @@
+import { createHash } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 4329;
+// Each working copy gets its own port, so agents can run tests at the same time.
+const hash = createHash("sha256")
+  .update(import.meta.dirname)
+  .digest();
+const port = 20_000 + (hash.readUInt16BE() % 10_000);
+const debuggerPort = port + 10_000;
 
 export default defineConfig({
   testDir: "./tests",
@@ -12,7 +18,7 @@ export default defineConfig({
   // Serves the production build in Cloudflare's runtime, so run `pnpm build` first (`pnpm verify` does).
   // `astro preview` is not used: it moves to the background when an agent starts it.
   webServer: {
-    command: `wrangler dev --port ${port}`,
+    command: `wrangler dev --port ${port} --inspector-port ${debuggerPort}`,
     url: `http://localhost:${port}/ru/`,
     reuseExistingServer: false,
   },

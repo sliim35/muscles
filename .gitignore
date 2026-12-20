@@ -12,3 +12,5 @@ playwright-report/
 vendor-models/
 # Results of checking roles
 .agent-runs/
+# Working copies of agents that run at the same time
+.worktrees/
