@@ -3,6 +3,7 @@ import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 import { ClientRouter } from "astro:transitions";
 import Viewer from "../components/viewer/Viewer";
 import { type Locale, locales, messages } from "../locales";
+import { atlasMuscles } from "./atlas-data";
 
 interface Props {
   lang: Locale;
@@ -10,8 +11,10 @@ interface Props {
   description: string;
   /** Page path without the language, for example "" or "muscles/". */
   path?: string;
+  /** The atlas draws its own text next to the model. Other pages give a main element through the slot. */
+  page?: "atlas" | "about";
 }
-const { lang, title, description, path = "" } = Astro.props;
+const { lang, title, description, path = "", page = "about" } = Astro.props;
 const t = messages[lang];
 ---
 <!doctype html>
@@ -26,20 +29,25 @@ const t = messages[lang];
     {locales.map((l) => <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l, path)} />)}
   </head>
   <body>
-    <header>
-      <nav aria-label={t.languageNav}>
-        {locales.map((l) => (
-          <a href={getRelativeLocaleUrl(l, path)} lang={l} hreflang={l} aria-current={l === lang ? "page" : undefined}>{messages[l].languageName}</a>
-        ))}
-      </nav>
-      <nav aria-label={t.siteName}>
-        <a href={getRelativeLocaleUrl(lang)}>{t.navHome}</a>
-        <a href={getRelativeLocaleUrl(lang, "about/")}>{t.navAbout}</a>
-      </nav>
-    </header>
-    <Viewer client:only="react" transition:persist text={{ label: t.viewerLabel, noWebgl: t.viewerNoWebgl, lost: t.viewerLost }} />
+    <Viewer
+      client:only="react"
+      transition:persist
+      page={page}
+      lang={lang}
+      text={{ label: t.viewerLabel, noWebgl: t.viewerNoWebgl, lost: t.viewerLost }}
+      atlas={t.atlas}
+      muscles={atlasMuscles()}
+      links={{
+        home: getRelativeLocaleUrl(lang),
+        about: getRelativeLocaleUrl(lang, "about/"),
+        ru: getRelativeLocaleUrl("ru", path),
+        en: getRelativeLocaleUrl("en", path),
+        credits: "/models/CREDITS.md",
+        report: "https://github.com/sliim35/muscles/issues/new",
+      }}
+    />
     <noscript><p>{t.viewerNoJs}</p></noscript>
-    <main><slot /></main>
-    <footer><p>{t.notice}</p></footer>
+    {page !== "atlas" && <main><slot /></main>}
+    {page !== "atlas" && <footer class="foot"><p>{t.notice}</p></footer>}
   </body>
 </html>

@@ -1,6 +1,27 @@
-import { Canvas, useThree } from "@react-three/fiber";
-import { Component, type ReactNode, useEffect, useState } from "react";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import {
+  Component,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { AtlasMessages } from "../../locales";
+import "./atlas.css";
+import {
+  fill,
+  type Lang,
+  type Manifest,
+  type MuscleEntry,
+  searchMuscles,
+  shortLatin,
+  stepMuscle,
+} from "./data";
+import { type Layout, Stage, type ViewName } from "./stage";
 
 export interface ViewerText {
   label: string;
@@ -8,7 +29,27 @@ export interface ViewerText {
   lost: string;
 }
 
+export interface Links {
+  home: string;
+  about: string;
+  ru: string;
+  en: string;
+  credits: string;
+  report: string;
+}
+
+export interface ViewerProps {
+  page: "atlas" | "about";
+  lang: Lang;
+  text: ViewerText;
+  atlas: AtlasMessages;
+  muscles: MuscleEntry[];
+  links: Links;
+}
+
 type Status = "checking" | "ready" | "none";
+const VIEWS: ViewName[] = ["front", "back", "left", "right"];
+const VIEW_KEYS = ["Digit1", "Digit2", "Digit3", "Digit4"];
 
 function hasWebgl(): boolean {
   const probe = document.createElement("canvas");
@@ -16,53 +57,157 @@ function hasWebgl(): boolean {
   return Boolean(probe.getContext("webgl2"));
 }
 
-/** Orbit and zoom, and the small test interface on `window.__viewer`. */
-function Rig({ onLost }: { onLost: (lost: boolean) => void }) {
-  const { gl, camera, invalidate } = useThree();
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+interface SceneProps {
+  stageRef: RefObject<Stage | null>;
+  layout: Layout;
+  onLost: (lost: boolean) => void;
+  onFree: () => void;
+  onProgress: (loaded: number, total: number) => void;
+  onLoaded: () => void;
+  onFailed: () => void;
+  onPick: (muscleId: string | null, layer: string | null) => void;
+  onFrame: (stage: Stage) => void;
+  attempt: number;
+}
+
+/** Builds the stage once, draws frames only while something moves, and offers `window.__viewer` to the tests. */
+function Scene(props: SceneProps) {
+  const { gl, camera, scene, invalidate, size } = useThree();
+  const stage = useRef<Stage | null>(null);
+  const latest = useRef(props);
+  latest.current = props;
+
   useEffect(() => {
-    const controls = new OrbitControls(camera, gl.domElement);
-    controls.enableDamping = false;
-    // Keeps the camera outside the cube, and the cube large enough to see.
-    controls.minDistance = 1.5;
-    controls.maxDistance = 10;
-    const redraw = () => invalidate();
-    controls.addEventListener("change", redraw);
     const canvas = gl.domElement;
-    const lose = () => onLost(true);
+    const s = new Stage({
+      renderer: gl,
+      scene,
+      camera: camera as never,
+      invalidate,
+      reducedMotion: reduced,
+      onFree: () => latest.current.onFree(),
+    });
+    stage.current = s;
+    props.stageRef.current = s;
+    s.layout = props.layout;
+    s.setSize(size.width, size.height);
+    s.controls.enableDamping = !reduced();
+
+    let alive = true;
+    (async () => {
+      try {
+        const manifest = (await (
+          await fetch("/models/manifest.json", { cache: "no-cache" })
+        ).json()) as Manifest;
+        await s.load(manifest, (a, b) => latest.current.onProgress(a, b));
+        if (alive) latest.current.onLoaded();
+      } catch {
+        if (alive) latest.current.onFailed();
+      }
+    })();
+
+    const lose = () => latest.current.onLost(true);
     const restore = () => {
-      onLost(false);
+      s.rebuildEnvironment();
+      latest.current.onLost(false);
       invalidate();
     };
     canvas.addEventListener("webglcontextlost", lose);
     canvas.addEventListener("webglcontextrestored", restore);
 
+    // A tap or a click is a press and a release that stay put. A drag is the camera's.
+    let down: { x: number; y: number; t: number; id: number } | null = null;
+    let fingers = 0;
+    const onDown = (e: PointerEvent) => {
+      fingers++;
+      down =
+        fingers === 1
+          ? {
+              x: e.clientX,
+              y: e.clientY,
+              t: performance.now(),
+              id: e.pointerId,
+            }
+          : null;
+    };
+    const onUp = (e: PointerEvent) => {
+      fingers = Math.max(0, fingers - 1);
+      if (!down || down.id !== e.pointerId) return;
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+      const quick = performance.now() - down.t < 600;
+      down = null;
+      if (moved > 6 || !quick) return;
+      const hit = s.pick(e.clientX, e.clientY);
+      latest.current.onPick(hit?.muscleId ?? null, hit?.layer ?? null);
+    };
+    const onCancel = () => {
+      fingers = 0;
+      down = null;
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointercancel", onCancel);
+
     let frames = 0;
     // Fetched now: while the context is lost, getExtension returns null.
     const ext = gl.getContext().getExtension("WEBGL_lose_context");
     const original = gl.render;
-    gl.render = (s, c) => {
+    gl.render = (a, b) => {
       frames++;
-      original.call(gl, s, c);
+      original.call(gl, a, b);
     };
     const api = {
       camera: () => ({
         id: camera.uuid,
         position: camera.position.toArray(),
-        target: controls.target.toArray(),
+        target: s.controls.target.toArray(),
+        fov: (camera as { fov: number }).fov,
+        view: camera.matrixWorldInverse.toArray(),
+        projection: camera.projectionMatrix.toArray(),
+        width: size.width,
+        height: size.height,
       }),
       frames: () => frames,
+      loaded: () => s.loaded,
+      moving: () => s.busy,
+      visibleMuscles: () => s.visibleMuscles(),
       loseContext: () => ext?.loseContext(),
       restoreContext: () => ext?.restoreContext(),
     };
     (window as unknown as { __viewer: typeof api }).__viewer = api;
     return () => {
+      alive = false;
       gl.render = original;
-      controls.dispose();
+      s.dispose();
       canvas.removeEventListener("webglcontextlost", lose);
       canvas.removeEventListener("webglcontextrestored", restore);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onCancel);
       delete (window as unknown as { __viewer?: unknown }).__viewer;
+      props.stageRef.current = null;
+      stage.current = null;
     };
-  }, [gl, camera, invalidate, onLost]);
+    // The stage is built once per renderer; a retry builds it again.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: see above
+  }, [gl, camera, scene, invalidate, props.attempt]);
+
+  useEffect(() => {
+    const s = stage.current;
+    if (!s) return;
+    s.layout = props.layout;
+    s.setSize(size.width, size.height);
+  }, [size.width, size.height, props.layout]);
+
+  useFrame((_, dt) => {
+    const s = stage.current;
+    if (!s) return;
+    const more = s.tick(Math.min(dt, 0.1));
+    latest.current.onFrame(s);
+    if (more) invalidate();
+  });
   return null;
 }
 
@@ -80,38 +225,687 @@ class Guard extends Component<
   }
 }
 
-export default function Viewer({ text }: { text: ViewerText }) {
+function useDesktop(): boolean {
+  const [desktop, setDesktop] = useState(true);
+  useEffect(() => {
+    const q = matchMedia("(min-width: 960px)");
+    const set = () => setDesktop(q.matches);
+    set();
+    q.addEventListener("change", set);
+    return () => q.removeEventListener("change", set);
+  }, []);
+  return desktop;
+}
+
+export default function Viewer(props: ViewerProps) {
+  const { page, lang, text, atlas: t, muscles, links } = props;
+  const other: Lang = lang === "ru" ? "en" : "ru";
+  const desktop = useDesktop();
   const [status, setStatus] = useState<Status>("checking");
   const [lost, setLost] = useState(false);
+  const [load, setLoad] = useState<
+    | { state: "loading"; loaded: number; total: number }
+    | { state: "ready" }
+    | { state: "error" }
+  >({ state: "loading", loaded: 0, total: 0 });
+  const [attempt, setAttempt] = useState(0);
+  const [current, setCurrent] = useState<string | null>(null);
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
+  const [isolate, setIsolate] = useState(false);
+  const [view, setView] = useState<ViewName | null>("front");
+  const [announce, setAnnounce] = useState("");
+  const stageRef = useRef<Stage | null>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const stageEl = useRef<HTMLElement>(null);
+  const viewsEl = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => setStatus(hasWebgl() ? "ready" : "none"), []);
 
+  const byId = useMemo(() => new Map(muscles.map((m) => [m.id, m])), [muscles]);
+  const entry = current ? byId.get(current) : undefined;
+  const shaped = entry && entry.state === "from-model" ? entry.id : null;
+  const nameOf = (m: MuscleEntry) => m.names[lang];
+  const withShape = muscles.filter((m) => m.state === "from-model").length;
+  const viewName = (v: ViewName) =>
+    ({
+      front: t.viewFront,
+      back: t.viewBack,
+      left: t.viewLeft,
+      right: t.viewRight,
+    })[v];
+
+  const layout: Layout = useMemo(
+    () =>
+      desktop
+        ? { shiftX: 0.18, shiftY: 39, muscleFill: 0.4, regionFill: 0.82 }
+        : { shiftX: 0, shiftY: 0, muscleFill: 0.45, regionFill: 0.9 },
+    [desktop],
+  );
+
+  // ---- what the stage shows follows these three ----
+  useEffect(() => {
+    stageRef.current?.setState(shaped, hidden as Set<string>, isolate);
+  }, [shaped, hidden, isolate, load.state]);
+
+  const say = useCallback((s: string) => setAnnounce(s), []);
+
+  const select = useCallback(
+    (id: string | null, opts: { announce?: boolean } = {}) => {
+      const m = id ? byId.get(id) : undefined;
+      setCurrent(id);
+      if (!m) {
+        stageRef.current?.frame({ kind: "region" });
+        say(t.announceRegion);
+        return;
+      }
+      // A muscle chosen on purpose is shown, even if it was hidden before.
+      setHidden((h) => {
+        if (!h.has(m.id)) return h;
+        const n = new Set(h);
+        n.delete(m.id);
+        return n;
+      });
+      stageRef.current?.frame(
+        m.state === "from-model"
+          ? { kind: "muscle", id: m.id }
+          : { kind: "region" },
+      );
+      if (opts.announce !== false)
+        say(
+          fill(
+            m.state === "from-model" ? t.announceSelected : t.announceNoShape,
+            { name: m.names[lang] },
+          ),
+        );
+    },
+    [byId, lang, say, t],
+  );
+
+  const toRegion = useCallback(() => {
+    setCurrent(null);
+    setView((v) => v);
+    stageRef.current?.frame({ kind: "region" });
+    say(t.announceRegion);
+  }, [say, t]);
+
+  const goView = useCallback(
+    (v: ViewName) => {
+      setView(v);
+      stageRef.current?.look(v);
+      say(fill(t.announceView, { view: viewName(v).toLowerCase() }));
+    },
+    // biome-ignore lint/correctness/useExhaustiveDependencies: viewName reads t only
+    [say, t],
+  );
+
+  const reset = useCallback(() => goView("front"), [goView]);
+
+  const step = useCallback(
+    (d: 1 | -1) => {
+      const m = stepMuscle(muscles, current, d);
+      if (m) select(m.id);
+    },
+    [muscles, current, select],
+  );
+
+  const toggleHide = useCallback(() => {
+    if (!shaped || !entry) return;
+    const wasHidden = hidden.has(shaped);
+    setHidden((h) => {
+      const n = new Set(h);
+      if (n.has(shaped)) n.delete(shaped);
+      else n.add(shaped);
+      return n;
+    });
+    say(
+      fill(wasHidden ? t.announceShown : t.announceHidden, {
+        name: nameOf(entry),
+      }),
+    );
+    // biome-ignore lint/correctness/useExhaustiveDependencies: nameOf reads lang only
+  }, [shaped, entry, hidden, say, t, lang]);
+
+  const toggleIsolate = useCallback(() => {
+    setIsolate((i) => {
+      say(i ? t.announceAll : t.announceIsolated);
+      return !i;
+    });
+  }, [say, t]);
+
+  const showAll = useCallback(() => {
+    setHidden(new Set());
+    setIsolate(false);
+    say(t.announceAll);
+  }, [say, t]);
+
+  // ---- the keyboard ----
+  useEffect(() => {
+    if (page !== "atlas") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      const typing = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+      if (e.code === "Slash" && !typing) {
+        e.preventDefault();
+        searchRef.current?.focus();
+        return;
+      }
+      if (typing) return;
+      const v = VIEW_KEYS.indexOf(e.code);
+      if (v >= 0) goView(VIEWS[v] as ViewName);
+      else if (e.code === "KeyR") reset();
+      else if (e.code === "Escape") toRegion();
+      else if (e.code === "KeyN") step(1);
+      else if (e.code === "KeyP") step(-1);
+      else if (e.code === "KeyH") toggleHide();
+      else if (e.code === "KeyI" && shaped) toggleIsolate();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [page, goView, reset, toRegion, step, toggleHide, toggleIsolate, shaped]);
+
+  // ---- the label beside the muscle ----
+  const onFrame = useCallback(
+    (stage: Stage) => {
+      const pin = pinRef.current;
+      if (!pin) return;
+      const spot = shaped ? stage.anchor(shaped) : null;
+      if (!spot) {
+        pin.dataset.on = "0";
+        return;
+      }
+      const box = stageEl.current?.getBoundingClientRect();
+      const keep = viewsEl.current?.getBoundingClientRect();
+      const need = pin.offsetWidth + 12;
+      let side: "right" | "left" = "right";
+      if (box) {
+        const x = box.left + spot.x;
+        const y = box.top + spot.y;
+        const hitsViews =
+          desktop && keep && y > keep.top - 20 && x + need > keep.left - 12;
+        if (x + need > box.right - 12 || hitsViews) side = "left";
+      }
+      pin.dataset.side = side;
+      pin.dataset.on = "1";
+      pin.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
+    },
+    [shaped, desktop],
+  );
+  const onPick = useCallback(
+    (id: string | null) => {
+      if (id) select(id);
+    },
+    [select],
+  );
+
+  // ---- search ----
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const results = useMemo(
+    () => searchMuscles(muscles, query),
+    [muscles, query],
+  );
+  const choose = (m: MuscleEntry) => {
+    setOpen(false);
+    setQuery("");
+    select(m.id);
+  };
+  const onSearchKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+      setActive((a) => Math.min(a + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((a) => Math.max(a - 1, 0));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const m = results[active];
+      if (open && m) choose(m);
+    } else if (e.key === "Escape") {
+      e.stopPropagation();
+      if (open) setOpen(false);
+      else (e.target as HTMLInputElement).blur();
+    }
+  };
+  useEffect(() => {
+    const el = document.getElementById(`opt-${active}`);
+    el?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  const viewLabel = view ? viewName(view).toLowerCase() : "";
+  const stageStatus =
+    entry && shaped
+      ? fill(t.stageStatusSelected, {
+          view: viewLabel || "—",
+          name: nameOf(entry),
+        })
+      : fill(t.stageStatus, { view: viewLabel || "—" });
+  const stageNote =
+    status !== "ready" ? null : load.state === "loading" ? (
+      <>
+        <span className="oi oi-progress" aria-hidden="true">
+          <i />
+          <i
+            style={{
+              ["--p" as string]: load.total ? load.loaded / load.total : 0.05,
+            }}
+          />
+          <i />
+        </span>
+        <b>{t.loadingTitle}</b>
+        <span>
+          {fill(t.loadingText, {
+            loaded: (load.loaded / 1e6).toFixed(1),
+            total: (load.total / 1e6 || 0.96).toFixed(1),
+          })}
+        </span>
+      </>
+    ) : load.state === "error" ? (
+      <>
+        <b>{t.errorTitle}</b>
+        <span>{t.errorText}</span>
+        <br />
+        <button
+          type="button"
+          className="btn btn-line"
+          onClick={() => {
+            setLoad({ state: "loading", loaded: 0, total: 0 });
+            setAttempt((a) => a + 1);
+          }}
+        >
+          {t.retry}
+        </button>
+      </>
+    ) : null;
+
+  const len = entry ? nameOf(entry).length : 0;
+  const lenClass = len > 36 ? "l" : len > 24 ? "m" : "s";
+  const dirty = hidden.size > 0 || isolate;
+  const latin = entry?.names.la ?? "";
+
   return (
-    <section
-      aria-label={text.label}
-      style={{ height: "16rem", position: "relative", background: "#e8eaed" }}
+    <div
+      className="atlas"
+      data-m={entry ? "explore" : "region"}
+      lang={undefined}
     >
-      {status === "none" && <p>{text.noWebgl}</p>}
-      {status === "ready" && (
-        <Guard fallback={<p>{text.noWebgl}</p>}>
-          <Canvas
-            frameloop="demand"
-            dpr={[1, 2]}
-            camera={{ position: [0, 0, 4], fov: 50 }}
-            style={{ touchAction: "none" }}
+      <a className="skip" href="#main">
+        {t.skip}
+      </a>
+      <header className="top">
+        <a className="brand" href={links.home} aria-label={t.brand}>
+          <svg className="mark" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="6.5" cy="6.5" r="4" />
+            <path d="M9.6 9.6 18.4 18.4" />
+            <circle className="mark-dot" cx="21.5" cy="21.5" r="4.5" />
+          </svg>
+          <span>{t.brand}</span>
+        </a>
+        <nav className="nav" aria-label={t.navLabel}>
+          <a
+            href={links.home}
+            aria-current={page === "atlas" ? "page" : undefined}
           >
-            <ambientLight intensity={0.8} />
-            <directionalLight position={[3, 4, 5]} intensity={2} />
-            <mesh>
-              <boxGeometry args={[1.4, 1.4, 1.4]} />
-              <meshStandardMaterial color="#c0392b" />
-            </mesh>
-            <Rig onLost={setLost} />
-          </Canvas>
-        </Guard>
-      )}
-      <p role="status" style={{ position: "absolute", top: 0, margin: 0 }}>
-        {lost ? text.lost : ""}
+            {t.navAtlas}
+          </a>
+          <a
+            href={links.about}
+            aria-current={page === "about" ? "page" : undefined}
+          >
+            {t.navAbout}
+          </a>
+        </nav>
+        <div className="tools">
+          <form
+            className="search"
+            role="search"
+            autoComplete="off"
+            onSubmit={(e) => e.preventDefault()}
+          >
+            <svg className="ico" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.6" />
+              <path d="m13.2 13.2 3.6 3.6" />
+            </svg>
+            <input
+              ref={searchRef}
+              type="search"
+              role="combobox"
+              aria-expanded={open}
+              aria-controls="muscle-list"
+              aria-autocomplete="list"
+              aria-activedescendant={
+                open && results[active] ? `opt-${active}` : undefined
+              }
+              aria-label={t.searchLabel}
+              placeholder={fill(t.searchPlaceholder, { n: muscles.length })}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActive(0);
+                setOpen(true);
+              }}
+              onFocus={() => setOpen(true)}
+              onBlur={() => setTimeout(() => setOpen(false), 120)}
+              onKeyDown={onSearchKey}
+            />
+            <kbd className="key" aria-hidden="true">
+              /
+            </kbd>
+            <span className="count" role="status">
+              {open ? fill(t.searchCount, { n: results.length }) : ""}
+            </span>
+            {open && (
+              <ul
+                className="results"
+                id="muscle-list"
+                role="listbox"
+                aria-label={t.searchListLabel}
+              >
+                {results.length === 0 && (
+                  <li className="none" role="presentation">
+                    {t.searchNone}
+                  </li>
+                )}
+                {results.map((m, i) => (
+                  // biome-ignore lint/a11y/useKeyWithClickEvents: the combobox input handles the keys
+                  <li
+                    key={m.id}
+                    id={`opt-${i}`}
+                    role="option"
+                    aria-selected={i === active}
+                    aria-label={`${m.names[lang]}, ${m.names.la}, ${m.names[other]}${m.state === "missing" ? `, ${t.noShapeTag}` : ""}`}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => choose(m)}
+                  >
+                    <span aria-hidden="true">{m.names[lang]}</span>
+                    <em className="latin" lang="la" aria-hidden="true">
+                      {m.names.la}
+                    </em>
+                    <span className="other" lang={other} aria-hidden="true">
+                      {m.names[other]}
+                      {m.state === "missing" && (
+                        <span className="tag-none"> · {t.noShapeTag}</span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </form>
+          <div className="lang" role="group" aria-label={t.langLabel}>
+            <a
+              href={links.ru}
+              lang="ru"
+              hrefLang="ru"
+              aria-label="Русский"
+              aria-current={lang === "ru" ? "page" : undefined}
+            >
+              RU
+            </a>
+            <span aria-hidden="true" />
+            <a
+              href={links.en}
+              lang="en"
+              hrefLang="en"
+              aria-label="English"
+              aria-current={lang === "en" ? "page" : undefined}
+            >
+              EN
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <section
+        className="stage"
+        ref={stageEl}
+        aria-label={text.label}
+        data-ready={load.state === "ready" ? "1" : "0"}
+      >
+        <div className="glow" aria-hidden="true" />
+        {status === "ready" && (
+          <Guard fallback={<p className="stage-note">{text.noWebgl}</p>}>
+            <Canvas
+              frameloop="demand"
+              dpr={desktop ? [1, 2] : [1, 1.5]}
+              camera={{
+                position: [0.19, 1.1, 2.6],
+                fov: 30,
+                near: 0.05,
+                far: 12,
+              }}
+              gl={{ antialias: true, alpha: true }}
+              style={{ touchAction: "none" }}
+            >
+              <Scene
+                stageRef={stageRef}
+                layout={layout}
+                attempt={attempt}
+                onLost={setLost}
+                onFree={() => setView(null)}
+                onProgress={(loaded, total) =>
+                  setLoad({ state: "loading", loaded, total })
+                }
+                onLoaded={() => setLoad({ state: "ready" })}
+                onFailed={() => setLoad({ state: "error" })}
+                onPick={onPick}
+                onFrame={onFrame}
+              />
+            </Canvas>
+          </Guard>
+        )}
+        {status === "none" && <p className="stage-note">{text.noWebgl}</p>}
+        <div className="pins" aria-hidden="true">
+          <div className="pin" ref={pinRef} data-on="0" data-side="right">
+            <i className="pin-dot" />
+            <i className="pin-line" />
+            <span className="pin-label">
+              <em className="latin">{shortLatin(latin)}</em>
+            </span>
+          </div>
+        </div>
+        {status === "ready" && (
+          <p className="stage-note" role="status">
+            {stageNote}
+          </p>
+        )}
+        <p className="stage-lost" role="status">
+          {lost ? text.lost : ""}
+        </p>
+        <p className="sr" role="status" aria-live="polite">
+          {stageStatus}
+        </p>
+      </section>
+      <p className="sr" role="status" aria-live="polite" data-announce>
+        {announce}
       </p>
-    </section>
+
+      <div className="views" ref={viewsEl}>
+        <div className="views-set" role="radiogroup" aria-label={t.viewLabel}>
+          {VIEWS.map((v, i) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={view === v}
+              tabIndex={view === v || (view === null && i === 0) ? 0 : -1}
+              onClick={() => goView(v)}
+              onKeyDown={(e) => {
+                const d =
+                  e.key === "ArrowDown" || e.key === "ArrowRight"
+                    ? 1
+                    : e.key === "ArrowUp" || e.key === "ArrowLeft"
+                      ? -1
+                      : 0;
+                if (!d) return;
+                e.preventDefault();
+                const next = VIEWS[(i + d + 4) % 4] as ViewName;
+                goView(next);
+                (
+                  e.currentTarget.parentElement?.children[(i + d + 4) % 4] as
+                    | HTMLElement
+                    | undefined
+                )?.focus();
+              }}
+            >
+              <span>{viewName(v)}</span>
+              <kbd>{i + 1}</kbd>
+            </button>
+          ))}
+        </div>
+        <div className="views-more">
+          <button type="button" onClick={reset}>
+            <span>{t.reset}</span>
+            <kbd>R</kbd>
+          </button>
+          {dirty && (
+            <button type="button" onClick={showAll}>
+              <span>{t.showAll}</span>
+            </button>
+          )}
+        </div>
+        <p className="views-hint">{t.viewsHint}</p>
+      </div>
+
+      {page === "atlas" && (
+        <main id="main">
+          <section className="panel" aria-labelledby="atlas-h1">
+            {entry ? (
+              <>
+                <p className="where">
+                  <button type="button" className="back" onClick={toRegion}>
+                    <span className="oi" aria-hidden="true">
+                      <i />
+                      <i />
+                    </span>
+                    <span>{t.wholeRegion}</span>
+                    <kbd>Esc</kbd>
+                  </button>
+                </p>
+                <div className="names">
+                  <h1
+                    id="atlas-h1"
+                    className="display name"
+                    data-len={lenClass}
+                  >
+                    {nameOf(entry)}
+                  </h1>
+                  <p className="name-latin">
+                    <em className="latin" lang="la">
+                      {entry.names.la}
+                    </em>
+                  </p>
+                  <p className="name-other">
+                    <span className="tag" aria-hidden="true">
+                      {t.otherTag}
+                    </span>
+                    <span lang={other}>{entry.names[other]}</span>
+                  </p>
+                </div>
+                {entry.state === "missing" && (
+                  <p className="noshape" style={{ display: "block" }}>
+                    {t.noShapeText}
+                  </p>
+                )}
+                <div className="actions">
+                  <button
+                    type="button"
+                    className="btn btn-solid"
+                    onClick={() => step(1)}
+                  >
+                    <span>{t.nextMuscle}</span>
+                    <svg className="ico" viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-line btn-round"
+                    aria-label={t.prevMuscle}
+                    onClick={() => step(-1)}
+                  >
+                    <svg className="ico" viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M16 10H4m4.5-4.5L4 10l4.5 4.5" />
+                    </svg>
+                  </button>
+                </div>
+                {shaped && (
+                  <div className="tools-row">
+                    {!isolate && (
+                      <button
+                        type="button"
+                        className="btn btn-line btn-small"
+                        onClick={toggleHide}
+                      >
+                        {hidden.has(shaped) ? t.unhide : t.hide}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-line btn-small"
+                      onClick={toggleIsolate}
+                    >
+                      {isolate ? t.isolateOff : t.isolate}
+                    </button>
+                  </div>
+                )}
+                {hidden.size > 0 && (
+                  <p className="note">
+                    {fill(t.hiddenNote, { n: hidden.size })}
+                  </p>
+                )}
+                <dl className="facts">
+                  {(
+                    ["origin", "insertion", "action", "nerve", "blood"] as const
+                  ).map((k) => (
+                    <div key={k}>
+                      <dt>{t.facts[k]}</dt>
+                      <dd>{t.factsPending}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="sample">{t.factsNote}</p>
+                {shaped && <p className="note">{t.shapeNote}</p>}
+              </>
+            ) : (
+              <>
+                <h1 id="atlas-h1" className="display">
+                  {t.regionTitle}
+                </h1>
+                <p className="lead">
+                  <strong>{t.regionLeadStrong}</strong>
+                  <span>
+                    {fill(t.regionLead, { n: muscles.length, m: withShape })}
+                  </span>
+                </p>
+                <div className="actions">
+                  <button
+                    type="button"
+                    className="btn btn-solid"
+                    onClick={() => step(1)}
+                  >
+                    <span>{t.startFirst}</span>
+                    <svg className="ico" viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5" />
+                    </svg>
+                  </button>
+                </div>
+              </>
+            )}
+            <footer className="foot">
+              <p>
+                <span>{t.aiNote}</span> <a href={links.report}>{t.report}</a>
+              </p>
+              <p>
+                <a href={links.credits}>{t.credit}</a>
+              </p>
+            </footer>
+          </section>
+        </main>
+      )}
+    </div>
   );
 }
