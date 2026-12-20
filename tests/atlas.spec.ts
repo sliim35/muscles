@@ -3,6 +3,7 @@ import { extname, join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import muscles from "../src/data/muscles.json" with { type: "json" };
+import { picture } from "./picture";
 
 // The Atlas screen, from the learner's side. Nothing here names a mesh or a muscle by hand: the list, the names and
 // the shapes come from src/data/muscles.json and public/models/manifest.json.
@@ -73,6 +74,11 @@ const api = <T>(page: Page, fn: (v: Api) => T) =>
 const camera = (page: Page) => api(page, (v) => v.camera());
 const frames = (page: Page) => api(page, (v) => v.frames());
 const visible = (page: Page) => api(page, (v) => v.visibleMuscles());
+/** The muscles whose meshes are really switched on in the scene, not the state the app intends. */
+const drawn = (page: Page) =>
+  api(page, (v) =>
+    (v as unknown as { drawnMuscles(): string[] }).drawnMuscles(),
+  );
 
 async function open(page: Page, lang: Lang, reduced = false) {
   if (reduced) await page.emulateMedia({ reducedMotion: "reduce" });
@@ -101,24 +107,6 @@ async function settle(page: Page) {
 }
 
 const press = (page: Page, key: string) => page.keyboard.press(key);
-
-/**
- * The 3D picture alone. The canvas fills the window, so a plain screenshot of it also holds the words, the card and the
- * buttons that lie over it, and those change with every page.
- */
-async function picture(page: Page): Promise<Buffer> {
-  const shot = await page.locator("canvas").screenshot({
-    style:
-      "body * { visibility: hidden !important } body canvas { visibility: visible !important }",
-  });
-  // Playwright can return before this style is gone, and a hidden field cannot take the focus.
-  await page.waitForFunction(
-    () =>
-      getComputedStyle(document.querySelector("header") as Element)
-        .visibility === "visible",
-  );
-  return shot;
-}
 
 /** Pixels of the chosen muscle: bright and warm. The rest of the stage is dark brown and grey. */
 const redPixels = (page: Page, shot: Buffer) =>
@@ -565,25 +553,30 @@ test.describe("keyboard", () => {
   }) => {
     test.skip(isTouch(), "uses the keyboard");
     await open(page, "en", true);
-    const all = (await visible(page)).length;
+    const all = (await drawn(page)).length;
     expect(all).toBe(list.filter((m) => m.shaped).length);
     await press(page, "KeyN");
     const one = list[0]?.id as string;
+    await settle(page);
+    const before = await picture(page);
     await press(page, "KeyH");
-    await expect.poll(async () => (await visible(page)).length).toBe(all - 1);
-    expect(await visible(page)).not.toContain(one);
+    await expect.poll(async () => (await drawn(page)).length).toBe(all - 1);
+    // The picture itself changes: the muscle is gone from what is drawn, not only from a list.
+    await settle(page);
+    expect((await picture(page)).equals(before)).toBe(false);
+    expect(await drawn(page)).not.toContain(one);
     await expect(announced(page)).toContainText(nameOf(one, "en"));
     await page.getByRole("button", { name: "Only this muscle" }).click();
-    await expect.poll(async () => (await visible(page)).length).toBe(1);
+    await expect.poll(async () => (await drawn(page)).length).toBe(1);
     await page.getByRole("button", { name: "Bring everything back" }).click();
-    await expect.poll(async () => (await visible(page)).length).toBe(all);
+    await expect.poll(async () => (await drawn(page)).length).toBe(all);
     // A hidden muscle picked from the list comes back.
     await press(page, "KeyH");
-    await expect.poll(async () => (await visible(page)).length).toBe(all - 1);
+    await expect.poll(async () => (await drawn(page)).length).toBe(all - 1);
     await press(page, "Slash");
     await page.keyboard.type(nameOf(one, "en"));
     await press(page, "Enter");
-    await expect.poll(async () => (await visible(page)).length).toBe(all);
+    await expect.poll(async () => (await drawn(page)).length).toBe(all);
   });
 });
 
@@ -623,12 +616,12 @@ test.describe("keyboard rules", () => {
     expect(await distance()).toBeLessThanOrEqual(4 + 1e-6);
 
     // H on an isolated muscle leaves isolation and hides it: other muscles are on the stage.
-    const all = (await visible(page)).length;
+    const all = (await drawn(page)).length;
     await press(page, "KeyN");
     await press(page, "KeyI");
-    await expect.poll(async () => (await visible(page)).length).toBe(1);
+    await expect.poll(async () => (await drawn(page)).length).toBe(1);
     await press(page, "KeyH");
-    await expect.poll(async () => (await visible(page)).length).toBe(all - 1);
+    await expect.poll(async () => (await drawn(page)).length).toBe(all - 1);
     await expect(
       page.getByRole("button", { name: "Bring everything back" }),
     ).toBeVisible();
@@ -637,10 +630,10 @@ test.describe("keyboard rules", () => {
     await press(page, "KeyI");
     await press(page, "Escape");
     await expect(heading(page)).toHaveText(words.en.region);
-    await expect.poll(async () => (await visible(page)).length).toBe(all - 1);
+    await expect.poll(async () => (await drawn(page)).length).toBe(all - 1);
     // Choosing a muscle shows it, even if it was hidden; isolation does not come back by itself.
     await press(page, "KeyN");
-    await expect.poll(async () => (await visible(page)).length).toBe(all);
+    await expect.poll(async () => (await drawn(page)).length).toBe(all);
   });
 });
 
@@ -673,7 +666,7 @@ test.describe("views", () => {
         await settle(page);
         // The camera stands on that side: the angle is the view's, to within a degree.
         expect(off(await camera(page), v.azimuth), v[lang]).toBeLessThan(0.02);
-        shots.push(await page.locator("canvas").screenshot());
+        shots.push(await picture(page));
       }
       // Every side is a different picture, and coming back to the front gives the first one again.
       expect(new Set(shots.map((s) => s.toString("base64"))).size).toBe(4);
@@ -917,7 +910,7 @@ async function worstTextContrast(page: Page) {
   }
   const hidden = await page.addStyleTag({
     content:
-      "main *, .foot *, .views *{color:transparent!important;text-decoration-color:transparent!important;border-color:transparent!important} main i, .views i{background:transparent!important}",
+      "main *, .foot *, .views *{color:transparent!important;text-decoration-color:transparent!important;border-color:transparent!important} main i, .views i{background:transparent!important} .pins{visibility:hidden!important}",
   });
   const shot = await page.screenshot();
   const worst = await page.evaluate(
@@ -1459,7 +1452,7 @@ test.describe("chosen without colour", () => {
         (v as unknown as { ghosts(): string[] }).ghosts(),
       );
       const what = await underWithout(doc, await camera(page), grid, ghosts);
-      const shot = await page.locator("canvas").screenshot();
+      const shot = await picture(page);
       if (process.env.SHOTS)
         await page.screenshot({ path: `${process.env.SHOTS}/${m.id}.png` });
       const result = await page.evaluate(
