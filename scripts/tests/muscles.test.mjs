@@ -118,25 +118,68 @@ for (const [lang, mark] of [
   });
 }
 
-test("a fact may cite only a TA2 row that exists", () => {
+for (const source of ["ta2-z-anatomy", "fipat-ta2"])
+  test(`a fact may cite only a row of ${source} that exists`, () => {
+    const m = good();
+    const registered = [...sources, { ...sources[0], id: "fipat-ta2" }];
+    const cite = (locator) => {
+      m[0].facts = [
+        {
+          id: "origin-1",
+          kind: "origin",
+          ru: "а",
+          en: "a",
+          sources: [ref(source, locator)],
+        },
+      ];
+    };
+    cite("2004");
+    assert.deepEqual(run(m, { sources: registered }), []);
+    for (const locator of ["9999", "null", undefined]) {
+      cite(locator);
+      fails(m, /no TA2 row/, { sources: registered });
+    }
+  });
+
+test("a correction from the official TA2 must cite its own row", () => {
+  const registered = [...sources, { ...sources[0], id: "fipat-ta2" }];
+  const correct = (locator) => [
+    {
+      ta2Id: 2001,
+      lang: "la",
+      text: "Musculus alpha",
+      source: ref("fipat-ta2", locator),
+      reason: "misprint",
+    },
+  ];
   const m = good();
-  const cite = (locator) => {
-    m[0].facts = [
-      {
-        id: "origin-1",
-        kind: "origin",
-        ru: "\u0430",
-        en: "a",
-        sources: [ref("ta2-z-anatomy", locator)],
-      },
-    ];
-  };
-  cite("2004");
-  assert.deepEqual(run(m), []);
-  for (const locator of ["9999", "null", undefined]) {
-    cite(locator);
-    fails(m, /no TA2 row/);
+  for (const locator of ["9999", "2002"]) {
+    m[0].names.la = {
+      text: "Musculus alpha",
+      source: ref("fipat-ta2", locator),
+    };
+    fails(m, /must cite TA2 row 2001/, {
+      sources: registered,
+      corrections: correct(locator),
+    });
   }
+  m[0].names.la.source.locator = "2001";
+  assert.deepEqual(
+    run(m, { sources: registered, corrections: correct("2001") }),
+    [],
+  );
+});
+
+// Every name, code and citation was checked against its source. The hash makes any later change
+// visible: check the new value against the source, then update the hash in the same pull request.
+const NAMES_HASH =
+  "0dff85996d63f00d861bb6566ba086b8164eeea4fc2627d0b0f79aea7a6aa602";
+const namesHash = (muscles) =>
+  createHash("sha256")
+    .update(JSON.stringify(muscles.map((m) => [m.id, m.names])))
+    .digest("hex");
+test("the names are the reviewed ones", () => {
+  assert.equal(namesHash(loadAll().muscles), NAMES_HASH);
 });
 
 test("a corrected TA2 name must be used, with its own source", () => {

@@ -47,6 +47,7 @@ const name = (script) =>
 
 export const RU_LIST = "kolesnikov-ta-ru";
 export const TA2_SOURCE = "ta2-z-anatomy";
+export const TA2_OFFICIAL = "fipat-ta2";
 export const PUBORECTALIS = "added-puborectalis";
 
 /**
@@ -213,6 +214,11 @@ export function checkMuscles({
     if (!ta2ById.has(c.ta2Id)) add(label, `unknown TA2 ID ${c.ta2Id}`);
     if (!sourceIds.has(c.source.source))
       add(label, `unknown source ${c.source.source}`);
+    if (
+      [TA2_SOURCE, TA2_OFFICIAL].includes(c.source.source) &&
+      c.source.locator !== String(c.ta2Id)
+    )
+      add(label, `must cite TA2 row ${c.ta2Id}`);
     corrected.set(key, c);
   }
 
@@ -243,7 +249,7 @@ export function checkMuscles({
       if (!sourceIds.has(ref.source))
         add(label, `unknown source ${ref.source}`);
       if (
-        ref.source === TA2_SOURCE &&
+        [TA2_SOURCE, TA2_OFFICIAL].includes(ref.source) &&
         !ta2.some((t) => String(t.id) === ref.locator)
       )
         add(label, `no TA2 row ${ref.locator}`);

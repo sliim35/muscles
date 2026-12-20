@@ -62,10 +62,10 @@ Registered sources: `ta2-z-anatomy` (Latin and English names, locator is the TA2
 - the records are not in the documented order: region order, then TA2 ID, with the entry without one last;
 - a TA2 ID is unknown (not in the snapshot) or used twice, or an `id` does not match its TA2 ID;
 - an English or Latin name, or its citation, differs from the TA2 row or its correction;
-- a citation of the TA2 table names a row that does not exist;
+- a citation of the TA2 table or the official TA2 names a row that does not exist, or a correction cites another muscle's row;
 - the total (records plus `unresolved.json`) is not 242 or a region count differs from `expected-counts.json`.
 
-`scripts/tests/muscles.test.mjs` shows each failure with a bad record.
+`scripts/tests/muscles.test.mjs` shows each failure with a bad record. It also pins a hash of every name, code and citation, because a script cannot tell whether a well-formed name is the right one. To change a name, check it against its source and update the hash in the same pull request.
 
 The check is complete by default, so it also fails while `unresolved.json` has entries. `--draft` allows them while names are still being sourced. The content collection loader and the real-data unit test use the complete check.
 
